@@ -177,7 +177,8 @@ class GameFragment : SettingsBasePreferenceFragment() {
             max = range.max
             sliderIncrement = 1
             setTickVisible(true)
-            value = preferenceManager.sharedPreferences?.getInt(key, range.def) ?: range.def
+            // The fragment's store: the preference has no manager of its own until it is added
+            value = EnginePrefs.store(requireContext()).getInt(key, range.def)
             setDefaultValue(range.def)
             isIconSpaceReserved = false
         }

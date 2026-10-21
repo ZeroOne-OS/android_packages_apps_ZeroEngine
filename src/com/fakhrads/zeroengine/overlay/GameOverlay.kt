@@ -186,7 +186,7 @@ class GameOverlay(
         views.fps.text = if (fps > 0f) fps.roundToInt().toString() else DASH
         views.board.text = tools.boardTemperature()?.let { "%.0f°".format(it) } ?: DASH
         views.battery.text =
-            tools.battery()?.let { (level, temp) -> "$level% · %.0f°".format(temp) } ?: DASH
+            tools.battery()?.let { (level, temp) -> "$level% · ${"%.0f".format(temp)}°" } ?: DASH
     }
 
     /** Builds the panel for [pkg]; rebuilt every time it opens, so it always shows the state. */
