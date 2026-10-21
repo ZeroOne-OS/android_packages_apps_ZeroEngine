@@ -18,11 +18,19 @@ import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 import android.view.WindowManager
+import android.window.WindowContainerToken
 import android.window.WindowContainerTransaction
 import kotlin.math.roundToInt
 
-/** An app open in a floating window. */
-data class FloatingTask(val taskId: Int, val pkg: String, val minimized: Boolean)
+/** An app open in a floating window, where it is and whether it can be seen. */
+data class FloatingTask(
+    val taskId: Int,
+    val pkg: String,
+    val minimized: Boolean,
+    val bounds: Rect = Rect(),
+    val visible: Boolean = true,
+    val token: WindowContainerToken? = null,
+)
 
 /**
  * Opens apps in floating (freeform) windows that stay above the game, and moves them around.
@@ -67,7 +75,14 @@ class FloatingWindows(private val context: Context) {
         minimized.retainAll(freeform.map { it.taskId }.toSet())
         return freeform.mapNotNull { task ->
             val pkg = task.baseActivity?.packageName ?: task.topActivity?.packageName ?: return@mapNotNull null
-            FloatingTask(task.taskId, pkg, task.taskId in minimized)
+            FloatingTask(
+                task.taskId,
+                pkg,
+                task.taskId in minimized,
+                Rect(task.configuration.windowConfiguration.bounds),
+                task.isVisible,
+                task.token,
+            )
         }
     }
 
@@ -82,6 +97,11 @@ class FloatingWindows(private val context: Context) {
         val task = find(taskId) ?: return
         apply(WindowContainerTransaction().setAlwaysOnTop(task.token, true).reorder(task.token, true))
         minimized.remove(taskId)
+    }
+
+    /** Moves or resizes a window; the frame calls this for every step of a drag. */
+    fun setBounds(token: WindowContainerToken, bounds: Rect) {
+        apply(WindowContainerTransaction().setBounds(token, bounds))
     }
 
     /** Turns the window into a normal full screen app, which then leaves the game. */
