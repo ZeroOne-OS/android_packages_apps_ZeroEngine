@@ -24,6 +24,7 @@ import androidx.preference.SwitchPreferenceCompat
 import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
+import com.fakhrads.zeroengine.floating.FloatingWindows
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.games.Profile
 import com.fakhrads.zeroengine.thermal.ThermalScenario
@@ -106,6 +107,38 @@ class MainFragment : SettingsBasePreferenceFragment() {
                 if (ThermalScenario.isAvailable()) R.string.thermal_mode_footer
                 else R.string.thermal_unavailable_summary
             )
+        )
+
+        val overlay = category(R.string.overlay_category_title)
+        screen.addPreference(overlay)
+        overlay.addPreference(
+            SwitchPreferenceCompat(context).apply {
+                key = EnginePrefs.KEY_OVERLAY
+                title = getString(R.string.overlay_enable_title)
+                summary = getString(R.string.overlay_enable_summary)
+                setDefaultValue(true)
+                isIconSpaceReserved = false
+            }
+        )
+        overlay.addPreference(
+            SwitchPreferenceCompat(context).apply {
+                key = EnginePrefs.KEY_AUTO_DND
+                title = getString(R.string.auto_dnd_title)
+                summary = getString(R.string.auto_dnd_summary)
+                setDefaultValue(false)
+                isIconSpaceReserved = false
+            }
+        )
+        overlay.addPreference(
+            Preference(context).apply {
+                title = getString(R.string.floating_apps_title)
+                summary = getString(R.string.floating_apps_summary)
+                isIconSpaceReserved = false
+                setOnPreferenceClickListener {
+                    showFloatingPicker()
+                    true
+                }
+            }
         )
 
         val gamesCategory = category(R.string.games_category_title)
@@ -202,6 +235,26 @@ class MainFragment : SettingsBasePreferenceFragment() {
                 registry.put(candidates[which].packageName, Profile.DEFAULT)
                 rebuild()
             }
+            .show()
+    }
+
+    /** Picks the apps pinned to the game panel's floating apps row. */
+    private fun showFloatingPicker() {
+        val context = requireContext()
+        val pm = context.packageManager
+        val prefs = EnginePrefs(context)
+        val apps = FloatingWindows(context).launchableApps()
+        val pinned = prefs.floatingApps.orEmpty().toMutableList()
+        val labels =
+            apps.map { app -> appInfo(pm, app)?.let { label(pm, it) } ?: app }.toTypedArray<CharSequence>()
+        val checked = apps.map { it in pinned }.toBooleanArray()
+        AlertDialog.Builder(context)
+            .setTitle(R.string.floating_apps_title)
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                if (isChecked) pinned.add(apps[which]) else pinned.remove(apps[which])
+            }
+            .setPositiveButton(android.R.string.ok) { _, _ -> prefs.floatingApps = pinned }
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 

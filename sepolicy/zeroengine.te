@@ -7,6 +7,8 @@ binder_call(system_app, hal_touchfeature_xiaomi_default)
 
 allow system_app vendor_sysfs_touch:file rw_file_perms;
 
-# Thermal scenario per app (thermal_message/sconfig, labeled in the device tree)
+# Thermal scenario per app (thermal_message/sconfig, labeled in the device tree), and the board
+# temperature the game panel shows
 allow system_app sysfs_thermal:dir search;
+allow system_app sysfs_thermal:file r_file_perms;
 allow system_app vendor_sysfs_thermal_sconfig:file rw_file_perms;

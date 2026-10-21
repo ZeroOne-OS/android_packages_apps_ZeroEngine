@@ -25,7 +25,37 @@ class EnginePrefs(context: Context) {
         get() = prefs.getBoolean(KEY_SCANNED, false)
         set(value) = prefs.edit().putBoolean(KEY_SCANNED, value).apply()
 
+    /** Whether games get the edge handle and its panel. */
+    val overlayEnabled: Boolean
+        get() = prefs.getBoolean(KEY_OVERLAY, true)
+
+    /** Whether do not disturb goes on while a game is in front. */
+    val autoDnd: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_DND, false)
+
+    /** Whether the small frame rate counter shows over games. */
+    var fpsCounter: Boolean
+        get() = prefs.getBoolean(KEY_FPS_COUNTER, false)
+        set(value) = prefs.edit().putBoolean(KEY_FPS_COUNTER, value).apply()
+
+    /** The edge handle: on the right edge, and its center as a share of the screen height. */
+    var handleRight: Boolean
+        get() = prefs.getBoolean(KEY_HANDLE_RIGHT, false)
+        set(value) = prefs.edit().putBoolean(KEY_HANDLE_RIGHT, value).apply()
+
+    var handleY: Float
+        get() = prefs.getFloat(KEY_HANDLE_Y, 0.3f)
+        set(value) = prefs.edit().putFloat(KEY_HANDLE_Y, value).apply()
+
+    /** The apps pinned to the floating apps row, in order; null until first chosen. */
+    var floatingApps: List<String>?
+        get() = prefs.getString(KEY_FLOATING_APPS, null)?.split(";")?.filter { it.isNotEmpty() }
+        set(value) = prefs.edit().putString(KEY_FLOATING_APPS, value?.joinToString(";")).apply()
+
     fun touchGameMode(pkg: String) = prefs.getBoolean(touchKey(pkg), true)
+
+    fun setTouchGameMode(pkg: String, enabled: Boolean) =
+        prefs.edit().putBoolean(touchKey(pkg), enabled).apply()
 
     fun isExpert(pkg: String) = prefs.getBoolean(expertKey(pkg), false)
 
@@ -49,6 +79,12 @@ class EnginePrefs(context: Context) {
         const val NAME = "engine"
         const val KEY_THERMAL_MODE = "thermal_mode"
         private const val KEY_SCANNED = "scanned"
+        const val KEY_OVERLAY = "overlay"
+        const val KEY_AUTO_DND = "auto_dnd"
+        const val KEY_FPS_COUNTER = "fps_counter"
+        private const val KEY_HANDLE_RIGHT = "handle_right"
+        private const val KEY_HANDLE_Y = "handle_y"
+        private const val KEY_FLOATING_APPS = "floating_apps"
 
         fun store(context: Context): SharedPreferences =
             context

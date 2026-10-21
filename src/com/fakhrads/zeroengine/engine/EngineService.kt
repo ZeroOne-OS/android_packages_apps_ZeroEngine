@@ -17,19 +17,25 @@ import android.hardware.display.DisplayManager
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
+import android.os.Looper
 import android.os.PowerManager
 import android.util.Log
 import android.view.Display
+import android.view.WindowManager
+import com.fakhrads.zeroengine.floating.FloatingWindows
 import com.fakhrads.zeroengine.games.GameDetector
 import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.games.Profile
+import com.fakhrads.zeroengine.overlay.GameOverlay
+import com.fakhrads.zeroengine.overlay.GameTools
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.touch.Touch
 
 /**
  * Follows the foreground app and sets the thermal scenario for it, and while a game is in front
- * its touch game mode, tuning and game mode profile. Everything runs on one thread.
+ * its touch game mode, tuning, game mode profile and the game overlay. The engine runs on one
+ * thread; the overlay and its tools on the main thread.
  */
 class EngineService : Service() {
 
@@ -44,8 +50,12 @@ class EngineService : Service() {
     private lateinit var handler: Handler
     private lateinit var watcher: ForegroundWatcher
     private lateinit var gameListObserver: ContentObserver
+    private val main = Handler(Looper.getMainLooper())
+    private lateinit var tools: GameTools
+    private lateinit var overlay: GameOverlay
 
-    private var foreground: String? = null
+    private var foreground: Foreground? = null
+    private var activeTask = -1
     private var activeGame: String? = null
     private var touchActive = false
     private var rotation = -1
@@ -71,6 +81,7 @@ class EngineService : Service() {
             handler.post {
                 when {
                     key == EnginePrefs.KEY_THERMAL_MODE -> update()
+                    key == EnginePrefs.KEY_OVERLAY -> activeGame?.let(::showOverlay)
                     key != null && activeGame?.let { EnginePrefs.isTouchKey(key, it) } == true ->
                         activeGame?.let(::applyTouch)
                 }
@@ -101,6 +112,13 @@ class EngineService : Service() {
         thread = HandlerThread(TAG).apply { start() }
         handler = Handler(thread.looper)
         watcher = ForegroundWatcher(this, handler, ::onForeground)
+
+        // Overlays need a window context; the service itself is not one
+        val windowContext =
+            createDisplayContext(displays.getDisplay(Display.DEFAULT_DISPLAY))
+                .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
+        tools = GameTools(windowContext, main)
+        overlay = GameOverlay(windowContext, prefs, registry, tools, FloatingWindows(windowContext))
 
         registerReceiver(
             screenReceiver,
@@ -142,22 +160,25 @@ class EngineService : Service() {
         // On the engine thread, so it cannot race an update that is still running
         handler.post { leaveGame() }
         thread.quitSafely()
+        main.post { overlay.hide() }
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun onForeground(pkg: String?) {
-        foreground = pkg
+    private fun onForeground(top: Foreground?) {
+        foreground = top
         update()
     }
 
     private fun update() {
         // Nothing is in front while the screen is off or locked
         val awake = power.isInteractive && !keyguard.isKeyguardLocked
-        val pkg = foreground?.takeIf { awake }
+        val top = foreground?.takeIf { awake }
+        val pkg = top?.pkg
         val profile = pkg?.let(registry::profile)
         val game = pkg?.takeIf { profile != null }
+        val task = top?.taskId ?: -1
 
         ThermalScenario.apply(
             when (prefs.thermalMode) {
@@ -171,22 +192,42 @@ class EngineService : Service() {
 
         if (game != activeGame) {
             leaveGame()
-            if (game != null) enterGame(game)
+            if (game != null) enterGame(game, task)
+        } else if (game != null && task != activeTask) {
+            activeTask = task
+            showOverlay(game)
         }
         if (game != null && profile != null) gameModes.apply(game, profile)
     }
 
-    private fun enterGame(pkg: String) {
+    private fun enterGame(pkg: String, taskId: Int) {
         Log.i(TAG, "Game $pkg")
         activeGame = pkg
+        activeTask = taskId
         applyTouch(pkg)
+        val autoDnd = prefs.autoDnd
+        main.post { if (autoDnd) tools.setDnd(true) }
+        showOverlay(pkg)
     }
 
     private fun leaveGame() {
         val game = activeGame ?: return
         Log.i(TAG, "Left $game")
         activeGame = null
+        activeTask = -1
         setTouch(false)
+        main.post {
+            overlay.hide()
+            // What the game changed goes back; a DND or brightness lock set by hand too
+            tools.restoreDnd()
+            tools.restoreBrightness()
+        }
+    }
+
+    private fun showOverlay(pkg: String) {
+        val task = activeTask
+        val enabled = prefs.overlayEnabled
+        main.post { if (enabled) overlay.show(pkg, task) else overlay.hide() }
     }
 
     private fun applyTouch(pkg: String) {

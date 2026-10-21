@@ -19,7 +19,16 @@ NotGameTurbo.
   touch tuning per game, manual or an expert preset. It works through the touchfeature HAL or the
   touch nodes in sysfs.
 - The foreground app comes from the task stack. A floating window over a game keeps the game in
-  front.
+  front. ZeroEngine runs as the system uid: only system or SystemUI may start a task that stays
+  on top.
+- **Game panel**: a handle on the screen edge in games (tap to open, drag to move). The panel
+  shows the frame rate, board and battery temperature, switches the game's profile, and has
+  screenshot, screen recording, do not disturb, an on-screen FPS counter, brightness lock and
+  touch mode. Do not disturb can also go on by itself while playing.
+- **Floating apps**: pinned apps (WhatsApp, Instagram, Telegram and so on) open in a freeform
+  window that stays above the game. Open windows can be minimized behind the game, shown again,
+  made full screen or closed from the panel. The device declares the freeform feature so the
+  window manager's caption (move, resize) is there from the first boot.
 - **Polling rate test** and a debug view of the touch modes.
 
 Build it in the tree: include `zeroengine.mk` from the device makefile and `BoardConfig.mk` from

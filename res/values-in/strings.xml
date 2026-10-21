@@ -85,4 +85,32 @@
     <string name="credits_title">Kredit</string>
     <string name="credits_author_summary">ZeroEngine</string>
     <string name="credits_grewal_summary">NotGameTurbo, asal mode game sentuh, tuning sentuh, profil termal per aplikasi, deteksi game engine dan tes polling rate</string>
+    <!-- Game overlay -->
+    <string name="overlay_category_title">Overlay game</string>
+    <string name="overlay_enable_title">Panel game</string>
+    <string name="overlay_enable_summary">Pegangan di tepi layar saat bermain. Ketuk untuk membuka panel, geser untuk memindahkannya.</string>
+    <string name="auto_dnd_title">Jangan ganggu saat bermain</string>
+    <string name="auto_dnd_summary">Menyala saat game dimulai dan mati saat Anda keluar</string>
+    <string name="floating_apps_title">Aplikasi mengambang</string>
+    <string name="floating_apps_summary">Aplikasi yang disematkan di panel, untuk dibuka di jendela di atas game</string>
+    <string name="overlay_fps">FPS</string>
+    <string name="overlay_board">Board</string>
+    <string name="overlay_battery">Baterai</string>
+    <string name="overlay_battery_cap">Dibatasi %1$d fps</string>
+    <string name="overlay_tools">Alat</string>
+    <string name="overlay_screenshot">Tangkapan</string>
+    <string name="overlay_record">Rekam</string>
+    <string name="overlay_dnd">Jangan ganggu</string>
+    <string name="overlay_fps_counter">Penghitung FPS</string>
+    <string name="overlay_brightness">Kunci kecerahan</string>
+    <string name="overlay_touch">Mode sentuh</string>
+    <string name="overlay_floating">Aplikasi mengambang</string>
+    <string name="overlay_all_apps">Semua aplikasi</string>
+    <string name="overlay_all_apps_hint">Ketuk aplikasi untuk membukanya di jendela. Tekan lama untuk menyematkan atau melepasnya dari panel.</string>
+    <string name="overlay_pin_hint">Buka Semua aplikasi dan tekan lama aplikasi untuk menyematkannya di sini.</string>
+    <string name="overlay_windows">Jendela terbuka</string>
+    <string name="overlay_minimize">Kecilkan</string>
+    <string name="overlay_restore">Tampilkan</string>
+    <string name="overlay_fullscreen">Layar penuh</string>
+    <string name="overlay_close">Tutup</string>
 </resources>

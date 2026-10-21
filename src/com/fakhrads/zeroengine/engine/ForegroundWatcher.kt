@@ -15,6 +15,9 @@ import android.os.Handler
 import android.os.RemoteException
 import android.util.Log
 
+/** The app in the foreground and its task. */
+data class Foreground(val pkg: String, val taskId: Int)
+
 /**
  * Reports the app in the foreground: the top visible task that fills the screen. Floating
  * (freeform) windows and picture-in-picture do not count, so an app opened in a window over a
@@ -23,12 +26,12 @@ import android.util.Log
 class ForegroundWatcher(
     context: Context,
     private val handler: Handler,
-    private val onChange: (String?) -> Unit,
+    private val onChange: (Foreground?) -> Unit,
 ) {
     private val activityManager = context.getSystemService(ActivityManager::class.java)
     private var registered = false
 
-    private val check = Runnable { onChange(topPackage()) }
+    private val check = Runnable { onChange(top()) }
 
     private val listener =
         object : TaskStackListener() {
@@ -69,7 +72,7 @@ class ForegroundWatcher(
         handler.postDelayed(check, SETTLE_MS)
     }
 
-    private fun topPackage(): String? {
+    private fun top(): Foreground? {
         val tasks =
             try {
                 activityManager.getRunningTasks(MAX_TASKS)
@@ -77,12 +80,13 @@ class ForegroundWatcher(
                 Log.e(TAG, "Cannot list the tasks", e)
                 return null
             }
-        return tasks
-            .firstOrNull { task ->
-                task.isVisible() &&
-                    task.configuration.windowConfiguration.windowingMode !in FLOATING_MODES
-            }
-            ?.let { it.topActivity?.packageName ?: it.baseActivity?.packageName }
+        val task =
+            tasks.firstOrNull {
+                it.isVisible() &&
+                    it.configuration.windowConfiguration.windowingMode !in FLOATING_MODES
+            } ?: return null
+        val pkg = task.topActivity?.packageName ?: task.baseActivity?.packageName ?: return null
+        return Foreground(pkg, task.taskId)
     }
 
     companion object {
