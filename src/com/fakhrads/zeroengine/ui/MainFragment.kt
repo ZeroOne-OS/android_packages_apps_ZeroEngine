@@ -1,0 +1,239 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package com.fakhrads.zeroengine.ui
+
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.preference.ListPreference
+import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
+import androidx.preference.SwitchPreferenceCompat
+import com.android.settingslib.widget.SettingsBasePreferenceFragment
+import com.fakhrads.zeroengine.R
+import com.fakhrads.zeroengine.engine.EnginePrefs
+import com.fakhrads.zeroengine.games.GameRegistry
+import com.fakhrads.zeroengine.games.Profile
+import com.fakhrads.zeroengine.thermal.ThermalScenario
+
+class MainFragment : SettingsBasePreferenceFragment() {
+
+    private lateinit var registry: GameRegistry
+
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        setHasOptionsMenu(true)
+        // Same store as EnginePrefs, which the engine reads
+        preferenceManager.setStorageDeviceProtected()
+        preferenceManager.sharedPreferencesName = EnginePrefs.NAME
+        registry = GameRegistry(requireContext())
+        rebuild()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::registry.isInitialized) rebuild()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        menu.add(0, MENU_TEST, 0, R.string.touch_test_title)
+        menu.add(0, MENU_DEBUG, 1, R.string.debug_title)
+        menu.add(0, MENU_ABOUT, 2, R.string.about_title)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        val activity =
+            when (item.itemId) {
+                MENU_TEST -> TouchTestActivity::class.java
+                MENU_DEBUG -> DebugActivity::class.java
+                MENU_ABOUT -> AboutActivity::class.java
+                else -> return super.onOptionsItemSelected(item)
+            }
+        startActivity(Intent(requireContext(), activity))
+        return true
+    }
+
+    private fun rebuild() {
+        val context = requireContext()
+        val pm = context.packageManager
+        val screen = preferenceManager.createPreferenceScreen(context)
+
+        val thermal = category(R.string.thermal_category_title)
+        screen.addPreference(thermal)
+        thermal.addPreference(
+            ListPreference(context).apply {
+                key = EnginePrefs.KEY_THERMAL_MODE
+                title = getString(R.string.thermal_mode_title)
+                setEntries(R.array.thermal_mode_entries)
+                entryValues =
+                    arrayOf<CharSequence>(
+                        ThermalScenario.MODE_AUTO,
+                        ThermalScenario.MODE_NORMAL,
+                        ThermalScenario.MODE_GAME,
+                        ThermalScenario.MODE_NO_LIMITS,
+                    )
+                setDefaultValue(ThermalScenario.MODE_AUTO)
+                summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+                isIconSpaceReserved = false
+                isEnabled = ThermalScenario.isAvailable()
+                setOnPreferenceChangeListener { pref, value ->
+                    if (value != ThermalScenario.MODE_NO_LIMITS) return@setOnPreferenceChangeListener true
+                    AlertDialog.Builder(context)
+                        .setTitle(R.string.thermal_nolimits_title)
+                        .setMessage(R.string.thermal_nolimits_message)
+                        .setPositiveButton(R.string.thermal_nolimits_confirm) { _, _ ->
+                            (pref as ListPreference).value = ThermalScenario.MODE_NO_LIMITS
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                    false
+                }
+            }
+        )
+        thermal.addPreference(
+            footer(
+                if (ThermalScenario.isAvailable()) R.string.thermal_mode_footer
+                else R.string.thermal_unavailable_summary
+            )
+        )
+
+        val gamesCategory = category(R.string.games_category_title)
+        screen.addPreference(gamesCategory)
+        val games =
+            registry.games().mapNotNull { (pkg, profile) ->
+                appInfo(pm, pkg)?.let { it to profile }
+            }
+        if (games.isEmpty()) gamesCategory.addPreference(footer(R.string.no_games_summary))
+        games
+            .sortedBy { (app, _) -> label(pm, app) }
+            .forEach { (app, profile) -> gamesCategory.addPreference(gameRow(pm, app, profile)) }
+        gamesCategory.addPreference(
+            Preference(context).apply {
+                title = getString(R.string.add_game_title)
+                isIconSpaceReserved = false
+                setOnPreferenceClickListener {
+                    showAppPicker()
+                    true
+                }
+            }
+        )
+        gamesCategory.addPreference(
+            SwitchPreferenceCompat(context).apply {
+                title = getString(R.string.auto_detect_title)
+                summary = getString(R.string.auto_detect_summary)
+                isPersistent = false
+                isChecked = registry.autoDetect
+                isIconSpaceReserved = false
+                setOnPreferenceChangeListener { _, value ->
+                    registry.autoDetect = value as Boolean
+                    true
+                }
+            }
+        )
+
+        preferenceScreen = screen
+    }
+
+    private fun gameRow(pm: PackageManager, app: ApplicationInfo, profile: Profile) =
+        Preference(requireContext()).apply {
+            title = label(pm, app)
+            summary = getString(profileName(profile))
+            icon = pm.getApplicationIcon(app)
+            setOnPreferenceClickListener {
+                startActivity(
+                    Intent(requireContext(), GameActivity::class.java)
+                        .putExtra(GameActivity.EXTRA_PACKAGE, app.packageName)
+                )
+                true
+            }
+        }
+
+    private fun showAppPicker() {
+        val context = requireContext()
+        val pm = context.packageManager
+        val games = registry.games().keys
+        val candidates =
+            pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(0))
+                .filter {
+                    it.packageName !in games &&
+                        it.packageName != context.packageName &&
+                        pm.getLaunchIntentForPackage(it.packageName) != null
+                }
+                .sortedBy { label(pm, it) }
+
+        val iconSize = (32 * resources.displayMetrics.density).toInt()
+        val iconPadding = (12 * resources.displayMetrics.density).toInt()
+        val adapter =
+            object :
+                ArrayAdapter<ApplicationInfo>(
+                    context,
+                    android.R.layout.select_dialog_item,
+                    android.R.id.text1,
+                    candidates,
+                ) {
+                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                    val view = super.getView(position, convertView, parent)
+                    val app = candidates[position]
+                    view.findViewById<TextView>(android.R.id.text1).apply {
+                        text = label(pm, app)
+                        val icon =
+                            pm.getApplicationIcon(app).apply { setBounds(0, 0, iconSize, iconSize) }
+                        setCompoundDrawablesRelative(icon, null, null, null)
+                        compoundDrawablePadding = iconPadding
+                    }
+                    return view
+                }
+            }
+
+        AlertDialog.Builder(context)
+            .setTitle(R.string.add_game_dialog_title)
+            .setAdapter(adapter) { _, which ->
+                registry.put(candidates[which].packageName, Profile.DEFAULT)
+                rebuild()
+            }
+            .show()
+    }
+
+    private fun category(title: Int) =
+        PreferenceCategory(requireContext()).apply { this.title = getString(title) }
+
+    private fun footer(text: Int) =
+        Preference(requireContext()).apply {
+            summary = getString(text)
+            isSelectable = false
+            isIconSpaceReserved = false
+        }
+
+    companion object {
+        private const val MENU_TEST = 1
+        private const val MENU_DEBUG = 2
+        private const val MENU_ABOUT = 3
+
+        fun profileName(profile: Profile) =
+            when (profile) {
+                Profile.PERFORMANCE -> R.string.profile_performance
+                Profile.BALANCED -> R.string.profile_balanced
+                Profile.BATTERY -> R.string.profile_battery
+            }
+
+        fun appInfo(pm: PackageManager, pkg: String): ApplicationInfo? =
+            try {
+                pm.getApplicationInfo(pkg, 0)
+            } catch (e: PackageManager.NameNotFoundException) {
+                null
+            }
+
+        fun label(pm: PackageManager, app: ApplicationInfo) = pm.getApplicationLabel(app).toString()
+    }
+}

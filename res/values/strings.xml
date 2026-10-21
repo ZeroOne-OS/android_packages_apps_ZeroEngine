@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name" translatable="false">ZeroEngine</string>
+    <string name="settings_summary">Game profiles, touch and thermal tuning</string>
+
+    <!-- Touch backend -->
+    <string name="touch_hal_error_title">Touchfeature unavailable</string>
+    <string name="touch_hal_error_message">The touchfeature service could not be reached. Touch game mode and tuning won\'t work.</string>
+    <string name="touch_sysfs_error_title">Touch nodes unavailable</string>
+    <string name="touch_sysfs_error_message">The touch nodes under /sys/class/touch are missing or not writable. Touch game mode and tuning won\'t work.</string>
+    <string name="touch_use_hal">Use touchfeature</string>
+    <string name="touch_use_sysfs">Use touch nodes</string>
+    <string name="touch_backend_switched">Touch backend switched</string>
+    <string name="retry">Retry</string>
+
+    <!-- Thermal -->
+    <string name="thermal_category_title">Thermal profile</string>
+    <string name="thermal_mode_title">Profile</string>
+    <string-array name="thermal_mode_entries">
+        <item>Automatic (per app)</item>
+        <item>Always normal</item>
+        <item>Always game</item>
+        <item>No limits (thermal bypass)</item>
+    </string-array>
+    <string name="thermal_mode_footer">Automatic uses Xiaomi\'s own thermal profiles: the game profile for games on Performance, camera for the camera, video for video apps, navigation for maps, and normal for everything else and while the screen is off or locked. Normal runs coolest. No limits goes back to Automatic after a reboot.</string>
+    <string name="thermal_nolimits_title">Bypass the thermal engine?</string>
+    <string name="thermal_nolimits_message">This switches to Xiaomi\'s loosest thermal profile while the screen is on, so the phone can get very hot. Only use it with real cooling, like a phone cooler. Playing while plugged in? Turn on bypass charging first, so the phone runs from the charger without the extra charging heat. The kernel\'s overheat shutdown still protects the phone, and this setting goes back to Automatic after a reboot.</string>
+    <string name="thermal_nolimits_confirm">I have a cooler, do it</string>
+    <string name="thermal_unavailable_summary">The thermal profile node is not writable on this build.</string>
+
+    <!-- Games -->
+    <string name="games_category_title">Games</string>
+    <string name="no_games_summary">No games yet. Games you install are added automatically, or add one below.</string>
+    <string name="add_game_title">Add game…</string>
+    <string name="add_game_dialog_title">Pick an app</string>
+    <string name="auto_detect_title">Add new games automatically</string>
+    <string name="auto_detect_summary">Apps that declare themselves as games or use a game engine</string>
+
+    <!-- Game -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_performance">Performance</string>
+    <string name="profile_balanced">Balanced</string>
+    <string name="profile_battery">Battery saver</string>
+    <string name="profile_performance_summary">Game thermal profile, with higher clocks while you touch the screen. Runs warmest.</string>
+    <string name="profile_balanced_summary">Everyday thermal profile, the one other apps use. Cooler, still smooth for lighter games.</string>
+    <string name="profile_battery_summary">Everyday thermal profile and the frame rate capped at %1$d fps. Coolest, lasts longest.</string>
+    <string name="touch_category_title">Touch</string>
+    <string name="touch_game_mode_title">Touch game mode</string>
+    <string name="touch_game_mode_summary">Faster touch reporting (240 Hz, 480 Hz super report) and the tuning below</string>
+    <string name="expert_mode_title">Expert mode</string>
+    <string name="expert_mode_summary">Use a built-in tuning preset instead of the manual values</string>
+    <string name="expert_preset_title">Expert preset</string>
+    <string name="tune_up_threshold">Touch-up threshold</string>
+    <string name="tune_tolerance">Jitter tolerance</string>
+    <string name="tune_aim_sensitivity">Aim sensitivity</string>
+    <string name="tune_tap_stability">Tap stability</string>
+    <string name="tune_edge_filter">Edge rejection</string>
+    <string name="remove_game_title">Remove from games</string>
+    <string name="remove_game_summary">It stays removed, also after an update</string>
+    <string name="remove_game_message">This app will be treated like any other app again.</string>
+    <string name="remove_game_confirm">Remove</string>
+    <string name="reset_title">Reset touch settings</string>
+    <string name="reset_message">Reset the touch settings of this game to their defaults?</string>
+
+    <!-- Touch test -->
+    <string name="touch_test_title">Test polling rate</string>
+    <string name="touch_test_game_mode">Game mode</string>
+    <string name="touch_test_super_report">Super report</string>
+    <string name="touch_test_stats">peak: %1$d Hz    avg(1s): %2$d Hz</string>
+    <string name="touch_test_hint">Touch and drag to measure</string>
+    <string name="touch_test_keep_dragging">Keep dragging your finger…</string>
+
+    <!-- Debug -->
+    <string name="debug_title">Touch mode debug</string>
+    <string name="debug_refresh">Refresh</string>
+    <string name="debug_backend">Backend: %1$s</string>
+    <string name="debug_querying">Querying…</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s. Tap for the source code.</string>
+    <string name="credits_title">Credits</string>
+    <string name="credits_author" translatable="false">Fakhri Adi Saputra</string>
+    <string name="credits_author_summary">ZeroEngine</string>
+    <string name="credits_grewal" translatable="false">Adarsh Grewal (AdarshGrewal)</string>
+    <string name="credits_grewal_summary">NotGameTurbo, where touch game mode, touch tuning, the per-app thermal profiles, game engine detection and the polling rate test first came from</string>
+</resources>

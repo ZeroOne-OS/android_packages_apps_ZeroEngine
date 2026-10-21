@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="settings_summary">Profil game, tuning sentuh dan termal</string>
+
+    <!-- Touch backend -->
+    <string name="touch_hal_error_title">Touchfeature tidak tersedia</string>
+    <string name="touch_hal_error_message">Layanan touchfeature tidak dapat dihubungi. Mode game sentuh dan tuning tidak akan berfungsi.</string>
+    <string name="touch_sysfs_error_title">Node sentuh tidak tersedia</string>
+    <string name="touch_sysfs_error_message">Node sentuh di /sys/class/touch tidak ada atau tidak bisa ditulis. Mode game sentuh dan tuning tidak akan berfungsi.</string>
+    <string name="touch_use_hal">Pakai touchfeature</string>
+    <string name="touch_use_sysfs">Pakai node sentuh</string>
+    <string name="touch_backend_switched">Backend sentuh diganti</string>
+    <string name="retry">Coba lagi</string>
+
+    <!-- Thermal -->
+    <string name="thermal_category_title">Profil termal</string>
+    <string name="thermal_mode_title">Profil</string>
+    <string-array name="thermal_mode_entries">
+        <item>Otomatis (per aplikasi)</item>
+        <item>Selalu normal</item>
+        <item>Selalu game</item>
+        <item>Tanpa batas (lewati termal)</item>
+    </string-array>
+    <string name="thermal_mode_footer">Otomatis memakai profil termal milik Xiaomi: profil game untuk game dengan profil Performa, kamera untuk kamera, video untuk aplikasi video, navigasi untuk peta, dan normal untuk yang lain serta saat layar mati atau terkunci. Normal paling dingin. Tanpa batas kembali ke Otomatis setelah reboot.</string>
+    <string name="thermal_nolimits_title">Lewati mesin termal?</string>
+    <string name="thermal_nolimits_message">Ini memakai profil termal Xiaomi yang paling longgar selama layar menyala, jadi ponsel bisa sangat panas. Pakai hanya dengan pendingin sungguhan, seperti kipas ponsel. Main sambil dicas? Nyalakan bypass charging dulu, supaya ponsel langsung memakai daya charger tanpa panas tambahan dari pengisian. Proteksi panas berlebih di kernel tetap menjaga ponsel, dan pengaturan ini kembali ke Otomatis setelah reboot.</string>
+    <string name="thermal_nolimits_confirm">Saya punya pendingin, lanjut</string>
+    <string name="thermal_unavailable_summary">Node profil termal tidak bisa ditulis di build ini.</string>
+
+    <!-- Games -->
+    <string name="games_category_title">Game</string>
+    <string name="no_games_summary">Belum ada game. Game yang dipasang akan ditambahkan otomatis, atau tambahkan di bawah.</string>
+    <string name="add_game_title">Tambah game…</string>
+    <string name="add_game_dialog_title">Pilih aplikasi</string>
+    <string name="auto_detect_title">Tambahkan game baru otomatis</string>
+    <string name="auto_detect_summary">Aplikasi yang menyatakan diri sebagai game atau memakai game engine</string>
+
+    <!-- Game -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_performance">Performa</string>
+    <string name="profile_balanced">Seimbang</string>
+    <string name="profile_battery">Hemat baterai</string>
+    <string name="profile_performance_summary">Profil termal game, dengan clock lebih tinggi saat layar disentuh. Paling hangat.</string>
+    <string name="profile_balanced_summary">Profil termal harian, yang dipakai aplikasi lain. Lebih dingin, tetap mulus untuk game ringan.</string>
+    <string name="profile_battery_summary">Profil termal harian dan frame rate dibatasi %1$d fps. Paling dingin, paling awet.</string>
+    <string name="touch_category_title">Sentuhan</string>
+    <string name="touch_game_mode_title">Mode game sentuh</string>
+    <string name="touch_game_mode_summary">Laporan sentuhan lebih cepat (240 Hz, super report 480 Hz) dan tuning di bawah</string>
+    <string name="expert_mode_title">Mode ahli</string>
+    <string name="expert_mode_summary">Pakai preset tuning bawaan, bukan nilai manual</string>
+    <string name="expert_preset_title">Preset ahli</string>
+    <string name="tune_up_threshold">Ambang angkat sentuhan</string>
+    <string name="tune_tolerance">Toleransi getaran</string>
+    <string name="tune_aim_sensitivity">Sensitivitas bidik</string>
+    <string name="tune_tap_stability">Stabilitas ketukan</string>
+    <string name="tune_edge_filter">Penolakan tepi</string>
+    <string name="remove_game_title">Hapus dari game</string>
+    <string name="remove_game_summary">Tetap terhapus, juga setelah update</string>
+    <string name="remove_game_message">Aplikasi ini akan diperlakukan seperti aplikasi lain lagi.</string>
+    <string name="remove_game_confirm">Hapus</string>
+    <string name="reset_title">Reset pengaturan sentuh</string>
+    <string name="reset_message">Kembalikan pengaturan sentuh game ini ke bawaan?</string>
+
+    <!-- Touch test -->
+    <string name="touch_test_title">Tes polling rate</string>
+    <string name="touch_test_game_mode">Mode game</string>
+    <string name="touch_test_super_report">Super report</string>
+    <string name="touch_test_stats">puncak: %1$d Hz    rata-rata(1d): %2$d Hz</string>
+    <string name="touch_test_hint">Sentuh dan geser untuk mengukur</string>
+    <string name="touch_test_keep_dragging">Terus geser jarinya…</string>
+
+    <!-- Debug -->
+    <string name="debug_title">Debug mode sentuh</string>
+    <string name="debug_refresh">Muat ulang</string>
+    <string name="debug_backend">Backend: %1$s</string>
+    <string name="debug_querying">Meminta data…</string>
+
+    <!-- About -->
+    <string name="about_title">Tentang</string>
+    <string name="about_version">Versi %1$s. Ketuk untuk kode sumber.</string>
+    <string name="credits_title">Kredit</string>
+    <string name="credits_author_summary">ZeroEngine</string>
+    <string name="credits_grewal_summary">NotGameTurbo, asal mode game sentuh, tuning sentuh, profil termal per aplikasi, deteksi game engine dan tes polling rate</string>
+</resources>

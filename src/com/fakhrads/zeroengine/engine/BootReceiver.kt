@@ -1,0 +1,23 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package com.fakhrads.zeroengine.engine
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import com.fakhrads.zeroengine.thermal.ThermalScenario
+
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        // No limits never survives a reboot
+        val prefs = EnginePrefs(context)
+        if (prefs.thermalMode == ThermalScenario.MODE_NO_LIMITS) {
+            prefs.thermalMode = ThermalScenario.MODE_AUTO
+        }
+        EngineService.start(context)
+    }
+}

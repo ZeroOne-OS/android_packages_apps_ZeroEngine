@@ -1,0 +1,24 @@
+<!--
+     SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+     SPDX-License-Identifier: Apache-2.0
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- A zero crossed by a bolt -->
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:scaleX="0.58"
+        android:scaleY="0.58">
+        <path
+            android:strokeColor="#E6EDF3"
+            android:strokeWidth="2.4"
+            android:pathData="M12,2.5 C15.9,2.5 18.5,6.8 18.5,12 C18.5,17.2 15.9,21.5 12,21.5 C8.1,21.5 5.5,17.2 5.5,12 C5.5,6.8 8.1,2.5 12,2.5 Z" />
+        <path
+            android:fillColor="#00E09A"
+            android:pathData="M15,1 L6.5,13.2 L11.4,13.2 L9,23 L17.5,10.6 L12.6,10.6 Z" />
+    </group>
+</vector>

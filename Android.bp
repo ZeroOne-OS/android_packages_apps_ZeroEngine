@@ -1,0 +1,35 @@
+//
+// SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+// SPDX-License-Identifier: Apache-2.0
+//
+
+android_app {
+    name: "ZeroEngine",
+    certificate: "platform",
+    defaults: ["SettingsLibDefaults"],
+    srcs: ["src/**/*.kt"],
+    platform_apis: true,
+    privileged: true,
+    system_ext_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    // ZeroEngine keeps the game list in the setting GameSpace used, which the framework reads
+    overrides: ["GameSpace"],
+    required: ["privapp-permissions-zeroengine.xml"],
+    static_libs: [
+        "SettingsLibSliderPreference",
+        "androidx.appcompat_appcompat",
+        "androidx.core_core",
+        "androidx.preference_preference",
+        "org.lineageos.settings.resources",
+        "//device/xiaomi/onyx:vendor.xiaomi.hw.touchfeature-V1-java",
+    ],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-zeroengine.xml",
+    src: "privapp-permissions-zeroengine.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}

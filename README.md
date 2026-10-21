@@ -1,0 +1,38 @@
+# ZeroEngine
+
+Game engine settings for the POCO F7 / Redmi Turbo 4 Pro (onyx) on Evolution X. It replaces GameSpace and
+NotGameTurbo.
+
+- **Games**: the list the framework already reads (`gamespace_game_list`). Installed games are
+  added once, new installs too: apps that declare themselves as games, use Play Games Services or
+  ship a Unity, Unreal, Godot or Cocos library. A removed game stays removed.
+- **Profiles per game**:
+  - *Performance*: Xiaomi's game thermal profile (mi_thermald scenario 19). The device's thermal
+    break daemon lifts its limits while the screen is touched.
+  - *Balanced*: the everyday thermal profile (scenario 0), with its own touch boost.
+  - *Battery saver*: the everyday profile and the frame rate capped at 60 fps.
+
+  The profile is also the game's GameManager mode, so games that use the Game Mode API follow it.
+- **Thermal profile per app** for everything else: camera, video and navigation get Xiaomi's
+  scenarios for them, the rest gets normal. It can also be pinned to normal, game, or no limits.
+- **Touch game mode** while a game is in front: 240 Hz reporting (480 Hz super report), and the
+  touch tuning per game, manual or an expert preset. It works through the touchfeature HAL or the
+  touch nodes in sysfs.
+- The foreground app comes from the task stack. A floating window over a game keeps the game in
+  front.
+- **Polling rate test** and a debug view of the touch modes.
+
+Build it in the tree: include `zeroengine.mk` from the device makefile and `BoardConfig.mk` from
+the board config.
+
+## Credits
+
+- Adarsh Grewal ([AdarshGrewal](https://gitlab.com/AdarshGrewal)): NotGameTurbo. Touch game mode,
+  the touch tuning, the per-app thermal profiles, the game engine detection and the polling rate
+  test first came from it. ZeroEngine is a rewrite with those features.
+- The GameSpace authors (Chaldeaprjkt, crDroid, AxionOS): the game list format and the framework
+  side of it.
+
+## License
+
+Apache-2.0
