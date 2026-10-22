@@ -201,6 +201,26 @@ class FloatingFrames(
             }
         }
 
+        /**
+         * The window should be where the frame says once the transaction is through. When it is not
+         * the transaction did nothing, so the activity manager sets the bounds instead.
+         */
+        private fun verify() {
+            val wanted = Rect(bounds)
+            wm.postDelayed(
+                {
+                    val actual = windows.tasks().firstOrNull { it.taskId == taskId }?.bounds ?: return@postDelayed
+                    if (actual == wanted) {
+                        Log.d(TAG, "task $taskId followed the transaction to $actual")
+                    } else {
+                        Log.w(TAG, "task $taskId is at $actual, wanted $wanted: resizing it directly")
+                        windows.resizeTask(taskId, wanted)
+                    }
+                },
+                VERIFY_MS,
+            )
+        }
+
         private fun screen() = windowManager.currentWindowMetrics.bounds
 
         /** The title bar sits above the window, so the window cannot start higher than it is tall. */
@@ -281,6 +301,7 @@ class FloatingFrames(
                         downY = event.rawY
                         start = Rect(bounds)
                         busy = true
+                        Log.d(TAG, "task $taskId touch started at $bounds")
                         true
                     }
                     MotionEvent.ACTION_MOVE -> {
@@ -295,6 +316,8 @@ class FloatingFrames(
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                         busy = false
+                        Log.d(TAG, "task $taskId touch ended at $bounds")
+                        verify()
                         schedule(150)
                         true
                     }
@@ -314,6 +337,7 @@ class FloatingFrames(
                         downY = event.rawY
                         start = Rect(bounds)
                         busy = true
+                        Log.d(TAG, "task $taskId touch started at $bounds")
                         true
                     }
                     MotionEvent.ACTION_MOVE -> {
@@ -327,6 +351,8 @@ class FloatingFrames(
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                         busy = false
+                        Log.d(TAG, "task $taskId touch ended at $bounds")
+                        verify()
                         schedule(150)
                         true
                     }
@@ -359,6 +385,7 @@ class FloatingFrames(
         private const val TAG = "ZeroEngineFrames"
         private const val SETTLE_MS = 80L
         private const val POLL_MS = 700L
+        private const val VERIFY_MS = 350L
         private const val BAR_DP = 32
         private const val GRIP_DP = 30
         private const val KEEP_DP = 96

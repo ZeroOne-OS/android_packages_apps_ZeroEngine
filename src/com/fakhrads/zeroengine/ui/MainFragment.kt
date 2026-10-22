@@ -141,6 +141,16 @@ class MainFragment : SettingsBasePreferenceFragment() {
             }
         )
 
+        overlay.addPreference(
+            SwitchPreferenceCompat(context).apply {
+                key = EnginePrefs.KEY_VIRTUAL_WINDOWS
+                title = getString(R.string.virtual_windows_title)
+                summary = getString(R.string.virtual_windows_summary)
+                setDefaultValue(true)
+                isIconSpaceReserved = false
+            }
+        )
+
         val gamesCategory = category(R.string.games_category_title)
         screen.addPreference(gamesCategory)
         val games =

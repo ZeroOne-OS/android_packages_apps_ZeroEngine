@@ -93,6 +93,8 @@
     <string name="auto_dnd_summary">Menyala saat game dimulai dan mati saat Anda keluar</string>
     <string name="floating_apps_title">Aplikasi mengambang</string>
     <string name="floating_apps_summary">Aplikasi yang disematkan di panel, untuk dibuka di jendela di atas game</string>
+    <string name="virtual_windows_title">Jendela dengan bingkai</string>
+    <string name="virtual_windows_summary">Aplikasi mengambang berjalan di jendela yang digambar ZeroEngine, bisa digeser dan diubah ukurannya. Matikan untuk memakai jendela mengambang bawaan sistem</string>
     <string name="overlay_fps">FPS</string>
     <string name="overlay_board">Board</string>
     <string name="overlay_battery">Baterai</string>

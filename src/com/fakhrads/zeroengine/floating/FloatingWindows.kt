@@ -43,8 +43,15 @@ class FloatingWindows(private val context: Context) {
     // Tasks this app minimized; they are freeform tasks behind the game
     private val minimized = mutableSetOf<Int>()
 
+    /** Windows that run on virtual displays; set by the engine service. Their ids are negative. */
+    var virtual: VirtualWindows? = null
+
     /** Opens [pkg] in a floating window, or brings its window back. */
     fun open(pkg: String) {
+        virtual?.takeIf { it.enabled }?.let {
+            it.open(pkg)
+            return
+        }
         enableFreeform()
         tasks().firstOrNull { it.pkg == pkg }?.let {
             if (it.minimized) restore(it.taskId)
@@ -73,7 +80,7 @@ class FloatingWindows(private val context: Context) {
     fun tasks(): List<FloatingTask> {
         val freeform = freeformTasks()
         minimized.retainAll(freeform.map { it.taskId }.toSet())
-        return freeform.mapNotNull { task ->
+        return virtual?.list().orEmpty() + freeform.mapNotNull { task ->
             val pkg = task.baseActivity?.packageName ?: task.topActivity?.packageName ?: return@mapNotNull null
             FloatingTask(
                 task.taskId,
@@ -88,12 +95,14 @@ class FloatingWindows(private val context: Context) {
 
     /** Moves the window behind the game; [restore] brings it back. */
     fun minimize(taskId: Int) {
+        if (taskId < 0) return virtual?.minimize(taskId) ?: Unit
         val task = find(taskId) ?: return
         apply(WindowContainerTransaction().setAlwaysOnTop(task.token, false).reorder(task.token, false))
         minimized.add(taskId)
     }
 
     fun restore(taskId: Int) {
+        if (taskId < 0) return virtual?.restore(taskId) ?: Unit
         val task = find(taskId) ?: return
         apply(WindowContainerTransaction().setAlwaysOnTop(task.token, true).reorder(task.token, true))
         minimized.remove(taskId)
@@ -104,8 +113,19 @@ class FloatingWindows(private val context: Context) {
         apply(WindowContainerTransaction().setBounds(token, bounds))
     }
 
+    /** The other way to set the bounds, for when the transaction leaves the window where it was. */
+    fun resizeTask(taskId: Int, bounds: Rect) {
+        try {
+            ActivityTaskManager.getService()
+                .resizeTask(taskId, bounds, ActivityTaskManager.RESIZE_MODE_USER)
+        } catch (e: Exception) {
+            Log.e(TAG, "Cannot resize task $taskId", e)
+        }
+    }
+
     /** Turns the window into a normal full screen app, which then leaves the game. */
     fun fullscreen(taskId: Int) {
+        if (taskId < 0) return virtual?.fullscreen(taskId) ?: Unit
         val task = find(taskId) ?: return
         apply(
             WindowContainerTransaction()
@@ -118,6 +138,7 @@ class FloatingWindows(private val context: Context) {
     }
 
     fun close(taskId: Int) {
+        if (taskId < 0) return virtual?.close(taskId) ?: Unit
         try {
             ActivityTaskManager.getService().removeTask(taskId)
         } catch (e: Exception) {

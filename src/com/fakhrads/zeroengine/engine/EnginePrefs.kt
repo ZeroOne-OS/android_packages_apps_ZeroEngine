@@ -52,6 +52,10 @@ class EnginePrefs(context: Context) {
         get() = prefs.getString(KEY_FLOATING_APPS, null)?.split(";")?.filter { it.isNotEmpty() }
         set(value) = prefs.edit().putString(KEY_FLOATING_APPS, value?.joinToString(";")).apply()
 
+    /** Whether floating apps run on a virtual display of their own, in a window ZeroEngine draws. */
+    val virtualWindows: Boolean
+        get() = prefs.getBoolean(KEY_VIRTUAL_WINDOWS, true)
+
     fun touchGameMode(pkg: String) = prefs.getBoolean(touchKey(pkg), true)
 
     fun setTouchGameMode(pkg: String, enabled: Boolean) =
@@ -82,6 +86,7 @@ class EnginePrefs(context: Context) {
         const val KEY_OVERLAY = "overlay"
         const val KEY_AUTO_DND = "auto_dnd"
         const val KEY_FPS_COUNTER = "fps_counter"
+        const val KEY_VIRTUAL_WINDOWS = "virtual_windows"
         private const val KEY_HANDLE_RIGHT = "handle_right"
         private const val KEY_HANDLE_Y = "handle_y"
         private const val KEY_FLOATING_APPS = "floating_apps"

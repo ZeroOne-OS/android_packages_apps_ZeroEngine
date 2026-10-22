@@ -24,6 +24,7 @@ import android.view.Display
 import android.view.WindowManager
 import com.fakhrads.zeroengine.floating.FloatingFrames
 import com.fakhrads.zeroengine.floating.FloatingWindows
+import com.fakhrads.zeroengine.floating.VirtualWindows
 import com.fakhrads.zeroengine.games.GameDetector
 import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
@@ -55,6 +56,7 @@ class EngineService : Service() {
     private lateinit var tools: GameTools
     private lateinit var overlay: GameOverlay
     private lateinit var frames: FloatingFrames
+    private lateinit var virtualWindows: VirtualWindows
 
     private var foreground: Foreground? = null
     private var activeTask = -1
@@ -121,6 +123,8 @@ class EngineService : Service() {
                 .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
         tools = GameTools(windowContext, main)
         val floating = FloatingWindows(windowContext)
+        virtualWindows = VirtualWindows(windowContext, main)
+        floating.virtual = virtualWindows
         overlay = GameOverlay(windowContext, prefs, registry, tools, floating)
         // Floating windows get a title bar and a resize grip, in a game or not
         frames = FloatingFrames(windowContext, floating, main)
@@ -159,6 +163,7 @@ class EngineService : Service() {
     override fun onDestroy() {
         watcher.stop()
         frames.stop()
+        virtualWindows.stop()
         unregisterReceiver(screenReceiver)
         unregisterReceiver(packageReceiver)
         registry.unobserve(gameListObserver)

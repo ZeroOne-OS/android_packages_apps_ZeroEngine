@@ -96,6 +96,8 @@
     <string name="auto_dnd_summary">Turns on when a game starts and off when you leave it</string>
     <string name="floating_apps_title">Floating apps</string>
     <string name="floating_apps_summary">The apps pinned to the panel, to open in a window over the game</string>
+    <string name="virtual_windows_title">Windows with a frame</string>
+    <string name="virtual_windows_summary">Floating apps run in a window ZeroEngine draws, which you can move and resize. Turn off to use the floating windows of the system instead</string>
     <string name="overlay_fps">FPS</string>
     <string name="overlay_board">Board</string>
     <string name="overlay_battery">Battery</string>
