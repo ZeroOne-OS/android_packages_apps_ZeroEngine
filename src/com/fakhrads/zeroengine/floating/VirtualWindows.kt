@@ -27,7 +27,6 @@ import android.os.RemoteException
 import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
-import android.util.TypedValue
 import android.view.Display
 import android.view.Gravity
 import android.view.MotionEvent
@@ -38,9 +37,6 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
-import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.max
@@ -53,9 +49,11 @@ import kotlin.math.roundToInt
  * has no frame for freeform windows on this device, but an overlay is ours to move, resize and
  * close, and the game underneath is never touched (the app is not on its display at all).
  *
- * Resizing the window resizes the virtual display, so the app lays itself out for the new size.
- * Touches on the window are sent on to the display. ZeroEngine runs as the system uid, which is
- * what allows the trusted display, the input injection and the launch onto the display.
+ * Implements native Mi Freeform behavior:
+ * - Dynamic drawing size adaptation (resolusi draw kanvas virtual display) rather than static DPI zoom.
+ * - Dynamic density scaling so mobile applications (Instagram, Telegram) always see a clean ~360dp phone viewport.
+ * - Gesture-driven UI: sleek top handle pill (drag to move, double-tap fullscreen, fling corner to dock),
+ *   bottom handle pill (swipe up close, swipe down fullscreen), and smooth corner resize.
  */
 class VirtualWindows(private val context: Context, private val main: Handler) {
 
@@ -175,8 +173,7 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
         private var closed = false
         private var displayWidth = 0
         private var displayHeight = 0
-        private val dpi = context.resources.displayMetrics.densityDpi
-        private val barHeight = dp(BAR_DP)
+        private var dpi = 0
         private var contentWidth: Int
         private var contentHeight: Int
 
@@ -191,18 +188,35 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
         private val params: WindowManager.LayoutParams
         private val root: View
         private var bubble: View? = null
-        private val resize = Runnable { applySize() }
+        private var lastTopTapTime = 0L
 
         init {
             val s = screen()
-            val portrait = min(s.width(), s.height()).toFloat() / max(s.width(), s.height())
-            contentHeight = (s.height() * HEIGHT_SHARE).roundToInt() - barHeight
-            contentWidth = max((contentHeight * portrait).roundToInt(), dp(MIN_WIDTH_DP))
-            val stagger = windows.size * dp(28)
+            val isLandscape = s.width() > s.height()
+            if (isLandscape) {
+                // In landscape (e.g. over a game):
+                // Height ~86% of display height to maximize vertical room for mobile feed
+                val targetHeight = (s.height() * 0.86f).roundToInt()
+                // Mobile portrait aspect ratio: 9:16
+                val targetWidth = (targetHeight * (9f / 16f)).roundToInt()
+                contentHeight = targetHeight
+                contentWidth = targetWidth
+            } else {
+                // In portrait:
+                // Width ~74% of screen width, aspect ratio 9:16
+                val targetWidth = (s.width() * 0.74f).roundToInt().coerceAtLeast(dp(MIN_WIDTH_DP))
+                val targetHeight = (targetWidth * (16f / 9f)).roundToInt().coerceAtMost((s.height() * 0.78f).roundToInt())
+                contentWidth = targetWidth
+                contentHeight = targetHeight
+            }
+
+            dpi = computeDpi(contentWidth)
+
+            val stagger = (windows.size % 4) * dp(24)
             params =
                 WindowManager.LayoutParams(
                         contentWidth,
-                        barHeight + contentHeight,
+                        contentHeight,
                         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
@@ -211,9 +225,13 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
                         PixelFormat.TRANSLUCENT,
                     )
                     .apply {
-                        gravity = Gravity.TOP or Gravity.LEFT
-                        x = max(0, s.width() - contentWidth - dp(16) - stagger)
-                        y = min(dp(48) + stagger, max(0, s.height() - barHeight - contentHeight))
+                        gravity = Gravity.TOP or Gravity.START
+                        x = if (isLandscape) {
+                            max(dp(16), s.width() - contentWidth - dp(24) - stagger)
+                        } else {
+                            max(dp(16), (s.width() - contentWidth) / 2 + stagger)
+                        }
+                        y = max(dp(36), (s.height() - contentHeight) / 2 + stagger)
                         layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
                         title = "ZeroEngine window"
                         setTrustedOverlay()
@@ -230,8 +248,8 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
             }
         }
 
-        /** Where the app is on the screen, the title bar not counted. */
-        fun bounds() = Rect(params.x, params.y + barHeight, params.x + params.width, params.y + params.height)
+        /** Where the app is on the screen. */
+        fun bounds() = Rect(params.x, params.y, params.x + params.width, params.y + params.height)
 
         fun tasks(): List<ActivityManager.RunningTaskInfo> =
             try {
@@ -274,7 +292,6 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
         fun close(removeTasks: Boolean) {
             if (closed) return
             closed = true
-            main.removeCallbacks(resize)
             if (removeTasks) {
                 for (task in tasks()) {
                     try {
@@ -298,6 +315,7 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
             surface = target
             displayWidth = width
             displayHeight = height
+            dpi = computeDpi(width)
             val display =
                 try {
                     displayManager.createVirtualDisplay("ZeroEngine $pkg", width, height, dpi, target, displayFlags())
@@ -319,11 +337,7 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
             launch()
         }
 
-        override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) {
-            // The display follows once the size settles: the app lays itself out every time
-            main.removeCallbacks(resize)
-            main.postDelayed(resize, RESIZE_MS)
-        }
+        override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) {}
 
         override fun onSurfaceTextureDestroyed(texture: SurfaceTexture) = true
 
@@ -340,16 +354,24 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
             }
         }
 
+        /** Commits the new physical drawing bounds and dynamically scaled density to the virtual display. */
         private fun applySize() {
-            val width = texture.width
-            val height = texture.height
+            val width = params.width
+            val height = params.height
             val display = virtualDisplay ?: return
             if (closed || width <= 0 || height <= 0) return
             if (width == displayWidth && height == displayHeight) return
             displayWidth = width
             displayHeight = height
-            display.resize(width, height, dpi)
-            Log.d(TAG, "display $displayId is now ${width}x$height")
+            val newDpi = computeDpi(width)
+            dpi = newDpi
+            display.resize(width, height, newDpi)
+            Log.d(TAG, "display $displayId resized to ${width}x$height @ $newDpi dpi")
+        }
+
+        /** Dynamically scales display density so smallest width is kept at standard ~360dp phone dimensions. */
+        private fun computeDpi(widthPx: Int): Int {
+            return ((widthPx.toFloat() / 360f) * 160f).roundToInt().coerceIn(160, 480)
         }
 
         /** Sends a touch on the window to the display, in the display's own size. */
@@ -403,8 +425,10 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
                     setPadding(dp(6), dp(6), dp(6), dp(6))
                     background = GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
-                        setColor(BAR)
+                        setColor(Color.parseColor("#E6161B22"))
+                        setStroke(dp(1), Color.parseColor("#40FFFFFF"))
                     }
+                    elevation = dp(8).toFloat()
                     setOnClickListener { restore() }
                 }
             val bubbleParams =
@@ -418,9 +442,9 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
                         PixelFormat.TRANSLUCENT,
                     )
                     .apply {
-                        gravity = Gravity.TOP or Gravity.LEFT
-                        x = params.x
-                        y = params.y
+                        gravity = Gravity.TOP or Gravity.START
+                        x = params.x.coerceIn(dp(16), screen().width() - size - dp(16))
+                        y = params.y.coerceIn(dp(36), screen().height() - size - dp(36))
                         title = "ZeroEngine window bubble"
                         setTrustedOverlay()
                     }
@@ -434,83 +458,103 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
         }
 
         private fun buildRoot(): View {
-            val grip = buildGrip()
-            val content =
-                FrameLayout(context).apply {
-                    addView(texture, FrameLayout.LayoutParams(MATCH, MATCH))
-                    addView(grip, FrameLayout.LayoutParams(dp(GRIP_DP), dp(GRIP_DP), Gravity.BOTTOM or Gravity.END))
-                }
-            return LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                background =
-                    GradientDrawable().apply {
-                        setColor(Color.BLACK)
-                        cornerRadius = dp(10).toFloat()
-                    }
-                clipToOutline = true
-                addView(buildBar(), LinearLayout.LayoutParams(MATCH, barHeight))
-                addView(content, LinearLayout.LayoutParams(MATCH, 0, 1f))
-            }
-        }
+            val content = FrameLayout(context).apply {
+                // 1. TextureView fills the entire window surface
+                addView(texture, FrameLayout.LayoutParams(MATCH, MATCH))
 
-        private fun buildBar(): View {
-            val pm = context.packageManager
-            val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
-            val icon = runCatching { pm.getApplicationIcon(pkg) }.getOrNull()
-            return LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setBackgroundColor(BAR)
-                setPadding(dp(8), 0, 0, 0)
-                addView(ImageView(context).apply { setImageDrawable(icon) }, LinearLayout.LayoutParams(dp(18), dp(18)))
+                // 2. Mi Freeform Top Handle (centered capsule pill)
                 addView(
-                    TextView(context).apply {
-                        text = label
-                        setTextColor(TEXT)
-                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                        maxLines = 1
-                        setPadding(dp(8), 0, dp(8), 0)
-                    },
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
+                    buildTopHandle(),
+                    FrameLayout.LayoutParams(dp(TOP_HANDLE_WIDTH_DP), dp(TOP_HANDLE_HEIGHT_DP), Gravity.TOP or Gravity.CENTER_HORIZONTAL),
                 )
-                addView(button(R.drawable.ic_overlay_minimize, R.string.overlay_minimize) { minimize() })
-                addView(button(R.drawable.ic_overlay_fullscreen, R.string.overlay_fullscreen) { fullscreen() })
-                addView(button(R.drawable.ic_overlay_close, R.string.overlay_close) { close(removeTasks = true) })
-                setOnTouchListener(dragListener())
+
+                // 3. Mi Freeform Bottom Handle (centered capsule pill for gestures)
+                addView(
+                    buildBottomHandle(),
+                    FrameLayout.LayoutParams(dp(BOTTOM_HANDLE_WIDTH_DP), dp(BOTTOM_HANDLE_HEIGHT_DP), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL),
+                )
+
+                // 4. Subtle corner resize targets (bottom-left and bottom-right)
+                addView(
+                    buildCornerResize(isLeft = true),
+                    FrameLayout.LayoutParams(dp(RESIZE_HANDLE_DP), dp(RESIZE_HANDLE_DP), Gravity.BOTTOM or Gravity.START),
+                )
+                addView(
+                    buildCornerResize(isLeft = false),
+                    FrameLayout.LayoutParams(dp(RESIZE_HANDLE_DP), dp(RESIZE_HANDLE_DP), Gravity.BOTTOM or Gravity.END),
+                )
+            }
+
+            return FrameLayout(context).apply {
+                background = GradientDrawable().apply {
+                    setColor(Color.BLACK)
+                    cornerRadius = dp(CORNER_RADIUS_DP).toFloat()
+                    setStroke(dp(1), Color.parseColor("#33FFFFFF"))
+                }
+                clipToOutline = true
+                elevation = dp(8).toFloat()
+                addView(content, FrameLayout.LayoutParams(MATCH, MATCH))
             }
         }
 
-        private fun button(icon: Int, description: Int, onClick: () -> Unit) =
-            ImageView(context).apply {
-                setImageResource(icon)
-                setColorFilter(TEXT)
-                contentDescription = context.getString(description)
-                setPadding(dp(7), dp(7), dp(7), dp(7))
-                layoutParams = LinearLayout.LayoutParams(barHeight, barHeight)
-                setOnClickListener { onClick() }
+        /** Sleek top handle bar with centered capsule pill. Drag to move, double tap to fullscreen, fling to corner to dock. */
+        private fun buildTopHandle(): View {
+            val pill = View(context).apply {
+                background = GradientDrawable().apply {
+                    setColor(Color.parseColor("#CCFFFFFF")) // 80% white
+                    cornerRadius = dp(2).toFloat()
+                }
             }
+            return FrameLayout(context).apply {
+                setPadding(0, dp(6), 0, dp(6))
+                addView(pill, FrameLayout.LayoutParams(dp(38), dp(4), Gravity.CENTER))
+                setOnTouchListener(topDragListener())
+            }
+        }
 
-        private fun buildGrip(): View =
-            object : View(context) {
-                private val paint =
-                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        color = GRIP
-                        strokeWidth = dp(2).toFloat()
-                        strokeCap = Paint.Cap.ROUND
-                    }
+        /** Sleek bottom handle bar with centered capsule pill. Swipe up to close, swipe down to fullscreen. */
+        private fun buildBottomHandle(): View {
+            val pill = View(context).apply {
+                background = GradientDrawable().apply {
+                    setColor(Color.parseColor("#80FFFFFF")) // 50% white
+                    cornerRadius = dp(2).toFloat()
+                }
+            }
+            return FrameLayout(context).apply {
+                setPadding(0, dp(4), 0, dp(6))
+                addView(pill, FrameLayout.LayoutParams(dp(44), dp(4), Gravity.CENTER))
+                setOnTouchListener(bottomSwipeListener())
+            }
+        }
 
+        /** Corner resize touch area with minimal corner arc accent. */
+        private fun buildCornerResize(isLeft: Boolean): View {
+            return object : View(context) {
+                private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.parseColor("#4DFFFFFF") // subtle 30% white
+                    strokeWidth = dp(2).toFloat()
+                    style = Paint.Style.STROKE
+                    strokeCap = Paint.Cap.ROUND
+                }
                 override fun onDraw(canvas: Canvas) {
                     val w = width.toFloat()
                     val h = height.toFloat()
-                    val m = dp(5).toFloat()
-                    for (i in 0..2) {
-                        val d = m + i * dp(5)
-                        canvas.drawLine(w - m, h - d - dp(1), w - d - dp(1), h - m, paint)
+                    val pad = dp(6).toFloat()
+                    val len = dp(10).toFloat()
+                    if (isLeft) {
+                        canvas.drawLine(pad, h - pad - len, pad, h - pad, paint)
+                        canvas.drawLine(pad, h - pad, pad + len, h - pad, paint)
+                    } else {
+                        canvas.drawLine(w - pad - len, h - pad, w - pad, h - pad, paint)
+                        canvas.drawLine(w - pad, h - pad - len, w - pad, h - pad, paint)
                     }
                 }
-            }.apply { setOnTouchListener(resizeListener()) }
+            }.apply {
+                setOnTouchListener(cornerResizeListener(isLeft))
+            }
+        }
 
-        private fun dragListener(): View.OnTouchListener {
+        private fun topDragListener(): View.OnTouchListener {
             var downX = 0f
             var downY = 0f
             var startX = 0
@@ -522,14 +566,34 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
                         downY = event.rawY
                         startX = params.x
                         startY = params.y
+                        val now = System.currentTimeMillis()
+                        if (now - lastTopTapTime < 300L) {
+                            lastTopTapTime = 0L
+                            fullscreen()
+                            return@OnTouchListener true
+                        }
+                        lastTopTapTime = now
                         true
                     }
                     MotionEvent.ACTION_MOVE -> {
                         val s = screen()
                         val keep = dp(KEEP_DP)
-                        params.x = (startX + (event.rawX - downX)).roundToInt().coerceIn(keep - params.width, s.width() - keep)
-                        params.y = (startY + (event.rawY - downY)).roundToInt().coerceIn(0, max(0, s.height() - barHeight))
+                        params.x = (startX + (event.rawX - downX)).roundToInt()
+                            .coerceIn(keep - params.width, s.width() - keep)
+                        params.y = (startY + (event.rawY - downY)).roundToInt()
+                            .coerceIn(0, max(0, s.height() - dp(32)))
                         update()
+                        true
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        val s = screen()
+                        // Dragged near top-left or top-right corner -> dock to bubble
+                        val nearTop = params.y < dp(36)
+                        val nearRight = params.x > s.width() - params.width - dp(32)
+                        val nearLeft = params.x < dp(32)
+                        if (nearTop && (nearRight || nearLeft)) {
+                            minimize()
+                        }
                         true
                     }
                     else -> false
@@ -537,34 +601,64 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
             }
         }
 
-        private fun resizeListener(): View.OnTouchListener {
-            var downX = 0f
+        private fun bottomSwipeListener(): View.OnTouchListener {
             var downY = 0f
-            var startWidth = 0
-            var startHeight = 0
             return View.OnTouchListener { _, event ->
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
-                        downX = event.rawX
+                        downY = event.rawY
+                        true
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        val dy = event.rawY - downY
+                        if (dy < -dp(30)) {
+                            close(removeTasks = true)
+                        } else if (dy > dp(30)) {
+                            fullscreen()
+                        }
+                        true
+                    }
+                    else -> false
+                }
+            }
+        }
+
+        private fun cornerResizeListener(isLeft: Boolean): View.OnTouchListener {
+            var downY = 0f
+            var startWidth = 0
+            var startHeight = 0
+            var startX = 0
+            return View.OnTouchListener { _, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
                         downY = event.rawY
                         startWidth = params.width
                         startHeight = params.height
+                        startX = params.x
                         true
                     }
                     MotionEvent.ACTION_MOVE -> {
                         val s = screen()
-                        params.width =
-                            (startWidth + (event.rawX - downX)).roundToInt()
-                                .coerceIn(dp(MIN_WIDTH_DP), max(dp(MIN_WIDTH_DP), s.width() - params.x))
-                        params.height =
-                            (startHeight + (event.rawY - downY)).roundToInt()
-                                .coerceIn(barHeight + dp(MIN_HEIGHT_DP), max(barHeight + dp(MIN_HEIGHT_DP), s.height() - params.y))
+                        val dy = (event.rawY - downY).roundToInt()
+                        val newHeight = (startHeight + dy).coerceIn(
+                            dp(MIN_HEIGHT_DP),
+                            max(dp(MIN_HEIGHT_DP), s.height() - params.y - dp(16))
+                        )
+                        val aspectRatio = startWidth.toFloat() / startHeight.toFloat()
+                        val newWidth = (newHeight * aspectRatio).roundToInt()
+                            .coerceIn(dp(MIN_WIDTH_DP), s.width() - dp(16))
+
+                        if (isLeft) {
+                            val newX = (startX + (startWidth - newWidth)).coerceIn(dp(8), s.width() - dp(MIN_WIDTH_DP))
+                            params.x = newX
+                        }
+                        params.width = newWidth
+                        params.height = newHeight
                         update()
                         true
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                        main.removeCallbacks(resize)
-                        main.postDelayed(resize, 30)
+                        applySize()
                         true
                     }
                     else -> false
@@ -579,18 +673,17 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
         /** Secure setting that replaces the display flags, for trying other ones from adb. */
         private const val SETTING_FLAGS = "zeroengine_window_flags"
         private const val CHECK_MS = 400L
-        private const val RESIZE_MS = 150L
         private const val MAX_TASKS = 100
-        private const val BAR_DP = 32
-        private const val GRIP_DP = 30
-        private const val KEEP_DP = 96
+        private const val TOP_HANDLE_WIDTH_DP = 140
+        private const val TOP_HANDLE_HEIGHT_DP = 28
+        private const val BOTTOM_HANDLE_WIDTH_DP = 140
+        private const val BOTTOM_HANDLE_HEIGHT_DP = 24
+        private const val RESIZE_HANDLE_DP = 32
+        private const val CORNER_RADIUS_DP = 16
+        private const val KEEP_DP = 64
         private const val BUBBLE_DP = 48
-        private const val MIN_WIDTH_DP = 200
-        private const val MIN_HEIGHT_DP = 240
-        private const val HEIGHT_SHARE = 0.72f
+        private const val MIN_WIDTH_DP = 240
+        private const val MIN_HEIGHT_DP = 380
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
-        private val BAR = Color.parseColor("#F20D1117")
-        private val TEXT = Color.parseColor("#FFE6EDF3")
-        private val GRIP = Color.parseColor("#B3E6EDF3")
     }
 }
