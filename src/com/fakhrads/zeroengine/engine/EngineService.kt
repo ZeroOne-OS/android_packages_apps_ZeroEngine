@@ -62,6 +62,8 @@ class EngineService : Service() {
     private var activeTask = -1
     private var activeGame: String? = null
     private var touchActive = false
+    // The report rate last sent to the touch driver; null when the driver's state is not known
+    private var reportRate: Boolean? = null
     private var rotation = -1
     // Driver values from before the game, put back when it leaves
     private var savedTuning: Map<Int, Int> = emptyMap()
@@ -85,6 +87,7 @@ class EngineService : Service() {
             handler.post {
                 when {
                     key == EnginePrefs.KEY_THERMAL_MODE -> update()
+                    key == EnginePrefs.KEY_TOUCH_REPORT -> update()
                     key == EnginePrefs.KEY_OVERLAY -> activeGame?.let(::showOverlay)
                     key != null && activeGame?.let { EnginePrefs.isTouchKey(key, it) } == true ->
                         activeGame?.let(::applyTouch)
@@ -210,6 +213,19 @@ class EngineService : Service() {
             showOverlay(game)
         }
         if (game != null && profile != null) gameModes.apply(game, profile)
+        applyReportRate(awake)
+    }
+
+    /**
+     * In a game the game mode sets the report rate. Elsewhere it stays high only if the setting
+     * asks for it, and only while the screen is on. Game mode itself is not turned on: it also
+     * swaps the edge and palm filters for the game ones.
+     */
+    private fun applyReportRate(awake: Boolean) {
+        val wanted = touchActive || (awake && prefs.touchReportEverywhere)
+        if (reportRate == wanted) return
+        reportRate = wanted
+        Touch.setSuperReport(wanted)
     }
 
     private fun enterGame(pkg: String, taskId: Int) {
@@ -259,6 +275,8 @@ class EngineService : Service() {
     private fun setTouch(enabled: Boolean) {
         if (enabled == touchActive) return
         touchActive = enabled
+        // Game mode sets the report rate with it, so it is sent again after the game
+        reportRate = null
         if (enabled) {
             savedTuning =
                 (Touch.TUNING.keys + Touch.EXPERT_MODE)

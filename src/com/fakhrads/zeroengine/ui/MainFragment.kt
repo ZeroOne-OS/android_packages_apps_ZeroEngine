@@ -151,6 +151,18 @@ class MainFragment : SettingsBasePreferenceFragment() {
             }
         )
 
+        val touch = category(R.string.touch_category_title)
+        screen.addPreference(touch)
+        touch.addPreference(
+            SwitchPreferenceCompat(context).apply {
+                key = EnginePrefs.KEY_TOUCH_REPORT
+                title = getString(R.string.touch_report_title)
+                summary = getString(R.string.touch_report_summary)
+                setDefaultValue(false)
+                isIconSpaceReserved = false
+            }
+        )
+
         val gamesCategory = category(R.string.games_category_title)
         screen.addPreference(gamesCategory)
         val games =

@@ -98,6 +98,8 @@
     <string name="floating_apps_summary">The apps pinned to the panel, to open in a window over the game</string>
     <string name="virtual_windows_title">Windows with a frame</string>
     <string name="virtual_windows_summary">Floating apps run in a window ZeroEngine draws, which you can move and resize. Turn off to use the floating windows of the system instead</string>
+    <string name="touch_report_title">Touch report rate everywhere</string>
+    <string name="touch_report_summary">Keeps the touch panel on its high report rate (up to 480 Hz) in every app while the screen is on, not only in games. Game mode and its edge and palm filters stay off outside games. May use more battery</string>
     <string name="overlay_fps">FPS</string>
     <string name="overlay_board">Board</string>
     <string name="overlay_battery">Battery</string>

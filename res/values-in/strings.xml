@@ -95,6 +95,8 @@
     <string name="floating_apps_summary">Aplikasi yang disematkan di panel, untuk dibuka di jendela di atas game</string>
     <string name="virtual_windows_title">Jendela dengan bingkai</string>
     <string name="virtual_windows_summary">Aplikasi mengambang berjalan di jendela yang digambar ZeroEngine, bisa digeser dan diubah ukurannya. Matikan untuk memakai jendela mengambang bawaan sistem</string>
+    <string name="touch_report_title">Laju lapor sentuhan tinggi di mana saja</string>
+    <string name="touch_report_summary">Menjaga panel sentuh di laju lapor tinggi (sampai 480 Hz) di semua aplikasi saat layar menyala, bukan hanya di game. Mode game beserta filter tepi dan telapaknya tetap mati di luar game. Bisa lebih boros baterai</string>
     <string name="overlay_fps">FPS</string>
     <string name="overlay_board">Board</string>
     <string name="overlay_battery">Baterai</string>
