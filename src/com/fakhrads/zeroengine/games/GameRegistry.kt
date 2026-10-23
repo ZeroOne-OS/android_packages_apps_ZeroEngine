@@ -20,7 +20,7 @@ enum class Profile(val gameMode: Int) {
 
     companion object {
         /** New games start here; the framework adds installed games with this mode too. */
-        val DEFAULT = PERFORMANCE
+        val DEFAULT = BALANCED
 
         fun fromGameMode(mode: Int) = entries.firstOrNull { it.gameMode == mode } ?: DEFAULT
     }
