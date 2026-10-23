@@ -11,6 +11,11 @@
 
     <uses-sdk android:minSdkVersion="36" />
 
+    <permission
+        android:name="com.libremobileos.permission.START_FREEFORM"
+        android:protectionLevel="signature|privileged" />
+
+    <uses-permission android:name="com.libremobileos.permission.START_FREEFORM" />
     <uses-permission android:name="android.permission.ACCESS_FPS_COUNTER" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />

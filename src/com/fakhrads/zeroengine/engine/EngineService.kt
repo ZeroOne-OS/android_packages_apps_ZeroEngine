@@ -82,6 +82,16 @@ class EngineService : Service() {
             }
         }
 
+    private val floatingReceiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val pkg = intent.getStringExtra("packageName") ?: return
+                if (pkg.isNotEmpty()) {
+                    main.post { virtualWindows.open(pkg) }
+                }
+            }
+        }
+
     private val prefsListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             handler.post {
@@ -150,6 +160,16 @@ class EngineService : Service() {
             handler,
             RECEIVER_NOT_EXPORTED,
         )
+        registerReceiver(
+            floatingReceiver,
+            IntentFilter().apply {
+                addAction("com.fakhrads.zeroengine.action.OPEN_FLOATING")
+                addAction("com.libremobileos.freeform.START_FREEFORM")
+            },
+            null,
+            handler,
+            RECEIVER_EXPORTED,
+        )
         gameListObserver = registry.observe(handler) { update() }
         EnginePrefs.store(this).registerOnSharedPreferenceChangeListener(prefsListener)
         displays.registerDisplayListener(displayListener, handler)
@@ -169,6 +189,7 @@ class EngineService : Service() {
         virtualWindows.stop()
         unregisterReceiver(screenReceiver)
         unregisterReceiver(packageReceiver)
+        unregisterReceiver(floatingReceiver)
         registry.unobserve(gameListObserver)
         EnginePrefs.store(this).unregisterOnSharedPreferenceChangeListener(prefsListener)
         displays.unregisterDisplayListener(displayListener)
