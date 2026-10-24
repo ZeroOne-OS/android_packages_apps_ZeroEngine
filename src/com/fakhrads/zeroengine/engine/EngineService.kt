@@ -196,7 +196,11 @@ class EngineService : Service() {
         EnginePrefs.store(this).unregisterOnSharedPreferenceChangeListener(prefsListener)
         displays.unregisterDisplayListener(displayListener)
         // On the engine thread, so it cannot race an update that is still running
-        handler.post { leaveGame() }
+        handler.post {
+            leaveGame()
+            Touch.setSuperReport(false)
+            ThermalScenario.apply(ThermalScenario.NORMAL)
+        }
         thread.quitSafely()
         main.post { overlay.hide() }
         super.onDestroy()
@@ -351,13 +355,6 @@ class EngineService : Service() {
             registry.put(pkg, Profile.DEFAULT)
             gameModes.configure(pkg)
         }
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        leaveGame()
-        Touch.setSuperReport(false)
-        ThermalScenario.apply(ThermalScenario.NORMAL)
     }
 
     companion object {
