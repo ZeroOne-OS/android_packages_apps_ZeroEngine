@@ -154,9 +154,9 @@ class DanmakuView @JvmOverloads constructor(
 
         // Check if pending items can now enter a lane
         if (pendingQueue.isNotEmpty()) {
-            val next = pendingQueue.peekFirst()
+            val next = pendingQueue.firstOrNull()
             if (next != null && tryDispatch(next)) {
-                pendingQueue.removeFirst()
+                pendingQueue.removeFirstOrNull()
             }
         }
 
