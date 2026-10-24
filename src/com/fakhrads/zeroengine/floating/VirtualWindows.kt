@@ -16,6 +16,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.SurfaceTexture
 import android.graphics.drawable.GradientDrawable
 import android.hardware.display.DisplayManager
@@ -260,6 +261,7 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
 
         fun minimize() {
             if (minimized || closed) return
+            hideResizePreview()
             minimized = true
             params.alpha = 0f
             params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
@@ -292,6 +294,7 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
         fun close(removeTasks: Boolean) {
             if (closed) return
             closed = true
+            hideResizePreview()
             if (removeTasks) {
                 for (task in tasks()) {
                     try {
@@ -539,8 +542,8 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
                 override fun onDraw(canvas: Canvas) {
                     val w = width.toFloat()
                     val h = height.toFloat()
-                    val pad = dp(6).toFloat()
-                    val len = dp(10).toFloat()
+                    val pad = dp(8).toFloat()
+                    val len = dp(14).toFloat()
                     if (isLeft) {
                         canvas.drawLine(pad, h - pad - len, pad, h - pad, paint)
                         canvas.drawLine(pad, h - pad, pad + len, h - pad, paint)
@@ -623,47 +626,174 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
             }
         }
 
+        private var resizePreviewView: ResizePreviewView? = null
+
+        private fun showResizePreview(x: Int, y: Int, w: Int, h: Int) {
+            hideResizePreview()
+            val view = ResizePreviewView(context)
+            view.updateBounds(x.toFloat(), y.toFloat(), w.toFloat(), h.toFloat())
+            val lp = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT,
+            ).apply {
+                setTrustedOverlay()
+            }
+            try {
+                windowManager.addView(view, lp)
+                resizePreviewView = view
+            } catch (e: Exception) {
+                Log.w(TAG, "Cannot add resize preview overlay", e)
+            }
+        }
+
+        private fun updateResizePreview(x: Int, y: Int, w: Int, h: Int) {
+            resizePreviewView?.updateBounds(x.toFloat(), y.toFloat(), w.toFloat(), h.toFloat())
+        }
+
+        private fun hideResizePreview() {
+            resizePreviewView?.let {
+                runCatching { windowManager.removeView(it) }
+            }
+            resizePreviewView = null
+        }
+
         private fun cornerResizeListener(isLeft: Boolean): View.OnTouchListener {
+            var downX = 0f
             var downY = 0f
             var startWidth = 0
             var startHeight = 0
             var startX = 0
+            var startY = 0
+            var targetWidth = 0
+            var targetHeight = 0
+            var targetX = 0
+            var isResizing = false
+
             return View.OnTouchListener { _, event ->
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
+                        downX = event.rawX
                         downY = event.rawY
                         startWidth = params.width
                         startHeight = params.height
                         startX = params.x
+                        startY = params.y
+                        targetWidth = startWidth
+                        targetHeight = startHeight
+                        targetX = startX
+                        isResizing = true
+
+                        showResizePreview(startX, startY, startWidth, startHeight)
                         true
                     }
                     MotionEvent.ACTION_MOVE -> {
+                        if (!isResizing) return@OnTouchListener false
                         val s = screen()
-                        val dy = (event.rawY - downY).roundToInt()
-                        val newHeight = (startHeight + dy).coerceIn(
-                            dp(MIN_HEIGHT_DP),
-                            max(dp(MIN_HEIGHT_DP), s.height() - params.y - dp(16))
-                        )
+                        val deltaY = event.rawY - downY
+                        val deltaX = if (isLeft) (downX - event.rawX) else (event.rawX - downX)
                         val aspectRatio = startWidth.toFloat() / startHeight.toFloat()
-                        val newWidth = (newHeight * aspectRatio).roundToInt()
-                            .coerceIn(dp(MIN_WIDTH_DP), s.width() - dp(16))
 
-                        if (isLeft) {
-                            val newX = (startX + (startWidth - newWidth)).coerceIn(dp(8), s.width() - dp(MIN_WIDTH_DP))
-                            params.x = newX
+                        val effectiveDelta = if (kotlin.math.abs(deltaX / aspectRatio) > kotlin.math.abs(deltaY)) {
+                            deltaX / aspectRatio
+                        } else {
+                            deltaY
                         }
-                        params.width = newWidth
-                        params.height = newHeight
-                        update()
+
+                        val maxAvailableHeight = max(dp(MIN_HEIGHT_DP), s.height() - startY - dp(16))
+                        val newHeight = (startHeight + effectiveDelta).roundToInt().coerceIn(
+                            dp(MIN_HEIGHT_DP),
+                            maxAvailableHeight,
+                        )
+                        val newWidth = (newHeight * aspectRatio).roundToInt().coerceIn(
+                            dp(MIN_WIDTH_DP),
+                            s.width() - dp(16),
+                        )
+
+                        val newX = if (isLeft) {
+                            (startX + (startWidth - newWidth)).coerceIn(dp(8), s.width() - dp(MIN_WIDTH_DP))
+                        } else {
+                            startX
+                        }
+
+                        targetWidth = newWidth
+                        targetHeight = newHeight
+                        targetX = newX
+
+                        // 1. Fluid GPU-drawn resize guide (0 WMS relayout overhead)
+                        updateResizePreview(targetX, startY, targetWidth, targetHeight)
+
+                        // 2. Hardware TextureView scaling for real-time feedback
+                        val scale = newHeight.toFloat() / startHeight.toFloat()
+                        texture.pivotX = if (isLeft) startWidth.toFloat() else 0f
+                        texture.pivotY = 0f
+                        texture.scaleX = scale
+                        texture.scaleY = scale
                         true
                     }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                        applySize()
+                    MotionEvent.ACTION_UP -> {
+                        if (isResizing) {
+                            isResizing = false
+                            hideResizePreview()
+
+                            texture.scaleX = 1f
+                            texture.scaleY = 1f
+                            texture.pivotX = 0f
+                            texture.pivotY = 0f
+
+                            // Single atomic commit to WindowManager & VirtualDisplay
+                            params.x = targetX
+                            params.width = targetWidth
+                            params.height = targetHeight
+                            update()
+                            applySize()
+                        }
+                        true
+                    }
+                    MotionEvent.ACTION_CANCEL -> {
+                        if (isResizing) {
+                            isResizing = false
+                            hideResizePreview()
+                            texture.scaleX = 1f
+                            texture.scaleY = 1f
+                            texture.pivotX = 0f
+                            texture.pivotY = 0f
+                        }
                         true
                     }
                     else -> false
                 }
             }
+        }
+    }
+
+    private class ResizePreviewView(context: Context) : View(context) {
+        private val rect = RectF()
+        private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 2.5f * resources.displayMetrics.density
+            color = Color.parseColor("#4DF0D4") // ZeroEngine neon cyan
+        }
+        private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            color = Color.parseColor("#1A4DF0D4") // 10% translucent cyan fill
+        }
+        private val cornerRadius = 16f * resources.displayMetrics.density
+
+        fun updateBounds(x: Float, y: Float, w: Float, h: Float) {
+            rect.set(x, y, x + w, y + h)
+            invalidate()
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            canvas.drawRoundRect(rect, cornerRadius, cornerRadius, fillPaint)
+            canvas.drawRoundRect(rect, cornerRadius, cornerRadius, strokePaint)
         }
     }
 
@@ -678,12 +808,12 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
         private const val TOP_HANDLE_HEIGHT_DP = 28
         private const val BOTTOM_HANDLE_WIDTH_DP = 140
         private const val BOTTOM_HANDLE_HEIGHT_DP = 24
-        private const val RESIZE_HANDLE_DP = 32
+        private const val RESIZE_HANDLE_DP = 44
         private const val CORNER_RADIUS_DP = 16
         private const val KEEP_DP = 64
         private const val BUBBLE_DP = 48
-        private const val MIN_WIDTH_DP = 240
-        private const val MIN_HEIGHT_DP = 380
+        private const val MIN_WIDTH_DP = 180
+        private const val MIN_HEIGHT_DP = 260
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
     }
 }
