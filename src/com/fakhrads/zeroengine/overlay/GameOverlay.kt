@@ -205,6 +205,7 @@ class GameOverlay(
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
                     background = rounded(CARD, 20f)
+                    clipToOutline = true
                     setPadding(dp(16), dp(14), dp(16), dp(14))
                     // Taps on the card must not reach the scrim
                     isClickable = true
@@ -212,7 +213,13 @@ class GameOverlay(
             val scroll =
                 ScrollView(context).apply {
                     isVerticalScrollBarEnabled = false
-                    addView(card)
+                    addView(
+                        card,
+                        FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                            FrameLayout.LayoutParams.WRAP_CONTENT,
+                        ),
+                    )
                 }
             root.addView(
                 scroll,
@@ -334,10 +341,18 @@ class GameOverlay(
                     showAllApps()
                 }
             )
-            content.addView(HorizontalScrollView(context).apply {
-                isHorizontalScrollBarEnabled = false
-                addView(strip)
-            })
+            content.addView(
+                HorizontalScrollView(context).apply {
+                    layoutParams =
+                        LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                        )
+                    isHorizontalScrollBarEnabled = false
+                    clipChildren = true
+                    addView(strip)
+                }
+            )
             if (pinned.isEmpty()) {
                 content.addView(text(context.getString(R.string.overlay_pin_hint), 11f, SUBTEXT))
             }
