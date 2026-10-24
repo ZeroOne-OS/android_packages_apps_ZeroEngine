@@ -263,6 +263,7 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
             if (minimized || closed) return
             hideResizePreview()
             minimized = true
+            root.visibility = View.GONE
             params.alpha = 0f
             params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
             update()
@@ -272,6 +273,7 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
         fun restore() {
             if (!minimized || closed) return
             minimized = false
+            root.visibility = View.VISIBLE
             params.alpha = 1f
             params.flags = params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
             update()
@@ -295,6 +297,7 @@ class VirtualWindows(private val context: Context, private val main: Handler) {
             if (closed) return
             closed = true
             hideResizePreview()
+            root.visibility = View.GONE
             if (removeTasks) {
                 for (task in tasks()) {
                     try {
