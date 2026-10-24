@@ -67,6 +67,7 @@ class GameFragment : SettingsBasePreferenceFragment() {
         val profile = registry.profile(pkg) ?: Profile.DEFAULT
         screen.addPreference(
             ListPreference(context).apply {
+                key = KEY_PROFILE
                 title = getString(R.string.profile_title)
                 entries =
                     Profile.entries
@@ -192,6 +193,7 @@ class GameFragment : SettingsBasePreferenceFragment() {
 
     companion object {
         private const val ARG_PACKAGE = "package"
+        private const val KEY_PROFILE = "profile"
         private const val MENU_RESET = 1
 
         fun forPackage(pkg: String) =
