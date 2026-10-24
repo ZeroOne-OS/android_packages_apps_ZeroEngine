@@ -29,6 +29,7 @@ import com.fakhrads.zeroengine.games.GameDetector
 import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.games.Profile
+import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.overlay.GameOverlay
 import com.fakhrads.zeroengine.overlay.GameTools
 import com.fakhrads.zeroengine.thermal.ThermalScenario
@@ -97,6 +98,7 @@ class EngineService : Service() {
             handler.post {
                 when {
                     key == EnginePrefs.KEY_THERMAL_MODE -> update()
+                    key == EnginePrefs.KEY_KPROFILES_MODE -> updateKProfiles()
                     key == EnginePrefs.KEY_TOUCH_REPORT -> update()
                     key == EnginePrefs.KEY_OVERLAY -> activeGame?.let(::showOverlay)
                     key != null && activeGame?.let { EnginePrefs.isTouchKey(key, it) } == true ->
@@ -226,6 +228,8 @@ class EngineService : Service() {
             }
         )
 
+        updateKProfiles(profile)
+
         if (game != activeGame) {
             leaveGame()
             if (game != null) enterGame(game, task)
@@ -235,6 +239,16 @@ class EngineService : Service() {
         }
         if (game != null && profile != null) gameModes.apply(game, profile)
         applyReportRate(awake)
+    }
+
+    private fun updateKProfiles(profile: Profile? = null) {
+        val mode = when {
+            profile == Profile.PERFORMANCE -> KProfiles.MODE_PERFORMANCE
+            profile == Profile.BATTERY -> KProfiles.MODE_BATTERY
+            profile == Profile.BALANCED -> KProfiles.MODE_BALANCED
+            else -> prefs.kprofilesMode
+        }
+        KProfiles.setMode(mode)
     }
 
     /**

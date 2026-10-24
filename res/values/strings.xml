@@ -32,6 +32,24 @@
     <string name="thermal_nolimits_confirm">I have a cooler, do it</string>
     <string name="thermal_unavailable_summary">The thermal profile node is not writable on this build.</string>
 
+    <!-- KProfiles -->
+    <string name="kprofiles_category_title">Kernel Profiles (KProfiles)</string>
+    <string name="kprofiles_mode_title">Display Pre-Commit &amp; CPU/Bus Mode</string>
+    <string-array name="kprofiles_mode_entries">
+        <item>Disabled (0)</item>
+        <item>Battery (1 - No Kick)</item>
+        <item>Balanced (2 - 6ms Kick)</item>
+        <item>Performance (3 - 8ms Kick)</item>
+    </string-array>
+    <string-array name="kprofiles_mode_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string name="kprofiles_mode_footer">Hardware display pre-commit boost kicks CPU &amp; DDR memory DCVS bus on each VSYNC commit. Balanced provides 6ms burst for fluid 120Hz scrolling without wasting battery during static display. Performance uses 8ms burst. Per-game profiles automatically override this while a game is active.</string>
+    <string name="kprofiles_unavailable_summary">KProfiles node (/sys/kernel/kprofiles/kp_mode) is not available or not writable.</string>
+
     <!-- Games -->
     <string name="games_category_title">Games</string>
     <string name="no_games_summary">No games yet. Games you install are added automatically, or add one below.</string>

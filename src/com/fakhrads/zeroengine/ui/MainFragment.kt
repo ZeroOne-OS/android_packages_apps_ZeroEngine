@@ -27,6 +27,7 @@ import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.floating.FloatingWindows
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.games.Profile
+import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 
 class MainFragment : SettingsBasePreferenceFragment() {
@@ -106,6 +107,27 @@ class MainFragment : SettingsBasePreferenceFragment() {
             footer(
                 if (ThermalScenario.isAvailable()) R.string.thermal_mode_footer
                 else R.string.thermal_unavailable_summary
+            )
+        )
+
+        val kprofiles = category(R.string.kprofiles_category_title)
+        screen.addPreference(kprofiles)
+        kprofiles.addPreference(
+            ListPreference(context).apply {
+                key = EnginePrefs.KEY_KPROFILES_MODE
+                title = getString(R.string.kprofiles_mode_title)
+                setEntries(R.array.kprofiles_mode_entries)
+                setEntryValues(R.array.kprofiles_mode_values)
+                setDefaultValue("2")
+                summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+                isIconSpaceReserved = false
+                isEnabled = KProfiles.isAvailable()
+            }
+        )
+        kprofiles.addPreference(
+            footer(
+                if (KProfiles.isAvailable()) R.string.kprofiles_mode_footer
+                else R.string.kprofiles_unavailable_summary
             )
         )
 

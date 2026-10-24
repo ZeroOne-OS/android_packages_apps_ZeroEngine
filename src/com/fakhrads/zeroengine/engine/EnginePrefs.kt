@@ -20,6 +20,11 @@ class EnginePrefs(context: Context) {
         get() = prefs.getString(KEY_THERMAL_MODE, ThermalScenario.MODE_AUTO)!!
         set(value) = prefs.edit().putString(KEY_THERMAL_MODE, value).apply()
 
+    /** One of the KProfiles.MODE_* values: 0 (Disabled), 1 (Battery), 2 (Balanced), 3 (Performance). */
+    var kprofilesMode: String
+        get() = prefs.getString(KEY_KPROFILES_MODE, "2")!!
+        set(value) = prefs.edit().putString(KEY_KPROFILES_MODE, value).apply()
+
     /** Whether the installed apps were scanned for games once. */
     var scanned: Boolean
         get() = prefs.getBoolean(KEY_SCANNED, false)
@@ -86,6 +91,7 @@ class EnginePrefs(context: Context) {
     companion object {
         const val NAME = "engine"
         const val KEY_THERMAL_MODE = "thermal_mode"
+        const val KEY_KPROFILES_MODE = "kprofiles_mode"
         private const val KEY_SCANNED = "scanned"
         const val KEY_OVERLAY = "overlay"
         const val KEY_AUTO_DND = "auto_dnd"
