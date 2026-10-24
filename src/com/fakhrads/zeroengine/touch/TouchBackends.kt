@@ -119,6 +119,7 @@ object SysfsBackend : TouchBackend {
         when (mode) {
             Touch.GAME_MODE -> write(NODE_GAME_MODE, value.toString())
             Touch.SUPER_REPORT -> write(NODE_SAMPLE_RATE, value.toString())
+            Touch.THP_REPORT_RATE -> write("/proc/xm_htc_report_rate", value.toString())
             else -> {
                 val filter = FILTERS[mode]
                 if (filter == null) {

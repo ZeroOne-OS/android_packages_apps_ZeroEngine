@@ -353,6 +353,13 @@ class EngineService : Service() {
         }
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        leaveGame()
+        Touch.setSuperReport(false)
+        ThermalScenario.apply(ThermalScenario.NORMAL)
+    }
+
     companion object {
         private const val TAG = "ZeroEngine"
 

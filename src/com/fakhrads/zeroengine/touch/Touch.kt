@@ -26,6 +26,10 @@ object Touch {
     const val EDGE_FILTER = 7
     const val PANEL_ORIENTATION = 8
     const val SUPER_REPORT = 202
+    const val THP_REPORT_RATE = 1011
+
+    const val RATE_DEFAULT = 120
+    const val RATE_SUPER = 480
 
     data class Range(val min: Int, val max: Int, val def: Int)
 
@@ -79,7 +83,15 @@ object Touch {
         setSuperReport(enabled)
     }
 
-    fun setSuperReport(enabled: Boolean) = current.setModeValue(SUPER_REPORT, if (enabled) 1 else 0)
+    /**
+     * Boosts touch report rate to 480 Hz on SM8750/SM8735 Novatek THP via THP_REPORT_RATE (1011),
+     * and sends legacy SUPER_REPORT (202) for fallback.
+     */
+    fun setSuperReport(enabled: Boolean) {
+        val rate = if (enabled) RATE_SUPER else RATE_DEFAULT
+        current.setModeValue(THP_REPORT_RATE, rate)
+        current.setModeValue(SUPER_REPORT, if (enabled) 1 else 0)
+    }
 
     fun setPanelOrientation(rotation: Int) = current.setModeValue(PANEL_ORIENTATION, rotation)
 
