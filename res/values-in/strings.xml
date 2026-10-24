@@ -117,4 +117,12 @@
     <string name="overlay_restore">Tampilkan</string>
     <string name="overlay_fullscreen">Layar penuh</string>
     <string name="overlay_close">Tutup</string>
+
+    <!-- Danmaku / Bullet Notifications -->
+    <string name="danmaku_service_name">Notifikasi Melayang ZeroEngine</string>
+    <string name="danmaku_title">Notifikasi melayang (Danmaku)</string>
+    <string name="danmaku_summary">Menampilkan pesan chat masuk sebagai teks melayang dari samping layar saat bermain game, tembus sentuhan tanpa mengganggu tombol game</string>
+    <string name="block_headsup_title">Blokir banner heads-up</string>
+    <string name="block_headsup_summary">Meredam pop-up banner besar saat bermain agar tidak menutupi tampilan game</string>
+    <string name="overlay_danmaku">Danmaku</string>
 </resources>

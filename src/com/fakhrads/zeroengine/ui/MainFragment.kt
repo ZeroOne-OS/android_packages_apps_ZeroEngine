@@ -152,6 +152,24 @@ class MainFragment : SettingsBasePreferenceFragment() {
             }
         )
         overlay.addPreference(
+            SwitchPreferenceCompat(context).apply {
+                key = EnginePrefs.KEY_DANMAKU
+                title = getString(R.string.danmaku_title)
+                summary = getString(R.string.danmaku_summary)
+                setDefaultValue(true)
+                isIconSpaceReserved = false
+            }
+        )
+        overlay.addPreference(
+            SwitchPreferenceCompat(context).apply {
+                key = EnginePrefs.KEY_BLOCK_HEADSUP
+                title = getString(R.string.block_headsup_title)
+                summary = getString(R.string.block_headsup_summary)
+                setDefaultValue(true)
+                isIconSpaceReserved = false
+            }
+        )
+        overlay.addPreference(
             Preference(context).apply {
                 title = getString(R.string.floating_apps_title)
                 summary = getString(R.string.floating_apps_summary)

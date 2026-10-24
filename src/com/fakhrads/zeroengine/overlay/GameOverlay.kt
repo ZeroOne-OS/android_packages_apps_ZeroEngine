@@ -329,6 +329,13 @@ class GameOverlay(
                 reopen()
             }
             content.addView(second)
+            val third = row().apply { setPadding(0, dp(6), 0, 0) }
+            tool(third, R.drawable.ic_overlay_danmaku, R.string.overlay_danmaku, prefs.danmakuEnabled) {
+                val newState = !prefs.danmakuEnabled
+                com.fakhrads.zeroengine.danmaku.DanmakuManager.get()?.setDanmakuEnabled(newState)
+                reopen()
+            }
+            content.addView(third)
         }
 
         private fun addFloatingApps() {

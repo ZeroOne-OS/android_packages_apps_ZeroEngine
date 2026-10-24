@@ -22,6 +22,7 @@ import android.os.PowerManager
 import android.util.Log
 import android.view.Display
 import android.view.WindowManager
+import com.fakhrads.zeroengine.danmaku.DanmakuManager
 import com.fakhrads.zeroengine.floating.FloatingFrames
 import com.fakhrads.zeroengine.floating.FloatingWindows
 import com.fakhrads.zeroengine.floating.VirtualWindows
@@ -143,6 +144,7 @@ class EngineService : Service() {
         overlay = GameOverlay(windowContext, prefs, registry, tools, floating)
         // Floating windows get a title bar and a resize grip, in a game or not
         frames = FloatingFrames(windowContext, floating, main)
+        DanmakuManager.init(windowContext)
 
         registerReceiver(
             screenReceiver,
@@ -274,6 +276,7 @@ class EngineService : Service() {
         applyTouch(pkg)
         val autoDnd = prefs.autoDnd
         main.post { if (autoDnd) tools.setDnd(true) }
+        DanmakuManager.get()?.onGameEntered(pkg)
         showOverlay(pkg)
     }
 
@@ -283,6 +286,7 @@ class EngineService : Service() {
         activeGame = null
         activeTask = -1
         setTouch(false)
+        DanmakuManager.get()?.onGameLeft()
         main.post {
             overlay.hide()
             // What the game changed goes back; a DND or brightness lock set by hand too

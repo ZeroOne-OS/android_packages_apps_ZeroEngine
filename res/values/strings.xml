@@ -138,4 +138,12 @@
     <string name="overlay_restore">Show</string>
     <string name="overlay_fullscreen">Full screen</string>
     <string name="overlay_close">Close</string>
+
+    <!-- Danmaku / Bullet Notifications -->
+    <string name="danmaku_service_name">ZeroEngine Bullet Notifications</string>
+    <string name="danmaku_title">Bullet notifications (Danmaku)</string>
+    <string name="danmaku_summary">Displays incoming chat messages as floating bullet text across the screen during gameplay, with zero touch interference</string>
+    <string name="block_headsup_title">Block heads-up notifications</string>
+    <string name="block_headsup_summary">Silences large pop-up banners while playing so they don\'t obstruct the game view</string>
+    <string name="overlay_danmaku">Danmaku</string>
 </resources>

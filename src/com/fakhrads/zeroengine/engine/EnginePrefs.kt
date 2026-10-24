@@ -38,6 +38,16 @@ class EnginePrefs(context: Context) {
     val autoDnd: Boolean
         get() = prefs.getBoolean(KEY_AUTO_DND, false)
 
+    /** Whether notifications fly across the screen as danmaku during games. */
+    var danmakuEnabled: Boolean
+        get() = prefs.getBoolean(KEY_DANMAKU, true)
+        set(value) = prefs.edit().putBoolean(KEY_DANMAKU, value).apply()
+
+    /** Whether regular heads-up notification popups are suppressed during games. */
+    var blockHeadsUp: Boolean
+        get() = prefs.getBoolean(KEY_BLOCK_HEADSUP, true)
+        set(value) = prefs.edit().putBoolean(KEY_BLOCK_HEADSUP, value).apply()
+
     /** Whether the small frame rate counter shows over games. */
     var fpsCounter: Boolean
         get() = prefs.getBoolean(KEY_FPS_COUNTER, false)
@@ -95,6 +105,8 @@ class EnginePrefs(context: Context) {
         private const val KEY_SCANNED = "scanned"
         const val KEY_OVERLAY = "overlay"
         const val KEY_AUTO_DND = "auto_dnd"
+        const val KEY_DANMAKU = "danmaku_enabled"
+        const val KEY_BLOCK_HEADSUP = "block_headsup"
         const val KEY_FPS_COUNTER = "fps_counter"
         const val KEY_VIRTUAL_WINDOWS = "virtual_windows"
         const val KEY_TOUCH_REPORT = "touch_report_everywhere"
