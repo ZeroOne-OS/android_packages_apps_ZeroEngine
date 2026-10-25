@@ -80,7 +80,7 @@
     <string name="profile_battery_summary">Profil termal harian dan frame rate dibatasi %1$d fps. Paling dingin, paling awet.</string>
     <string name="touch_category_title">Sentuhan</string>
     <string name="touch_game_mode_title">Mode game sentuh</string>
-    <string name="touch_game_mode_summary">Laporan sentuhan lebih cepat (240 Hz, super report 480 Hz) dan tuning di bawah</string>
+    <string name="touch_game_mode_summary">Laporan sentuhan lebih cepat (240 Hz) dan tuning di bawah</string>
     <string name="expert_mode_title">Mode ahli</string>
     <string name="expert_mode_summary">Pakai preset tuning bawaan, bukan nilai manual</string>
     <string name="expert_preset_title">Preset ahli</string>
@@ -127,7 +127,7 @@
     <string name="virtual_windows_title">Jendela dengan bingkai</string>
     <string name="virtual_windows_summary">Aplikasi mengambang berjalan di jendela yang digambar ZeroEngine, bisa digeser dan diubah ukurannya. Matikan untuk memakai jendela mengambang bawaan sistem</string>
     <string name="touch_report_title">Laju lapor sentuhan tinggi di mana saja</string>
-    <string name="touch_report_summary">Menjaga panel sentuh di laju lapor tinggi (sampai 480 Hz) di semua aplikasi saat layar menyala, bukan hanya di game. Mode game beserta filter tepi dan telapaknya tetap mati di luar game. Bisa lebih boros baterai</string>
+    <string name="touch_report_summary">Menjaga panel sentuh di laju lapor tinggi (240 Hz) di semua aplikasi saat layar menyala, bukan hanya di game. Mode game beserta filter tepi dan telapaknya tetap mati di luar game. Bisa lebih boros baterai</string>
     <string name="overlay_fps">FPS</string>
     <string name="overlay_board">Board</string>
     <string name="overlay_battery">Baterai</string>

@@ -29,7 +29,7 @@ object Touch {
     const val THP_REPORT_RATE = 1011
 
     const val RATE_DEFAULT = 120
-    const val RATE_SUPER = 480
+    const val RATE_SUPER = 240
 
     data class Range(val min: Int, val max: Int, val def: Int)
 
@@ -84,7 +84,7 @@ object Touch {
     }
 
     /**
-     * Boosts touch report rate to 480 Hz on SM8750/SM8735 Novatek THP via THP_REPORT_RATE (1011),
+     * Boosts touch report rate to 240 Hz on SM8750/SM8735 Novatek THP via THP_REPORT_RATE (1011),
      * and sends legacy SUPER_REPORT (202) for fallback.
      */
     fun setSuperReport(enabled: Boolean) {

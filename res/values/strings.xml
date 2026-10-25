@@ -81,7 +81,7 @@
     <string name="profile_battery_summary">Everyday thermal profile and the frame rate capped at %1$d fps. Coolest, lasts longest.</string>
     <string name="touch_category_title">Touch</string>
     <string name="touch_game_mode_title">Touch game mode</string>
-    <string name="touch_game_mode_summary">Faster touch reporting (240 Hz, 480 Hz super report) and the tuning below</string>
+    <string name="touch_game_mode_summary">Faster touch reporting (240 Hz) and the tuning below</string>
     <string name="expert_mode_title">Expert mode</string>
     <string name="expert_mode_summary">Use a built-in tuning preset instead of the manual values</string>
     <string name="expert_preset_title">Expert preset</string>
@@ -130,7 +130,7 @@
     <string name="virtual_windows_title">Windows with a frame</string>
     <string name="virtual_windows_summary">Floating apps run in a window ZeroEngine draws, which you can move and resize. Turn off to use the floating windows of the system instead</string>
     <string name="touch_report_title">Touch report rate everywhere</string>
-    <string name="touch_report_summary">Keeps the touch panel on its high report rate (up to 480 Hz) in every app while the screen is on, not only in games. Game mode and its edge and palm filters stay off outside games. May use more battery</string>
+    <string name="touch_report_summary">Keeps the touch panel on its high report rate (240 Hz) in every app while the screen is on, not only in games. Game mode and its edge and palm filters stay off outside games. May use more battery</string>
     <string name="overlay_fps">FPS</string>
     <string name="overlay_board">Board</string>
     <string name="overlay_battery">Battery</string>
