@@ -5,6 +5,8 @@
 
 package com.fakhrads.zeroengine.ui
 
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -16,10 +18,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
+import androidx.preference.PreferenceViewHolder
 import androidx.preference.SwitchPreferenceCompat
 import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import com.fakhrads.zeroengine.R
@@ -66,12 +70,73 @@ class MainFragment : SettingsBasePreferenceFragment() {
         return true
     }
 
+    private class HeroPreference(context: Context) : Preference(context) {
+        init {
+            layoutResource = R.layout.preference_zeroengine_hero
+            isSelectable = false
+        }
+
+        override fun onBindViewHolder(holder: PreferenceViewHolder) {
+            super.onBindViewHolder(holder)
+            val prefs = EnginePrefs(context)
+            val kpMode = prefs.kprofilesMode
+            val kpLabel = when (kpMode) {
+                "1" -> "Battery"
+                "2" -> "Balanced"
+                "3" -> "Performance"
+                else -> "Disabled"
+            }
+            val thermalMode = prefs.thermalMode
+            val thermalLabel = when (thermalMode) {
+                ThermalScenario.MODE_NORMAL -> "Normal"
+                ThermalScenario.MODE_GAME -> "Game"
+                ThermalScenario.MODE_NO_LIMITS -> "No Limits"
+                else -> "Auto"
+            }
+            holder.itemView.findViewById<TextView>(R.id.chip_kprofiles)?.text =
+                context.getString(R.string.hero_chip_kprofiles, kpLabel)
+            holder.itemView.findViewById<TextView>(R.id.chip_thermal)?.text =
+                context.getString(R.string.hero_chip_thermal, thermalLabel)
+        }
+    }
+
     private fun rebuild() {
         val context = requireContext()
         val pm = context.packageManager
         val screen = preferenceManager.createPreferenceScreen(context)
 
-        val thermal = category(R.string.thermal_category_title)
+        // Top Hero Status Banner
+        val hero = HeroPreference(context)
+        screen.addPreference(hero)
+
+        // Kernel Profiles (KProfiles)
+        val kprofiles = category(R.string.kprofiles_category_title, R.drawable.ic_cpu_chip)
+        screen.addPreference(kprofiles)
+        kprofiles.addPreference(
+            ListPreference(context).apply {
+                key = EnginePrefs.KEY_KPROFILES_MODE
+                title = getString(R.string.kprofiles_mode_title)
+                setEntries(R.array.kprofiles_mode_entries)
+                setEntryValues(R.array.kprofiles_mode_values)
+                setDefaultValue("2")
+                summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+                isIconSpaceReserved = false
+                isEnabled = KProfiles.isAvailable()
+                setOnPreferenceChangeListener { _, _ ->
+                    hero.notifyChanged()
+                    true
+                }
+            }
+        )
+        kprofiles.addPreference(
+            footer(
+                if (KProfiles.isAvailable()) R.string.kprofiles_mode_footer
+                else R.string.kprofiles_unavailable_summary
+            )
+        )
+
+        // Thermal Profile
+        val thermal = category(R.string.thermal_category_title, R.drawable.ic_thermostat)
         screen.addPreference(thermal)
         thermal.addPreference(
             ListPreference(context).apply {
@@ -90,12 +155,16 @@ class MainFragment : SettingsBasePreferenceFragment() {
                 isIconSpaceReserved = false
                 isEnabled = ThermalScenario.isAvailable()
                 setOnPreferenceChangeListener { pref, value ->
-                    if (value != ThermalScenario.MODE_NO_LIMITS) return@setOnPreferenceChangeListener true
+                    if (value != ThermalScenario.MODE_NO_LIMITS) {
+                        hero.notifyChanged()
+                        return@setOnPreferenceChangeListener true
+                    }
                     AlertDialog.Builder(context)
                         .setTitle(R.string.thermal_nolimits_title)
                         .setMessage(R.string.thermal_nolimits_message)
                         .setPositiveButton(R.string.thermal_nolimits_confirm) { _, _ ->
                             (pref as ListPreference).value = ThermalScenario.MODE_NO_LIMITS
+                            hero.notifyChanged()
                         }
                         .setNegativeButton(android.R.string.cancel, null)
                         .show()
@@ -110,28 +179,37 @@ class MainFragment : SettingsBasePreferenceFragment() {
             )
         )
 
-        val kprofiles = category(R.string.kprofiles_category_title)
-        screen.addPreference(kprofiles)
-        kprofiles.addPreference(
-            ListPreference(context).apply {
-                key = EnginePrefs.KEY_KPROFILES_MODE
-                title = getString(R.string.kprofiles_mode_title)
-                setEntries(R.array.kprofiles_mode_entries)
-                setEntryValues(R.array.kprofiles_mode_values)
-                setDefaultValue("2")
-                summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
-                isIconSpaceReserved = false
-                isEnabled = KProfiles.isAvailable()
+        // Power & Charging
+        val power = category(R.string.category_power_title, R.drawable.ic_battery_charge)
+        screen.addPreference(power)
+        power.addPreference(
+            Preference(context).apply {
+                title = getString(R.string.bypass_charging_link_title)
+                summary = getString(R.string.bypass_charging_link_summary)
+                isIconSpaceReserved = true
+                setIcon(R.drawable.ic_battery_charge)
+                setOnPreferenceClickListener {
+                    val intent = Intent().apply {
+                        component = ComponentName(
+                            "dev.fakhrads.bypasscharging",
+                            "dev.fakhrads.bypasscharging.MainActivity"
+                        )
+                    }
+                    try {
+                        startActivity(intent)
+                    } catch (e: Exception) {
+                        Toast.makeText(
+                            context,
+                            R.string.bypass_charging_not_installed,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    true
+                }
             }
         )
-        kprofiles.addPreference(
-            footer(
-                if (KProfiles.isAvailable()) R.string.kprofiles_mode_footer
-                else R.string.kprofiles_unavailable_summary
-            )
-        )
 
-        val overlay = category(R.string.overlay_category_title)
+        val overlay = category(R.string.overlay_category_title, R.drawable.ic_dashboard_overlay)
         screen.addPreference(overlay)
         overlay.addPreference(
             SwitchPreferenceCompat(context).apply {
@@ -181,7 +259,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
             }
         )
 
-        val touch = category(R.string.touch_category_title)
+        val touch = category(R.string.touch_category_title, R.drawable.ic_touch_ripple)
         screen.addPreference(touch)
         touch.addPreference(
             SwitchPreferenceCompat(context).apply {
@@ -193,7 +271,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
             }
         )
 
-        val gamesCategory = category(R.string.games_category_title)
+        val gamesCategory = category(R.string.games_category_title, R.drawable.ic_controller)
         screen.addPreference(gamesCategory)
         val games =
             registry.games().mapNotNull { (pkg, profile) ->
@@ -310,8 +388,14 @@ class MainFragment : SettingsBasePreferenceFragment() {
             .show()
     }
 
-    private fun category(title: Int) =
-        PreferenceCategory(requireContext()).apply { this.title = getString(title) }
+    private fun category(title: Int, iconRes: Int? = null) =
+        PreferenceCategory(requireContext()).apply {
+            this.title = getString(title)
+            if (iconRes != null) {
+                setIcon(iconRes)
+                isIconSpaceReserved = true
+            }
+        }
 
     private fun footer(text: Int) =
         Preference(requireContext()).apply {

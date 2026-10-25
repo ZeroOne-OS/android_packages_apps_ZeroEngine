@@ -31,6 +31,37 @@
     <string name="thermal_nolimits_confirm">Saya punya pendingin, lanjut</string>
     <string name="thermal_unavailable_summary">Node profil termal tidak bisa ditulis di build ini.</string>
 
+    <!-- KProfiles -->
+    <string name="kprofiles_category_title">Profil Kernel (KProfiles)</string>
+    <string name="kprofiles_mode_title">Profil Penjadwal</string>
+    <string-array name="kprofiles_mode_entries">
+        <item>Nonaktif (0)</item>
+        <item>Baterai (Batas hemat daya)</item>
+        <item>Seimbang (Efisiensi V/F Knee)</item>
+        <item>Performa (Tanpa batas)</item>
+    </string-array>
+    <string-array name="kprofiles_mode_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string name="kprofiles_mode_footer">Mengatur batas frekuensi CPU scheduler WALT ring-0 dan boost pre-commit layar. Baterai mengunci frekuensi hemat daya, Seimbang mengunci efisiensi pada hardware V/F knee, dan Performa mengizinkan clock hardware penuh.</string>
+    <string name="kprofiles_unavailable_summary">Node KProfiles (/sys/kernel/kprofiles/kp_mode) tidak tersedia atau tidak bisa ditulis.</string>
+
+    <!-- Power & Charging -->
+    <string name="category_power_title">Daya &amp; Pengisian</string>
+    <string name="bypass_charging_link_title">Bypass &amp; Cool Charging</string>
+    <string name="bypass_charging_link_summary">Alihkan daya langsung ke chipset saat bermain dan kendalikan batas termal pengisian baterai</string>
+    <string name="bypass_charging_not_installed">Aplikasi BypassCharging tidak tersedia</string>
+
+    <!-- Hero Status Banner -->
+    <string name="hero_status_standby">ZeroEngine Siaga</string>
+    <string name="hero_status_active">ZeroEngine Aktif (%1$s)</string>
+    <string name="hero_status_subtitle">Optimasi scheduler dan respons sentuhan hardware</string>
+    <string name="hero_chip_kprofiles">Kernel: %1$s</string>
+    <string name="hero_chip_thermal">Termal: %1$s</string>
+
     <!-- Games -->
     <string name="games_category_title">Game</string>
     <string name="no_games_summary">Belum ada game. Game yang dipasang akan ditambahkan otomatis, atau tambahkan di bawah.</string>

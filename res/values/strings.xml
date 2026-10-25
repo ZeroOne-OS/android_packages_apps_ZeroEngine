@@ -34,12 +34,12 @@
 
     <!-- KProfiles -->
     <string name="kprofiles_category_title">Kernel Profiles (KProfiles)</string>
-    <string name="kprofiles_mode_title">Display Pre-Commit &amp; CPU/Bus Mode</string>
+    <string name="kprofiles_mode_title">Scheduler Profile</string>
     <string-array name="kprofiles_mode_entries">
         <item>Disabled (0)</item>
-        <item>Battery (1 - No Kick)</item>
-        <item>Balanced (2 - 6ms Kick)</item>
-        <item>Performance (3 - 8ms Kick)</item>
+        <item>Battery (Power-saving caps)</item>
+        <item>Balanced (V/F Knee efficiency)</item>
+        <item>Performance (Uncapped)</item>
     </string-array>
     <string-array name="kprofiles_mode_values">
         <item>0</item>
@@ -47,8 +47,21 @@
         <item>2</item>
         <item>3</item>
     </string-array>
-    <string name="kprofiles_mode_footer">Hardware display pre-commit boost kicks CPU &amp; DDR memory DCVS bus on each VSYNC commit. Balanced provides 6ms burst for fluid 120Hz scrolling without wasting battery during static display. Performance uses 8ms burst. Per-game profiles automatically override this while a game is active.</string>
+    <string name="kprofiles_mode_footer">Adjusts ring-0 WALT scheduler frequency caps and display pre-commit boost. Battery clamps CPU clusters to power-saving frequencies, Balanced locks to the hardware V/F knee, and Performance allows full hardware clocks.</string>
     <string name="kprofiles_unavailable_summary">KProfiles node (/sys/kernel/kprofiles/kp_mode) is not available or not writable.</string>
+
+    <!-- Power & Charging -->
+    <string name="category_power_title">Power &amp; Charging</string>
+    <string name="bypass_charging_link_title">Bypass &amp; Cool Charging</string>
+    <string name="bypass_charging_link_summary">Supply power directly to hardware while playing and manage charging temperature limits</string>
+    <string name="bypass_charging_not_installed">BypassCharging app is not available</string>
+
+    <!-- Hero Status Banner -->
+    <string name="hero_status_standby">ZeroEngine Standby</string>
+    <string name="hero_status_active">ZeroEngine Active (%1$s)</string>
+    <string name="hero_status_subtitle">Hardware scheduler and touch optimization</string>
+    <string name="hero_chip_kprofiles">Kernel: %1$s</string>
+    <string name="hero_chip_thermal">Thermal: %1$s</string>
 
     <!-- Games -->
     <string name="games_category_title">Games</string>

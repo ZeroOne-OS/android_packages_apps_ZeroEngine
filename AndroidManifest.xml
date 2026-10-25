@@ -38,7 +38,7 @@
         android:persistent="true"
         android:defaultToDeviceProtectedStorage="true"
         android:directBootAware="true"
-        android:theme="@style/Theme.SubSettingsBase.Expressive">
+        android:theme="@style/Theme.ZeroEngine">
 
         <activity
             android:name=".ui.MainActivity"
