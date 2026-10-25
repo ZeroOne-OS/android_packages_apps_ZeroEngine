@@ -23,9 +23,7 @@ import android.util.Log
 import android.view.Display
 import android.view.WindowManager
 import com.fakhrads.zeroengine.danmaku.DanmakuManager
-import com.fakhrads.zeroengine.floating.FloatingFrames
 import com.fakhrads.zeroengine.floating.FloatingWindows
-import com.fakhrads.zeroengine.floating.VirtualWindows
 import com.fakhrads.zeroengine.games.GameDetector
 import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
@@ -57,8 +55,6 @@ class EngineService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var tools: GameTools
     private lateinit var overlay: GameOverlay
-    private lateinit var frames: FloatingFrames
-    private lateinit var virtualWindows: VirtualWindows
 
     private var foreground: Foreground? = null
     private var activeTask = -1
@@ -89,7 +85,15 @@ class EngineService : Service() {
             override fun onReceive(context: Context, intent: Intent) {
                 val pkg = intent.getStringExtra("packageName") ?: return
                 if (pkg.isNotEmpty()) {
-                    main.post { virtualWindows.open(pkg) }
+                    val cls = intent.getStringExtra("activityName") ?: ""
+                    val lmoIntent = Intent("com.libremobileos.freeform.START_FREEFORM").apply {
+                        setPackage("com.libremobileos.freeform")
+                        putExtra("packageName", pkg)
+                        if (cls.isNotEmpty()) {
+                            putExtra("activityName", cls)
+                        }
+                    }
+                    context.sendBroadcast(lmoIntent)
                 }
             }
         }
@@ -139,11 +143,7 @@ class EngineService : Service() {
                 .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
         tools = GameTools(windowContext, main)
         val floating = FloatingWindows(windowContext)
-        virtualWindows = VirtualWindows(windowContext, main)
-        floating.virtual = virtualWindows
         overlay = GameOverlay(windowContext, prefs, registry, tools, floating)
-        // Floating windows get a title bar and a resize grip, in a game or not
-        frames = FloatingFrames(windowContext, floating, main)
         DanmakuManager.init(windowContext)
 
         registerReceiver(
@@ -166,10 +166,7 @@ class EngineService : Service() {
         )
         registerReceiver(
             floatingReceiver,
-            IntentFilter().apply {
-                addAction("com.fakhrads.zeroengine.action.OPEN_FLOATING")
-                addAction("com.libremobileos.freeform.START_FREEFORM")
-            },
+            IntentFilter("com.fakhrads.zeroengine.action.OPEN_FLOATING"),
             null,
             handler,
             RECEIVER_EXPORTED,
@@ -183,14 +180,11 @@ class EngineService : Service() {
             registry.games().keys.forEach(gameModes::configure)
         }
         watcher.start()
-        frames.start()
         Log.i(TAG, "Started")
     }
 
     override fun onDestroy() {
         watcher.stop()
-        frames.stop()
-        virtualWindows.stop()
         unregisterReceiver(screenReceiver)
         unregisterReceiver(packageReceiver)
         unregisterReceiver(floatingReceiver)

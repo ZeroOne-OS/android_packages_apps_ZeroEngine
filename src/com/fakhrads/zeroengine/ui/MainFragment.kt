@@ -181,16 +181,6 @@ class MainFragment : SettingsBasePreferenceFragment() {
             }
         )
 
-        overlay.addPreference(
-            SwitchPreferenceCompat(context).apply {
-                key = EnginePrefs.KEY_VIRTUAL_WINDOWS
-                title = getString(R.string.virtual_windows_title)
-                summary = getString(R.string.virtual_windows_summary)
-                setDefaultValue(true)
-                isIconSpaceReserved = false
-            }
-        )
-
         val touch = category(R.string.touch_category_title)
         screen.addPreference(touch)
         touch.addPreference(
