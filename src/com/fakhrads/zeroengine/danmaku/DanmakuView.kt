@@ -76,12 +76,32 @@ class DanmakuView @JvmOverloads constructor(
     private var lastFrameTime = 0L
     private var nextId = 1L
 
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (w > 0 && pendingQueue.isNotEmpty()) {
+            drainPendingQueue()
+        }
+    }
+
+    private fun drainPendingQueue() {
+        if (width <= 0) return
+        while (pendingQueue.isNotEmpty()) {
+            val next = pendingQueue.firstOrNull() ?: break
+            if (tryDispatch(next)) {
+                pendingQueue.removeFirstOrNull()
+            } else {
+                break
+            }
+        }
+    }
+
     fun addDanmaku(pkg: String, title: String, text: String) {
         post {
             val item = PendingItem(pkg, title, text)
             if (!tryDispatch(item)) {
                 if (pendingQueue.size < 20) {
                     pendingQueue.addLast(item)
+                    postInvalidateOnAnimation()
                 }
             }
         }
@@ -146,19 +166,20 @@ class DanmakuView @JvmOverloads constructor(
     @SuppressLint("DrawAllocation")
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        if (items.isEmpty()) return
+
+        // Drain pending queue if view is laid out and lanes are free
+        if (pendingQueue.isNotEmpty() && width > 0) {
+            drainPendingQueue()
+        }
+
+        if (items.isEmpty()) {
+            lastFrameTime = 0L
+            return
+        }
 
         val now = SystemClock.uptimeMillis()
         val dt = if (lastFrameTime > 0) ((now - lastFrameTime).coerceIn(0, 100)) / 1000f else 0.016f
         lastFrameTime = now
-
-        // Check if pending items can now enter a lane
-        if (pendingQueue.isNotEmpty()) {
-            val next = pendingQueue.firstOrNull()
-            if (next != null && tryDispatch(next)) {
-                pendingQueue.removeFirstOrNull()
-            }
-        }
 
         val it = items.iterator()
         while (it.hasNext()) {

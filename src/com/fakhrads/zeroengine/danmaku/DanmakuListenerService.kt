@@ -6,6 +6,7 @@
 package com.fakhrads.zeroengine.danmaku
 
 import android.app.Notification
+import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
@@ -19,17 +20,59 @@ class DanmakuListenerService : NotificationListenerService() {
         val notif = sbn.notification ?: return
         val extras = notif.extras ?: return
 
-        // Extract title (usually sender or app title)
-        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: ""
+        // 1. Extract title (conversation title, big title, standard title)
+        var title = extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE)?.toString()?.trim()
+        if (title.isNullOrEmpty()) {
+            title = extras.getCharSequence(Notification.EXTRA_TITLE_BIG)?.toString()?.trim()
+        }
+        if (title.isNullOrEmpty()) {
+            title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim()
+        }
 
-        // Extract body text
-        val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim()
-            ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim()
-            ?: ""
+        // 2. Extract body text (big text, standard text)
+        var text = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim()
+        if (text.isNullOrEmpty()) {
+            text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim()
+        }
 
-        if (title.isEmpty() && text.isEmpty()) return
+        // 3. Extract from MessagingStyle messages if still empty (WhatsApp, Telegram, etc.)
+        if (text.isNullOrEmpty()) {
+            val messages = extras.getParcelableArray(Notification.EXTRA_MESSAGES)
+            if (!messages.isNullOrEmpty()) {
+                val lastMsg = messages.lastOrNull()
+                if (lastMsg is Bundle) {
+                    val msgText = lastMsg.getCharSequence("text")?.toString()?.trim()
+                    val msgSender = lastMsg.getCharSequence("sender")?.toString()?.trim()
+                        ?: lastMsg.getBundle("sender_person")?.getCharSequence("name")?.toString()?.trim()
+                    if (!msgText.isNullOrEmpty()) {
+                        text = msgText
+                        if (title.isNullOrEmpty() && !msgSender.isNullOrEmpty()) {
+                            title = msgSender
+                        }
+                    }
+                }
+            }
+        }
 
-        DanmakuManager.get()?.postNotification(sbn.packageName, title, text)
+        // 4. Extract from InboxStyle lines if still empty
+        if (text.isNullOrEmpty()) {
+            val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+            if (!lines.isNullOrEmpty()) {
+                text = lines.lastOrNull()?.toString()?.trim()
+            }
+        }
+
+        // 5. Fallback to tickerText if still empty
+        if (text.isNullOrEmpty()) {
+            text = notif.tickerText?.toString()?.trim()
+        }
+
+        val finalTitle = title ?: ""
+        val finalText = text ?: ""
+
+        if (finalTitle.isEmpty() && finalText.isEmpty()) return
+
+        DanmakuManager.get()?.postNotification(sbn.packageName, finalTitle, finalText)
     }
 
     override fun onListenerConnected() {

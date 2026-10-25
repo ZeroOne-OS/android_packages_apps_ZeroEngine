@@ -44,15 +44,30 @@ class DanmakuManager private constructor(private val context: Context) {
     }
 
     /**
-     * Ensures DanmakuListenerService is present in enabled_notification_listeners.
+     * Ensures DanmakuListenerService is authorized in NotificationManager and enabled_notification_listeners.
      */
     fun ensureListenerEnabled() {
         try {
+            val comp = ComponentName(context, DanmakuListenerService::class.java)
+            val nm = context.getSystemService(android.app.NotificationManager::class.java)
+            try {
+                nm?.setNotificationListenerAccessGranted(comp, true)
+            } catch (_: Throwable) {
+                try {
+                    val m = nm?.javaClass?.getMethod(
+                        "setNotificationListenerAccessGranted",
+                        ComponentName::class.java,
+                        Boolean::class.javaPrimitiveType
+                    )
+                    m?.invoke(nm, comp, true)
+                } catch (_: Throwable) {}
+            }
+
             val cr = context.contentResolver
-            val comp = ComponentName(context, DanmakuListenerService::class.java).flattenToString()
+            val compStr = comp.flattenToString()
             val current = Settings.Secure.getString(cr, "enabled_notification_listeners") ?: ""
-            if (!current.contains(comp)) {
-                val updated = if (current.isEmpty()) comp else "$current:$comp"
+            if (!current.contains(compStr)) {
+                val updated = if (current.isEmpty()) compStr else "$current:$compStr"
                 Settings.Secure.putString(cr, "enabled_notification_listeners", updated)
                 Log.i(TAG, "Added DanmakuListenerService to enabled_notification_listeners")
             }
