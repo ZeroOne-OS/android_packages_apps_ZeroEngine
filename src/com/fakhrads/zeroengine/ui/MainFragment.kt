@@ -76,6 +76,10 @@ class MainFragment : SettingsBasePreferenceFragment() {
             isSelectable = false
         }
 
+        fun update() {
+            notifyChanged()
+        }
+
         override fun onBindViewHolder(holder: PreferenceViewHolder) {
             super.onBindViewHolder(holder)
             val prefs = EnginePrefs(context)
@@ -123,7 +127,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
                 isIconSpaceReserved = false
                 isEnabled = KProfiles.isAvailable()
                 setOnPreferenceChangeListener { _, _ ->
-                    hero.notifyChanged()
+                    hero.update()
                     true
                 }
             }
@@ -156,7 +160,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
                 isEnabled = ThermalScenario.isAvailable()
                 setOnPreferenceChangeListener { pref, value ->
                     if (value != ThermalScenario.MODE_NO_LIMITS) {
-                        hero.notifyChanged()
+                        hero.update()
                         return@setOnPreferenceChangeListener true
                     }
                     AlertDialog.Builder(context)
@@ -164,7 +168,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
                         .setMessage(R.string.thermal_nolimits_message)
                         .setPositiveButton(R.string.thermal_nolimits_confirm) { _, _ ->
                             (pref as ListPreference).value = ThermalScenario.MODE_NO_LIMITS
-                            hero.notifyChanged()
+                            hero.update()
                         }
                         .setNegativeButton(android.R.string.cancel, null)
                         .show()
