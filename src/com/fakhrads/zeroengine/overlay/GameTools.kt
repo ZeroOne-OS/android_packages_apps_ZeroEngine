@@ -18,6 +18,7 @@ import android.util.Log
 import android.view.WindowManager
 import com.android.axion.platform.AxPlatformClient
 import com.android.internal.util.ScreenshotHelper
+import com.fakhrads.zeroengine.engine.EnginePrefs
 import java.io.File
 
 /** What the game panel's buttons do, and what it shows. */
@@ -136,34 +137,29 @@ class GameTools(private val context: Context, private val handler: Handler) {
      * kept in the preferences, and the engine puts it back when it starts again.
      */
     private fun setGestureLock(locked: Boolean) {
-        val store = EnginePrefs.store(context)
-        val resolver = context.contentResolver
-        val before = store.getInt(KEY_GESTURE_LOCK_BEFORE, NOT_LOCKED)
         try {
-            if (locked) {
-                if (before == NOT_LOCKED) {
-                    val current =
-                        Settings.Secure.getIntForUser(
-                            resolver,
-                            GESTURE_LOCK,
-                            0,
-                            UserHandle.USER_CURRENT,
-                        )
-                    store.edit().putInt(KEY_GESTURE_LOCK_BEFORE, current).apply()
-                }
-                Settings.Secure.putIntForUser(resolver, GESTURE_LOCK, 1, UserHandle.USER_CURRENT)
-            } else if (before != NOT_LOCKED) {
-                Settings.Secure.putIntForUser(
-                    resolver,
-                    GESTURE_LOCK,
-                    before,
-                    UserHandle.USER_CURRENT,
-                )
-                store.edit().remove(KEY_GESTURE_LOCK_BEFORE).apply()
-            }
+            writeGestureLock(locked)
         } catch (e: Exception) {
             Log.w(TAG, "Cannot change $GESTURE_LOCK: ${e.message}")
         }
+    }
+
+    private fun writeGestureLock(locked: Boolean) {
+        val store = EnginePrefs.store(context)
+        val resolver = context.contentResolver
+        val before = store.getInt(KEY_GESTURE_LOCK_BEFORE, NOT_LOCKED)
+        if (locked) {
+            if (before == NOT_LOCKED) {
+                val current =
+                    Settings.Secure.getIntForUser(resolver, GESTURE_LOCK, 0, UserHandle.USER_CURRENT)
+                store.edit().putInt(KEY_GESTURE_LOCK_BEFORE, current).apply()
+            }
+            Settings.Secure.putIntForUser(resolver, GESTURE_LOCK, 1, UserHandle.USER_CURRENT)
+            return
+        }
+        if (before == NOT_LOCKED) return
+        Settings.Secure.putIntForUser(resolver, GESTURE_LOCK, before, UserHandle.USER_CURRENT)
+        store.edit().putInt(KEY_GESTURE_LOCK_BEFORE, NOT_LOCKED).apply()
     }
 
     /** Locked brightness: automatic brightness off, at the level it has now. */
