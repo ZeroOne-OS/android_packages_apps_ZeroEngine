@@ -56,11 +56,17 @@
     <string name="bypass_charging_not_installed">Aplikasi BypassCharging tidak tersedia</string>
 
     <!-- Hero Status Banner -->
-    <string name="hero_status_standby">ZeroEngine Siaga</string>
-    <string name="hero_status_active">ZeroEngine Aktif (%1$s)</string>
     <string name="hero_status_subtitle">Optimasi scheduler dan respons sentuhan hardware</string>
     <string name="hero_chip_kprofiles">Kernel: %1$s</string>
     <string name="hero_chip_thermal">Termal: %1$s</string>
+    <string name="hero_kprofiles_disabled">Nonaktif</string>
+    <string name="hero_kprofiles_battery">Baterai</string>
+    <string name="hero_kprofiles_balanced">Seimbang</string>
+    <string name="hero_kprofiles_performance">Performa</string>
+    <string name="hero_thermal_auto">Otomatis</string>
+    <string name="hero_thermal_normal">Normal</string>
+    <string name="hero_thermal_game">Game</string>
+    <string name="hero_thermal_no_limits">Tanpa batas</string>
 
     <!-- Games -->
     <string name="games_category_title">Game</string>

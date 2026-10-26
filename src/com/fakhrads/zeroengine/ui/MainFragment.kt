@@ -84,19 +84,28 @@ class MainFragment : SettingsBasePreferenceFragment() {
             super.onBindViewHolder(holder)
             val prefs = EnginePrefs(context)
             val kpMode = prefs.kprofilesMode
-            val kpLabel = when (kpMode) {
-                "1" -> "Battery"
-                "2" -> "Balanced"
-                "3" -> "Performance"
-                else -> "Disabled"
-            }
-            val thermalMode = prefs.thermalMode
-            val thermalLabel = when (thermalMode) {
-                ThermalScenario.MODE_NORMAL -> "Normal"
-                ThermalScenario.MODE_GAME -> "Game"
-                ThermalScenario.MODE_NO_LIMITS -> "No Limits"
-                else -> "Auto"
-            }
+            val kpLabel =
+                context.getString(
+                    when (kpMode) {
+                        KProfiles.MODE_BATTERY -> R.string.hero_kprofiles_battery
+                        KProfiles.MODE_BALANCED -> R.string.hero_kprofiles_balanced
+                        KProfiles.MODE_PERFORMANCE -> R.string.hero_kprofiles_performance
+                        else -> R.string.hero_kprofiles_disabled
+                    }
+                )
+            val thermalLabel =
+                context.getString(
+                    when (prefs.thermalMode) {
+                        ThermalScenario.MODE_NORMAL -> R.string.hero_thermal_normal
+                        ThermalScenario.MODE_GAME -> R.string.hero_thermal_game
+                        ThermalScenario.MODE_NO_LIMITS -> R.string.hero_thermal_no_limits
+                        else -> R.string.hero_thermal_auto
+                    }
+                )
+            holder.itemView.findViewById<TextView>(R.id.hero_title)?.setText(R.string.app_name)
+            holder.itemView
+                .findViewById<TextView>(R.id.hero_subtitle)
+                ?.setText(R.string.hero_status_subtitle)
             holder.itemView.findViewById<TextView>(R.id.chip_kprofiles)?.text =
                 context.getString(R.string.hero_chip_kprofiles, kpLabel)
             holder.itemView.findViewById<TextView>(R.id.chip_thermal)?.text =
@@ -114,7 +123,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
         screen.addPreference(hero)
 
         // Kernel Profiles (KProfiles)
-        val kprofiles = category(R.string.kprofiles_category_title, R.drawable.ic_cpu_chip)
+        val kprofiles = category(R.string.kprofiles_category_title)
         screen.addPreference(kprofiles)
         kprofiles.addPreference(
             ListPreference(context).apply {
@@ -140,7 +149,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
         )
 
         // Thermal Profile
-        val thermal = category(R.string.thermal_category_title, R.drawable.ic_thermostat)
+        val thermal = category(R.string.thermal_category_title)
         screen.addPreference(thermal)
         thermal.addPreference(
             ListPreference(context).apply {
@@ -184,14 +193,13 @@ class MainFragment : SettingsBasePreferenceFragment() {
         )
 
         // Power & Charging
-        val power = category(R.string.category_power_title, R.drawable.ic_battery_charge)
+        val power = category(R.string.category_power_title)
         screen.addPreference(power)
         power.addPreference(
             Preference(context).apply {
                 title = getString(R.string.bypass_charging_link_title)
                 summary = getString(R.string.bypass_charging_link_summary)
-                isIconSpaceReserved = true
-                setIcon(R.drawable.ic_battery_charge)
+                isIconSpaceReserved = false
                 setOnPreferenceClickListener {
                     val intent = Intent().apply {
                         component = ComponentName(
@@ -213,7 +221,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
             }
         )
 
-        val overlay = category(R.string.overlay_category_title, R.drawable.ic_dashboard_overlay)
+        val overlay = category(R.string.overlay_category_title)
         screen.addPreference(overlay)
         overlay.addPreference(
             SwitchPreferenceCompat(context).apply {
@@ -263,7 +271,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
             }
         )
 
-        val touch = category(R.string.touch_category_title, R.drawable.ic_touch_ripple)
+        val touch = category(R.string.touch_category_title)
         screen.addPreference(touch)
         touch.addPreference(
             SwitchPreferenceCompat(context).apply {
@@ -275,7 +283,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
             }
         )
 
-        val gamesCategory = category(R.string.games_category_title, R.drawable.ic_controller)
+        val gamesCategory = category(R.string.games_category_title)
         screen.addPreference(gamesCategory)
         val games =
             registry.games().mapNotNull { (pkg, profile) ->
@@ -392,13 +400,10 @@ class MainFragment : SettingsBasePreferenceFragment() {
             .show()
     }
 
-    private fun category(title: Int, iconRes: Int? = null) =
+    private fun category(title: Int) =
         PreferenceCategory(requireContext()).apply {
             this.title = getString(title)
-            if (iconRes != null) {
-                setIcon(iconRes)
-                isIconSpaceReserved = true
-            }
+            isIconSpaceReserved = false
         }
 
     private fun footer(text: Int) =
