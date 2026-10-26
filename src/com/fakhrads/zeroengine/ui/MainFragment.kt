@@ -11,6 +11,8 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
@@ -32,11 +34,35 @@ import com.fakhrads.zeroengine.floating.FloatingWindows
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.games.Profile
 import com.fakhrads.zeroengine.kprofiles.KProfiles
+import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.thermal.ThermalScenario
+import java.util.concurrent.Executors
 
 class MainFragment : SettingsBasePreferenceFragment() {
 
     private lateinit var registry: GameRegistry
+    private val main = Handler(Looper.getMainLooper())
+    private val worker = Executors.newSingleThreadExecutor()
+    private var heroRef: HeroPreference? = null
+    // Kept across rebuild(), so a new hero card does not flash empty values
+    private var lastTemperatures = Temperatures.Summary(null, null, null)
+
+    // The temperatures on the hero card, read off the main thread while the screen is open
+    private val heroRefresh =
+        object : Runnable {
+            override fun run() {
+                val appContext = context?.applicationContext ?: return
+                worker.execute {
+                    val summary = Temperatures.summary(appContext)
+                    main.post {
+                        if (!isResumed) return@post
+                        lastTemperatures = summary
+                        heroRef?.setTemperatures(summary)
+                        main.postDelayed(this, HERO_REFRESH_MS)
+                    }
+                }
+            }
+        }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setHasOptionsMenu(true)
@@ -50,6 +76,17 @@ class MainFragment : SettingsBasePreferenceFragment() {
     override fun onResume() {
         super.onResume()
         if (::registry.isInitialized) rebuild()
+        main.post(heroRefresh)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        main.removeCallbacks(heroRefresh)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        worker.shutdownNow()
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -70,13 +107,21 @@ class MainFragment : SettingsBasePreferenceFragment() {
         return true
     }
 
-    private class HeroPreference(context: Context) : Preference(context) {
+    private class HeroPreference(context: Context, initial: Temperatures.Summary) :
+        Preference(context) {
         init {
             layoutResource = R.layout.preference_zeroengine_hero
             isSelectable = false
         }
 
+        @Volatile private var temperatures = initial
+
         fun update() {
+            notifyChanged()
+        }
+
+        fun setTemperatures(summary: Temperatures.Summary) {
+            temperatures = summary
             notifyChanged()
         }
 
@@ -102,14 +147,18 @@ class MainFragment : SettingsBasePreferenceFragment() {
                         else -> R.string.hero_thermal_auto
                     }
                 )
-            holder.itemView.findViewById<TextView>(R.id.hero_title)?.setText(R.string.app_name)
-            holder.itemView
-                .findViewById<TextView>(R.id.hero_subtitle)
-                ?.setText(R.string.hero_status_subtitle)
-            holder.itemView.findViewById<TextView>(R.id.chip_kprofiles)?.text =
+            val view = holder.itemView
+            val unknown = context.getString(R.string.temp_unknown)
+            view.findViewById<TextView>(R.id.hero_title)?.text =
                 context.getString(R.string.hero_chip_kprofiles, kpLabel)
-            holder.itemView.findViewById<TextView>(R.id.chip_thermal)?.text =
-                context.getString(R.string.hero_chip_thermal, thermalLabel)
+            view.findViewById<TextView>(R.id.hero_subtitle)?.setText(R.string.hero_status_subtitle)
+            view.findViewById<TextView>(R.id.stat_thermal)?.text = thermalLabel
+            view.findViewById<TextView>(R.id.stat_battery)?.text =
+                Temperatures.format(temperatures.battery, unknown)
+            view.findViewById<TextView>(R.id.stat_board)?.text =
+                Temperatures.format(temperatures.board, unknown)
+            view.findViewById<TextView>(R.id.stat_cpu)?.text =
+                Temperatures.format(temperatures.cpu, unknown)
         }
     }
 
@@ -119,7 +168,8 @@ class MainFragment : SettingsBasePreferenceFragment() {
         val screen = preferenceManager.createPreferenceScreen(context)
 
         // Top Hero Status Banner
-        val hero = HeroPreference(context)
+        val hero = HeroPreference(context, lastTemperatures)
+        heroRef = hero
         screen.addPreference(hero)
 
         // Kernel Profiles (KProfiles)
@@ -182,6 +232,17 @@ class MainFragment : SettingsBasePreferenceFragment() {
                         .setNegativeButton(android.R.string.cancel, null)
                         .show()
                     false
+                }
+            }
+        )
+        thermal.addPreference(
+            Preference(context).apply {
+                title = getString(R.string.temp_title)
+                summary = getString(R.string.temp_summary)
+                isIconSpaceReserved = false
+                setOnPreferenceClickListener {
+                    startActivity(Intent(context, TemperatureActivity::class.java))
+                    true
                 }
             }
         )
@@ -423,6 +484,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
         private const val MENU_TEST = 1
         private const val MENU_DEBUG = 2
         private const val MENU_ABOUT = 3
+        private const val HERO_REFRESH_MS = 3000L
 
         fun profileName(profile: Profile) =
             when (profile) {

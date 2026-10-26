@@ -59,7 +59,6 @@
     <!-- Hero Status Banner -->
     <string name="hero_status_subtitle">Hardware scheduler and touch optimization</string>
     <string name="hero_chip_kprofiles">Kernel: %1$s</string>
-    <string name="hero_chip_thermal">Thermal: %1$s</string>
     <string name="hero_kprofiles_disabled">Disabled</string>
     <string name="hero_kprofiles_battery">Battery</string>
     <string name="hero_kprofiles_balanced">Balanced</string>
@@ -169,4 +168,22 @@
     <string name="block_headsup_title">Block heads-up notifications</string>
     <string name="block_headsup_summary">Silences large pop-up banners while playing so they don\'t obstruct the game view</string>
     <string name="overlay_danmaku">Danmaku</string>
+
+    <!-- Temperatures -->
+    <string name="temp_title">Temperatures</string>
+    <string name="temp_summary">Battery, board, CPU and every other sensor the phone reports</string>
+    <string name="temp_unknown">-</string>
+    <string name="temp_none">No temperature could be read</string>
+    <string name="temp_denied">%1$d sources are blocked by SELinux and cannot be shown</string>
+    <string name="temp_group_cpu">CPU</string>
+    <string name="temp_group_gpu">GPU</string>
+    <string name="temp_group_battery">Battery</string>
+    <string name="temp_group_board">Board</string>
+    <string name="temp_group_skin">Skin</string>
+    <string name="temp_group_modem">Modem</string>
+    <string name="temp_group_other">Other</string>
+    <string name="hero_stat_thermal">Thermal</string>
+    <string name="hero_stat_battery">Battery</string>
+    <string name="hero_stat_board">Board</string>
+    <string name="hero_stat_cpu">CPU</string>
 </resources>

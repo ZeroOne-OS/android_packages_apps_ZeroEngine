@@ -58,7 +58,6 @@
     <!-- Hero Status Banner -->
     <string name="hero_status_subtitle">Optimasi scheduler dan respons sentuhan hardware</string>
     <string name="hero_chip_kprofiles">Kernel: %1$s</string>
-    <string name="hero_chip_thermal">Termal: %1$s</string>
     <string name="hero_kprofiles_disabled">Nonaktif</string>
     <string name="hero_kprofiles_battery">Baterai</string>
     <string name="hero_kprofiles_balanced">Seimbang</string>
@@ -166,4 +165,22 @@
     <string name="block_headsup_title">Blokir banner heads-up</string>
     <string name="block_headsup_summary">Meredam pop-up banner besar saat bermain agar tidak menutupi tampilan game</string>
     <string name="overlay_danmaku">Danmaku</string>
+
+    <!-- Suhu -->
+    <string name="temp_title">Suhu</string>
+    <string name="temp_summary">Baterai, board, CPU, dan semua sensor lain yang dilaporkan ponsel</string>
+    <string name="temp_unknown">-</string>
+    <string name="temp_none">Tidak ada suhu yang bisa dibaca</string>
+    <string name="temp_denied">%1$d sumber diblokir SELinux dan tidak bisa ditampilkan</string>
+    <string name="temp_group_cpu">CPU</string>
+    <string name="temp_group_gpu">GPU</string>
+    <string name="temp_group_battery">Baterai</string>
+    <string name="temp_group_board">Board</string>
+    <string name="temp_group_skin">Permukaan</string>
+    <string name="temp_group_modem">Modem</string>
+    <string name="temp_group_other">Lainnya</string>
+    <string name="hero_stat_thermal">Termal</string>
+    <string name="hero_stat_battery">Baterai</string>
+    <string name="hero_stat_board">Board</string>
+    <string name="hero_stat_cpu">CPU</string>
 </resources>
