@@ -141,6 +141,8 @@ class EngineService : Service() {
             createDisplayContext(displays.getDisplay(Display.DEFAULT_DISPLAY))
                 .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
         tools = GameTools(windowContext, main)
+        // A lock left by a ZeroEngine that died in a game is not ours to keep
+        tools.releaseLocks()
         val floating = FloatingWindows(windowContext)
         overlay = GameOverlay(windowContext, prefs, registry, tools, floating)
         DanmakuManager.init(windowContext)

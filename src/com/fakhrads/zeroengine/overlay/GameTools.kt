@@ -12,6 +12,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Handler
+import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 import android.view.WindowManager
@@ -96,8 +97,12 @@ class GameTools(private val context: Context, private val handler: Handler) {
     /**
      * The status bar keeps one set of flags per caller, so both locks go in together. The flags
      * belong to this process: the status bar drops them if ZeroEngine dies.
+     *
+     * The flags only close the shade and the buttons. A swipe from an edge still slides the system
+     * bars in over a game, which the window manager decides, so [setGestureLock] stops that too.
      */
     private fun applyLocks(statusBarLock: Boolean, navigationLock: Boolean) {
+        setGestureLock(statusBarLock || navigationLock)
         var flags = StatusBarManager.DISABLE_NONE
         var flags2 = StatusBarManager.DISABLE2_NONE
         if (statusBarLock) {
@@ -122,6 +127,42 @@ class GameTools(private val context: Context, private val handler: Handler) {
             navigationLocked = navigationLock
         } catch (e: Exception) {
             Log.w(TAG, "Cannot change the status bar and navigation locks: ${e.message}")
+        }
+    }
+
+    /**
+     * Evolution X ignores swipes from every screen edge while this setting is 1, so the system bars
+     * cannot slide in over a game. The setting outlives this process, so what it was before is
+     * kept in the preferences, and the engine puts it back when it starts again.
+     */
+    private fun setGestureLock(locked: Boolean) {
+        val store = EnginePrefs.store(context)
+        val resolver = context.contentResolver
+        val before = store.getInt(KEY_GESTURE_LOCK_BEFORE, NOT_LOCKED)
+        try {
+            if (locked) {
+                if (before == NOT_LOCKED) {
+                    val current =
+                        Settings.Secure.getIntForUser(
+                            resolver,
+                            GESTURE_LOCK,
+                            0,
+                            UserHandle.USER_CURRENT,
+                        )
+                    store.edit().putInt(KEY_GESTURE_LOCK_BEFORE, current).apply()
+                }
+                Settings.Secure.putIntForUser(resolver, GESTURE_LOCK, 1, UserHandle.USER_CURRENT)
+            } else if (before != NOT_LOCKED) {
+                Settings.Secure.putIntForUser(
+                    resolver,
+                    GESTURE_LOCK,
+                    before,
+                    UserHandle.USER_CURRENT,
+                )
+                store.edit().remove(KEY_GESTURE_LOCK_BEFORE).apply()
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Cannot change $GESTURE_LOCK: ${e.message}")
         }
     }
 
@@ -176,6 +217,9 @@ class GameTools(private val context: Context, private val handler: Handler) {
 
     companion object {
         private const val TAG = "ZeroEngineTools"
+        private const val GESTURE_LOCK = "ax_gaming_gesture_lock"
+        private const val KEY_GESTURE_LOCK_BEFORE = "gesture_lock_before"
+        private const val NOT_LOCKED = -1
         private const val BOARD_TEMP = "/sys/devices/virtual/thermal/thermal_message/board_sensor_temp"
     }
 }
