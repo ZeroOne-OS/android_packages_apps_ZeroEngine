@@ -72,27 +72,56 @@ class GameTools(private val context: Context, private val handler: Handler) {
 
     /**
      * Whether the notification shade and quick settings are locked, so a swipe from the top edge
-     * does nothing. The lock belongs to this process: the status bar drops it if ZeroEngine dies.
+     * does nothing.
      */
-    var gesturesLocked = false
+    var statusBarLocked = false
         private set
 
-    fun setGesturesLocked(locked: Boolean) {
-        if (locked == gesturesLocked) return
-        try {
-            if (locked) {
-                statusBar.disable(StatusBarManager.DISABLE_EXPAND)
-                statusBar.disable2(
+    /** Whether back, home, recents and the assistant are locked, buttons and gestures alike. */
+    var navigationLocked = false
+        private set
+
+    fun setStatusBarLocked(locked: Boolean) {
+        if (locked == statusBarLocked) return
+        applyLocks(locked, navigationLocked)
+    }
+
+    fun setNavigationLocked(locked: Boolean) {
+        if (locked == navigationLocked) return
+        applyLocks(statusBarLocked, locked)
+    }
+
+    fun releaseLocks() = applyLocks(false, false)
+
+    /**
+     * The status bar keeps one set of flags per caller, so both locks go in together. The flags
+     * belong to this process: the status bar drops them if ZeroEngine dies.
+     */
+    private fun applyLocks(statusBarLock: Boolean, navigationLock: Boolean) {
+        var flags = StatusBarManager.DISABLE_NONE
+        var flags2 = StatusBarManager.DISABLE2_NONE
+        if (statusBarLock) {
+            flags = flags or StatusBarManager.DISABLE_EXPAND
+            flags2 =
+                flags2 or
                     StatusBarManager.DISABLE2_NOTIFICATION_SHADE or
-                        StatusBarManager.DISABLE2_QUICK_SETTINGS
-                )
-            } else {
-                statusBar.disable(StatusBarManager.DISABLE_NONE)
-                statusBar.disable2(StatusBarManager.DISABLE2_NONE)
-            }
-            gesturesLocked = locked
+                    StatusBarManager.DISABLE2_QUICK_SETTINGS
+        }
+        if (navigationLock) {
+            flags =
+                flags or
+                    StatusBarManager.DISABLE_BACK or
+                    StatusBarManager.DISABLE_HOME or
+                    StatusBarManager.DISABLE_RECENT or
+                    StatusBarManager.DISABLE_SEARCH
+        }
+        try {
+            statusBar.disable(flags)
+            statusBar.disable2(flags2)
+            statusBarLocked = statusBarLock
+            navigationLocked = navigationLock
         } catch (e: Exception) {
-            Log.w(TAG, "Cannot ${if (locked) "lock" else "unlock"} the status bar: ${e.message}")
+            Log.w(TAG, "Cannot change the status bar and navigation locks: ${e.message}")
         }
     }
 

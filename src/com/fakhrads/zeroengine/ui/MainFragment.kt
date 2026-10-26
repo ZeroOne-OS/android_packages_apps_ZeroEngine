@@ -243,9 +243,18 @@ class MainFragment : SettingsBasePreferenceFragment() {
         )
         overlay.addPreference(
             SwitchPreferenceCompat(context).apply {
-                key = EnginePrefs.KEY_AUTO_LOCK_GESTURES
-                title = getString(R.string.auto_lock_gestures_title)
-                summary = getString(R.string.auto_lock_gestures_summary)
+                key = EnginePrefs.KEY_AUTO_LOCK_STATUS_BAR
+                title = getString(R.string.auto_lock_status_bar_title)
+                summary = getString(R.string.auto_lock_status_bar_summary)
+                setDefaultValue(false)
+                isIconSpaceReserved = false
+            }
+        )
+        overlay.addPreference(
+            SwitchPreferenceCompat(context).apply {
+                key = EnginePrefs.KEY_AUTO_LOCK_NAVIGATION
+                title = getString(R.string.auto_lock_navigation_title)
+                summary = getString(R.string.auto_lock_navigation_summary)
                 setDefaultValue(false)
                 isIconSpaceReserved = false
             }

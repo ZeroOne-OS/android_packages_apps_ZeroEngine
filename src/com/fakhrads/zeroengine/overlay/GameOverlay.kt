@@ -335,8 +335,12 @@ class GameOverlay(
                 com.fakhrads.zeroengine.danmaku.DanmakuManager.get()?.setDanmakuEnabled(newState)
                 reopen()
             }
-            tool(third, R.drawable.ic_overlay_lock, R.string.overlay_lock_gestures, tools.gesturesLocked) {
-                tools.setGesturesLocked(!tools.gesturesLocked)
+            tool(third, R.drawable.ic_overlay_lock, R.string.overlay_lock_status_bar, tools.statusBarLocked) {
+                tools.setStatusBarLocked(!tools.statusBarLocked)
+                reopen()
+            }
+            tool(third, R.drawable.ic_overlay_lock_nav, R.string.overlay_lock_navigation, tools.navigationLocked) {
+                tools.setNavigationLocked(!tools.navigationLocked)
                 reopen()
             }
             content.addView(third)
