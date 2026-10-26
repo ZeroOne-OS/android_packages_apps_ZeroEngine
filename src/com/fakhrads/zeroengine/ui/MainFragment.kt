@@ -243,6 +243,15 @@ class MainFragment : SettingsBasePreferenceFragment() {
         )
         overlay.addPreference(
             SwitchPreferenceCompat(context).apply {
+                key = EnginePrefs.KEY_AUTO_LOCK_GESTURES
+                title = getString(R.string.auto_lock_gestures_title)
+                summary = getString(R.string.auto_lock_gestures_summary)
+                setDefaultValue(false)
+                isIconSpaceReserved = false
+            }
+        )
+        overlay.addPreference(
+            SwitchPreferenceCompat(context).apply {
                 key = EnginePrefs.KEY_DANMAKU
                 title = getString(R.string.danmaku_title)
                 summary = getString(R.string.danmaku_summary)

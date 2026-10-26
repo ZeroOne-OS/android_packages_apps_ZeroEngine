@@ -269,7 +269,11 @@ class EngineService : Service() {
         activeTask = taskId
         applyTouch(pkg)
         val autoDnd = prefs.autoDnd
-        main.post { if (autoDnd) tools.setDnd(true) }
+        val autoLock = prefs.autoLockGestures
+        main.post {
+            if (autoDnd) tools.setDnd(true)
+            if (autoLock) tools.setGesturesLocked(true)
+        }
         DanmakuManager.get()?.onGameEntered(pkg)
         showOverlay(pkg)
     }
@@ -286,6 +290,7 @@ class EngineService : Service() {
             // What the game changed goes back; a DND or brightness lock set by hand too
             tools.restoreDnd()
             tools.restoreBrightness()
+            tools.setGesturesLocked(false)
         }
     }
 

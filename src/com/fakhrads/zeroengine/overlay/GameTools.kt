@@ -6,6 +6,7 @@
 package com.fakhrads.zeroengine.overlay
 
 import android.app.NotificationManager
+import android.app.StatusBarManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -23,6 +24,7 @@ class GameTools(private val context: Context, private val handler: Handler) {
 
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val platform = AxPlatformClient.getInstance()
+    private val statusBar = context.getSystemService(StatusBarManager::class.java)
     private var platformReady = false
 
     // Do not disturb and brightness as they were before ZeroEngine changed them; null when it
@@ -66,6 +68,32 @@ class GameTools(private val context: Context, private val handler: Handler) {
         val before = dndBefore ?: return
         dndBefore = null
         if (dndOn) notifications.setInterruptionFilter(before)
+    }
+
+    /**
+     * Whether the notification shade and quick settings are locked, so a swipe from the top edge
+     * does nothing. The lock belongs to this process: the status bar drops it if ZeroEngine dies.
+     */
+    var gesturesLocked = false
+        private set
+
+    fun setGesturesLocked(locked: Boolean) {
+        if (locked == gesturesLocked) return
+        try {
+            if (locked) {
+                statusBar.disable(StatusBarManager.DISABLE_EXPAND)
+                statusBar.disable2(
+                    StatusBarManager.DISABLE2_NOTIFICATION_SHADE or
+                        StatusBarManager.DISABLE2_QUICK_SETTINGS
+                )
+            } else {
+                statusBar.disable(StatusBarManager.DISABLE_NONE)
+                statusBar.disable2(StatusBarManager.DISABLE2_NONE)
+            }
+            gesturesLocked = locked
+        } catch (e: Exception) {
+            Log.w(TAG, "Cannot ${if (locked) "lock" else "unlock"} the status bar: ${e.message}")
+        }
     }
 
     /** Locked brightness: automatic brightness off, at the level it has now. */

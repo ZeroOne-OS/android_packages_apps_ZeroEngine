@@ -128,6 +128,8 @@
     <string name="overlay_enable_summary">Pegangan di tepi layar saat bermain. Ketuk untuk membuka panel, geser untuk memindahkannya.</string>
     <string name="auto_dnd_title">Jangan ganggu saat bermain</string>
     <string name="auto_dnd_summary">Menyala saat game dimulai dan mati saat Anda keluar</string>
+    <string name="auto_lock_gestures_title">Kunci status bar saat bermain</string>
+    <string name="auto_lock_gestures_summary">Geser ke bawah dari atas tidak melakukan apa pun di dalam game, jadi geseran tidak sengaja tidak membuka notifikasi. Kunci dilepas saat Anda keluar dari game.</string>
     <string name="floating_apps_title">Aplikasi mengambang</string>
     <string name="floating_apps_summary">Aplikasi yang disematkan di panel, untuk dibuka di jendela di atas game</string>
     <string name="virtual_windows_title">Jendela dengan bingkai</string>
@@ -144,6 +146,7 @@
     <string name="overlay_dnd">Jangan ganggu</string>
     <string name="overlay_fps_counter">Penghitung FPS</string>
     <string name="overlay_brightness">Kunci kecerahan</string>
+    <string name="overlay_lock_gestures">Kunci status bar</string>
     <string name="overlay_touch">Mode sentuh</string>
     <string name="overlay_floating">Aplikasi mengambang</string>
     <string name="overlay_all_apps">Semua aplikasi</string>

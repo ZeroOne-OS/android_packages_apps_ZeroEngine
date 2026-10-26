@@ -38,6 +38,10 @@ class EnginePrefs(context: Context) {
     val autoDnd: Boolean
         get() = prefs.getBoolean(KEY_AUTO_DND, false)
 
+    /** Whether the notification shade is locked while a game is in front. */
+    val autoLockGestures: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_LOCK_GESTURES, false)
+
     /** Whether notifications fly across the screen as danmaku during games. */
     var danmakuEnabled: Boolean
         get() = prefs.getBoolean(KEY_DANMAKU, true)
@@ -105,6 +109,7 @@ class EnginePrefs(context: Context) {
         private const val KEY_SCANNED = "scanned"
         const val KEY_OVERLAY = "overlay"
         const val KEY_AUTO_DND = "auto_dnd"
+        const val KEY_AUTO_LOCK_GESTURES = "auto_lock_gestures"
         const val KEY_DANMAKU = "danmaku_enabled"
         const val KEY_BLOCK_HEADSUP = "block_headsup"
         const val KEY_FPS_COUNTER = "fps_counter"
