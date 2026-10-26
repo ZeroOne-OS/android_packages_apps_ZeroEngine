@@ -76,7 +76,7 @@ object Touch {
 
     fun alternativesTo(backend: Backend) = backends.map { it.id }.filter { it != backend }
 
-    /** Game mode reports at 240 Hz; super report raises it to 480 Hz. */
+    /** Game mode also turns on the high report rate, through setSuperReport. */
     fun setGameMode(enabled: Boolean) {
         Log.i(TAG, "Game mode $enabled")
         current.setModeValue(GAME_MODE, if (enabled) 1 else 0)
@@ -84,8 +84,10 @@ object Touch {
     }
 
     /**
-     * Boosts touch report rate to 240 Hz on SM8750/SM8735 Novatek THP via THP_REPORT_RATE (1011),
-     * and sends legacy SUPER_REPORT (202) for fallback.
+     * Raises the touch report rate on SM8750/SM8735 Novatek THP via THP_REPORT_RATE (1011), and
+     * sends legacy SUPER_REPORT (202) for fallback. The driver passes the value to the panel
+     * firmware as is, so it is not a rate in Hz: a touch sampling test measured about 590 Hz
+     * with 240 written. Measure with the touch test, do not quote a number.
      */
     fun setSuperReport(enabled: Boolean) {
         val rate = if (enabled) RATE_SUPER else RATE_DEFAULT

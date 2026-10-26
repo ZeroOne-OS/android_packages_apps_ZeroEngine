@@ -86,7 +86,7 @@
     <string name="profile_battery_summary">Profil termal harian dan frame rate dibatasi %1$d fps. Paling dingin, paling awet.</string>
     <string name="touch_category_title">Sentuhan</string>
     <string name="touch_game_mode_title">Mode game sentuh</string>
-    <string name="touch_game_mode_summary">Laporan sentuhan lebih cepat (240 Hz) dan tuning di bawah</string>
+    <string name="touch_game_mode_summary">Laporan sentuhan lebih cepat dan tuning di bawah</string>
     <string name="expert_mode_title">Mode ahli</string>
     <string name="expert_mode_summary">Pakai preset tuning bawaan, bukan nilai manual</string>
     <string name="expert_preset_title">Preset ahli</string>

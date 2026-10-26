@@ -87,7 +87,7 @@
     <string name="profile_battery_summary">Everyday thermal profile and the frame rate capped at %1$d fps. Coolest, lasts longest.</string>
     <string name="touch_category_title">Touch</string>
     <string name="touch_game_mode_title">Touch game mode</string>
-    <string name="touch_game_mode_summary">Faster touch reporting (240 Hz) and the tuning below</string>
+    <string name="touch_game_mode_summary">Faster touch reporting and the tuning below</string>
     <string name="expert_mode_title">Expert mode</string>
     <string name="expert_mode_summary">Use a built-in tuning preset instead of the manual values</string>
     <string name="expert_preset_title">Expert preset</string>
