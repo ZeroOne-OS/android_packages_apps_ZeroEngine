@@ -104,7 +104,6 @@ class EngineService : Service() {
                 when {
                     key == EnginePrefs.KEY_THERMAL_MODE -> update()
                     key == EnginePrefs.KEY_KPROFILES_MODE -> updateKProfiles()
-                    key == EnginePrefs.KEY_TOUCH_REPORT -> update()
                     key == EnginePrefs.KEY_OVERLAY -> activeGame?.let(::showOverlay)
                     key != null && activeGame?.let { EnginePrefs.isTouchKey(key, it) } == true ->
                         activeGame?.let(::applyTouch)
@@ -238,7 +237,7 @@ class EngineService : Service() {
             showOverlay(game)
         }
         if (game != null && profile != null) gameModes.apply(game, profile)
-        applyReportRate(awake)
+        applyReportRate()
     }
 
     private fun updateKProfiles(profile: Profile? = null) {
@@ -252,12 +251,11 @@ class EngineService : Service() {
     }
 
     /**
-     * In a game the game mode sets the report rate. Elsewhere it stays high only if the setting
-     * asks for it, and only while the screen is on. Game mode itself is not turned on: it also
-     * swaps the edge and palm filters for the game ones.
+     * The report rate stays high only while a game is on. Game mode sets it with the rest of its
+     * tuning, and this sends it again after the game mode changes, since the mode resets it.
      */
-    private fun applyReportRate(awake: Boolean) {
-        val wanted = touchActive || (awake && prefs.touchReportEverywhere)
+    private fun applyReportRate() {
+        val wanted = touchActive
         if (reportRate == wanted) return
         reportRate = wanted
         Touch.setSuperReport(wanted)
