@@ -179,6 +179,7 @@
     <string name="temp_group_skin">Permukaan</string>
     <string name="temp_group_modem">Modem</string>
     <string name="temp_group_other">Lainnya</string>
+    <string name="temp_graph_title">5 menit terakhir</string>
     <string name="hero_stat_thermal">Termal</string>
     <string name="hero_stat_battery">Baterai</string>
     <string name="hero_stat_board">Board</string>

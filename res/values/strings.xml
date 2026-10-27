@@ -182,6 +182,7 @@
     <string name="temp_group_skin">Skin</string>
     <string name="temp_group_modem">Modem</string>
     <string name="temp_group_other">Other</string>
+    <string name="temp_graph_title">Last 5 minutes</string>
     <string name="hero_stat_thermal">Thermal</string>
     <string name="hero_stat_battery">Battery</string>
     <string name="hero_stat_board">Board</string>

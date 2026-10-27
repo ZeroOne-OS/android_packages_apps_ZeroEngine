@@ -36,6 +36,11 @@ class TemperatureActivity : CollapsingToolbarBaseActivity() {
         private val main = Handler(Looper.getMainLooper())
         private val worker = Executors.newSingleThreadExecutor()
         private var shownKeys: List<String> = emptyList()
+        private var graph: TempGraphPreference? = null
+
+        // The groups the graph follows (the hottest reading of each), oldest sample first
+        private val history: Map<Temperatures.Group, ArrayDeque<Float?>> =
+            GRAPHED.associateWith { ArrayDeque() }
 
         private val refresh =
             object : Runnable {
@@ -72,12 +77,20 @@ class TemperatureActivity : CollapsingToolbarBaseActivity() {
         }
 
         private fun show(snapshot: Temperatures.Snapshot) {
+            record(snapshot)
             val unknown = getString(R.string.temp_unknown)
-            // The same name can appear twice (a zone and the HAL), so a key carries its position
+            // A fixed order and keys that do not depend on it: sorting by temperature changed
+            // the keys on nearly every refresh, which rebuilt the list and scrolled it to the top.
+            // The same name can appear twice in a group, so a key also counts its repeats.
+            val seen = HashMap<String, Int>()
             val rows =
                 snapshot.readings
-                    .sortedByDescending { it.celsius }
-                    .mapIndexed { index, reading -> "${reading.group}:${reading.name}:$index" to reading }
+                    .sortedWith(compareBy({ it.group.ordinal }, { it.name }))
+                    .map { reading ->
+                        val id = "${reading.group}:${reading.name}"
+                        val repeat = seen.merge(id, 1) { a, b -> a + b }
+                        "$id:$repeat" to reading
+                    }
             val keys = rows.map { it.first } + snapshot.denied.toString()
 
             if (keys == shownKeys) {
@@ -85,12 +98,18 @@ class TemperatureActivity : CollapsingToolbarBaseActivity() {
                     findPreference<Preference>(key)?.summary =
                         Temperatures.format(reading.celsius, unknown)
                 }
+                updateGraph()
                 return
             }
             shownKeys = keys
 
             val context = requireContext()
             val screen = preferenceManager.createPreferenceScreen(context)
+            val graphCategory =
+                PreferenceCategory(context).apply { title = getString(R.string.temp_graph_title) }
+            screen.addPreference(graphCategory)
+            graph = TempGraphPreference(context).also { graphCategory.addPreference(it) }
+            updateGraph()
             for (group in Temperatures.Group.values()) {
                 val inGroup = rows.filter { it.second.group == group }
                 if (inGroup.isEmpty()) continue
@@ -115,8 +134,42 @@ class TemperatureActivity : CollapsingToolbarBaseActivity() {
                     note(context, R.string.temp_denied, snapshot.denied)
                 )
             }
+            // A sensor that appears or goes away still rebuilds the list; keep the scroll position
+            val scroll = listView?.layoutManager?.onSaveInstanceState()
             preferenceScreen = screen
+            if (scroll != null) {
+                // The list is bound in a message already queued by setPreferenceScreen
+                listView?.post { listView?.layoutManager?.onRestoreInstanceState(scroll) }
+            }
         }
+
+        private fun record(snapshot: Temperatures.Snapshot) {
+            history.forEach { (group, samples) ->
+                samples.addLast(snapshot.hottest(group))
+                while (samples.size > HISTORY) samples.removeFirst()
+            }
+        }
+
+        private fun updateGraph() {
+            val context = context ?: return
+            val series =
+                history.map { (group, samples) ->
+                    TempGraphView.Series(
+                        getString(group.title),
+                        context.getColor(colorOf(group)),
+                        samples.toList(),
+                    )
+                }
+            graph?.update(series, HISTORY)
+        }
+
+        private fun colorOf(group: Temperatures.Group) =
+            when (group) {
+                Temperatures.Group.CPU -> R.color.settingslib_materialColorError
+                Temperatures.Group.GPU -> R.color.settingslib_materialColorTertiary
+                Temperatures.Group.BATTERY -> R.color.settingslib_materialColorPrimary
+                else -> R.color.settingslib_materialColorSecondary
+            }
 
         private fun note(context: Context, text: Int, vararg args: Any) =
             Preference(context).apply {
@@ -128,5 +181,16 @@ class TemperatureActivity : CollapsingToolbarBaseActivity() {
 
     private companion object {
         const val REFRESH_MS = 2000L
+
+        // Five minutes of samples at REFRESH_MS
+        const val HISTORY = (5 * 60 * 1000 / REFRESH_MS).toInt()
+
+        val GRAPHED =
+            listOf(
+                Temperatures.Group.CPU,
+                Temperatures.Group.GPU,
+                Temperatures.Group.BATTERY,
+                Temperatures.Group.BOARD,
+            )
     }
 }
