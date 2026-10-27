@@ -144,6 +144,7 @@ class EngineService : Service() {
         // A lock left by a ZeroEngine that died in a game is not ours to keep
         tools.releaseLocks()
         val floating = FloatingWindows(windowContext)
+        floating.enableFreeform()
         overlay = GameOverlay(windowContext, prefs, registry, tools, floating)
         DanmakuManager.init(windowContext)
 

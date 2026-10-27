@@ -183,11 +183,10 @@ class FloatingWindows(private val context: Context) {
     }
 
     /**
-     * Freeform windows need the window manager's support switched on. It takes effect at once
-     * for launches; the window frame (caption) of the shell only appears after a reboot, which
-     * is why the device also declares the freeform feature.
+     * Shows "Freeform" in the recents menu of Pixel Launcher. The system hands those launches to
+     * LMOFreeform, like the floating apps opened here.
      */
-    private fun enableFreeform() {
+    fun enableFreeform() {
         val resolver = context.contentResolver
         if (Settings.Global.getInt(resolver, Settings.Global.DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 0) == 0) {
             Settings.Global.putInt(resolver, Settings.Global.DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 1)
