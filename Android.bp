@@ -23,6 +23,7 @@ android_app {
         "androidx.core_core",
         "androidx.preference_preference",
         "ax_platform_hooks",
+        "org.lineageos.platform.internal",
         "org.lineageos.settings.resources",
         "//device/xiaomi/onyx:vendor.xiaomi.hw.touchfeature-V1-java",
     ],

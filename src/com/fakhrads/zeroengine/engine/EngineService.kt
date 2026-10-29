@@ -22,6 +22,7 @@ import android.os.PowerManager
 import android.util.Log
 import android.view.Display
 import android.view.WindowManager
+import lineageos.providers.LineageSettings
 import com.fakhrads.zeroengine.danmaku.DanmakuManager
 import com.fakhrads.zeroengine.floating.FloatingWindows
 import com.fakhrads.zeroengine.games.GameDetector
@@ -52,6 +53,7 @@ class EngineService : Service() {
     private lateinit var handler: Handler
     private lateinit var watcher: ForegroundWatcher
     private lateinit var gameListObserver: ContentObserver
+    private lateinit var highRateObserver: ContentObserver
     private val main = Handler(Looper.getMainLooper())
     private lateinit var tools: GameTools
     private lateinit var overlay: GameOverlay
@@ -63,6 +65,9 @@ class EngineService : Service() {
     // The report rate last sent to the touch driver; null when the driver's state is not known
     private var reportRate: Boolean? = null
     private var rotation = -1
+    // Settings > Display > High touch polling rate: the onyx touch HAL keeps the touch game mode
+    // on outside games, so leaving a game must not turn it off
+    private var highRateEverywhere = false
     // Driver values from before the game, put back when it leaves
     private var savedTuning: Map<Int, Int> = emptyMap()
 
@@ -114,7 +119,9 @@ class EngineService : Service() {
     private val displayListener =
         object : DisplayManager.DisplayListener {
             override fun onDisplayChanged(displayId: Int) {
-                if (displayId == Display.DEFAULT_DISPLAY && touchActive) updateRotation()
+                if (displayId == Display.DEFAULT_DISPLAY && (touchActive || highRateEverywhere)) {
+                    updateRotation()
+                }
             }
 
             override fun onDisplayAdded(displayId: Int) {}
@@ -174,10 +181,20 @@ class EngineService : Service() {
             RECEIVER_EXPORTED,
         )
         gameListObserver = registry.observe(handler) { update() }
+        highRateObserver =
+            object : ContentObserver(handler) {
+                override fun onChange(selfChange: Boolean) = updateHighRateEverywhere()
+            }
+        contentResolver.registerContentObserver(
+            LineageSettings.System.getUriFor(LineageSettings.System.HIGH_TOUCH_POLLING_RATE_ENABLE),
+            false,
+            highRateObserver,
+        )
         EnginePrefs.store(this).registerOnSharedPreferenceChangeListener(prefsListener)
         displays.registerDisplayListener(displayListener, handler)
 
         handler.post {
+            updateHighRateEverywhere()
             scanOnce()
             registry.games().keys.forEach(gameModes::configure)
         }
@@ -191,12 +208,13 @@ class EngineService : Service() {
         unregisterReceiver(packageReceiver)
         unregisterReceiver(floatingReceiver)
         registry.unobserve(gameListObserver)
+        contentResolver.unregisterContentObserver(highRateObserver)
         EnginePrefs.store(this).unregisterOnSharedPreferenceChangeListener(prefsListener)
         displays.unregisterDisplayListener(displayListener)
         // On the engine thread, so it cannot race an update that is still running
         handler.post {
             leaveGame()
-            Touch.setSuperReport(false)
+            if (!highRateEverywhere) Touch.setSuperReport(false)
             ThermalScenario.apply(ThermalScenario.NORMAL)
         }
         thread.quitSafely()
@@ -254,11 +272,12 @@ class EngineService : Service() {
     }
 
     /**
-     * The report rate stays high only while a game is on. Game mode sets it with the rest of its
-     * tuning, and this sends it again after the game mode changes, since the mode resets it.
+     * The report rate stays high while a game is on, or everywhere with the high touch polling
+     * rate setting. Game mode sets it with the rest of its tuning, and this sends it again after
+     * the game mode changes, since the mode resets it.
      */
     private fun applyReportRate() {
-        val wanted = touchActive
+        val wanted = touchActive || highRateEverywhere
         if (reportRate == wanted) return
         reportRate = wanted
         Touch.setSuperReport(wanted)
@@ -331,10 +350,28 @@ class EngineService : Service() {
             rotation = -1
             updateRotation()
         } else {
-            Touch.setGameMode(false)
+            if (!highRateEverywhere) Touch.setGameMode(false)
             savedTuning.forEach { (mode, value) -> Touch.setTuning(mode, value) }
             savedTuning = emptyMap()
         }
+    }
+
+    /** The touch HAL sets the touch mode itself; this follows it and keeps the edges right. */
+    private fun updateHighRateEverywhere() {
+        val enabled =
+            LineageSettings.System.getInt(
+                contentResolver,
+                LineageSettings.System.HIGH_TOUCH_POLLING_RATE_ENABLE,
+                0,
+            ) == 1
+        if (enabled == highRateEverywhere) return
+        highRateEverywhere = enabled
+        reportRate = null
+        if (enabled && !touchActive) {
+            rotation = -1
+            updateRotation()
+        }
+        applyReportRate()
     }
 
     /** The touch driver filters edges by how the panel is held. */
