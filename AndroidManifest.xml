@@ -92,6 +92,23 @@
             android:label="@string/touch_test_title"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
 
+        <activity
+            android:name=".ui.TouchSettingsActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="true"
+            android:label="@string/touch_settings_title"
+            android:theme="@style/Theme.ZeroEngine">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.display" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:resource="@string/touch_settings_summary" />
+        </activity>
+
         <receiver
             android:name=".engine.BootReceiver"
             android:exported="true"

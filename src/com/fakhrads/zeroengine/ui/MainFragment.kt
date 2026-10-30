@@ -90,14 +90,16 @@ class MainFragment : SettingsBasePreferenceFragment() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        menu.add(0, MENU_TEST, 0, R.string.touch_test_title)
-        menu.add(0, MENU_DEBUG, 1, R.string.debug_title)
-        menu.add(0, MENU_ABOUT, 2, R.string.about_title)
+        menu.add(0, MENU_TOUCH_SETTINGS, 0, R.string.touch_settings_title)
+        menu.add(0, MENU_TEST, 1, R.string.touch_test_title)
+        menu.add(0, MENU_DEBUG, 2, R.string.debug_title)
+        menu.add(0, MENU_ABOUT, 3, R.string.about_title)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         val activity =
             when (item.itemId) {
+                MENU_TOUCH_SETTINGS -> TouchSettingsActivity::class.java
                 MENU_TEST -> TouchTestActivity::class.java
                 MENU_DEBUG -> DebugActivity::class.java
                 MENU_ABOUT -> AboutActivity::class.java
@@ -481,6 +483,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
         }
 
     companion object {
+        private const val MENU_TOUCH_SETTINGS = 0
         private const val MENU_TEST = 1
         private const val MENU_DEBUG = 2
         private const val MENU_ABOUT = 3
