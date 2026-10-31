@@ -21,13 +21,15 @@
     <string name="thermal_mode_title">Profil</string>
     <string-array name="thermal_mode_entries">
         <item>Otomatis (per aplikasi)</item>
-        <item>Selalu normal</item>
-        <item>Selalu game</item>
-        <item>Tanpa batas (lewati termal)</item>
+        <item>Ultra Cool Battery</item>
+        <item>Normal</item>
+        <item>Normal but not Normal</item>
+        <item>Performa</item>
+        <item>Ultra Performance (Bypass Everything)</item>
     </string-array>
-    <string name="thermal_mode_footer">Otomatis memakai profil termal milik Xiaomi: profil game untuk game dengan profil Performa, kamera untuk kamera, video untuk aplikasi video, navigasi untuk peta, dan normal untuk yang lain serta saat layar mati atau terkunci. Normal paling dingin. Tanpa batas kembali ke Otomatis setelah reboot.</string>
+    <string name="thermal_mode_footer">Otomatis memakai profil termal Xiaomi per-aplikasi. Ultra Cool Battery mengunci profil paling dingin untuk outdoor/sinar matahari langsung. Normal menjaga kestabilan harian. Normal but not Normal memberikan headroom termal ekstra tanpa stuttering. Performa membuka toleransi game. Ultra Performance melepas seluruh batasan software (proteksi hardware PMIC tetap aktif).</string>
     <string name="thermal_nolimits_title">Lewati mesin termal?</string>
-    <string name="thermal_nolimits_message">Ini memakai profil termal Xiaomi yang paling longgar selama layar menyala, jadi ponsel bisa sangat panas. Pakai hanya dengan pendingin sungguhan, seperti kipas ponsel. Main sambil dicas? Nyalakan bypass charging dulu, supaya ponsel langsung memakai daya charger tanpa panas tambahan dari pengisian. Proteksi panas berlebih di kernel tetap menjaga ponsel, dan pengaturan ini kembali ke Otomatis setelah reboot.</string>
+    <string name="thermal_nolimits_message">Ini melepas seluruh batasan software termal Xiaomi selama layar menyala, sehingga ponsel bisa sangat panas. Gunakan hanya dengan pendingin aktif eksternal. Proteksi thermal trip hardware PMIC tetap aktif untuk mencegah kerusakan fisik komponen.</string>
     <string name="thermal_nolimits_confirm">Saya punya pendingin, lanjut</string>
     <string name="thermal_unavailable_summary">Node profil termal tidak bisa ditulis di build ini.</string>
 
@@ -36,17 +38,21 @@
     <string name="kprofiles_mode_title">Profil Penjadwal</string>
     <string-array name="kprofiles_mode_entries">
         <item>Nonaktif (0)</item>
-        <item>Baterai (Batas hemat daya)</item>
-        <item>Seimbang (Efisiensi V/F Knee)</item>
-        <item>Performa (Tanpa batas)</item>
+        <item>Cool Battery (1)</item>
+        <item>Battery (2)</item>
+        <item>Balance (3)</item>
+        <item>High Performance (4)</item>
+        <item>Ultra High Performance (5)</item>
     </string-array>
     <string-array name="kprofiles_mode_values">
         <item>0</item>
         <item>1</item>
         <item>2</item>
         <item>3</item>
+        <item>4</item>
+        <item>5</item>
     </string-array>
-    <string name="kprofiles_mode_footer">Mengatur batas frekuensi CPU scheduler WALT ring-0 dan boost pre-commit layar. Baterai mengunci frekuensi hemat daya, Seimbang mengunci efisiensi pada hardware V/F knee, dan Performa mengizinkan clock hardware penuh.</string>
+    <string name="kprofiles_mode_footer">Mengatur langsung scheduler Qualcomm WALT ring-0 dan batas frekuensi CPU di semua cluster. Cool Battery (1) membatasi frekuensi ke titik terendah (&lt;35°C); Battery (2) menjaga daya baterai harian; Balance (3) mengunci efisiensi pada hardware V/F knee (&lt;1.05V); High Performance (4) membuka clock penuh; Ultra High Performance (5) menyalakan touch boost agresif dan migrasi instan ke big-cluster.</string>
     <string name="kprofiles_unavailable_summary">Node KProfiles (/sys/kernel/kprofiles/kp_mode) tidak tersedia atau tidak bisa ditulis.</string>
 
     <!-- Power & Charging -->
@@ -59,13 +65,18 @@
     <string name="hero_status_subtitle">Optimasi scheduler dan respons sentuhan hardware</string>
     <string name="hero_chip_kprofiles">Kernel: %1$s</string>
     <string name="hero_kprofiles_disabled">Nonaktif</string>
+    <string name="hero_kprofiles_cool_battery">Cool Battery</string>
     <string name="hero_kprofiles_battery">Baterai</string>
     <string name="hero_kprofiles_balanced">Seimbang</string>
-    <string name="hero_kprofiles_performance">Performa</string>
+    <string name="hero_kprofiles_high_performance">Performa Tinggi</string>
+    <string name="hero_kprofiles_ultra_performance">Performa Ultra</string>
     <string name="hero_thermal_auto">Otomatis</string>
+    <string name="hero_thermal_ultra_cool">Ultra Dingin</string>
     <string name="hero_thermal_normal">Normal</string>
-    <string name="hero_thermal_game">Game</string>
-    <string name="hero_thermal_no_limits">Tanpa batas</string>
+    <string name="hero_thermal_normal_plus">Normal+</string>
+    <string name="hero_thermal_performance">Performa</string>
+    <string name="hero_thermal_bypass">Ultra Bypass</string>
+    <string name="hero_thermal_no_limits">Tanpa Batas</string>
 
     <!-- Games -->
     <string name="games_category_title">Game</string>
