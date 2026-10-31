@@ -240,8 +240,12 @@ class EngineService : Service() {
 
         ThermalScenario.apply(
             when (prefs.thermalMode) {
+                ThermalScenario.MODE_ULTRA_COOL -> ThermalScenario.VIDEO
                 ThermalScenario.MODE_NORMAL -> ThermalScenario.NORMAL
+                ThermalScenario.MODE_NORMAL_PLUS -> ThermalScenario.NORMAL_PLUS
+                ThermalScenario.MODE_PERFORMANCE,
                 ThermalScenario.MODE_GAME -> ThermalScenario.GAME
+                ThermalScenario.MODE_BYPASS,
                 ThermalScenario.MODE_NO_LIMITS ->
                     if (power.isInteractive) ThermalScenario.NO_LIMITS else ThermalScenario.NORMAL
                 else -> ThermalScenario.forApp(this, pkg, profile)
@@ -263,7 +267,7 @@ class EngineService : Service() {
 
     private fun updateKProfiles(profile: Profile? = null) {
         val mode = when {
-            profile == Profile.PERFORMANCE -> KProfiles.MODE_PERFORMANCE
+            profile == Profile.PERFORMANCE -> KProfiles.MODE_HIGH_PERFORMANCE
             profile == Profile.BATTERY -> KProfiles.MODE_BATTERY
             profile == Profile.BALANCED -> KProfiles.MODE_BALANCED
             else -> prefs.kprofilesMode

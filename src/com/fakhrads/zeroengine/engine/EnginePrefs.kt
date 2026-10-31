@@ -20,9 +20,9 @@ class EnginePrefs(context: Context) {
         get() = prefs.getString(KEY_THERMAL_MODE, ThermalScenario.MODE_AUTO)!!
         set(value) = prefs.edit().putString(KEY_THERMAL_MODE, value).apply()
 
-    /** One of the KProfiles.MODE_* values: 0 (Disabled), 1 (Battery), 2 (Balanced), 3 (Performance). */
+    /** One of the KProfiles.MODE_* values: 0 (Disabled), 1 (Cool Battery), 2 (Battery), 3 (Balance), 4 (High Performance), 5 (Ultra High Performance). */
     var kprofilesMode: String
-        get() = prefs.getString(KEY_KPROFILES_MODE, "2")!!
+        get() = prefs.getString(KEY_KPROFILES_MODE, "3")!!
         set(value) = prefs.edit().putString(KEY_KPROFILES_MODE, value).apply()
 
     /** Whether the installed apps were scanned for games once. */

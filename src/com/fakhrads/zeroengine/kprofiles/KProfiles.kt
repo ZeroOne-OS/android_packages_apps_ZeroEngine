@@ -12,18 +12,22 @@ import java.io.File
  * Interface to KernelSpace Profiles (KProfiles) sysfs node.
  * Modes:
  *   0 = Disabled
- *   1 = Battery
- *   2 = Balanced (Default)
- *   3 = Performance
+ *   1 = Cool Battery
+ *   2 = Battery
+ *   3 = Balance (Default)
+ *   4 = High Performance
+ *   5 = Ultra High Performance
  */
 object KProfiles {
     private const val TAG = "KProfiles"
     private const val NODE_KP_MODE = "/sys/kernel/kprofiles/kp_mode"
 
     const val MODE_DISABLED = "0"
-    const val MODE_BATTERY = "1"
-    const val MODE_BALANCED = "2"
-    const val MODE_PERFORMANCE = "3"
+    const val MODE_COOL_BATTERY = "1"
+    const val MODE_BATTERY = "2"
+    const val MODE_BALANCED = "3"
+    const val MODE_HIGH_PERFORMANCE = "4"
+    const val MODE_ULTRA_HIGH_PERFORMANCE = "5"
 
     fun isAvailable(): Boolean {
         val file = File(NODE_KP_MODE)

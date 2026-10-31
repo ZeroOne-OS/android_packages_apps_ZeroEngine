@@ -28,6 +28,7 @@ object ThermalScenario {
     private const val SCONFIG = "/sys/devices/virtual/thermal/thermal_message/sconfig"
 
     const val NORMAL = 0
+    const val NORMAL_PLUS = 2
     // "evaluation" in the stock map: Xiaomi's benchmark scenario, the loosest one
     const val NO_LIMITS = 6
     const val NAVIGATION = 10
@@ -37,9 +38,15 @@ object ThermalScenario {
 
     /** Values of [com.fakhrads.zeroengine.engine.EnginePrefs.thermalMode]. */
     const val MODE_AUTO = "auto"
+    const val MODE_ULTRA_COOL = "ultra_cool"
     const val MODE_NORMAL = "normal"
+    const val MODE_NORMAL_PLUS = "normal_plus"
+    const val MODE_PERFORMANCE = "performance"
+    /** Backward compatibility alias for "game" */
     const val MODE_GAME = "game"
-    /** Reset to [MODE_AUTO] on every boot. */
+    /** Bypass everything (No limits) */
+    const val MODE_BYPASS = "bypass"
+    /** Backward compatibility alias for "nolimits" */
     const val MODE_NO_LIMITS = "nolimits"
 
     private var cameraPackages: Set<String>? = null

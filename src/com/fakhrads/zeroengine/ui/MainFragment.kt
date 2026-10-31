@@ -134,18 +134,24 @@ class MainFragment : SettingsBasePreferenceFragment() {
             val kpLabel =
                 context.getString(
                     when (kpMode) {
+                        KProfiles.MODE_COOL_BATTERY -> R.string.hero_kprofiles_cool_battery
                         KProfiles.MODE_BATTERY -> R.string.hero_kprofiles_battery
                         KProfiles.MODE_BALANCED -> R.string.hero_kprofiles_balanced
-                        KProfiles.MODE_PERFORMANCE -> R.string.hero_kprofiles_performance
+                        KProfiles.MODE_HIGH_PERFORMANCE -> R.string.hero_kprofiles_high_performance
+                        KProfiles.MODE_ULTRA_HIGH_PERFORMANCE -> R.string.hero_kprofiles_ultra_performance
                         else -> R.string.hero_kprofiles_disabled
                     }
                 )
             val thermalLabel =
                 context.getString(
                     when (prefs.thermalMode) {
+                        ThermalScenario.MODE_ULTRA_COOL -> R.string.hero_thermal_ultra_cool
                         ThermalScenario.MODE_NORMAL -> R.string.hero_thermal_normal
-                        ThermalScenario.MODE_GAME -> R.string.hero_thermal_game
-                        ThermalScenario.MODE_NO_LIMITS -> R.string.hero_thermal_no_limits
+                        ThermalScenario.MODE_NORMAL_PLUS -> R.string.hero_thermal_normal_plus
+                        ThermalScenario.MODE_PERFORMANCE,
+                        ThermalScenario.MODE_GAME -> R.string.hero_thermal_performance
+                        ThermalScenario.MODE_BYPASS,
+                        ThermalScenario.MODE_NO_LIMITS -> R.string.hero_thermal_bypass
                         else -> R.string.hero_thermal_auto
                     }
                 )
@@ -211,16 +217,18 @@ class MainFragment : SettingsBasePreferenceFragment() {
                 entryValues =
                     arrayOf<CharSequence>(
                         ThermalScenario.MODE_AUTO,
+                        ThermalScenario.MODE_ULTRA_COOL,
                         ThermalScenario.MODE_NORMAL,
-                        ThermalScenario.MODE_GAME,
-                        ThermalScenario.MODE_NO_LIMITS,
+                        ThermalScenario.MODE_NORMAL_PLUS,
+                        ThermalScenario.MODE_PERFORMANCE,
+                        ThermalScenario.MODE_BYPASS,
                     )
                 setDefaultValue(ThermalScenario.MODE_AUTO)
                 summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
                 isIconSpaceReserved = false
                 isEnabled = ThermalScenario.isAvailable()
                 setOnPreferenceChangeListener { pref, value ->
-                    if (value != ThermalScenario.MODE_NO_LIMITS) {
+                    if (value != ThermalScenario.MODE_BYPASS && value != ThermalScenario.MODE_NO_LIMITS) {
                         hero.update()
                         return@setOnPreferenceChangeListener true
                     }
@@ -228,7 +236,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
                         .setTitle(R.string.thermal_nolimits_title)
                         .setMessage(R.string.thermal_nolimits_message)
                         .setPositiveButton(R.string.thermal_nolimits_confirm) { _, _ ->
-                            (pref as ListPreference).value = ThermalScenario.MODE_NO_LIMITS
+                            (pref as ListPreference).value = ThermalScenario.MODE_BYPASS
                             hero.update()
                         }
                         .setNegativeButton(android.R.string.cancel, null)

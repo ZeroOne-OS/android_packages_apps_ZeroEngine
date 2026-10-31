@@ -22,13 +22,23 @@
     <string name="thermal_mode_title">Profile</string>
     <string-array name="thermal_mode_entries">
         <item>Automatic (per app)</item>
-        <item>Always normal</item>
-        <item>Always game</item>
-        <item>No limits (thermal bypass)</item>
+        <item>Ultra Cool Battery</item>
+        <item>Normal</item>
+        <item>Normal but not Normal</item>
+        <item>Performance</item>
+        <item>Ultra Performance (Bypass Everything)</item>
     </string-array>
-    <string name="thermal_mode_footer">Automatic uses Xiaomi\'s own thermal profiles: the game profile for games on Performance, camera for the camera, video for video apps, navigation for maps, and normal for everything else and while the screen is off or locked. Normal runs coolest. No limits goes back to Automatic after a reboot.</string>
+    <string-array name="thermal_mode_values">
+        <item>auto</item>
+        <item>ultra_cool</item>
+        <item>normal</item>
+        <item>normal_plus</item>
+        <item>performance</item>
+        <item>bypass</item>
+    </string-array>
+    <string name="thermal_mode_footer">Zero Engine 5-mode thermal architecture. Ultra Cool limits thermal ceiling for lowest heat; Normal balances daily efficiency; Normal but not Normal provides higher skin headroom for stutter-free social media; Performance unlocks sustained gaming frequencies; Ultra Performance bypasses software thermal throttling.</string>
     <string name="thermal_nolimits_title">Bypass the thermal engine?</string>
-    <string name="thermal_nolimits_message">This switches to Xiaomi\'s loosest thermal profile while the screen is on, so the phone can get very hot. Only use it with real cooling, like a phone cooler. Playing while plugged in? Turn on bypass charging first, so the phone runs from the charger without the extra charging heat. The kernel\'s overheat shutdown still protects the phone, and this setting goes back to Automatic after a reboot.</string>
+    <string name="thermal_nolimits_message">This switches to Xiaomi\'s loosest evaluation profile with thermalbreak boost unconstrained, completely bypassing software thermal throttling. Only use it with an external cooler. The kernel PMIC hardware safety shutdown still protects the phone from physical damage.</string>
     <string name="thermal_nolimits_confirm">I have a cooler, do it</string>
     <string name="thermal_unavailable_summary">The thermal profile node is not writable on this build.</string>
 
@@ -37,17 +47,21 @@
     <string name="kprofiles_mode_title">Scheduler Profile</string>
     <string-array name="kprofiles_mode_entries">
         <item>Disabled (0)</item>
-        <item>Battery (Power-saving caps)</item>
-        <item>Balanced (V/F Knee efficiency)</item>
-        <item>Performance (Uncapped)</item>
+        <item>Cool Battery (1)</item>
+        <item>Battery (2)</item>
+        <item>Balance (3)</item>
+        <item>High Performance (4)</item>
+        <item>Ultra High Performance (5)</item>
     </string-array>
     <string-array name="kprofiles_mode_values">
         <item>0</item>
         <item>1</item>
         <item>2</item>
         <item>3</item>
+        <item>4</item>
+        <item>5</item>
     </string-array>
-    <string name="kprofiles_mode_footer">Adjusts ring-0 WALT scheduler frequency caps and display pre-commit boost. Battery clamps CPU clusters to power-saving frequencies, Balanced locks to the hardware V/F knee, and Performance allows full hardware clocks.</string>
+    <string name="kprofiles_mode_footer">Directly tunes ring-0 Qualcomm WALT scheduler and V/F frequency clamping across all CPU clusters. Cool Battery (1) forces lowest power-saving frequencies (&lt;35°C); Battery (2) preserves daily battery life; Balance (3) locks at the hardware V/F knee (&lt;1.05V); High Performance (4) uncaps clocks; Ultra High Performance (5) adds aggressive touch boost and immediate big-cluster migration.</string>
     <string name="kprofiles_unavailable_summary">KProfiles node (/sys/kernel/kprofiles/kp_mode) is not available or not writable.</string>
 
     <!-- Power & Charging -->
@@ -60,12 +74,17 @@
     <string name="hero_status_subtitle">Hardware scheduler and touch optimization</string>
     <string name="hero_chip_kprofiles">Kernel: %1$s</string>
     <string name="hero_kprofiles_disabled">Disabled</string>
+    <string name="hero_kprofiles_cool_battery">Cool Battery</string>
     <string name="hero_kprofiles_battery">Battery</string>
-    <string name="hero_kprofiles_balanced">Balanced</string>
-    <string name="hero_kprofiles_performance">Performance</string>
+    <string name="hero_kprofiles_balanced">Balance</string>
+    <string name="hero_kprofiles_high_performance">High Performance</string>
+    <string name="hero_kprofiles_ultra_performance">Ultra High Performance</string>
     <string name="hero_thermal_auto">Automatic</string>
+    <string name="hero_thermal_ultra_cool">Ultra Cool Battery</string>
     <string name="hero_thermal_normal">Normal</string>
-    <string name="hero_thermal_game">Game</string>
+    <string name="hero_thermal_normal_plus">Normal but not Normal</string>
+    <string name="hero_thermal_performance">Performance</string>
+    <string name="hero_thermal_bypass">Ultra Performance</string>
     <string name="hero_thermal_no_limits">No limits</string>
 
     <!-- Games -->
