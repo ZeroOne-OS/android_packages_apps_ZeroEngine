@@ -36,6 +36,7 @@ import com.fakhrads.zeroengine.games.Profile
 import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.thermal.ThermalScenario
+import com.fakhrads.zeroengine.wifi.WifiPowerSave
 import java.util.concurrent.Executors
 
 class MainFragment : SettingsBasePreferenceFragment() {
@@ -287,6 +288,24 @@ class MainFragment : SettingsBasePreferenceFragment() {
                             Toast.LENGTH_SHORT
                         ).show()
                     }
+                    true
+                }
+            }
+        )
+
+        // Network / Gaming Low Latency
+        val network = category(R.string.category_network_title)
+        screen.addPreference(network)
+        network.addPreference(
+            SwitchPreferenceCompat(context).apply {
+                key = EnginePrefs.KEY_WIFI_LOW_LATENCY
+                title = getString(R.string.wifi_low_latency_title)
+                summary = getString(R.string.wifi_low_latency_summary)
+                setDefaultValue(false)
+                isIconSpaceReserved = false
+                setOnPreferenceChangeListener { _, newValue ->
+                    val enabled = newValue as Boolean
+                    WifiPowerSave.apply(context, enabled)
                     true
                 }
             }

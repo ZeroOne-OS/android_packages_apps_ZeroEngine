@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.fakhrads.zeroengine.thermal.ThermalScenario
+import com.fakhrads.zeroengine.wifi.WifiPowerSave
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -17,6 +18,9 @@ class BootReceiver : BroadcastReceiver() {
         val prefs = EnginePrefs(context)
         if (prefs.thermalMode == ThermalScenario.MODE_NO_LIMITS) {
             prefs.thermalMode = ThermalScenario.MODE_AUTO
+        }
+        if (prefs.wifiLowLatency) {
+            WifiPowerSave.apply(context, true)
         }
         EngineService.start(context)
     }

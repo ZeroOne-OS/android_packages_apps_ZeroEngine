@@ -203,4 +203,11 @@
     <string name="touch_waterproof_switch_summary_on">Penyaringan sentuhan aktif untuk menolak tetesan air. Dapat menyebabkan sentuhan drop atau terlambat saat bermain game cepat.</string>
     <string name="touch_waterproof_switch_summary_off">Penyaringan sentuhan dinonaktifkan. Respons sentuhan maksimal tanpa drop heuristik, direkomendasikan saat gaming.</string>
     <string name="touch_waterproof_footer">Saat dinonaktifkan, input sentuhan diproses langsung tanpa filter penolakan air Xiaomi. Jika layar terkena cipratan air, sentuhan liar bisa terjadi sampai layar dikeringkan.</string>
+
+    <!-- Jaringan / Mode Gaming Latensi Rendah -->
+    <string name="category_network_title">Jaringan &amp; Konektivitas</string>
+    <string name="wifi_low_latency_title">Wi-Fi Low Latency (Game Mode)</string>
+    <string name="wifi_low_latency_summary">Matikan mode hemat daya Wi-Fi (power_save off) dan aktifkan antrean latensi rendah untuk hilangkan jitter ping saat game online</string>
+    <string name="wifi_low_latency_tile_on">Power Save Mati (Low Latency)</string>
+    <string name="wifi_low_latency_tile_off">Power Save Aktif (Bawaan)</string>
 </resources>

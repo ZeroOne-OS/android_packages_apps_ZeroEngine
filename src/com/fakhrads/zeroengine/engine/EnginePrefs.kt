@@ -79,6 +79,11 @@ class EnginePrefs(context: Context) {
     val virtualWindows: Boolean
         get() = prefs.getBoolean(KEY_VIRTUAL_WINDOWS, true)
 
+    /** Whether Wi-Fi low latency (power save off) is forced for gaming. */
+    var wifiLowLatency: Boolean
+        get() = prefs.getBoolean(KEY_WIFI_LOW_LATENCY, false)
+        set(value) = prefs.edit().putBoolean(KEY_WIFI_LOW_LATENCY, value).apply()
+
     fun touchGameMode(pkg: String) = prefs.getBoolean(touchKey(pkg), true)
 
     fun setTouchGameMode(pkg: String, enabled: Boolean) =
@@ -115,6 +120,7 @@ class EnginePrefs(context: Context) {
         const val KEY_BLOCK_HEADSUP = "block_headsup"
         const val KEY_FPS_COUNTER = "fps_counter"
         const val KEY_VIRTUAL_WINDOWS = "virtual_windows"
+        const val KEY_WIFI_LOW_LATENCY = "wifi_low_latency"
         private const val KEY_HANDLE_RIGHT = "handle_right"
         private const val KEY_HANDLE_Y = "handle_y"
         private const val KEY_FLOATING_APPS = "floating_apps"
