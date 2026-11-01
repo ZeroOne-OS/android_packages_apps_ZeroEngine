@@ -107,7 +107,8 @@ class EngineService : Service() {
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             handler.post {
                 when {
-                    key == EnginePrefs.KEY_THERMAL_MODE -> update()
+                    key == EnginePrefs.KEY_THERMAL_MODE ||
+                        (key != null && key.startsWith(EnginePrefs.PREFIX_APP_THERMAL)) -> update()
                     key == EnginePrefs.KEY_KPROFILES_MODE -> updateKProfiles()
                     key == EnginePrefs.KEY_OVERLAY -> activeGame?.let(::showOverlay)
                     key != null && activeGame?.let { EnginePrefs.isTouchKey(key, it) } == true ->
@@ -266,23 +267,29 @@ class EngineService : Service() {
         appThermal: String = ThermalScenario.MODE_AUTO
     ) {
         val mode = when {
+            prefs.thermalMode != ThermalScenario.MODE_AUTO ->
+                modeToKProfiles(prefs.thermalMode) ?: prefs.kprofilesMode
+            appThermal != ThermalScenario.MODE_AUTO ->
+                modeToKProfiles(appThermal) ?: prefs.kprofilesMode
             profile == Profile.PERFORMANCE -> KProfiles.MODE_HIGH_PERFORMANCE
             profile == Profile.BATTERY -> KProfiles.MODE_BATTERY
             profile == Profile.BALANCED -> KProfiles.MODE_BALANCED
-            appThermal == ThermalScenario.MODE_BYPASS || appThermal == ThermalScenario.MODE_NO_LIMITS ->
-                KProfiles.MODE_ULTRA_HIGH_PERFORMANCE
-            appThermal == ThermalScenario.MODE_PERFORMANCE || appThermal == ThermalScenario.MODE_GAME ->
-                KProfiles.MODE_HIGH_PERFORMANCE
-            appThermal == ThermalScenario.MODE_NORMAL_PLUS ->
-                KProfiles.MODE_BALANCED
-            appThermal == ThermalScenario.MODE_NORMAL ->
-                KProfiles.MODE_BATTERY
-            appThermal == ThermalScenario.MODE_ULTRA_COOL ->
-                KProfiles.MODE_COOL_BATTERY
             else -> prefs.kprofilesMode
         }
         KProfiles.setMode(mode)
     }
+
+    private fun modeToKProfiles(mode: String): String? =
+        when (mode) {
+            ThermalScenario.MODE_BYPASS,
+            ThermalScenario.MODE_NO_LIMITS -> KProfiles.MODE_ULTRA_HIGH_PERFORMANCE
+            ThermalScenario.MODE_PERFORMANCE,
+            ThermalScenario.MODE_GAME -> KProfiles.MODE_HIGH_PERFORMANCE
+            ThermalScenario.MODE_NORMAL_PLUS -> KProfiles.MODE_BALANCED
+            ThermalScenario.MODE_NORMAL -> KProfiles.MODE_BATTERY
+            ThermalScenario.MODE_ULTRA_COOL -> KProfiles.MODE_COOL_BATTERY
+            else -> null
+        }
 
     /**
      * The report rate stays high while a game is on, or everywhere with the high touch polling
