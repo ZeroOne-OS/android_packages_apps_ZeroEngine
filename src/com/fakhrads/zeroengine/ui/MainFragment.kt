@@ -249,7 +249,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
         thermal.addPreference(
             Preference(context).apply {
                 title = getString(R.string.app_profiles_title)
-                val count = prefs.configuredAppThermalCount()
+                val count = EnginePrefs(context).configuredAppThermalCount()
                 summary = if (count > 0) {
                     resources.getQuantityString(R.plurals.app_profiles_summary, count, count)
                 } else {
