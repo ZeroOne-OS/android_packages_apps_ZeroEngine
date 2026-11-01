@@ -81,7 +81,10 @@ class EngineService : Service() {
             override fun onReceive(context: Context, intent: Intent) {
                 val pkg = intent.data?.schemeSpecificPart ?: return
                 if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return
-                handler.post { onPackageAdded(pkg) }
+                when (intent.action) {
+                    Intent.ACTION_PACKAGE_ADDED -> handler.post { onPackageAdded(pkg) }
+                    Intent.ACTION_PACKAGE_FULLY_REMOVED -> handler.post { onPackageRemoved(pkg) }
+                }
             }
         }
 
@@ -169,7 +172,11 @@ class EngineService : Service() {
         )
         registerReceiver(
             packageReceiver,
-            IntentFilter(Intent.ACTION_PACKAGE_ADDED).apply { addDataScheme("package") },
+            IntentFilter().apply {
+                addAction(Intent.ACTION_PACKAGE_ADDED)
+                addAction(Intent.ACTION_PACKAGE_FULLY_REMOVED)
+                addDataScheme("package")
+            },
             null,
             handler,
             RECEIVER_NOT_EXPORTED,
@@ -418,6 +425,10 @@ class EngineService : Service() {
             registry.put(pkg, Profile.DEFAULT)
             gameModes.configure(pkg)
         }
+    }
+
+    private fun onPackageRemoved(pkg: String) {
+        prefs.setAppThermalProfile(pkg, ThermalScenario.MODE_AUTO)
     }
 
     companion object {
