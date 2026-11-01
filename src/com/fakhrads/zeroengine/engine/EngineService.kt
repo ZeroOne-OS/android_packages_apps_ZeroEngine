@@ -237,22 +237,18 @@ class EngineService : Service() {
         val profile = pkg?.let(registry::profile)
         val game = pkg?.takeIf { profile != null }
         val task = top?.taskId ?: -1
+        val appThermal = pkg?.let { prefs.appThermalProfile(it) } ?: ThermalScenario.MODE_AUTO
 
-        ThermalScenario.apply(
-            when (prefs.thermalMode) {
-                ThermalScenario.MODE_ULTRA_COOL -> ThermalScenario.VIDEO
-                ThermalScenario.MODE_NORMAL -> ThermalScenario.NORMAL
-                ThermalScenario.MODE_NORMAL_PLUS -> ThermalScenario.NORMAL_PLUS
-                ThermalScenario.MODE_PERFORMANCE,
-                ThermalScenario.MODE_GAME -> ThermalScenario.GAME
-                ThermalScenario.MODE_BYPASS,
-                ThermalScenario.MODE_NO_LIMITS ->
-                    if (power.isInteractive) ThermalScenario.NO_LIMITS else ThermalScenario.NORMAL
-                else -> ThermalScenario.forApp(this, pkg, profile)
-            }
-        )
+        val scenario = when {
+            prefs.thermalMode != ThermalScenario.MODE_AUTO ->
+                ThermalScenario.modeToScenario(prefs.thermalMode, power.isInteractive)
+            appThermal != ThermalScenario.MODE_AUTO ->
+                ThermalScenario.modeToScenario(appThermal, power.isInteractive)
+            else -> ThermalScenario.forApp(this, pkg, profile)
+        }
+        ThermalScenario.apply(scenario)
 
-        updateKProfiles(profile)
+        updateKProfiles(profile, appThermal)
 
         if (game != activeGame) {
             leaveGame()
@@ -265,11 +261,24 @@ class EngineService : Service() {
         applyReportRate()
     }
 
-    private fun updateKProfiles(profile: Profile? = null) {
+    private fun updateKProfiles(
+        profile: Profile? = null,
+        appThermal: String = ThermalScenario.MODE_AUTO
+    ) {
         val mode = when {
             profile == Profile.PERFORMANCE -> KProfiles.MODE_HIGH_PERFORMANCE
             profile == Profile.BATTERY -> KProfiles.MODE_BATTERY
             profile == Profile.BALANCED -> KProfiles.MODE_BALANCED
+            appThermal == ThermalScenario.MODE_BYPASS || appThermal == ThermalScenario.MODE_NO_LIMITS ->
+                KProfiles.MODE_ULTRA_HIGH_PERFORMANCE
+            appThermal == ThermalScenario.MODE_PERFORMANCE || appThermal == ThermalScenario.MODE_GAME ->
+                KProfiles.MODE_HIGH_PERFORMANCE
+            appThermal == ThermalScenario.MODE_NORMAL_PLUS ->
+                KProfiles.MODE_BALANCED
+            appThermal == ThermalScenario.MODE_NORMAL ->
+                KProfiles.MODE_BATTERY
+            appThermal == ThermalScenario.MODE_ULTRA_COOL ->
+                KProfiles.MODE_COOL_BATTERY
             else -> prefs.kprofilesMode
         }
         KProfiles.setMode(mode)

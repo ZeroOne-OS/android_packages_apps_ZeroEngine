@@ -83,6 +83,12 @@
             android:label="@string/temp_title" />
 
         <activity
+            android:name=".ui.AppProfilesActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="false"
+            android:label="@string/app_profiles_title" />
+
+        <activity
             android:name=".ui.DebugActivity"
             android:configChanges="orientation|screenSize"
             android:exported="false"

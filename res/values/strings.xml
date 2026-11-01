@@ -221,4 +221,16 @@
     <string name="wifi_low_latency_summary">Disables 802.11 Wi-Fi power save (power_save off) and forces low latency queuing to eliminate ping jitter during online gaming</string>
     <string name="wifi_low_latency_tile_on">Power Save Off (Low Latency)</string>
     <string name="wifi_low_latency_tile_off">Power Save Active (Default)</string>
+
+    <!-- Per-App Thermal Profiles -->
+    <string name="app_profiles_title">Per-app thermal profiles</string>
+    <string name="app_profiles_summary_none">No apps configured (following global)</string>
+    <plurals name="app_profiles_summary">
+        <item quantity="one">%d app configured</item>
+        <item quantity="other">%d apps configured</item>
+    </plurals>
+    <string name="app_profiles_search_hint">Search apps…</string>
+    <string name="app_profile_follow_global">Follow Global (%s)</string>
+    <string name="app_profiles_reset_all">Reset all to default</string>
+    <string name="app_profiles_reset_confirm">Reset all per-app overrides to Follow Global?</string>
 </resources>

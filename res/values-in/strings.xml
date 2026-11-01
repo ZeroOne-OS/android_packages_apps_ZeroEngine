@@ -210,4 +210,15 @@
     <string name="wifi_low_latency_summary">Matikan mode hemat daya Wi-Fi (power_save off) dan aktifkan antrean latensi rendah untuk hilangkan jitter ping saat game online</string>
     <string name="wifi_low_latency_tile_on">Power Save Mati (Low Latency)</string>
     <string name="wifi_low_latency_tile_off">Power Save Aktif (Bawaan)</string>
+
+    <!-- Profil Termal Per-Aplikasi -->
+    <string name="app_profiles_title">Profil termal per-aplikasi</string>
+    <string name="app_profiles_summary_none">Tidak ada aplikasi dikonfigurasi (mengikuti global)</string>
+    <plurals name="app_profiles_summary">
+        <item quantity="other">%d aplikasi dikonfigurasi</item>
+    </plurals>
+    <string name="app_profiles_search_hint">Cari aplikasi…</string>
+    <string name="app_profile_follow_global">Ikuti Global (%s)</string>
+    <string name="app_profiles_reset_all">Reset semua ke default</string>
+    <string name="app_profiles_reset_confirm">Kembalikan semua pengaturan per-aplikasi ke Ikuti Global?</string>
 </resources>

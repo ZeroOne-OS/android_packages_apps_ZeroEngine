@@ -96,6 +96,26 @@ class EnginePrefs(context: Context) {
     fun tuning(pkg: String, mode: Int) =
         prefs.getInt(tuneKey(pkg, mode), Touch.TUNING.getValue(mode).def)
 
+    /** Returns the configured thermal profile for [pkg], or [ThermalScenario.MODE_AUTO] if default. */
+    fun appThermalProfile(pkg: String): String =
+        prefs.getString(appThermalKey(pkg), ThermalScenario.MODE_AUTO) ?: ThermalScenario.MODE_AUTO
+
+    /** Sets the thermal profile for [pkg]. If set to [ThermalScenario.MODE_AUTO], the override is removed. */
+    fun setAppThermalProfile(pkg: String, mode: String) {
+        prefs.edit().apply {
+            if (mode == ThermalScenario.MODE_AUTO) {
+                remove(appThermalKey(pkg))
+            } else {
+                putString(appThermalKey(pkg), mode)
+            }
+            apply()
+        }
+    }
+
+    /** Returns the count of apps that have an active per-app thermal profile override. */
+    fun configuredAppThermalCount(): Int =
+        prefs.all.keys.count { it.startsWith(PREFIX_APP_THERMAL) }
+
     /** Drops the touch settings of [pkg]. */
     fun reset(pkg: String) {
         prefs.edit().apply {
@@ -137,6 +157,10 @@ class EnginePrefs(context: Context) {
         fun expertPresetKey(pkg: String) = "expertpreset_$pkg"
 
         fun tuneKey(pkg: String, mode: Int) = "tune_${pkg}_$mode"
+
+        const val PREFIX_APP_THERMAL = "thermal_app_"
+
+        fun appThermalKey(pkg: String) = "$PREFIX_APP_THERMAL$pkg"
 
         /** Whether [key] is one of the per-game touch settings of [pkg]. */
         fun isTouchKey(key: String, pkg: String) =

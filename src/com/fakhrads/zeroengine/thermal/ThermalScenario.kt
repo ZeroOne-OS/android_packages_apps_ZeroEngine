@@ -54,6 +54,19 @@ object ThermalScenario {
 
     fun isAvailable() = File(SCONFIG).canWrite()
 
+    /** Maps a named [mode] string to the corresponding sconfig integer value. */
+    fun modeToScenario(mode: String, interactive: Boolean = true): Int =
+        when (mode) {
+            MODE_ULTRA_COOL -> VIDEO
+            MODE_NORMAL -> NORMAL
+            MODE_NORMAL_PLUS -> NORMAL_PLUS
+            MODE_PERFORMANCE,
+            MODE_GAME -> GAME
+            MODE_BYPASS,
+            MODE_NO_LIMITS -> if (interactive) NO_LIMITS else NORMAL
+            else -> NORMAL
+        }
+
     /** The scenario in automatic mode for [pkg], a game with [profile] when that is not null. */
     fun forApp(context: Context, pkg: String?, profile: Profile?): Int {
         if (pkg == null) return NORMAL

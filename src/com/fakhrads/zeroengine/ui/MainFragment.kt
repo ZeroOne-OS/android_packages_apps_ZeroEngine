@@ -248,6 +248,22 @@ class MainFragment : SettingsBasePreferenceFragment() {
         )
         thermal.addPreference(
             Preference(context).apply {
+                title = getString(R.string.app_profiles_title)
+                val count = prefs.configuredAppThermalCount()
+                summary = if (count > 0) {
+                    resources.getQuantityString(R.plurals.app_profiles_summary, count, count)
+                } else {
+                    getString(R.string.app_profiles_summary_none)
+                }
+                isIconSpaceReserved = false
+                setOnPreferenceClickListener {
+                    startActivity(Intent(context, AppProfilesActivity::class.java))
+                    true
+                }
+            }
+        )
+        thermal.addPreference(
+            Preference(context).apply {
                 title = getString(R.string.temp_title)
                 summary = getString(R.string.temp_summary)
                 isIconSpaceReserved = false
