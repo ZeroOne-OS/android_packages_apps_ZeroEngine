@@ -137,6 +137,7 @@ class EngineService : Service() {
         super.onCreate()
         Touch.attach(this)
         prefs = EnginePrefs(this)
+        prefs.migrateKProfilesMode()
         registry = GameRegistry(this)
         detector = GameDetector(this)
         gameModes = GameModes(this)

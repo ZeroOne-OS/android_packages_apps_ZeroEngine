@@ -190,7 +190,7 @@ class MainFragment : SettingsBasePreferenceFragment() {
                 title = getString(R.string.kprofiles_mode_title)
                 setEntries(R.array.kprofiles_mode_entries)
                 setEntryValues(R.array.kprofiles_mode_values)
-                setDefaultValue("2")
+                setDefaultValue(KProfiles.MODE_BALANCED)
                 summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
                 isIconSpaceReserved = false
                 isEnabled = KProfiles.isAvailable()

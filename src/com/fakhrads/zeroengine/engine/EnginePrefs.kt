@@ -7,6 +7,7 @@ package com.fakhrads.zeroengine.engine
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.touch.Touch
 
@@ -22,8 +23,20 @@ class EnginePrefs(context: Context) {
 
     /** One of the KProfiles.MODE_* values: 0 (Disabled), 1 (Cool Battery), 2 (Battery), 3 (Balance), 4 (High Performance), 5 (Ultra High Performance). */
     var kprofilesMode: String
-        get() = prefs.getString(KEY_KPROFILES_MODE, "3")!!
+        get() = prefs.getString(KEY_KPROFILES_MODE, KProfiles.MODE_BALANCED)!!
         set(value) = prefs.edit().putString(KEY_KPROFILES_MODE, value).apply()
+
+    /**
+     * The KProfiles modes were renumbered (1 Battery, 2 Balanced, 3 Performance became 2, 3, 4),
+     * and a stored mode cannot tell which numbering it was saved with. It goes back to Balance once.
+     */
+    fun migrateKProfilesMode() {
+        if (prefs.getInt(KEY_KPROFILES_SCHEME, 0) >= KPROFILES_SCHEME) return
+        prefs.edit()
+            .remove(KEY_KPROFILES_MODE)
+            .putInt(KEY_KPROFILES_SCHEME, KPROFILES_SCHEME)
+            .apply()
+    }
 
     /** Whether the installed apps were scanned for games once. */
     var scanned: Boolean
@@ -131,6 +144,8 @@ class EnginePrefs(context: Context) {
         const val NAME = "engine"
         const val KEY_THERMAL_MODE = "thermal_mode"
         const val KEY_KPROFILES_MODE = "kprofiles_mode"
+        private const val KEY_KPROFILES_SCHEME = "kprofiles_scheme"
+        private const val KPROFILES_SCHEME = 2
         private const val KEY_SCANNED = "scanned"
         const val KEY_OVERLAY = "overlay"
         const val KEY_AUTO_DND = "auto_dnd"

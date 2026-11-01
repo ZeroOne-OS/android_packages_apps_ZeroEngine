@@ -14,9 +14,10 @@ import com.fakhrads.zeroengine.wifi.WifiPowerSave
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
-        // No limits never survives a reboot
+        // Bypass (no limits) never survives a reboot
         val prefs = EnginePrefs(context)
-        if (prefs.thermalMode == ThermalScenario.MODE_NO_LIMITS) {
+        if (prefs.thermalMode == ThermalScenario.MODE_BYPASS ||
+            prefs.thermalMode == ThermalScenario.MODE_NO_LIMITS) {
             prefs.thermalMode = ThermalScenario.MODE_AUTO
         }
         if (prefs.wifiLowLatency) {
