@@ -27,6 +27,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceViewHolder
 import androidx.preference.SwitchPreferenceCompat
+import com.android.settingslib.widget.GroupSectionDividerMixin
 import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
@@ -110,8 +111,10 @@ class MainFragment : SettingsBasePreferenceFragment() {
         return true
     }
 
+    // A section divider to the expressive adapter, so it keeps the card colors instead of
+    // painting its own round background over them
     private class HeroPreference(context: Context, initial: Temperatures.Summary) :
-        Preference(context) {
+        Preference(context), GroupSectionDividerMixin {
         init {
             layoutResource = R.layout.preference_zeroengine_hero
             isSelectable = false
