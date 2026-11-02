@@ -8,14 +8,15 @@ package com.fakhrads.zeroengine.ui
 import android.content.DialogInterface
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import android.widget.SearchView
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.widget.SearchView
 import androidx.preference.Preference
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import com.android.settingslib.collapsingtoolbar.R as ToolbarR
@@ -49,6 +50,7 @@ class AppProfilesActivity : CollapsingToolbarBaseActivity() {
             val appInfo: ApplicationInfo,
             val label: String,
             val packageName: String,
+            val icon: Drawable,
             var profile: String
         )
 
@@ -127,6 +129,7 @@ class AppProfilesActivity : CollapsingToolbarBaseActivity() {
                             appInfo = it,
                             label = it.loadLabel(pm).toString(),
                             packageName = it.packageName,
+                            icon = pm.getApplicationIcon(it),
                             profile = prefs.appThermalProfile(it.packageName)
                         )
                     }
@@ -145,7 +148,6 @@ class AppProfilesActivity : CollapsingToolbarBaseActivity() {
             val screen = preferenceScreen ?: return
             screen.removeAll()
 
-            val pm = requireContext().packageManager
             val filtered = if (currentQuery.isEmpty()) {
                 allApps
             } else {
@@ -160,7 +162,7 @@ class AppProfilesActivity : CollapsingToolbarBaseActivity() {
                     key = app.packageName
                     title = app.label
                     summary = getProfileLabel(app.profile)
-                    icon = pm.getApplicationIcon(app.appInfo)
+                    icon = app.icon
                     isIconSpaceReserved = false
                     setOnPreferenceClickListener {
                         showProfilePicker(app, this)
