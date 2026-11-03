@@ -5,28 +5,55 @@
 
 package com.fakhrads.zeroengine.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
-import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
-import com.android.settingslib.collapsingtoolbar.R as ToolbarR
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EngineService
 import com.fakhrads.zeroengine.touch.Backend
 import com.fakhrads.zeroengine.touch.Touch
+import com.fakhrads.zeroengine.ui.theme.ZeroTheme
 
-class MainActivity : CollapsingToolbarBaseActivity() {
+class MainActivity : ComponentActivity() {
+
+    private class TouchError(val backend: Backend, val alternative: Backend?)
+
+    private var touchError by mutableStateOf<TouchError?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Touch.attach(this)
-        if (savedInstanceState == null) {
-            supportFragmentManager
-                .beginTransaction()
-                .replace(ToolbarR.id.content_frame, MainFragment())
-                .commit()
-        }
         EngineService.start(this)
+        setContent {
+            ZeroTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.surface
+                ) {
+                    ZeroNavHost(onTouchTest = {
+                        startActivity(Intent(this, TouchTestActivity::class.java))
+                    })
+                    touchError?.let { TouchErrorDialog(it) }
+                }
+            }
+        }
         checkTouch()
     }
 
@@ -38,43 +65,70 @@ class MainActivity : CollapsingToolbarBaseActivity() {
                     if (available) null
                     else Touch.alternativesTo(backend).firstOrNull { Touch.isAvailable(it) }
                 runOnUiThread {
-                    if (!available && !isFinishing && !isDestroyed) {
-                        showTouchError(backend, alternative)
+                    if (!isFinishing && !isDestroyed) {
+                        touchError = if (available) null else TouchError(backend, alternative)
                     }
                 }
             }
             .start()
     }
 
-    private fun showTouchError(backend: Backend, alternative: Backend?) {
-        val builder =
-            AlertDialog.Builder(this)
-                .setTitle(
-                    when (backend) {
-                        Backend.HAL -> R.string.touch_hal_error_title
-                        Backend.SYSFS -> R.string.touch_sysfs_error_title
-                    }
+    @androidx.compose.runtime.Composable
+    private fun TouchErrorDialog(error: TouchError) {
+        AlertDialog(
+            onDismissRequest = { touchError = null },
+            icon = { Icon(Icons.Default.TouchApp, contentDescription = null) },
+            title = {
+                Text(
+                    stringResource(
+                        when (error.backend) {
+                            Backend.HAL -> R.string.touch_hal_error_title
+                            Backend.SYSFS -> R.string.touch_sysfs_error_title
+                        }
+                    )
                 )
-                .setMessage(
-                    when (backend) {
-                        Backend.HAL -> R.string.touch_hal_error_message
-                        Backend.SYSFS -> R.string.touch_sysfs_error_message
-                    }
+            },
+            text = {
+                Text(
+                    stringResource(
+                        when (error.backend) {
+                            Backend.HAL -> R.string.touch_hal_error_message
+                            Backend.SYSFS -> R.string.touch_sysfs_error_message
+                        }
+                    )
                 )
-                .setPositiveButton(R.string.retry) { _, _ -> checkTouch() }
-                .setNegativeButton(android.R.string.cancel, null)
-        alternative?.let {
-            builder.setNeutralButton(
-                when (it) {
-                    Backend.HAL -> R.string.touch_use_hal
-                    Backend.SYSFS -> R.string.touch_use_sysfs
+            },
+            confirmButton = {
+                Button(onClick = {
+                    touchError = null
+                    checkTouch()
+                }) { Text(stringResource(R.string.retry)) }
+            },
+            dismissButton = {
+                val alternative = error.alternative
+                if (alternative != null) {
+                    TextButton(onClick = {
+                        touchError = null
+                        Touch.backend = alternative
+                        Toast.makeText(this, R.string.touch_backend_switched, Toast.LENGTH_SHORT).show()
+                        checkTouch()
+                    }) {
+                        Text(
+                            stringResource(
+                                when (alternative) {
+                                    Backend.HAL -> R.string.touch_use_hal
+                                    Backend.SYSFS -> R.string.touch_use_sysfs
+                                }
+                            )
+                        )
+                    }
+                } else {
+                    TextButton(onClick = { touchError = null }) {
+                        Text(stringResource(android.R.string.cancel))
+                    }
                 }
-            ) { _, _ ->
-                Touch.backend = it
-                Toast.makeText(this, R.string.touch_backend_switched, Toast.LENGTH_SHORT).show()
-                checkTouch()
-            }
-        }
-        builder.show()
+            },
+            shape = MaterialTheme.shapes.extraLarge
+        )
     }
 }

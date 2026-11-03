@@ -66,35 +66,6 @@
         </activity>
 
         <activity
-            android:name=".ui.GameActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.AboutActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="false"
-            android:label="@string/about_title" />
-
-        <activity
-            android:name=".ui.TemperatureActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="false"
-            android:label="@string/temp_title" />
-
-        <activity
-            android:name=".ui.AppProfilesActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="false"
-            android:label="@string/app_profiles_title" />
-
-        <activity
-            android:name=".ui.DebugActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="false"
-            android:label="@string/debug_title" />
-
-        <activity
             android:name=".ui.TouchTestActivity"
             android:configChanges="orientation|screenSize"
             android:exported="false"

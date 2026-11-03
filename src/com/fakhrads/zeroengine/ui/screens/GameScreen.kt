@@ -1,0 +1,220 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package com.fakhrads.zeroengine.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BatterySaver
+import androidx.compose.material.icons.filled.Balance
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Rocket
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.fakhrads.zeroengine.R
+import com.fakhrads.zeroengine.engine.EnginePrefs
+import com.fakhrads.zeroengine.games.GameModes
+import com.fakhrads.zeroengine.games.GameRegistry
+import com.fakhrads.zeroengine.games.Profile
+import com.fakhrads.zeroengine.touch.Touch
+import com.fakhrads.zeroengine.ui.appLabel
+import com.fakhrads.zeroengine.ui.components.Choice
+import com.fakhrads.zeroengine.ui.components.ChoiceList
+import com.fakhrads.zeroengine.ui.components.ConfirmDialog
+import com.fakhrads.zeroengine.ui.components.FooterText
+import com.fakhrads.zeroengine.ui.components.HeroCard
+import com.fakhrads.zeroengine.ui.components.SettingSlider
+import com.fakhrads.zeroengine.ui.components.SettingSwitch
+import com.fakhrads.zeroengine.ui.components.SettingsCard
+import com.fakhrads.zeroengine.ui.components.SubScaffold
+import com.fakhrads.zeroengine.ui.profileName
+import com.fakhrads.zeroengine.ui.profileSummary
+import com.fakhrads.zeroengine.ui.rememberPrefsVersion
+
+private val TUNING_LABELS =
+    mapOf(
+        Touch.UP_THRESHOLD to R.string.tune_up_threshold,
+        Touch.TOLERANCE to R.string.tune_tolerance,
+        Touch.AIM_SENSITIVITY to R.string.tune_aim_sensitivity,
+        Touch.TAP_STABILITY to R.string.tune_tap_stability,
+        Touch.EDGE_FILTER to R.string.tune_edge_filter,
+    )
+
+/** One game: its profile and touch settings. */
+@Composable
+fun GameScreen(pkg: String, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember { EnginePrefs(context) }
+    val registry = remember { GameRegistry(context) }
+    val label = remember(pkg) { appLabel(context.packageManager, pkg) }
+    // The engine applies touch changes to the running game as they are written
+    rememberPrefsVersion()
+    var profile by remember { mutableStateOf(registry.profile(pkg) ?: Profile.DEFAULT) }
+    var resetVersion by remember { mutableIntStateOf(0) }
+    var confirmReset by remember { mutableStateOf(false) }
+    var confirmRemove by remember { mutableStateOf(false) }
+
+    val touchOn = prefs.touchGameMode(pkg)
+    val expertOn = prefs.isExpert(pkg)
+
+    SubScaffold(
+        title = label,
+        onBack = onBack,
+        actions = {
+            IconButton(onClick = { confirmReset = true }) {
+                Icon(Icons.Default.RestartAlt, contentDescription = stringResource(R.string.reset_title))
+            }
+        }
+    ) {
+        item {
+            HeroCard(
+                title = label,
+                subtitle = stringResource(profileName(profile)),
+                icon = Icons.Default.SportsEsports,
+                active = touchOn,
+                chips = listOf(
+                    Icons.Default.TouchApp to stringResource(
+                        if (touchOn) R.string.game_touch_chip_on else R.string.game_touch_chip_off
+                    )
+                )
+            )
+        }
+
+        item {
+            SettingsCard(title = stringResource(R.string.profile_title), icon = Icons.Default.Rocket) {
+                ChoiceList(
+                    choices = Profile.entries.map {
+                        Choice(
+                            value = it,
+                            title = stringResource(profileName(it)),
+                            summary = if (it == Profile.BATTERY) {
+                                stringResource(profileSummary(it), GameModes.BATTERY_FPS)
+                            } else {
+                                stringResource(profileSummary(it))
+                            },
+                            icon = when (it) {
+                                Profile.PERFORMANCE -> Icons.Default.Rocket
+                                Profile.BALANCED -> Icons.Default.Balance
+                                Profile.BATTERY -> Icons.Default.BatterySaver
+                            }
+                        )
+                    },
+                    selected = profile,
+                    onSelect = {
+                        registry.put(pkg, it)
+                        profile = it
+                    }
+                )
+            }
+        }
+
+        item(key = "touch_$resetVersion") {
+            SettingsCard(title = stringResource(R.string.touch_category_title), icon = Icons.Default.TouchApp) {
+                SettingSwitch(
+                    title = stringResource(R.string.touch_game_mode_title),
+                    subtitle = stringResource(R.string.touch_game_mode_summary),
+                    checked = touchOn,
+                    onCheckedChange = { prefs.setTouchGameMode(pkg, it) }
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.expert_mode_title),
+                    subtitle = stringResource(R.string.expert_mode_summary),
+                    checked = expertOn,
+                    enabled = touchOn,
+                    onCheckedChange = { prefs.setExpert(pkg, it) }
+                )
+                AnimatedVisibility(visible = expertOn) {
+                    SettingSlider(
+                        title = stringResource(R.string.expert_preset_title),
+                        value = prefs.expertPreset(pkg),
+                        min = Touch.EXPERT_RANGE.min,
+                        max = Touch.EXPERT_RANGE.max,
+                        enabled = touchOn,
+                        onValueChange = { prefs.setExpertPreset(pkg, it) }
+                    )
+                }
+                AnimatedVisibility(visible = !expertOn) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Touch.TUNING.forEach { (mode, range) ->
+                            SettingSlider(
+                                title = stringResource(TUNING_LABELS.getValue(mode)),
+                                value = prefs.tuning(pkg, mode),
+                                min = range.min,
+                                max = range.max,
+                                enabled = touchOn,
+                                onValueChange = { prefs.setTuning(pkg, mode, it) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            SettingsCard(title = stringResource(R.string.remove_game_title), icon = Icons.Default.Delete) {
+                FooterText(stringResource(R.string.remove_game_summary))
+                FilledTonalButton(
+                    onClick = { confirmRemove = true },
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.remove_game_confirm))
+                }
+            }
+        }
+    }
+
+    if (confirmReset) {
+        ConfirmDialog(
+            title = stringResource(R.string.reset_title),
+            message = stringResource(R.string.reset_message),
+            icon = Icons.Default.RestartAlt,
+            confirmLabel = stringResource(android.R.string.ok),
+            onConfirm = {
+                prefs.reset(pkg)
+                resetVersion++
+                confirmReset = false
+            },
+            onDismiss = { confirmReset = false }
+        )
+    }
+    if (confirmRemove) {
+        ConfirmDialog(
+            title = stringResource(R.string.remove_game_title),
+            message = stringResource(R.string.remove_game_message),
+            icon = Icons.Default.Delete,
+            confirmLabel = stringResource(R.string.remove_game_confirm),
+            onConfirm = {
+                confirmRemove = false
+                registry.remove(pkg)
+                onBack()
+            },
+            onDismiss = { confirmRemove = false }
+        )
+    }
+}

@@ -44,20 +44,24 @@ class EnginePrefs(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_SCANNED, value).apply()
 
     /** Whether games get the edge handle and its panel. */
-    val overlayEnabled: Boolean
+    var overlayEnabled: Boolean
         get() = prefs.getBoolean(KEY_OVERLAY, true)
+        set(value) = prefs.edit().putBoolean(KEY_OVERLAY, value).apply()
 
     /** Whether do not disturb goes on while a game is in front. */
-    val autoDnd: Boolean
+    var autoDnd: Boolean
         get() = prefs.getBoolean(KEY_AUTO_DND, false)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_DND, value).apply()
 
     /** Whether the notification shade is locked while a game is in front. */
-    val autoLockStatusBar: Boolean
+    var autoLockStatusBar: Boolean
         get() = prefs.getBoolean(KEY_AUTO_LOCK_STATUS_BAR, false)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_LOCK_STATUS_BAR, value).apply()
 
     /** Whether back, home and recents are locked while a game is in front. */
-    val autoLockNavigation: Boolean
+    var autoLockNavigation: Boolean
         get() = prefs.getBoolean(KEY_AUTO_LOCK_NAVIGATION, false)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_LOCK_NAVIGATION, value).apply()
 
     /** Whether notifications fly across the screen as danmaku during games. */
     var danmakuEnabled: Boolean
@@ -104,10 +108,19 @@ class EnginePrefs(context: Context) {
 
     fun isExpert(pkg: String) = prefs.getBoolean(expertKey(pkg), false)
 
+    fun setExpert(pkg: String, enabled: Boolean) =
+        prefs.edit().putBoolean(expertKey(pkg), enabled).apply()
+
     fun expertPreset(pkg: String) = prefs.getInt(expertPresetKey(pkg), Touch.EXPERT_RANGE.def)
+
+    fun setExpertPreset(pkg: String, preset: Int) =
+        prefs.edit().putInt(expertPresetKey(pkg), preset).apply()
 
     fun tuning(pkg: String, mode: Int) =
         prefs.getInt(tuneKey(pkg, mode), Touch.TUNING.getValue(mode).def)
+
+    fun setTuning(pkg: String, mode: Int, value: Int) =
+        prefs.edit().putInt(tuneKey(pkg, mode), value).apply()
 
     /** Returns the configured thermal profile for [pkg], or [ThermalScenario.MODE_AUTO] if default. */
     fun appThermalProfile(pkg: String): String =

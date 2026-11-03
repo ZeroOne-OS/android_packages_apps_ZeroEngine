@@ -233,4 +233,75 @@
     <string name="app_profile_follow_global">Follow Global (%s)</string>
     <string name="app_profiles_reset_all">Reset all to default</string>
     <string name="app_profiles_reset_confirm">Reset all per-app overrides to Follow Global?</string>
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_games">Games</string>
+    <string name="nav_performance">Performance</string>
+    <string name="nav_charging">Charging</string>
+    <string name="tile_on">On</string>
+    <string name="tile_off">Off</string>
+    <!-- Home -->
+    <string name="home_game_tools">While playing</string>
+    <string name="home_block_headsup">Block heads-up</string>
+    <string name="home_wifi_low_latency">Wi-Fi low latency</string>
+    <string name="home_shortcuts">Shortcuts</string>
+    <string name="home_performance_summary">Kernel profile, thermal profile and per-app profiles</string>
+    <plurals name="home_games_count">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
+    <!-- Games -->
+    <string name="games_hero_subtitle">Each game gets its own profile and touch tuning</string>
+    <string name="games_manage">Game list</string>
+    <string name="add_game_summary">Pick an app that was not detected as a game</string>
+    <string name="games_list_title">Your games</string>
+    <string name="game_touch_chip_on">Touch game mode on</string>
+    <string name="game_touch_chip_off">Touch game mode off</string>
+    <!-- Performance -->
+    <string name="kprofiles_summary_disabled">The kernel picks frequencies on its own</string>
+    <string name="kprofiles_summary_cool_battery">Lowest power-saving frequencies, stays under 35 °C</string>
+    <string name="kprofiles_summary_battery">Preserves daily battery life</string>
+    <string name="kprofiles_summary_balanced">Holds the clocks at the hardware V/F knee (below 1.05 V)</string>
+    <string name="kprofiles_summary_high_performance">Uncaps the clocks</string>
+    <string name="kprofiles_summary_ultra_performance">Adds aggressive touch boost and moves work to the big cores at once</string>
+    <string name="thermal_summary_auto">Follows the per-app and game profiles</string>
+    <string name="thermal_summary_ultra_cool">Lowest thermal ceiling, the least heat</string>
+    <string name="thermal_summary_normal">Balanced for daily efficiency</string>
+    <string name="thermal_summary_normal_plus">More skin headroom for stutter-free social media</string>
+    <string name="thermal_summary_performance">Unlocks sustained gaming frequencies</string>
+    <string name="thermal_summary_bypass">Bypasses software thermal throttling, only with a cooler</string>
+    <!-- About -->
+    <string name="about_version_short">Version %1$s</string>
+    <string name="about_source">Source code</string>
+    <!-- Charging: BypassCharging's settings, which that app applies -->
+    <string name="charging_not_installed_summary">Charging is managed by the BypassCharging app, which is not installed or not running.</string>
+    <string name="charging_title">Charging management</string>
+    <string name="charging_tile_label">Bypass charging</string>
+    <string name="charging_mode_smart">Smart</string>
+    <string name="charging_mode_bypass">Bypass</string>
+    <string name="charging_subtitle_smart_on">Smart, stops at %1$d%%</string>
+    <string name="charging_subtitle_bypass_on">Holding %1$d%%</string>
+    <string name="charging_not_supported">Charging control is not available</string>
+    <string name="charging_toggle_failed">Could not change charging control</string>
+    <string name="charging_summary_smart">The battery charges up to %1$d%%, then the phone runs from the charger. Charging resumes at %2$d%%.</string>
+    <string name="charging_summary_bypass" formatted="false">The battery stops charging at its current level (below 70% it charges to 70% first) and the phone runs from the charger, for gaming or recording while plugged in. If the phone needs more power than the charger gives, the battery tops up again once it is 3% lower.</string>
+    <string name="charging_category_bypass_mode">Bypass mode</string>
+    <string name="charging_category_fast_charging">Fast charging</string>
+    <string name="charging_cool_title">Cool charging</string>
+    <string name="charging_cool_summary">Slows fast charging once the battery passes 40 °C, so it stays around 42 °C. Charging takes a little longer when the phone is warm.</string>
+    <string name="charging_limit_off_title">Full speed</string>
+    <string name="charging_limit_off_summary">As fast as the charger and the phone temperature allow</string>
+    <string name="charging_limit_on_title">Limit power</string>
+    <string name="charging_limit_on_summary">Up to %1$d W into the battery</string>
+    <string name="charging_limit_not_supported">Not available on this build</string>
+    <string name="charging_limit_watts_title">Maximum power</string>
+    <string name="charging_reading_idle">Not charging the battery</string>
+    <string name="charging_hero_temp">%1$.1f °C</string>
+    <string name="charging_hero_temp_unknown">-</string>
+    <string name="charging_hero_stat_battery">Battery</string>
+    <string name="charging_hero_stat_usb">USB port</string>
+    <string name="charging_hero_stat_board">Board</string>
+    <string name="charging_hero_charging_title">Charging at %1$.1f W</string>
+    <string name="charging_hero_charging_detail">%1$.2f V · %2$.2f A</string>
+    <string name="charging_footer">Bypass turns itself off after a reboot. It uses Settings &gt; Battery &gt; Charging control (limit mode); your previous charging control settings come back when it is turned off.\n\nThe power limit stays on after a reboot. It caps the power going into the battery, so the charger itself draws a little more. Overheating protection can still slow charging down further.\n\nCool charging steps the current down from 40 °C (10 A, then 7 A at 41 °C, 4.5 A at 42 °C and 2.5 A from 43 °C) and lifts the limit again as the battery cools.</string>
 </resources>

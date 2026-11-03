@@ -6,22 +6,29 @@
 package com.fakhrads.zeroengine.ui
 
 import android.os.Bundle
-import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
-import com.android.settingslib.collapsingtoolbar.R as ToolbarR
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import com.fakhrads.zeroengine.ui.screens.WetTouchScreen
+import com.fakhrads.zeroengine.ui.theme.ZeroTheme
 
 /**
  * Screen providing touch and wet touch (water rejection) configuration.
  * Injected into Settings > Display via com.android.settings.action.IA_SETTINGS.
  */
-class TouchSettingsActivity : CollapsingToolbarBaseActivity() {
+class TouchSettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) {
-            supportFragmentManager
-                .beginTransaction()
-                .replace(ToolbarR.id.content_frame, TouchSettingsFragment())
-                .commit()
+        setContent {
+            ZeroTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                    WetTouchScreen(onBack = ::finish)
+                }
+            }
         }
     }
 }
