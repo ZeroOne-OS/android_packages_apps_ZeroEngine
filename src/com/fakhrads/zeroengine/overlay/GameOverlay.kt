@@ -16,7 +16,12 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.TextUtils
+import android.text.style.ForegroundColorSpan
 import android.text.format.DateFormat
 import android.util.Log
 import android.util.TypedValue
@@ -41,14 +46,16 @@ import com.fakhrads.zeroengine.floating.FloatingWindows
 import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.games.Profile
+import com.fakhrads.zeroengine.monitor.SystemMonitor
 import java.util.Date
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * The overlay over a game: a handle on the screen edge that opens the game panel, and the
- * optional frame rate counter. Everything here runs on the main thread. [context] is a window
- * context for application overlays.
+ * The overlay over a game: a handle on the screen edge that opens the game panel, the optional
+ * frame rate counter and the optional system monitor. Everything here runs on the main thread,
+ * except the monitor's reads. [context] is a window context for application overlays.
  */
 class GameOverlay(
     private val context: Context,
@@ -69,9 +76,17 @@ class GameOverlay(
     private var panel: View? = null
     private var panelViews: PanelViews? = null
     private var fpsView: TextView? = null
+    private var monitorView: TextView? = null
 
     private var fps = 0f
     private var fpsTask = -1
+
+    // The monitor reads sysfs and /proc off the main thread; only one read is in flight
+    private val monitor by lazy { SystemMonitor(context) }
+    private val worker by lazy { Handler(HandlerThread("ZeroEngineMonitor").apply { start() }.looper) }
+    private var snapshot: SystemMonitor.Snapshot? = null
+    private var sampling = false
+    private var reading = false
 
     private val fpsCallback =
         object : TaskFpsCallback() {
@@ -88,23 +103,44 @@ class GameOverlay(
             }
         }
 
+    private val sample =
+        object : Runnable {
+            override fun run() {
+                if (!reading) {
+                    reading = true
+                    worker.post {
+                        val s = runCatching { monitor.sample() }.getOrNull()
+                        main.post {
+                            reading = false
+                            if (!sampling) return@post
+                            snapshot = s
+                            renderMonitor()
+                            panelViews?.let(::updateStats)
+                        }
+                    }
+                }
+                main.postDelayed(this, TICK_MS)
+            }
+        }
+
     fun show(pkg: String, task: Int) {
         if (game == pkg && taskId == task && handle != null) return
         game = pkg
         taskId = task
         if (handle == null) addHandle()
-        if (prefs.fpsCounter) addFpsCounter()
-        updateFpsTracking()
+        updateCounters()
     }
 
     fun hide() {
         closePanel()
         removeFpsCounter()
+        removeMonitor()
         handle?.let { remove(it) }
         handle = null
         game = null
         taskId = -1
         updateFpsTracking()
+        updateSampling()
     }
 
     // Handle
@@ -143,6 +179,11 @@ class GameOverlay(
             view.onRight = right
             prefs.handleRight = right
             prefs.handleY = center
+            // The monitor sits on the other side from the handle
+            if (monitorView != null) {
+                removeMonitor()
+                addMonitor()
+            }
         }
         runCatching { windowManager.updateViewLayout(view, params) }
     }
@@ -162,6 +203,7 @@ class GameOverlay(
         panelViews = views
         updateStats(views)
         updateFpsTracking()
+        updateSampling()
         main.post(tick)
     }
 
@@ -171,7 +213,10 @@ class GameOverlay(
         panel = null
         panelViews = null
         updateFpsTracking()
+        updateSampling()
     }
+
+    private class StatCell(val value: TextView, val label: TextView)
 
     private class PanelViews(
         val root: View,
@@ -179,6 +224,9 @@ class GameOverlay(
         val fps: TextView,
         val board: TextView,
         val battery: TextView,
+        val cpu: StatCell,
+        val gpu: StatCell,
+        val ram: TextView,
     )
 
     private fun updateStats(views: PanelViews) {
@@ -187,6 +235,16 @@ class GameOverlay(
         views.board.text = tools.boardTemperature()?.let { "%.0f°".format(it) } ?: DASH
         views.battery.text =
             tools.battery()?.let { (level, temp) -> "$level% · ${"%.0f".format(temp)}°" } ?: DASH
+        val s = snapshot
+        views.cpu.value.text = SystemMonitor.formatPercent(s?.cpuLoad, DASH)
+        // The fastest cluster's clock: the one the game is most likely waiting on
+        val cpuKhz = s?.clusters?.mapNotNull { it.curKhz }?.maxOrNull()
+        views.cpu.label.text = context.getString(R.string.overlay_cpu) +
+            (cpuKhz?.let { " " + SystemMonitor.formatKhz(it, DASH) } ?: "")
+        views.gpu.value.text = SystemMonitor.formatPercent(s?.gpu?.load, DASH)
+        views.gpu.label.text = context.getString(R.string.overlay_gpu) +
+            (s?.gpu?.curHz?.let { " " + SystemMonitor.formatHz(it, DASH) } ?: "")
+        views.ram.text = s?.memory?.let { SystemMonitor.formatBytes(it.usedBytes) } ?: DASH
     }
 
     /** Builds the panel for [pkg]; rebuilt every time it opens, so it always shows the state. */
@@ -253,13 +311,18 @@ class GameOverlay(
             val board = stat(stats, R.string.overlay_board)
             val battery = stat(stats, R.string.overlay_battery)
             content.addView(stats)
+            val load = row().apply { setPadding(0, dp(6), 0, 0) }
+            val cpu = statCell(load, R.string.overlay_cpu)
+            val gpu = statCell(load, R.string.overlay_gpu)
+            val ram = stat(load, R.string.monitor_ram)
+            content.addView(load)
 
             addProfiles()
             addTools()
             addFloatingApps()
             addOpenWindows()
 
-            return PanelViews(root, clock, fps, board, battery)
+            return PanelViews(root, clock, fps, board, battery, cpu, gpu, ram)
         }
 
         private fun addProfiles() {
@@ -316,20 +379,27 @@ class GameOverlay(
             val second = row().apply { setPadding(0, dp(6), 0, 0) }
             tool(second, R.drawable.ic_overlay_fps, R.string.overlay_fps_counter, prefs.fpsCounter) {
                 prefs.fpsCounter = !prefs.fpsCounter
-                if (prefs.fpsCounter) addFpsCounter() else removeFpsCounter()
-                updateFpsTracking()
+                // One readout at a time: the monitor shows the frame rate too
+                if (prefs.fpsCounter) prefs.monitorHud = false
+                updateCounters()
+                reopen()
+            }
+            tool(second, R.drawable.ic_overlay_monitor, R.string.overlay_monitor, prefs.monitorHud) {
+                prefs.monitorHud = !prefs.monitorHud
+                if (prefs.monitorHud) prefs.fpsCounter = false
+                updateCounters()
                 reopen()
             }
             tool(second, R.drawable.ic_overlay_brightness, R.string.overlay_brightness, tools.brightnessLocked) {
                 tools.setBrightnessLocked(!tools.brightnessLocked)
                 reopen()
             }
-            tool(second, R.drawable.ic_overlay_touch, R.string.overlay_touch, prefs.touchGameMode(pkg)) {
+            content.addView(second)
+            val third = row().apply { setPadding(0, dp(6), 0, 0) }
+            tool(third, R.drawable.ic_overlay_touch, R.string.overlay_touch, prefs.touchGameMode(pkg)) {
                 prefs.setTouchGameMode(pkg, !prefs.touchGameMode(pkg))
                 reopen()
             }
-            content.addView(second)
-            val third = row().apply { setPadding(0, dp(6), 0, 0) }
             tool(third, R.drawable.ic_overlay_danmaku, R.string.overlay_danmaku, prefs.danmakuEnabled) {
                 val newState = !prefs.danmakuEnabled
                 com.fakhrads.zeroengine.danmaku.DanmakuManager.get()?.setDanmakuEnabled(newState)
@@ -339,11 +409,15 @@ class GameOverlay(
                 tools.setStatusBarLocked(!tools.statusBarLocked)
                 reopen()
             }
-            tool(third, R.drawable.ic_overlay_lock_nav, R.string.overlay_lock_navigation, tools.navigationLocked) {
+            content.addView(third)
+            val fourth = row().apply { setPadding(0, dp(6), 0, 0) }
+            tool(fourth, R.drawable.ic_overlay_lock_nav, R.string.overlay_lock_navigation, tools.navigationLocked) {
                 tools.setNavigationLocked(!tools.navigationLocked)
                 reopen()
             }
-            content.addView(third)
+            // Empty cells keep the last tile as wide as the others
+            repeat(2) { fourth.addView(View(context), LinearLayout.LayoutParams(0, 0, 1f).apply { marginEnd = dp(6) }) }
+            content.addView(fourth)
         }
 
         private fun addFloatingApps() {
@@ -521,7 +595,9 @@ class GameOverlay(
                 layoutParams = LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginStart = dp(6) }
             }
 
-        private fun stat(parent: LinearLayout, name: Int): TextView {
+        private fun stat(parent: LinearLayout, name: Int): TextView = statCell(parent, name).value
+
+        private fun statCell(parent: LinearLayout, name: Int): StatCell {
             val cell =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
@@ -529,10 +605,14 @@ class GameOverlay(
                     setPadding(dp(10), dp(8), dp(10), dp(8))
                 }
             val value = text(DASH, 18f, ACCENT, bold = true).apply { maxLines = 1 }
+            val label = text(context.getString(name), 11f, SUBTEXT).apply {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            }
             cell.addView(value)
-            cell.addView(text(context.getString(name), 11f, SUBTEXT).apply { maxLines = 1 })
+            cell.addView(label)
             parent.addView(cell, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
-            return value
+            return StatCell(value, label)
         }
 
         private fun section(title: Int) {
@@ -604,9 +684,20 @@ class GameOverlay(
         fpsView?.text = value.roundToInt().toString()
     }
 
+    /** Shows the frame rate counter or the monitor, whichever is on, over the current game. */
+    private fun updateCounters() {
+        val showMonitor = game != null && prefs.monitorHud
+        val showFps = game != null && prefs.fpsCounter && !showMonitor
+        if (showFps) addFpsCounter() else removeFpsCounter()
+        if (showMonitor) addMonitor() else removeMonitor()
+        updateFpsTracking()
+        updateSampling()
+    }
+
     /** Frame rate reports run only while something shows them. */
     private fun updateFpsTracking() {
-        val wanted = if (game != null && (panel != null || fpsView != null)) taskId else -1
+        val wanted =
+            if (game != null && (panel != null || fpsView != null || monitorView != null)) taskId else -1
         if (wanted == fpsTask) return
         if (fpsTask != -1) runCatching { windowManager.unregisterTaskFpsCallback(fpsCallback) }
         fpsTask = -1
@@ -620,6 +711,95 @@ class GameOverlay(
             }
         }
     }
+
+    // System monitor
+
+    private fun addMonitor() {
+        if (monitorView != null) return
+        val view =
+            TextView(context).apply {
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+                setTextColor(TEXT)
+                typeface = Typeface.MONOSPACE
+                background = rounded(MONITOR_BACKGROUND, 10f)
+                setPadding(dp(8), dp(5), dp(8), dp(5))
+                setLineSpacing(0f, 1.1f)
+                text = DASH
+            }
+        val params =
+            overlayParams(WRAP_CONTENT, WRAP_CONTENT, touchable = false).apply {
+                // Away from the edge handle, under the status bar area
+                gravity = Gravity.TOP or if (prefs.handleRight) Gravity.LEFT else Gravity.RIGHT
+                x = dp(8)
+                y = dp(28)
+            }
+        if (add(view, params)) {
+            monitorView = view
+            renderMonitor()
+        }
+    }
+
+    private fun removeMonitor() {
+        monitorView?.let { remove(it) }
+        monitorView = null
+    }
+
+    /** Monitor reads run once a second while the monitor or the panel shows them. */
+    private fun updateSampling() {
+        val wanted = game != null && (monitorView != null || panel != null)
+        if (wanted == sampling) return
+        sampling = wanted
+        main.removeCallbacks(sample)
+        if (wanted) {
+            main.post(sample)
+        } else {
+            snapshot = null
+        }
+    }
+
+    private fun renderMonitor() {
+        val view = monitorView ?: return
+        val s = snapshot
+        val text = SpannableStringBuilder()
+        fun line(label: String, value: String) {
+            if (text.isNotEmpty()) text.append('\n')
+            val start = text.length
+            text.append(label.padEnd(4))
+            text.setSpan(ForegroundColorSpan(SUBTEXT), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val valueStart = text.length
+            text.append(value)
+            text.setSpan(ForegroundColorSpan(ACCENT), valueStart, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        line("FPS", if (fps > 0f) fps.roundToInt().toString() else DASH)
+        if (s != null) {
+            // Every cluster's clock, slowest cluster first, in GHz
+            val clocks = s.clusters.joinToString(" ") { c ->
+                c.curKhz?.let { String.format(Locale.US, "%.2f", it / 1e6) } ?: DASH
+            }
+            line("CPU", SystemMonitor.formatPercent(s.cpuLoad, DASH) + "  " + clocks + " GHz")
+            line("GPU", SystemMonitor.formatPercent(s.gpu.load, DASH) + "  " + SystemMonitor.formatHz(s.gpu.curHz, DASH))
+            line("DDR", SystemMonitor.formatKhz(s.ddrKhz, DASH))
+            line(
+                "RAM",
+                s.memory?.let {
+                    SystemMonitor.formatBytes(it.usedBytes) + " / " + SystemMonitor.formatBytes(it.totalBytes)
+                } ?: DASH
+            )
+            line(
+                "TMP",
+                "CPU " + degrees(s.temps.cpu) + "  GPU " + degrees(s.temps.gpu) + "  BAT " + degrees(s.battery.celsius)
+            )
+            line(
+                "PWR",
+                s.battery.watts?.let {
+                    String.format(Locale.getDefault(), "%.1f W", it) + if (s.battery.charging) " +" else ""
+                } ?: DASH
+            )
+        }
+        view.text = text
+    }
+
+    private fun degrees(celsius: Float?) = celsius?.let { "%.0f°".format(it) } ?: DASH
 
     // Windows
 
@@ -746,6 +926,7 @@ class GameOverlay(
         private val SUBTEXT = Color.parseColor("#FF8B98A5")
         private val ACCENT = Color.parseColor("#FF00E09A")
         private val HANDLE = Color.parseColor("#B3FFFFFF")
+        private val MONITOR_BACKGROUND = Color.parseColor("#990D1117")
 
         private val DEFAULT_FLOATING_APPS =
             listOf(

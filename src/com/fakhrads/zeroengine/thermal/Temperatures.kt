@@ -50,8 +50,8 @@ object Temperatures {
             readings.filter { it.group == group }.maxOfOrNull { it.celsius }
     }
 
-    /** The three temperatures the hero card shows. */
-    data class Summary(val battery: Float?, val board: Float?, val cpu: Float?)
+    /** The temperatures the hero card and the monitor show. */
+    data class Summary(val battery: Float?, val board: Float?, val cpu: Float?, val gpu: Float? = null)
 
     private val deniedLogged = HashSet<String>()
 
@@ -66,7 +66,7 @@ object Temperatures {
         return Snapshot(readings, denied)
     }
 
-    /** Cheaper than [read]: the hero card needs three numbers, not the thermal HAL as well. */
+    /** Cheaper than [read]: the hero card needs a few numbers, not the thermal HAL as well. */
     fun summary(context: Context): Summary {
         val zones = ArrayList<Reading>()
         readZones(zones)
@@ -74,6 +74,7 @@ object Temperatures {
             battery = battery(context),
             board = board(onDenied = {}),
             cpu = zones.filter { it.group == Group.CPU }.maxOfOrNull { it.celsius },
+            gpu = zones.filter { it.group == Group.GPU }.maxOfOrNull { it.celsius },
         )
     }
 

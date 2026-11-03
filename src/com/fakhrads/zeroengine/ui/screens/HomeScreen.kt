@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Speed
@@ -161,6 +162,12 @@ fun HomeScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> Unit) {
                     summary = stringResource(R.string.floating_apps_summary),
                     icon = Icons.Default.Apps,
                     onClick = { open(Routes.FLOATING_APPS) }
+                )
+                NavRow(
+                    title = stringResource(R.string.monitor_title),
+                    summary = stringResource(R.string.monitor_summary),
+                    icon = Icons.Default.Monitor,
+                    onClick = { open(Routes.MONITOR) }
                 )
                 NavRow(
                     title = stringResource(R.string.temp_title),

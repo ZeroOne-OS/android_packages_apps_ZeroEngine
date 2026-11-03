@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Rocket
 import androidx.compose.material.icons.filled.Speed
@@ -153,6 +154,12 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit) {
                     },
                     icon = Icons.Default.Apps,
                     onClick = { open(Routes.APP_PROFILES) }
+                )
+                NavRow(
+                    title = stringResource(R.string.monitor_title),
+                    summary = stringResource(R.string.monitor_summary),
+                    icon = Icons.Default.Monitor,
+                    onClick = { open(Routes.MONITOR) }
                 )
                 NavRow(
                     title = stringResource(R.string.temp_title),

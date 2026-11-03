@@ -304,4 +304,36 @@
     <string name="charging_hero_charging_title">Charging at %1$.1f W</string>
     <string name="charging_hero_charging_detail">%1$.2f V · %2$.2f A</string>
     <string name="charging_footer">Bypass turns itself off after a reboot. It uses Settings &gt; Battery &gt; Charging control (limit mode); your previous charging control settings come back when it is turned off.\n\nThe power limit stays on after a reboot. It caps the power going into the battery, so the charger itself draws a little more. Overheating protection can still slow charging down further.\n\nCool charging steps the current down from 40 °C (10 A, then 7 A at 41 °C, 4.5 A at 42 °C and 2.5 A from 43 °C) and lifts the limit again as the battery cools.</string>
+
+    <!-- System monitor -->
+    <string name="monitor_title">System monitor</string>
+    <string name="monitor_summary">CPU and GPU clocks and load, memory, battery power and temperatures, live</string>
+    <string name="monitor_graph_title">Load, last 2 minutes</string>
+    <string name="monitor_cpu">CPU</string>
+    <string name="monitor_gpu">GPU</string>
+    <string name="monitor_ram">RAM</string>
+    <string name="monitor_power">Power</string>
+    <string name="monitor_cluster">Cluster %1$d · CPU %2$s</string>
+    <string name="monitor_cluster_range">Allowed %1$s to %2$s, hardware max %3$s</string>
+    <string name="monitor_core">CPU %1$d</string>
+    <string name="monitor_offline">Offline</string>
+    <string name="monitor_gpu_clock">Clock</string>
+    <string name="monitor_gpu_max">Allowed max</string>
+    <string name="monitor_load">Load</string>
+    <string name="monitor_memory_title">Memory</string>
+    <string name="monitor_ram_used">RAM in use</string>
+    <string name="monitor_ram_available">Available</string>
+    <string name="monitor_swap">Swap in use</string>
+    <string name="monitor_ddr">DDR clock</string>
+    <string name="monitor_battery_level">Level</string>
+    <string name="monitor_battery_status">Status</string>
+    <string name="monitor_charging">Charging</string>
+    <string name="monitor_not_charging">Discharging</string>
+    <string name="monitor_voltage">Voltage</string>
+    <string name="monitor_temperature">Temperature</string>
+    <string name="monitor_current">Current</string>
+    <string name="monitor_footer">CPU load is the share of time the cores were busy since the last reading, once a second. GPU load is the last window the GPU driver measured. A dash means the value cannot be read.</string>
+    <string name="overlay_monitor">Monitor</string>
+    <string name="overlay_cpu">CPU</string>
+    <string name="overlay_gpu">GPU</string>
 </resources>

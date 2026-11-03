@@ -78,6 +78,11 @@ class EnginePrefs(context: Context) {
         get() = prefs.getBoolean(KEY_FPS_COUNTER, false)
         set(value) = prefs.edit().putBoolean(KEY_FPS_COUNTER, value).apply()
 
+    /** Whether the system monitor (frame rate, CPU, GPU, memory, power) shows over games. */
+    var monitorHud: Boolean
+        get() = prefs.getBoolean(KEY_MONITOR_HUD, false)
+        set(value) = prefs.edit().putBoolean(KEY_MONITOR_HUD, value).apply()
+
     /** The edge handle: on the right edge, and its center as a share of the screen height. */
     var handleRight: Boolean
         get() = prefs.getBoolean(KEY_HANDLE_RIGHT, false)
@@ -167,6 +172,7 @@ class EnginePrefs(context: Context) {
         const val KEY_DANMAKU = "danmaku_enabled"
         const val KEY_BLOCK_HEADSUP = "block_headsup"
         const val KEY_FPS_COUNTER = "fps_counter"
+        const val KEY_MONITOR_HUD = "monitor_hud"
         const val KEY_VIRTUAL_WINDOWS = "virtual_windows"
         const val KEY_WIFI_LOW_LATENCY = "wifi_low_latency"
         private const val KEY_HANDLE_RIGHT = "handle_right"

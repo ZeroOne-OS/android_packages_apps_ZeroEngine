@@ -16,3 +16,8 @@ allow system_app vendor_sysfs_thermal_sconfig:file rw_file_perms;
 # KProfiles
 allow system_app sysfs_kprofiles:file rw_file_perms;
 
+# System monitor: CPU load from /proc/stat, the GPU clock and load from kgsl (cpufreq, the DDR
+# clock and meminfo are readable already)
+allow system_app proc_stat:file r_file_perms;
+r_dir_file(system_app, vendor_sysfs_kgsl)
+allow system_app vendor_sysfs_kgsl_gpuclk:file r_file_perms;

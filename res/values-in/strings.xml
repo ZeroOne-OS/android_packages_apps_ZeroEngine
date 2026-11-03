@@ -221,4 +221,36 @@
     <string name="app_profile_follow_global">Ikuti Global (%s)</string>
     <string name="app_profiles_reset_all">Reset semua ke default</string>
     <string name="app_profiles_reset_confirm">Kembalikan semua pengaturan per-aplikasi ke Ikuti Global?</string>
+
+    <!-- System monitor -->
+    <string name="monitor_title">Monitor sistem</string>
+    <string name="monitor_summary">Clock dan beban CPU dan GPU, memori, daya baterai, dan suhu, secara langsung</string>
+    <string name="monitor_graph_title">Beban, 2 menit terakhir</string>
+    <string name="monitor_cpu">CPU</string>
+    <string name="monitor_gpu">GPU</string>
+    <string name="monitor_ram">RAM</string>
+    <string name="monitor_power">Daya</string>
+    <string name="monitor_cluster">Cluster %1$d · CPU %2$s</string>
+    <string name="monitor_cluster_range">Diizinkan %1$s sampai %2$s, maks hardware %3$s</string>
+    <string name="monitor_core">CPU %1$d</string>
+    <string name="monitor_offline">Mati</string>
+    <string name="monitor_gpu_clock">Clock</string>
+    <string name="monitor_gpu_max">Maks diizinkan</string>
+    <string name="monitor_load">Beban</string>
+    <string name="monitor_memory_title">Memori</string>
+    <string name="monitor_ram_used">RAM terpakai</string>
+    <string name="monitor_ram_available">Tersedia</string>
+    <string name="monitor_swap">Swap terpakai</string>
+    <string name="monitor_ddr">Clock DDR</string>
+    <string name="monitor_battery_level">Level</string>
+    <string name="monitor_battery_status">Status</string>
+    <string name="monitor_charging">Mengisi daya</string>
+    <string name="monitor_not_charging">Tidak mengisi</string>
+    <string name="monitor_voltage">Tegangan</string>
+    <string name="monitor_temperature">Suhu</string>
+    <string name="monitor_current">Arus</string>
+    <string name="monitor_footer">Beban CPU adalah porsi waktu core sibuk sejak pembacaan terakhir, tiap detik. Beban GPU adalah jendela terakhir yang diukur driver GPU. Tanda strip berarti nilainya tidak bisa dibaca.</string>
+    <string name="overlay_monitor">Monitor</string>
+    <string name="overlay_cpu">CPU</string>
+    <string name="overlay_gpu">GPU</string>
 </resources>

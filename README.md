@@ -22,9 +22,13 @@ NotGameTurbo.
   front. ZeroEngine runs as the system uid: only system or SystemUI may start a task that stays
   on top.
 - **Game panel**: a handle on the screen edge in games (tap to open, drag to move). The panel
-  shows the frame rate, board and battery temperature, switches the game's profile, and has
-  screenshot, screen recording, do not disturb, an on-screen FPS counter, brightness lock and
-  touch mode. Do not disturb can also go on by itself while playing.
+  shows the frame rate, board and battery temperature, CPU and GPU load and clock and RAM in use,
+  switches the game's profile, and has screenshot, screen recording, do not disturb, an on-screen
+  FPS counter or system monitor, brightness lock and touch mode. Do not disturb can also go on by
+  itself while playing.
+- **System monitor**: every core's clock and load, each cluster's allowed range, GPU clock and
+  load, DDR clock, RAM and swap, battery voltage, current and power, and the main temperatures,
+  live with a load graph. Over games it is a small readout in the corner.
 - **Floating apps**: pinned apps (WhatsApp, Instagram, Telegram and so on) open in a freeform
   window that stays above the game. Open windows can be minimized behind the game, shown again,
   made full screen or closed from the panel. The device declares the freeform feature so the
