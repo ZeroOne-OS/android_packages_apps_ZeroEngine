@@ -42,29 +42,5 @@ object WifiPowerSave {
         } catch (e: Exception) {
             Log.e(TAG, "Failed to toggle WifiLock", e)
         }
-
-        // Direct iw invocation to guarantee hardware power_save mode transition
-        Thread {
-            try {
-                val state = if (lowLatency) "off" else "on"
-                val commands = listOf(
-                    arrayOf("iw", "dev", "wlan0", "set", "power_save", state),
-                    arrayOf("su", "-c", "iw dev wlan0 set power_save $state")
-                )
-                for (cmd in commands) {
-                    try {
-                        val proc = Runtime.getRuntime().exec(cmd)
-                        val exitCode = proc.waitFor()
-                        if (exitCode == 0) {
-                            Log.i(TAG, "Successfully executed: ${cmd.joinToString(" ")}")
-                            break
-                        }
-                    } catch (_: Exception) {
-                    }
-                }
-            } catch (e: Exception) {
-                Log.w(TAG, "Error executing driver power_save command: ${e.message}")
-            }
-        }.start()
     }
 }

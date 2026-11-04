@@ -7,7 +7,6 @@ package com.fakhrads.zeroengine.ui.screens
 
 import android.content.Intent
 import android.net.Uri
-import android.os.SystemProperties
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -27,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.touch.ModeQuery
 import com.fakhrads.zeroengine.touch.Touch
+import com.fakhrads.zeroengine.touch.Waterproof
 import com.fakhrads.zeroengine.ui.components.FooterText
 import com.fakhrads.zeroengine.ui.components.HeroCard
 import com.fakhrads.zeroengine.ui.components.NavRow
@@ -42,28 +43,16 @@ import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.SettingsCard
 import com.fakhrads.zeroengine.ui.components.SubScaffold
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private const val PROP_TOUCH_WATERPROOF = "persist.sys.touch.waterproof"
-private const val PROP_VENDOR_WATERPROOF = "persist.vendor.hostprocess.waterproof"
 private const val SOURCE_URL = "https://github.com/fakhrads/android_packages_apps_ZeroEngine"
-
-private fun isWaterproofActive(): Boolean {
-    val sysProp = SystemProperties.get(PROP_TOUCH_WATERPROOF, "")
-    if (sysProp.isNotEmpty()) return sysProp.toBoolean()
-    return SystemProperties.getBoolean(PROP_VENDOR_WATERPROOF, false)
-}
-
-private fun setWaterproof(enabled: Boolean) {
-    val value = enabled.toString()
-    runCatching { SystemProperties.set(PROP_TOUCH_WATERPROOF, value) }
-    runCatching { SystemProperties.set(PROP_VENDOR_WATERPROOF, value) }
-}
 
 /** Wet touch rejection; also opened on its own from Settings > Display. */
 @Composable
 fun WetTouchScreen(onBack: () -> Unit) {
-    var enabled by remember { mutableStateOf(isWaterproofActive()) }
+    var enabled by remember { mutableStateOf(Waterproof.isEnabled()) }
+    val scope = rememberCoroutineScope()
     SubScaffold(title = stringResource(R.string.touch_settings_title), onBack = onBack) {
         item {
             HeroCard(
@@ -76,8 +65,8 @@ fun WetTouchScreen(onBack: () -> Unit) {
                 active = enabled,
                 checked = enabled,
                 onCheckedChange = {
-                    setWaterproof(it)
-                    enabled = isWaterproofActive()
+                    enabled = it
+                    scope.launch(Dispatchers.IO) { Waterproof.setEnabled(it) }
                 }
             )
         }
