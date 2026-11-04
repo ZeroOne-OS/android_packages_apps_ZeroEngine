@@ -281,6 +281,8 @@
     <string name="charging_mode_bypass">Bypass</string>
     <string name="charging_subtitle_smart_on">Smart, stops at %1$d%%</string>
     <string name="charging_subtitle_bypass_on">Holding %1$d%%</string>
+    <string name="charging_subtitle_bypass_from">Bypass from %1$d%%</string>
+    <string name="charging_hero_battery_power">%1$s · battery %2$s W</string>
     <string name="charging_not_supported">Charging control is not available</string>
     <string name="charging_toggle_failed">Could not change charging control</string>
     <string name="charging_summary_smart">The battery charges up to %1$d%%, then the phone runs from the charger. Charging resumes at %2$d%%.</string>
