@@ -27,6 +27,7 @@ import com.fakhrads.zeroengine.ui.screens.AppProfilesScreen
 import com.fakhrads.zeroengine.ui.screens.ChargingScreen
 import com.fakhrads.zeroengine.ui.screens.DebugScreen
 import com.fakhrads.zeroengine.ui.screens.FloatingAppsScreen
+import com.fakhrads.zeroengine.ui.screens.ExpertScreen
 import com.fakhrads.zeroengine.ui.screens.GameScreen
 import com.fakhrads.zeroengine.ui.screens.GamesScreen
 import com.fakhrads.zeroengine.ui.screens.HomeScreen
@@ -46,6 +47,7 @@ object Routes {
     const val APP_PROFILES = "app_profiles"
     const val TEMPERATURES = "temperatures"
     const val MONITOR = "monitor"
+    const val EXPERT = "expert"
     const val WET_TOUCH = "wet_touch"
     const val DEBUG = "debug"
     const val ABOUT = "about"
@@ -93,6 +95,7 @@ fun ZeroNavHost(onTouchTest: () -> Unit) {
         composable(Routes.APP_PROFILES) { AppProfilesScreen(back) }
         composable(Routes.TEMPERATURES) { TemperatureScreen(back) }
         composable(Routes.MONITOR) { MonitorScreen(back, open) }
+        composable(Routes.EXPERT) { ExpertScreen(back) }
         composable(Routes.WET_TOUCH) { WetTouchScreen(back) }
         composable(Routes.DEBUG) { DebugScreen(back) }
         composable(Routes.ABOUT) { AboutScreen(back) }

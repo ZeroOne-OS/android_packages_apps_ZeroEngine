@@ -34,6 +34,7 @@ import com.fakhrads.zeroengine.overlay.GameOverlay
 import com.fakhrads.zeroengine.overlay.GameTools
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.touch.Touch
+import com.fakhrads.zeroengine.tuning.KernelTweaks
 
 /**
  * Follows the foreground app and sets the thermal scenario for it, and while a game is in front
@@ -110,8 +111,12 @@ class EngineService : Service() {
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             handler.post {
                 when {
-                    key == EnginePrefs.KEY_THERMAL_MODE ||
-                        (key != null && key.startsWith(EnginePrefs.PREFIX_APP_THERMAL)) -> update()
+                    key == EnginePrefs.KEY_THERMAL_MODE -> {
+                        // Full range holds only while the thermal mode is Bypass
+                        KernelTweaks.enforceSafe(this)
+                        update()
+                    }
+                    key != null && key.startsWith(EnginePrefs.PREFIX_APP_THERMAL) -> update()
                     key == EnginePrefs.KEY_KPROFILES_MODE -> updateKProfiles()
                     key == EnginePrefs.KEY_OVERLAY -> activeGame?.let(::showOverlay)
                     key != null && activeGame?.let { EnginePrefs.isTouchKey(key, it) } == true ->

@@ -1,0 +1,4 @@
+# Expert mode. The kgsl devfreq device has no label of its own; vendor_sysfs_kgsl like the rest
+# of kgsl-3d0. The scheduler of the userdata LUN takes the label of its read_ahead_kb.
+genfscon sysfs /devices/platform/soc/3d00000.qcom,kgsl-3d0/devfreq/3d00000.qcom,kgsl-3d0 u:object_r:vendor_sysfs_kgsl:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:0/block/sda/queue/scheduler u:object_r:vendor_sysfs_sd:s0

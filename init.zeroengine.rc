@@ -1,0 +1,9 @@
+#
+# SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# Expert mode: net sysctls take root, so ZeroEngine names the algorithm and init writes it. The
+# kernel rejects a name it does not have.
+on property:sys.zeroengine.tcp_cc=*
+    write /proc/sys/net/ipv4/tcp_congestion_control ${sys.zeroengine.tcp_cc}

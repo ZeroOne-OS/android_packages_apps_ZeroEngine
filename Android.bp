@@ -16,7 +16,10 @@ android_app {
     },
     // ZeroEngine keeps the game list in the setting GameSpace used, which the framework reads
     overrides: ["GameSpace"],
-    required: ["privapp-permissions-zeroengine.xml"],
+    required: [
+        "init.zeroengine.rc",
+        "privapp-permissions-zeroengine.xml",
+    ],
     static_libs: [
         "androidx.activity_activity-compose",
         "androidx.compose.animation_animation",
@@ -34,6 +37,7 @@ android_app {
         "ax_platform_hooks",
         "org.lineageos.platform.internal",
         "org.lineageos.settings.resources",
+        "pixel-power-ext-V1-java",
         "//device/xiaomi/onyx:vendor.xiaomi.hw.touchfeature-V1-java",
     ],
 }
@@ -42,5 +46,12 @@ prebuilt_etc {
     name: "privapp-permissions-zeroengine.xml",
     src: "privapp-permissions-zeroengine.xml",
     sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "init.zeroengine.rc",
+    src: "init.zeroengine.rc",
+    sub_dir: "init",
     system_ext_specific: true,
 }

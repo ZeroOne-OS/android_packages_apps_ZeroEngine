@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Rocket
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.Warning
@@ -169,6 +170,12 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit) {
                     summary = stringResource(R.string.temp_summary),
                     icon = Icons.Default.Whatshot,
                     onClick = { open(Routes.TEMPERATURES) }
+                )
+                NavRow(
+                    title = stringResource(R.string.expert_title),
+                    summary = stringResource(R.string.expert_summary),
+                    icon = Icons.Default.Science,
+                    onClick = { open(Routes.EXPERT) }
                 )
                 FooterText(
                     stringResource(

@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.touch.Waterproof
+import com.fakhrads.zeroengine.tuning.KernelTweaks
 import com.fakhrads.zeroengine.wifi.WifiPowerSave
 
 class BootReceiver : BroadcastReceiver() {
@@ -24,8 +25,11 @@ class BootReceiver : BroadcastReceiver() {
         if (prefs.wifiLowLatency) {
             WifiPowerSave.apply(context, true)
         }
-        // The HAL call blocks until touchfeature is up, so off the main thread
-        Thread { Waterproof.restore() }.start()
+        // The HAL call blocks until touchfeature is up, and restore() waits out its boot guard
+        Thread {
+            Waterproof.restore()
+            KernelTweaks.restore(context)
+        }.start()
         EngineService.start(context)
     }
 }
