@@ -286,7 +286,7 @@
     <string name="charging_not_supported">Charging control is not available</string>
     <string name="charging_toggle_failed">Could not change charging control</string>
     <string name="charging_summary_smart">The battery charges up to %1$d%%, then the phone runs from the charger. Charging resumes at %2$d%%.</string>
-    <string name="charging_summary_bypass" formatted="false">The battery stops charging at its current level (below 70% it charges to 70% first) and the phone runs from the charger, for gaming or recording while plugged in. If the phone needs more power than the charger gives, the battery tops up again once it is 3% lower.</string>
+    <string name="charging_summary_bypass" formatted="false">The battery stops charging at its current level and the phone runs straight from the charger, for gaming or recording while plugged in. If the phone needs more power than the charger gives, the battery tops up again once it is 3% lower.</string>
     <string name="charging_category_bypass_mode">Bypass mode</string>
     <string name="charging_category_fast_charging">Fast charging</string>
     <string name="charging_cool_title">Cool charging</string>
@@ -305,7 +305,7 @@
     <string name="charging_hero_stat_board">Board</string>
     <string name="charging_hero_charging_title">Charging at %1$.1f W</string>
     <string name="charging_hero_charging_detail">%1$.2f V · %2$.2f A</string>
-    <string name="charging_footer">Bypass turns itself off after a reboot. It uses Settings &gt; Battery &gt; Charging control (limit mode); your previous charging control settings come back when it is turned off.\n\nThe power limit stays on after a reboot. It caps the power going into the battery, so the charger itself draws a little more. Overheating protection can still slow charging down further.\n\nCool charging steps the current down from 40 °C (10 A, then 7 A at 41 °C, 4.5 A at 42 °C and 2.5 A from 43 °C) and lifts the limit again as the battery cools.</string>
+    <string name="charging_footer">Bypass turns itself off after a reboot. While it holds, the battery is not charged and the charger keeps running the phone at its full input power; Settings &gt; Battery &gt; Charging control is not used.\n\nThe power limit stays on after a reboot. It caps the power going into the battery, so the charger itself draws a little more. Overheating protection can still slow charging down further.\n\nCool charging steps the current down from 40 °C (10 A, then 7 A at 41 °C, 4.5 A at 42 °C and 2.5 A from 43 °C) and lifts the limit again as the battery cools.</string>
 
     <!-- System monitor -->
     <string name="monitor_title">System monitor</string>
