@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.games.GameRegistry
+import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.ui.Routes
 import com.fakhrads.zeroengine.ui.TabNav
@@ -111,7 +112,9 @@ fun HomeScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> Unit) {
     ) {
         item {
             HeroCard(
-                title = stringResource(kprofilesLabel(prefs.kprofilesMode)),
+                title = stringResource(
+                    kprofilesLabel(KProfiles.forThermalMode(prefs.thermalMode) ?: prefs.kprofilesMode)
+                ),
                 subtitle = stringResource(R.string.hero_status_subtitle),
                 icon = Icons.Default.Memory,
                 active = true,

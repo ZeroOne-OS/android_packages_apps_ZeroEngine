@@ -76,7 +76,10 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit) {
     ) {
         item {
             HeroCard(
-                title = stringResource(kprofilesLabel(kpMode)),
+                // The thermal mode can pick the CPU profile; the card shows the one in effect
+                title = stringResource(
+                    kprofilesLabel(KProfiles.forThermalMode(thermalMode) ?: kpMode)
+                ),
                 subtitle = stringResource(R.string.hero_status_subtitle),
                 icon = Icons.Default.Speed,
                 active = kpMode != KProfiles.MODE_DISABLED,

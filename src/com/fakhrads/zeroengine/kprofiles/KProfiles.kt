@@ -6,6 +6,7 @@
 package com.fakhrads.zeroengine.kprofiles
 
 import android.util.Log
+import com.fakhrads.zeroengine.thermal.ThermalScenario
 import java.io.File
 
 /**
@@ -28,6 +29,22 @@ object KProfiles {
     const val MODE_BALANCED = "3"
     const val MODE_HIGH_PERFORMANCE = "4"
     const val MODE_ULTRA_HIGH_PERFORMANCE = "5"
+
+    /**
+     * The CPU profile a thermal mode brings with it, or null to keep the KProfiles setting.
+     * Only the extreme thermal modes pick one. Normal and Normal+ are everyday thermal scenarios:
+     * Normal used to force Battery, which turns off the touch boost and capped scrolling in every
+     * app while the card read Balance.
+     */
+    fun forThermalMode(mode: String): String? =
+        when (mode) {
+            ThermalScenario.MODE_BYPASS,
+            ThermalScenario.MODE_NO_LIMITS -> MODE_ULTRA_HIGH_PERFORMANCE
+            ThermalScenario.MODE_PERFORMANCE,
+            ThermalScenario.MODE_GAME -> MODE_HIGH_PERFORMANCE
+            ThermalScenario.MODE_ULTRA_COOL -> MODE_COOL_BATTERY
+            else -> null
+        }
 
     fun isAvailable(): Boolean {
         val file = File(NODE_KP_MODE)
