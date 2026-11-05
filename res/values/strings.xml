@@ -213,7 +213,7 @@
     <string name="touch_waterproof_switch_title">Wet touch rejection</string>
     <string name="touch_waterproof_switch_summary_on">Touch filtering is active to reject water droplets. May cause dropped or delayed touches during fast gaming.</string>
     <string name="touch_waterproof_switch_summary_off">Touch filtering is disabled. Maximum touch responsiveness without heuristic drop, recommended for gaming.</string>
-    <string name="touch_waterproof_footer">When disabled, touch input is processed directly without Xiaomi\'s heuristic moisture rejection. If the screen is splashed with water, ghost touches may occur until wiped clean.</string>
+    <string name="touch_waterproof_footer">When disabled, touch input is processed directly without Xiaomi\'s heuristic moisture rejection. If the screen is splashed with water, ghost touches may occur until wiped clean. Turning it off applies after a restart, turning it on applies right away.</string>
 
     <!-- Network / Gaming Low Latency -->
     <string name="category_network_title">Network &amp; Connectivity</string>

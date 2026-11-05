@@ -202,7 +202,7 @@
     <string name="touch_waterproof_switch_title">Penolakan sentuhan air</string>
     <string name="touch_waterproof_switch_summary_on">Penyaringan sentuhan aktif untuk menolak tetesan air. Dapat menyebabkan sentuhan drop atau terlambat saat bermain game cepat.</string>
     <string name="touch_waterproof_switch_summary_off">Penyaringan sentuhan dinonaktifkan. Respons sentuhan maksimal tanpa drop heuristik, direkomendasikan saat gaming.</string>
-    <string name="touch_waterproof_footer">Saat dinonaktifkan, input sentuhan diproses langsung tanpa filter penolakan air Xiaomi. Jika layar terkena cipratan air, sentuhan liar bisa terjadi sampai layar dikeringkan.</string>
+    <string name="touch_waterproof_footer">Saat dinonaktifkan, input sentuhan diproses langsung tanpa filter penolakan air Xiaomi. Jika layar terkena cipratan air, sentuhan liar bisa terjadi sampai layar dikeringkan. Menonaktifkan berlaku setelah restart, mengaktifkan langsung berlaku.</string>
 
     <!-- Jaringan / Mode Gaming Latensi Rendah -->
     <string name="category_network_title">Jaringan &amp; Konektivitas</string>
