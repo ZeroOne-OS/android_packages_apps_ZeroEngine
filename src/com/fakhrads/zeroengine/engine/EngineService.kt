@@ -22,12 +22,12 @@ import android.os.PowerManager
 import android.util.Log
 import android.view.Display
 import android.view.WindowManager
-import lineageos.providers.LineageSettings
 import com.fakhrads.zeroengine.danmaku.DanmakuManager
 import com.fakhrads.zeroengine.floating.FloatingWindows
 import com.fakhrads.zeroengine.games.GameDetector
 import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
+import com.fakhrads.zeroengine.platform.RomPlatform
 import com.fakhrads.zeroengine.games.Profile
 import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.overlay.GameOverlay
@@ -199,11 +199,9 @@ class EngineService : Service() {
             object : ContentObserver(handler) {
                 override fun onChange(selfChange: Boolean) = updateHighRateEverywhere()
             }
-        contentResolver.registerContentObserver(
-            LineageSettings.System.getUriFor(LineageSettings.System.HIGH_TOUCH_POLLING_RATE_ENABLE),
-            false,
-            highRateObserver,
-        )
+        RomPlatform.highTouchPollingRateUri?.let {
+            contentResolver.registerContentObserver(it, false, highRateObserver)
+        }
         EnginePrefs.store(this).registerOnSharedPreferenceChangeListener(prefsListener)
         displays.registerDisplayListener(displayListener, handler)
 
@@ -380,12 +378,7 @@ class EngineService : Service() {
 
     /** The touch HAL sets the touch mode itself; this follows it and keeps the edges right. */
     private fun updateHighRateEverywhere() {
-        val enabled =
-            LineageSettings.System.getInt(
-                contentResolver,
-                LineageSettings.System.HIGH_TOUCH_POLLING_RATE_ENABLE,
-                0,
-            ) == 1
+        val enabled = RomPlatform.highTouchPollingRate(contentResolver)
         if (enabled == highRateEverywhere) return
         highRateEverywhere = enabled
         reportRate = null

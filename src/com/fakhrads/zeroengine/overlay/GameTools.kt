@@ -16,18 +16,16 @@ import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 import android.view.WindowManager
-import com.android.axion.platform.AxPlatformClient
 import com.android.internal.util.ScreenshotHelper
 import com.fakhrads.zeroengine.engine.EnginePrefs
+import com.fakhrads.zeroengine.platform.RomPlatform
 import java.io.File
 
 /** What the game panel's buttons do, and what it shows. */
 class GameTools(private val context: Context, private val handler: Handler) {
 
     private val notifications = context.getSystemService(NotificationManager::class.java)
-    private val platform = AxPlatformClient.getInstance()
     private val statusBar = context.getSystemService(StatusBarManager::class.java)
-    private var platformReady = false
 
     // Do not disturb and brightness as they were before ZeroEngine changed them; null when it
     // did not change them
@@ -44,11 +42,7 @@ class GameTools(private val context: Context, private val handler: Handler) {
 
     /** Starts or stops SystemUI's screen recorder. */
     fun toggleScreenRecord() {
-        if (!platformReady) {
-            platform.init(context)
-            platformReady = true
-        }
-        platform.toggle(AxPlatformClient.FEATURE_SCREEN_RECORD)
+        if (!RomPlatform.toggleScreenRecord(context)) Log.w(TAG, "This ROM has no screen recorder hook")
     }
 
     val dndOn: Boolean
@@ -132,33 +126,34 @@ class GameTools(private val context: Context, private val handler: Handler) {
     }
 
     /**
-     * Evolution X ignores swipes from every screen edge while this setting is 1, so the system bars
-     * cannot slide in over a game. The setting outlives this process, so what it was before is
-     * kept in the preferences, and the engine puts it back when it starts again.
+     * The ROM's edge swipe lock ([RomPlatform.gestureLockSetting]), so the system bars cannot
+     * slide in over a game. The setting outlives this process, so what it was before is kept in
+     * the preferences, and the engine puts it back when it starts again.
      */
     private fun setGestureLock(locked: Boolean) {
+        val setting = RomPlatform.gestureLockSetting ?: return
         try {
-            writeGestureLock(locked)
+            writeGestureLock(setting, locked)
         } catch (e: Exception) {
-            Log.w(TAG, "Cannot change $GESTURE_LOCK: ${e.message}")
+            Log.w(TAG, "Cannot change $setting: ${e.message}")
         }
     }
 
-    private fun writeGestureLock(locked: Boolean) {
+    private fun writeGestureLock(setting: String, locked: Boolean) {
         val store = EnginePrefs.store(context)
         val resolver = context.contentResolver
         val before = store.getInt(KEY_GESTURE_LOCK_BEFORE, NOT_LOCKED)
         if (locked) {
             if (before == NOT_LOCKED) {
                 val current =
-                    Settings.Secure.getIntForUser(resolver, GESTURE_LOCK, 0, UserHandle.USER_CURRENT)
+                    Settings.Secure.getIntForUser(resolver, setting, 0, UserHandle.USER_CURRENT)
                 store.edit().putInt(KEY_GESTURE_LOCK_BEFORE, current).apply()
             }
-            Settings.Secure.putIntForUser(resolver, GESTURE_LOCK, 1, UserHandle.USER_CURRENT)
+            Settings.Secure.putIntForUser(resolver, setting, 1, UserHandle.USER_CURRENT)
             return
         }
         if (before == NOT_LOCKED) return
-        Settings.Secure.putIntForUser(resolver, GESTURE_LOCK, before, UserHandle.USER_CURRENT)
+        Settings.Secure.putIntForUser(resolver, setting, before, UserHandle.USER_CURRENT)
         store.edit().putInt(KEY_GESTURE_LOCK_BEFORE, NOT_LOCKED).apply()
     }
 
@@ -213,7 +208,6 @@ class GameTools(private val context: Context, private val handler: Handler) {
 
     companion object {
         private const val TAG = "ZeroEngineTools"
-        private const val GESTURE_LOCK = "ax_gaming_gesture_lock"
         private const val KEY_GESTURE_LOCK_BEFORE = "gesture_lock_before"
         private const val NOT_LOCKED = -1
         private const val BOARD_TEMP = "/sys/devices/virtual/thermal/thermal_message/board_sensor_temp"

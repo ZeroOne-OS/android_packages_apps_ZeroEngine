@@ -6,7 +6,11 @@
 android_app {
     name: "ZeroEngine",
     certificate: "platform",
-    srcs: ["src/**/*.kt"],
+    srcs: [
+        "src/**/*.kt",
+        // What it takes from the ROM: platform/evo (Lineage SDK, Axion hooks) or platform/aosp
+        "platform/evo/**/*.kt",
+    ],
     resource_dirs: ["res"],
     platform_apis: true,
     privileged: true,
@@ -34,9 +38,9 @@ android_app {
         "androidx.navigation_navigation-compose",
         "kotlinx-coroutines-android",
         "kotlinx-coroutines-core",
+        // platform/evo
         "ax_platform_hooks",
         "org.lineageos.platform.internal",
-        "org.lineageos.settings.resources",
         "pixel-power-ext-V1-java",
         "//device/xiaomi/onyx:vendor.xiaomi.hw.touchfeature-V1-java",
     ],
