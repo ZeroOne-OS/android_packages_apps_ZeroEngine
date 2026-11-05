@@ -94,10 +94,11 @@ object KernelTweaks {
         val cpus: String?,
         val choices: List<String>,
         private val safe: (String) -> Boolean,
-        private val readPath: String,
+        /** null when the kernel value cannot be read: a HAL knob, shown by what ZeroEngine holds. */
+        private val readPath: String?,
         private val writePath: String?,
         private val parse: (String) -> String?,
-        private val reset: String?,
+        val reset: String?,
         /** For a knob that goes through a HAL instead of a node: the write and whether it works. */
         private val halWrite: ((String) -> Boolean)? = null,
         private val halAvailable: (() -> Boolean)? = null,
@@ -109,7 +110,9 @@ object KernelTweaks {
         fun isPinning(value: String): Boolean = kind == Kind.GOVERNOR && value in PINNING_GOVERNORS
 
         /** What the kernel reports now (for limits, that already includes the other requests). */
-        fun current(): String? = read(readPath)?.let(parse)
+        fun current(): String? = readPath?.let(::read)?.let(parse)
+
+        val readable: Boolean get() = readPath != null
 
         fun writable(): Boolean =
             when {
@@ -136,11 +139,12 @@ object KernelTweaks {
     /** The knobs this kernel has, that ZeroEngine can read. */
     fun knobs(): List<Knob> = cpuKnobs() + schedulerKnobs() + gpuKnobs() + storageKnobs() + networkKnobs()
 
-    // WALT sched_boost through the power HAL, see SchedBoost: 0 hands it back to the HAL's own hints
+    // WALT sched_boost through the power HAL, see SchedBoost: 0 hands it back to the HAL's own hints.
+    // system_app cannot read /proc/sys/walt, and the value there mixes in the HAL's own boosts.
     private fun schedulerKnobs(): List<Knob> =
         listOf(
             Knob("sched_boost", Group.SCHEDULER, Kind.SCHED_BOOST, null, listOf("0", "1"), { true },
-                "/proc/sys/walt/sched_boost", null, { it.trim() }, "0",
+                null, null, { it.trim() }, "0",
                 halWrite = { SchedBoost.set(it == "1") }, halAvailable = SchedBoost::isSupported)
         )
 

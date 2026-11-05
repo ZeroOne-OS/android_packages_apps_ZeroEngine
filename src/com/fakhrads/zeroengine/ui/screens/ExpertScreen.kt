@@ -81,7 +81,10 @@ fun ExpertScreen(onBack: () -> Unit) {
     LaunchedEffect(round) {
         withContext(Dispatchers.IO) {
             val read = KernelTweaks.knobs().map {
-                KnobState(it, it.current(), KernelTweaks.chosen(context, it), it.writable())
+                val chosen = KernelTweaks.chosen(context, it)
+                // A knob without a node is what ZeroEngine holds
+                val current = if (it.readable) it.current() else chosen ?: it.reset
+                KnobState(it, current, chosen, it.writable())
             }
             val full = KernelTweaks.fullRange(context)
             withContext(Dispatchers.Main) {
