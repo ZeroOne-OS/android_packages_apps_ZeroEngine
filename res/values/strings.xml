@@ -158,8 +158,14 @@
     <string name="virtual_windows_title">Windows with a frame</string>
     <string name="virtual_windows_summary">Floating apps run in a window ZeroEngine draws, which you can move and resize. Turn off to use the floating windows of the system instead</string>
     <string name="overlay_fps">FPS</string>
+    <string name="overlay_frames">Frames</string>
+    <string name="overlay_minimum">min %1$d</string>
     <string name="overlay_board">Board</string>
     <string name="overlay_battery">Battery</string>
+    <string name="overlay_profile_active">%1$s profile</string>
+    <string name="overlay_profile_performance">Performance</string>
+    <string name="overlay_profile_balanced">Balanced</string>
+    <string name="overlay_profile_battery">Battery</string>
     <string name="overlay_battery_cap">Capped at %1$d fps</string>
     <string name="overlay_tools">Tools</string>
     <string name="overlay_screenshot">Screenshot</string>

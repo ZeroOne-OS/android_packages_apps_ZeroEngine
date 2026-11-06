@@ -8,23 +8,24 @@ package com.fakhrads.zeroengine.overlay
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.hardware.display.DisplayManager
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
-import android.text.SpannableStringBuilder
-import android.text.Spanned
 import android.text.TextUtils
-import android.text.style.ForegroundColorSpan
 import android.text.format.DateFormat
 import android.util.Log
 import android.util.TypedValue
+import android.view.Display
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -50,12 +51,19 @@ import com.fakhrads.zeroengine.monitor.SystemMonitor
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * The overlay over a game: a handle on the screen edge that opens the game panel, the optional
- * frame rate counter and the optional system monitor. Everything here runs on the main thread,
- * except the monitor's reads. [context] is a window context for application overlays.
+ * The overlay over a game: a beacon handle on the screen edge that opens the game panel, the
+ * optional frame rate counter and the optional system monitor. Everything here runs on the main
+ * thread, except the monitor's reads. [context] is a window context for application overlays.
+ *
+ * The panel wears the same clothes as the app: Material 3 shapes, tonal surfaces instead of
+ * outlines, sentence case labels, and the dark roles of the system's dynamic colour, so it follows
+ * the wallpaper the way the rest of the ROM does. Telemetry keeps a thermal ramp of its own, and the
+ * beacon's meter reports frame health at a glance, so a healthy session still wears the theme accent
+ * and only a struggling one leaves the palette.
  */
 class GameOverlay(
     private val context: Context,
@@ -68,18 +76,41 @@ class GameOverlay(
     private val main = Handler(Looper.getMainLooper())
     private val density = context.resources.displayMetrics.density
 
+    /** Resolved when a game starts, so a new wallpaper is picked up by the next session. */
+    private var palette = OverlayPalette.of(context)
+
     private var game: String? = null
     private var taskId = -1
 
-    private var handle: HandleView? = null
+    private var handle: Beacon? = null
     private var handleParams: WindowManager.LayoutParams? = null
     private var panel: View? = null
     private var panelViews: PanelViews? = null
-    private var fpsView: TextView? = null
-    private var monitorView: TextView? = null
+    private var fpsView: View? = null
+    private var fpsValue: TextView? = null
+    private var monitorView: View? = null
+    private var monitorRows: List<MonitorRow> = emptyList()
 
     private var fps = 0f
     private var fpsTask = -1
+
+    // The last minute of frames, so the panel can show the shape of the session, not only a number
+    private val fpsHistory = FloatArray(HISTORY_SIZE)
+    private var fpsCount = 0
+    private var fpsNext = 0
+
+    /** The panel's frame rate target: the refresh rate the display currently runs at. */
+    private val targetHz: Float by lazy {
+        runCatching {
+                context
+                    .getSystemService(DisplayManager::class.java)
+                    ?.getDisplays()
+                    ?.firstOrNull { it.displayId == Display.DEFAULT_DISPLAY }
+                    ?.refreshRate
+            }
+            .getOrNull()
+            ?.takeIf { it > 1f } ?: DEFAULT_REFRESH_HZ
+    }
 
     // The monitor reads sysfs and /proc off the main thread; only one read is in flight
     private val monitor by lazy { SystemMonitor(context) }
@@ -125,6 +156,10 @@ class GameOverlay(
 
     fun show(pkg: String, task: Int) {
         if (game == pkg && taskId == task && handle != null) return
+        if (game != pkg) {
+            clearHistory()
+            syncPalette()
+        }
         game = pkg
         taskId = task
         if (handle == null) addHandle()
@@ -139,22 +174,43 @@ class GameOverlay(
         handle = null
         game = null
         taskId = -1
+        clearHistory()
         updateFpsTracking()
         updateSampling()
+    }
+
+    /** Picks up a new wallpaper theme, rebuilding only the windows that are already showing. */
+    private fun syncPalette() {
+        val fresh = OverlayPalette.of(context)
+        if (fresh.primary == palette.primary && fresh.surface == palette.surface) return
+        palette = fresh
+        handle?.palette = fresh
+        if (panel != null) reopen()
+        if (fpsView != null) {
+            removeFpsCounter()
+            addFpsCounter()
+        }
+        if (monitorView != null) {
+            removeMonitor()
+            addMonitor()
+        }
     }
 
     // Handle
 
     private fun addHandle() {
-        val view = HandleView(context)
+        val view =
+            Beacon(context).apply {
+                palette = this@GameOverlay.palette
+                onRight = prefs.handleRight
+                onTap = { togglePanel() }
+                onDrag = { rawX, rawY, done -> dragHandle(rawX, rawY, done) }
+            }
         val params =
             overlayParams(dp(HANDLE_TOUCH_WIDTH), dp(HANDLE_HEIGHT), touchable = true).apply {
                 gravity = Gravity.TOP or if (prefs.handleRight) Gravity.RIGHT else Gravity.LEFT
                 y = handleTop(prefs.handleY)
             }
-        view.onRight = prefs.handleRight
-        view.onTap = { togglePanel() }
-        view.onDrag = { rawX, rawY, done -> dragHandle(rawX, rawY, done) }
         if (add(view, params)) {
             handle = view
             handleParams = params
@@ -216,35 +272,71 @@ class GameOverlay(
         updateSampling()
     }
 
-    private class StatCell(val value: TextView, val label: TextView)
-
     private class PanelViews(
         val root: View,
         val clock: TextView,
         val fps: TextView,
-        val board: TextView,
+        val min: TextView,
+        val spark: Sparkline,
         val battery: TextView,
-        val cpu: StatCell,
-        val gpu: StatCell,
-        val ram: TextView,
+        val board: TextView,
+        val cpuTemp: TextView,
+        val cpuLoad: TextView,
+        val cpuClock: TextView,
+        val gpuLoad: TextView,
+        val gpuClock: TextView,
+    )
+
+    private class Hero(
+        val fps: TextView,
+        val min: TextView,
+        val spark: Sparkline,
+        val battery: TextView,
+        val board: TextView,
+        val cpuTemp: TextView,
+    )
+
+    private class Loads(
+        val cpuLoad: TextView,
+        val cpuClock: TextView,
+        val gpuLoad: TextView,
+        val gpuClock: TextView,
     )
 
     private fun updateStats(views: PanelViews) {
         views.clock.text = DateFormat.getTimeFormat(context).format(Date())
+
+        val samples = historyInOrder()
         views.fps.text = if (fps > 0f) fps.roundToInt().toString() else DASH
-        views.board.text = tools.boardTemperature()?.let { "%.0f°".format(it) } ?: DASH
-        views.battery.text =
-            tools.battery()?.let { (level, temp) -> "$level% · ${"%.0f".format(temp)}°" } ?: DASH
+        views.spark.update(samples, targetHz)
+        views.min.text =
+            samples.minOrNull()?.let { context.getString(R.string.overlay_minimum, it.roundToInt()) }
+                ?: DASH
+
+        val battery = tools.battery()
+        views.battery.text = battery?.let { (level, _) -> "$level%" } ?: DASH
+        val board = tools.boardTemperature()
+        views.board.text = degrees(board, precise = true)
+        views.board.setTextColor(palette.temperatureColor(board, BOARD_COOL, BOARD_HOT))
+
         val s = snapshot
-        views.cpu.value.text = SystemMonitor.formatPercent(s?.cpuLoad, DASH)
+        val cpuTemp = s?.temps?.cpu
+        views.cpuTemp.text = degrees(cpuTemp, precise = true)
+        views.cpuTemp.setTextColor(palette.temperatureColor(cpuTemp, BOARD_COOL, BOARD_HOT))
+
+        views.cpuLoad.text = SystemMonitor.formatPercent(s?.cpuLoad, DASH)
+        views.cpuLoad.setTextColor(palette.loadColor(s?.cpuLoad))
         // The fastest cluster's clock: the one the game is most likely waiting on
         val cpuKhz = s?.clusters?.mapNotNull { it.curKhz }?.maxOrNull()
-        views.cpu.label.text = context.getString(R.string.overlay_cpu) +
-            (cpuKhz?.let { " " + SystemMonitor.formatKhz(it, DASH) } ?: "")
-        views.gpu.value.text = SystemMonitor.formatPercent(s?.gpu?.load, DASH)
-        views.gpu.label.text = context.getString(R.string.overlay_gpu) +
-            (s?.gpu?.curHz?.let { " " + SystemMonitor.formatHz(it, DASH) } ?: "")
-        views.ram.text = s?.memory?.let { SystemMonitor.formatBytes(it.usedBytes) } ?: DASH
+        views.cpuClock.text =
+            context.getString(R.string.overlay_cpu) +
+                (cpuKhz?.let { " " + SystemMonitor.formatKhz(it, DASH) } ?: "")
+
+        views.gpuLoad.text = SystemMonitor.formatPercent(s?.gpu?.load, DASH)
+        views.gpuLoad.setTextColor(palette.loadColor(s?.gpu?.load))
+        views.gpuClock.text =
+            context.getString(R.string.overlay_gpu) +
+                (s?.gpu?.curHz?.let { " " + SystemMonitor.formatHz(it, DASH) } ?: "")
     }
 
     /** Builds the panel for [pkg]; rebuilt every time it opens, so it always shows the state. */
@@ -256,175 +348,408 @@ class GameOverlay(
         fun build(): PanelViews {
             val root =
                 FrameLayout(context).apply {
-                    setBackgroundColor(SCRIM)
+                    background = scrim()
                     setOnClickListener { closePanel() }
                 }
-            val card =
-                LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    background = rounded(CARD, 20f)
+            val sheet =
+                FrameLayout(context).apply {
+                    background = surface(palette.surface, panelRadius(), innerCorners())
                     clipToOutline = true
-                    setPadding(dp(16), dp(14), dp(16), dp(14))
-                    // Taps on the card must not reach the scrim
+                    // Taps on the sheet must not reach the scrim
                     isClickable = true
                 }
+            val column =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(16), dp(16), dp(16), dp(24))
+                }
+            content = column
             val scroll =
                 ScrollView(context).apply {
                     isVerticalScrollBarEnabled = false
-                    addView(
-                        card,
-                        FrameLayout.LayoutParams(
-                            FrameLayout.LayoutParams.MATCH_PARENT,
-                            FrameLayout.LayoutParams.WRAP_CONTENT,
-                        ),
-                    )
+                    addView(column, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
                 }
+            sheet.addView(scroll, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             root.addView(
-                scroll,
-                FrameLayout.LayoutParams(dp(PANEL_WIDTH), WRAP_CONTENT).apply {
-                    gravity =
-                        Gravity.CENTER_VERTICAL or
-                            if (prefs.handleRight) Gravity.RIGHT else Gravity.LEFT
-                    val margin = dp(12)
-                    setMargins(margin, margin, margin, margin)
+                sheet,
+                FrameLayout.LayoutParams(dp(panelWidthDp()), MATCH_PARENT).apply {
+                    gravity = Gravity.TOP or if (prefs.handleRight) Gravity.RIGHT else Gravity.LEFT
                 },
             )
-            content = card
 
-            // Header: the game, and the time
-            val header = row()
-            header.addView(
-                ImageView(context).apply { setImageDrawable(runCatching { pm.getApplicationIcon(pkg) }.getOrNull()) },
-                LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(10) },
-            )
-            header.addView(
-                text(label(pkg), 16f, TEXT, bold = true).apply { maxLines = 1 },
-                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f),
-            )
-            val clock = text("", 13f, SUBTEXT)
-            header.addView(clock)
-            content.addView(header)
-
-            // Live numbers
-            val stats = row().apply { setPadding(0, dp(12), 0, 0) }
-            val fps = stat(stats, R.string.overlay_fps)
-            val board = stat(stats, R.string.overlay_board)
-            val battery = stat(stats, R.string.overlay_battery)
-            content.addView(stats)
-            val load = row().apply { setPadding(0, dp(6), 0, 0) }
-            val cpu = statCell(load, R.string.overlay_cpu)
-            val gpu = statCell(load, R.string.overlay_gpu)
-            val ram = stat(load, R.string.monitor_ram)
-            content.addView(load)
-
+            val clock = buildHeader()
+            val hero = buildHero()
+            val loads = buildLoads()
             addProfiles()
             addTools()
             addFloatingApps()
             addOpenWindows()
 
-            return PanelViews(root, clock, fps, board, battery, cpu, gpu, ram)
+            return PanelViews(
+                root = root,
+                clock = clock,
+                fps = hero.fps,
+                min = hero.min,
+                spark = hero.spark,
+                battery = hero.battery,
+                board = hero.board,
+                cpuTemp = hero.cpuTemp,
+                cpuLoad = loads.cpuLoad,
+                cpuClock = loads.cpuClock,
+                gpuLoad = loads.gpuLoad,
+                gpuClock = loads.gpuClock,
+            )
+        }
+
+        private fun buildHeader(): TextView {
+            val header = row()
+            header.addView(
+                ImageView(context).apply {
+                    setImageDrawable(runCatching { pm.getApplicationIcon(pkg) }.getOrNull())
+                    background = surface(palette.surfaceContainerHigh, 14f)
+                    setPadding(dp(6), dp(6), dp(6), dp(6))
+                },
+                LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(12) },
+            )
+            val titles =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+            titles.addView(
+                text(label(pkg), 20f, palette.onSurface, bold = true).apply {
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    // A long game name shrinks before it is cut
+                    autoSize(15, 20)
+                }
+            )
+            val current = registry.profile(pkg) ?: Profile.DEFAULT
+            titles.addView(
+                text(
+                        context.getString(R.string.overlay_profile_active, profileName(current)),
+                        12f,
+                        palette.onSurfaceVariant,
+                    )
+                    .apply { setPadding(0, dp(2), 0, 0) }
+            )
+            header.addView(titles, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            val clock = text("", 12f, palette.onSurfaceVariant, tabular = true)
+            header.addView(clock)
+            content.addView(header)
+            return clock
+        }
+
+        /**
+         * The hero card, the app's own shape for the thing that matters most: a gradient from the
+         * theme's primary container, the frame rate with the last minute of it, and the three
+         * readings a session is judged by. The blocks inside are inset in tone, not outlined, which
+         * is how the app stacks Battery, Board and CPU.
+         */
+        private fun buildHero(): Hero {
+            val card =
+                FrameLayout(context).apply {
+                    background = heroSurface()
+                    setPadding(dp(14), dp(13), dp(14), dp(13))
+                    layoutParams =
+                        LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(14) }
+                }
+            val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+
+            val top = row()
+            val left = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            left.addView(
+                text(context.getString(R.string.overlay_frames), 12f, palette.onPrimaryContainer)
+                    .apply { alpha = 0.84f }
+            )
+            val numberRow =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.BOTTOM
+                }
+            val fps = text(DASH, 42f, palette.onPrimaryContainer, bold = true, tabular = true)
+            numberRow.addView(fps)
+            numberRow.addView(
+                text(context.getString(R.string.overlay_fps), 13f, palette.onPrimaryContainer)
+                    .apply {
+                        alpha = 0.7f
+                        setPadding(dp(6), 0, 0, dp(7))
+                    }
+            )
+            left.addView(numberRow)
+            top.addView(left, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            val min =
+                text(DASH, 12f, palette.onPrimaryContainer, tabular = true).apply {
+                    alpha = 0.84f
+                    maxLines = 1
+                }
+            top.addView(
+                min,
+                LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { gravity = Gravity.BOTTOM },
+            )
+            body.addView(top)
+
+            val spark =
+                Sparkline(context, palette).apply {
+                    layoutParams =
+                        LinearLayout.LayoutParams(MATCH_PARENT, dp(38)).apply {
+                            topMargin = dp(7)
+                            bottomMargin = dp(11)
+                        }
+                }
+            body.addView(spark)
+
+            val media = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+            val battery = mediaBlock(media, R.string.overlay_battery, addGap = true)
+            val board = mediaBlock(media, R.string.overlay_board, addGap = true)
+            val cpuTemp = mediaBlock(media, R.string.overlay_cpu, addGap = false)
+            body.addView(media)
+
+            card.addView(body, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            content.addView(card)
+            return Hero(fps, min, spark, battery, board, cpuTemp)
+        }
+
+        private fun mediaBlock(parent: LinearLayout, name: Int, addGap: Boolean): TextView {
+            val block =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = surface(MEDIA_BLOCK_TINT, 14f)
+                    setPadding(dp(9), dp(8), dp(9), dp(9))
+                }
+            block.addView(
+                text(context.getString(name), 11f, palette.onPrimaryContainer).apply { alpha = 0.76f }
+            )
+            val value =
+                text(DASH, 17f, palette.onPrimaryContainer, bold = true, tabular = true).apply {
+                    // The widest reading is "47.3°": keep it on one line, never wrapped mid number
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPadding(0, dp(3), 0, 0)
+                }
+            block.addView(value)
+            parent.addView(
+                block,
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { if (addGap) marginEnd = dp(8) },
+            )
+            return value
+        }
+
+        private fun buildLoads(): Loads {
+            val loads = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+            val cpu = loadBlock(loads, R.string.overlay_cpu, addGap = true)
+            val gpu = loadBlock(loads, R.string.overlay_gpu, addGap = false)
+            content.addView(
+                loads,
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) },
+            )
+            return Loads(cpu.first, cpu.second, gpu.first, gpu.second)
+        }
+
+        private fun loadBlock(parent: LinearLayout, name: Int, addGap: Boolean): Pair<TextView, TextView> {
+            val block =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = surface(palette.surfaceContainerLow, 16f)
+                    setPadding(dp(13), dp(10), dp(13), dp(11))
+                }
+            val value =
+                text(DASH, 19f, palette.onSurface, bold = true, tabular = true).apply { maxLines = 1 }
+            block.addView(value)
+            val detail =
+                text(context.getString(name), 11f, palette.onSurfaceVariant, tabular = true).apply {
+                    // "CPU 2.71 GHz" has to survive a narrow panel: wrap it rather than cut it
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPadding(0, dp(3), 0, 0)
+                }
+            block.addView(detail)
+            parent.addView(
+                block,
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { if (addGap) marginEnd = dp(8) },
+            )
+            return value to detail
         }
 
         private fun addProfiles() {
             section(R.string.profile_title)
             val current = registry.profile(pkg) ?: Profile.DEFAULT
-            val row = row()
+            val bar =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    background = surface(palette.surfaceContainerLow, PILL_RADIUS_DP)
+                    setPadding(dp(4), dp(4), dp(4), dp(4))
+                }
             Profile.entries.forEach { profile ->
-                val name =
-                    when (profile) {
-                        Profile.PERFORMANCE -> R.string.profile_performance
-                        Profile.BALANCED -> R.string.profile_balanced
-                        Profile.BATTERY -> R.string.profile_battery
-                    }
+                val selected = profile == current
                 val chip =
-                    text(context.getString(name), 12f, if (profile == current) CARD else TEXT, bold = true).apply {
-                        gravity = Gravity.CENTER
-                        maxLines = 1
-                        background = rounded(if (profile == current) ACCENT else TILE, 14f)
-                        setPadding(dp(4), dp(8), dp(4), dp(8))
-                        setOnClickListener {
-                            registry.put(pkg, profile)
-                            reopen()
+                    text(
+                            profileName(profile),
+                            12.5f,
+                            if (selected) palette.onSecondaryContainer else palette.onSurfaceVariant,
+                            bold = selected,
+                        )
+                        .apply {
+                            gravity = Gravity.CENTER
+                            maxLines = 1
+                            ellipsize = TextUtils.TruncateAt.END
+                            // "Performance" does not fit a third of the panel at 12.5sp
+                            autoSize(9, 12)
+                            if (selected) {
+                                background = surface(palette.secondaryContainer, PILL_RADIUS_DP)
+                            }
+                            setPadding(dp(4), dp(9), dp(4), dp(9))
+                            setOnClickListener {
+                                registry.put(pkg, profile)
+                                reopen()
+                            }
                         }
-                    }
-                row.addView(chip, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
+                bar.addView(
+                    chip,
+                    LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
+                        if (profile != Profile.entries.last()) marginEnd = dp(4)
+                    },
+                )
             }
-            content.addView(row)
+            content.addView(bar)
             if (current == Profile.BATTERY) {
                 content.addView(
-                    text(context.getString(R.string.overlay_battery_cap, GameModes.BATTERY_FPS), 11f, SUBTEXT)
-                        .apply { setPadding(0, dp(4), 0, 0) }
+                    text(
+                            context.getString(R.string.overlay_battery_cap, GameModes.BATTERY_FPS),
+                            11f,
+                            palette.onSurfaceVariant,
+                        )
+                        .apply { setPadding(dp(2), dp(8), 0, 0) }
                 )
             }
         }
 
         private fun addTools() {
             section(R.string.overlay_tools)
-            val first = row()
-            tool(first, R.drawable.ic_overlay_screenshot, R.string.overlay_screenshot, false) {
-                closePanel()
-                handle?.visibility = View.INVISIBLE
-                main.postDelayed({ tools.takeScreenshot() }, SCREENSHOT_DELAY_MS)
-                main.postDelayed({ handle?.visibility = View.VISIBLE }, SCREENSHOT_DELAY_MS + 1500)
+            toolTiles().chunked(TOOLS_PER_ROW).forEach { line ->
+                val lineRow = row().apply { setPadding(0, dp(7), 0, 0) }
+                line.forEach { tile -> tool(lineRow, tile) }
+                // Empty cells keep the last tile as wide as the others
+                repeat(TOOLS_PER_ROW - line.size) {
+                    lineRow.addView(
+                        View(context),
+                        LinearLayout.LayoutParams(0, 0, 1f).apply { marginEnd = dp(7) },
+                    )
+                }
+                content.addView(lineRow)
             }
-            tool(first, R.drawable.ic_overlay_record, R.string.overlay_record, false) {
-                closePanel()
-                tools.toggleScreenRecord()
-            }
-            tool(first, R.drawable.ic_overlay_dnd, R.string.overlay_dnd, tools.dndOn) {
-                tools.setDnd(!tools.dndOn)
-                reopen()
-            }
-            content.addView(first)
-            val second = row().apply { setPadding(0, dp(6), 0, 0) }
-            tool(second, R.drawable.ic_overlay_fps, R.string.overlay_fps_counter, prefs.fpsCounter) {
-                prefs.fpsCounter = !prefs.fpsCounter
-                // One readout at a time: the monitor shows the frame rate too
-                if (prefs.fpsCounter) prefs.monitorHud = false
-                updateCounters()
-                reopen()
-            }
-            tool(second, R.drawable.ic_overlay_monitor, R.string.overlay_monitor, prefs.monitorHud) {
-                prefs.monitorHud = !prefs.monitorHud
-                if (prefs.monitorHud) prefs.fpsCounter = false
-                updateCounters()
-                reopen()
-            }
-            tool(second, R.drawable.ic_overlay_brightness, R.string.overlay_brightness, tools.brightnessLocked) {
-                tools.setBrightnessLocked(!tools.brightnessLocked)
-                reopen()
-            }
-            content.addView(second)
-            val third = row().apply { setPadding(0, dp(6), 0, 0) }
-            tool(third, R.drawable.ic_overlay_touch, R.string.overlay_touch, prefs.touchGameMode(pkg)) {
-                prefs.setTouchGameMode(pkg, !prefs.touchGameMode(pkg))
-                reopen()
-            }
-            tool(third, R.drawable.ic_overlay_danmaku, R.string.overlay_danmaku, prefs.danmakuEnabled) {
-                val newState = !prefs.danmakuEnabled
-                com.fakhrads.zeroengine.danmaku.DanmakuManager.get()?.setDanmakuEnabled(newState)
-                reopen()
-            }
-            tool(third, R.drawable.ic_overlay_lock, R.string.overlay_lock_status_bar, tools.statusBarLocked) {
-                tools.setStatusBarLocked(!tools.statusBarLocked)
-                reopen()
-            }
-            content.addView(third)
-            val fourth = row().apply { setPadding(0, dp(6), 0, 0) }
-            tool(fourth, R.drawable.ic_overlay_lock_nav, R.string.overlay_lock_navigation, tools.navigationLocked) {
-                tools.setNavigationLocked(!tools.navigationLocked)
-                reopen()
-            }
-            // Empty cells keep the last tile as wide as the others
-            repeat(2) { fourth.addView(View(context), LinearLayout.LayoutParams(0, 0, 1f).apply { marginEnd = dp(6) }) }
-            content.addView(fourth)
+        }
+
+        private fun toolTiles(): List<Tile> =
+            listOf(
+                Tile(R.drawable.ic_overlay_screenshot, R.string.overlay_screenshot, false) {
+                    closePanel()
+                    handle?.visibility = View.INVISIBLE
+                    main.postDelayed({ tools.takeScreenshot() }, SCREENSHOT_DELAY_MS)
+                    main.postDelayed({ handle?.visibility = View.VISIBLE }, SCREENSHOT_DELAY_MS + 1500)
+                },
+                Tile(R.drawable.ic_overlay_record, R.string.overlay_record, false) {
+                    closePanel()
+                    tools.toggleScreenRecord()
+                },
+                Tile(R.drawable.ic_overlay_dnd, R.string.overlay_dnd, tools.dndOn) {
+                    tools.setDnd(!tools.dndOn)
+                    reopen()
+                },
+                Tile(R.drawable.ic_overlay_fps, R.string.overlay_fps_counter, prefs.fpsCounter) {
+                    prefs.fpsCounter = !prefs.fpsCounter
+                    // One readout at a time: the monitor shows the frame rate too
+                    if (prefs.fpsCounter) prefs.monitorHud = false
+                    updateCounters()
+                    reopen()
+                },
+                Tile(R.drawable.ic_overlay_monitor, R.string.overlay_monitor, prefs.monitorHud) {
+                    prefs.monitorHud = !prefs.monitorHud
+                    if (prefs.monitorHud) prefs.fpsCounter = false
+                    updateCounters()
+                    reopen()
+                },
+                Tile(
+                    R.drawable.ic_overlay_brightness,
+                    R.string.overlay_brightness,
+                    tools.brightnessLocked,
+                ) {
+                    tools.setBrightnessLocked(!tools.brightnessLocked)
+                    reopen()
+                },
+                Tile(R.drawable.ic_overlay_touch, R.string.overlay_touch, prefs.touchGameMode(pkg)) {
+                    prefs.setTouchGameMode(pkg, !prefs.touchGameMode(pkg))
+                    reopen()
+                },
+                Tile(R.drawable.ic_overlay_danmaku, R.string.overlay_danmaku, prefs.danmakuEnabled) {
+                    val newState = !prefs.danmakuEnabled
+                    com.fakhrads.zeroengine.danmaku.DanmakuManager.get()?.setDanmakuEnabled(newState)
+                    reopen()
+                },
+                Tile(R.drawable.ic_overlay_lock, R.string.overlay_lock_status_bar, tools.statusBarLocked) {
+                    tools.setStatusBarLocked(!tools.statusBarLocked)
+                    reopen()
+                },
+                Tile(
+                    R.drawable.ic_overlay_lock_nav,
+                    R.string.overlay_lock_navigation,
+                    tools.navigationLocked,
+                ) {
+                    tools.setNavigationLocked(!tools.navigationLocked)
+                    reopen()
+                },
+            )
+
+        private fun tool(parent: LinearLayout, tile: Tile) {
+            val container =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    background =
+                        surface(
+                            if (tile.active) palette.primaryContainer else palette.surfaceContainerLow,
+                            TILE_RADIUS_DP,
+                        )
+                    minimumHeight = dp(TOOL_MIN_HEIGHT_DP)
+                    setPadding(dp(7), dp(10), dp(7), dp(9))
+                    setOnClickListener { tile.onClick() }
+                }
+            container.addView(
+                ImageView(context).apply {
+                    setImageResource(tile.icon)
+                    setColorFilter(
+                        if (tile.active) palette.onPrimaryContainer else palette.onSurfaceVariant
+                    )
+                },
+                LinearLayout.LayoutParams(dp(20), dp(20)),
+            )
+            container.addView(
+                text(
+                        context.getString(tile.name),
+                        10.5f,
+                        if (tile.active) palette.onPrimaryContainer else palette.onSurfaceVariant,
+                    )
+                    .apply {
+                        gravity = Gravity.CENTER
+                        // Two lines, because a third of the panel cannot hold "Lock navigation"
+                        maxLines = 2
+                        ellipsize = TextUtils.TruncateAt.END
+                        autoSize(9, 10)
+                        setPadding(0, dp(7), 0, 0)
+                    },
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
+            )
+            parent.addView(
+                container,
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(7) },
+            )
         }
 
         private fun addFloatingApps() {
             section(R.string.overlay_floating)
             val pinned = pinnedApps()
             val strip = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-            pinned.forEach { app -> strip.addView(appIcon(app, showLabel = false)) }
+            pinned.forEach { app -> strip.addView(appTile(app, showLabel = false)) }
             strip.addView(
                 iconTile(R.drawable.ic_overlay_apps, context.getString(R.string.overlay_all_apps)) {
                     showAllApps()
@@ -432,18 +757,17 @@ class GameOverlay(
             )
             content.addView(
                 HorizontalScrollView(context).apply {
-                    layoutParams =
-                        LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT,
-                        )
+                    layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
                     isHorizontalScrollBarEnabled = false
                     clipChildren = true
                     addView(strip)
                 }
             )
             if (pinned.isEmpty()) {
-                content.addView(text(context.getString(R.string.overlay_pin_hint), 11f, SUBTEXT))
+                content.addView(
+                    text(context.getString(R.string.overlay_pin_hint), 11f, palette.onSurfaceVariant)
+                        .apply { setPadding(0, dp(6), 0, 0) }
+                )
             }
         }
 
@@ -455,42 +779,65 @@ class GameOverlay(
         }
 
         private fun windowRow(window: FloatingTask): View {
-            val row = row().apply { setPadding(0, dp(4), 0, dp(4)) }
+            val row = row().apply { setPadding(0, dp(3), 0, dp(3)) }
             row.addView(
-                ImageView(context).apply { setImageDrawable(runCatching { pm.getApplicationIcon(window.pkg) }.getOrNull()) },
-                LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(10) },
+                ImageView(context).apply {
+                    setImageDrawable(runCatching { pm.getApplicationIcon(window.pkg) }.getOrNull())
+                    background = surface(palette.surfaceContainerLow, 10f)
+                    setPadding(dp(4), dp(4), dp(4), dp(4))
+                },
+                LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(10) },
             )
             row.addView(
-                text(label(window.pkg), 13f, if (window.minimized) SUBTEXT else TEXT).apply { maxLines = 1 },
+                text(
+                        label(window.pkg),
+                        13f,
+                        if (window.minimized) palette.onSurfaceVariant else palette.onSurface,
+                    )
+                    .apply {
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                    },
                 LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f),
             )
             if (window.minimized) {
-                row.addView(smallButton(R.drawable.ic_overlay_restore, R.string.overlay_restore) {
-                    floating.restore(window.taskId)
-                    closePanel()
-                })
+                row.addView(
+                    smallButton(R.drawable.ic_overlay_restore, R.string.overlay_restore) {
+                        floating.restore(window.taskId)
+                        closePanel()
+                    }
+                )
             } else {
-                row.addView(smallButton(R.drawable.ic_overlay_minimize, R.string.overlay_minimize) {
-                    floating.minimize(window.taskId)
-                    reopen()
-                })
+                row.addView(
+                    smallButton(R.drawable.ic_overlay_minimize, R.string.overlay_minimize) {
+                        floating.minimize(window.taskId)
+                        reopen()
+                    }
+                )
             }
-            row.addView(smallButton(R.drawable.ic_overlay_fullscreen, R.string.overlay_fullscreen) {
-                closePanel()
-                floating.fullscreen(window.taskId)
-            })
-            row.addView(smallButton(R.drawable.ic_overlay_close, R.string.overlay_close) {
-                floating.close(window.taskId)
-                reopen()
-            })
+            row.addView(
+                smallButton(R.drawable.ic_overlay_fullscreen, R.string.overlay_fullscreen) {
+                    closePanel()
+                    floating.fullscreen(window.taskId)
+                }
+            )
+            row.addView(
+                smallButton(R.drawable.ic_overlay_close, R.string.overlay_close) {
+                    floating.close(window.taskId)
+                    reopen()
+                }
+            )
             return row
         }
 
-        /** Replaces the panel's sections below the header with every launchable app. */
+        /** Replaces the panel's sections below the header and the hero with every app. */
         private fun showAllApps() {
             while (content.childCount > 2) content.removeViewAt(2)
             section(R.string.overlay_all_apps)
-            content.addView(text(context.getString(R.string.overlay_all_apps_hint), 11f, SUBTEXT))
+            content.addView(
+                text(context.getString(R.string.overlay_all_apps_hint), 11f, palette.onSurfaceVariant)
+                    .apply { setPadding(0, 0, 0, dp(8)) }
+            )
             val pinned = pinnedApps().toSet()
             var line: LinearLayout? = null
             floating.launchableApps().forEachIndexed { index, app ->
@@ -498,17 +845,21 @@ class GameOverlay(
                     line = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
                     content.addView(line)
                 }
-                line?.addView(appIcon(app, showLabel = true, pinned = app in pinned))
+                line?.addView(appTile(app, showLabel = true, pinned = app in pinned))
             }
         }
 
-        private fun appIcon(app: String, showLabel: Boolean, pinned: Boolean = false): View {
+        private fun appTile(app: String, showLabel: Boolean, pinned: Boolean = false): View {
             val tile =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER_HORIZONTAL
+                    background =
+                        surface(
+                            if (pinned) palette.surfaceContainerHigh else palette.surfaceContainerLow,
+                            14f,
+                        )
                     setPadding(dp(4), dp(6), dp(4), dp(6))
-                    if (pinned) background = rounded(TILE, 12f)
                     setOnClickListener {
                         closePanel()
                         floating.open(app)
@@ -520,16 +871,21 @@ class GameOverlay(
                     }
                 }
             tile.addView(
-                ImageView(context).apply { setImageDrawable(runCatching { pm.getApplicationIcon(app) }.getOrNull()) },
-                LinearLayout.LayoutParams(dp(40), dp(40)),
+                ImageView(context).apply {
+                    setImageDrawable(runCatching { pm.getApplicationIcon(app) }.getOrNull())
+                },
+                LinearLayout.LayoutParams(dp(34), dp(34)),
             )
             if (showLabel) {
                 tile.addView(
-                    text(label(app), 10f, SUBTEXT).apply {
+                    text(label(app), 10f, palette.onSurfaceVariant).apply {
                         maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
                         gravity = Gravity.CENTER
                     },
-                    LinearLayout.LayoutParams(dp(APP_TILE_WIDTH - 8), WRAP_CONTENT),
+                    LinearLayout.LayoutParams(dp(APP_TILE_WIDTH - 8), WRAP_CONTENT).apply {
+                        topMargin = dp(4)
+                    },
                 )
             }
             tile.layoutParams = LinearLayout.LayoutParams(dp(APP_TILE_WIDTH), WRAP_CONTENT)
@@ -541,84 +897,37 @@ class GameOverlay(
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
-                    setPadding(dp(4), dp(6), dp(4), dp(6))
+                    background = surface(palette.surfaceContainer, 14f)
                     contentDescription = name
+                    setPadding(dp(4), dp(6), dp(4), dp(6))
                     setOnClickListener { onClick() }
                 }
             tile.addView(
                 ImageView(context).apply {
                     setImageResource(icon)
-                    setColorFilter(TEXT)
-                    background = rounded(TILE, 20f)
-                    setPadding(dp(8), dp(8), dp(8), dp(8))
+                    setColorFilter(palette.onSurfaceVariant)
                 },
-                LinearLayout.LayoutParams(dp(40), dp(40)),
+                LinearLayout.LayoutParams(dp(34), dp(34)),
             )
             tile.layoutParams = LinearLayout.LayoutParams(dp(APP_TILE_WIDTH), WRAP_CONTENT)
             return tile
         }
 
-        private fun tool(parent: LinearLayout, icon: Int, name: Int, active: Boolean, onClick: () -> Unit) {
-            val tile =
-                LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER
-                    background = rounded(if (active) ACCENT else TILE, 14f)
-                    setPadding(dp(4), dp(10), dp(4), dp(8))
-                    setOnClickListener { onClick() }
-                }
-            tile.addView(
-                ImageView(context).apply {
-                    setImageResource(icon)
-                    setColorFilter(if (active) CARD else TEXT)
-                },
-                LinearLayout.LayoutParams(dp(22), dp(22)),
-            )
-            tile.addView(
-                text(context.getString(name), 11f, if (active) CARD else TEXT).apply {
-                    gravity = Gravity.CENTER
-                    maxLines = 1
-                    setPadding(0, dp(4), 0, 0)
-                }
-            )
-            parent.addView(tile, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
-        }
-
         private fun smallButton(icon: Int, name: Int, onClick: () -> Unit) =
             ImageView(context).apply {
                 setImageResource(icon)
-                setColorFilter(TEXT)
+                setColorFilter(palette.onSurfaceVariant)
                 contentDescription = context.getString(name)
-                background = rounded(TILE, 14f)
-                setPadding(dp(6), dp(6), dp(6), dp(6))
+                background = surface(palette.surfaceContainerLow, 16f)
+                setPadding(dp(7), dp(7), dp(7), dp(7))
                 setOnClickListener { onClick() }
-                layoutParams = LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginStart = dp(6) }
+                layoutParams = LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginStart = dp(6) }
             }
-
-        private fun stat(parent: LinearLayout, name: Int): TextView = statCell(parent, name).value
-
-        private fun statCell(parent: LinearLayout, name: Int): StatCell {
-            val cell =
-                LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    background = rounded(TILE, 14f)
-                    setPadding(dp(10), dp(8), dp(10), dp(8))
-                }
-            val value = text(DASH, 18f, ACCENT, bold = true).apply { maxLines = 1 }
-            val label = text(context.getString(name), 11f, SUBTEXT).apply {
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
-            }
-            cell.addView(value)
-            cell.addView(label)
-            parent.addView(cell, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
-            return StatCell(value, label)
-        }
 
         private fun section(title: Int) {
             content.addView(
-                text(context.getString(title), 12f, SUBTEXT, bold = true).apply {
-                    setPadding(0, dp(14), 0, dp(6))
+                text(context.getString(title), 14f, palette.onSurface, bold = true).apply {
+                    setPadding(dp(2), dp(15), 0, dp(8))
                 }
             )
         }
@@ -629,9 +938,27 @@ class GameOverlay(
                 gravity = Gravity.CENTER_VERTICAL
             }
 
+        /** The panel's short names: a chip has no room for "Battery saver". */
+        private fun profileName(profile: Profile): String =
+            context.getString(
+                when (profile) {
+                    Profile.PERFORMANCE -> R.string.overlay_profile_performance
+                    Profile.BALANCED -> R.string.overlay_profile_balanced
+                    Profile.BATTERY -> R.string.overlay_profile_battery
+                }
+            )
+
         private fun label(app: String) =
-            runCatching { pm.getApplicationLabel(pm.getApplicationInfo(app, 0)).toString() }.getOrDefault(app)
+            runCatching { pm.getApplicationLabel(pm.getApplicationInfo(app, 0)).toString() }
+                .getOrDefault(app)
     }
+
+    private class Tile(
+        val icon: Int,
+        val name: Int,
+        val active: Boolean,
+        val onClick: () -> Unit,
+    )
 
     private fun reopen() {
         closePanel()
@@ -656,32 +983,67 @@ class GameOverlay(
 
     // Frame rate
 
+    private fun clearHistory() {
+        fpsCount = 0
+        fpsNext = 0
+        fps = 0f
+        handle?.health = -1f
+    }
+
+    private fun recordFps(value: Float) {
+        if (value <= 0f) return
+        fpsHistory[fpsNext] = value
+        fpsNext = (fpsNext + 1) % HISTORY_SIZE
+        if (fpsCount < HISTORY_SIZE) fpsCount++
+    }
+
+    /** The history oldest first; a copy, since the buffer keeps moving. */
+    private fun historyInOrder(): FloatArray {
+        if (fpsCount < HISTORY_SIZE) return fpsHistory.copyOf(fpsCount)
+        val ordered = FloatArray(HISTORY_SIZE)
+        for (i in 0 until HISTORY_SIZE) ordered[i] = fpsHistory[(fpsNext + i) % HISTORY_SIZE]
+        return ordered
+    }
+
     private fun addFpsCounter() {
         if (fpsView != null) return
-        val view =
-            TextView(context).apply {
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                setTextColor(ACCENT)
-                typeface = Typeface.DEFAULT_BOLD
-                setShadowLayer(4f, 0f, 0f, Color.BLACK)
-                text = DASH
+        val capsule =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = glass(palette.surfaceContainer)
+                setPadding(dp(12), dp(6), dp(14), dp(7))
             }
+        capsule.addView(
+            text(context.getString(R.string.overlay_fps), 11f, palette.onSurfaceVariant)
+                .apply { setPadding(0, 0, dp(8), 0) }
+        )
+        val value = text(DASH, 15f, palette.primary, bold = true, tabular = true)
+        capsule.addView(value)
         val params =
             overlayParams(WRAP_CONTENT, WRAP_CONTENT, touchable = false).apply {
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                y = dp(6)
+                y = dp(8)
             }
-        if (add(view, params)) fpsView = view
+        if (add(capsule, params)) {
+            fpsView = capsule
+            fpsValue = value
+        }
     }
 
     private fun removeFpsCounter() {
         fpsView?.let { remove(it) }
         fpsView = null
+        fpsValue = null
     }
 
     private fun onFps(value: Float) {
         fps = value
-        fpsView?.text = value.roundToInt().toString()
+        recordFps(value)
+        val health = (value / targetHz).coerceIn(0f, 1f)
+        handle?.health = health
+        fpsValue?.text = value.roundToInt().toString()
+        fpsValue?.setTextColor(palette.frameColor(health))
     }
 
     /** Shows the frame rate counter or the monitor, whichever is on, over the current game. */
@@ -694,14 +1056,21 @@ class GameOverlay(
         updateSampling()
     }
 
-    /** Frame rate reports run only while something shows them. */
+    /**
+     * Frame rate reports run while the handle, the panel or a readout needs them: the handle's meter
+     * is part of the overlay now, and the callback fires once a second.
+     */
     private fun updateFpsTracking() {
         val wanted =
-            if (game != null && (panel != null || fpsView != null || monitorView != null)) taskId else -1
+            if (game != null &&
+                (handle != null || panel != null || fpsView != null || monitorView != null))
+                taskId
+            else -1
         if (wanted == fpsTask) return
         if (fpsTask != -1) runCatching { windowManager.unregisterTaskFpsCallback(fpsCallback) }
         fpsTask = -1
         fps = 0f
+        handle?.health = -1f
         if (wanted != -1) {
             try {
                 windowManager.registerTaskFpsCallback(wanted, Runnable::run, fpsCallback)
@@ -716,16 +1085,33 @@ class GameOverlay(
 
     private fun addMonitor() {
         if (monitorView != null) return
-        val view =
-            TextView(context).apply {
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
-                setTextColor(TEXT)
-                typeface = Typeface.MONOSPACE
-                background = rounded(MONITOR_BACKGROUND, 10f)
-                setPadding(dp(8), dp(5), dp(8), dp(5))
-                setLineSpacing(0f, 1.1f)
-                text = DASH
+        val card =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                background = glass(palette.surfaceContainer)
+                setPadding(dp(12), dp(10), dp(14), dp(11))
             }
+        val rows = ArrayList<MonitorRow>(MONITOR_LABELS.size)
+        MONITOR_LABELS.forEach { name ->
+            val line =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+            line.addView(
+                text(name, 11f, palette.onSurfaceVariant),
+                LinearLayout.LayoutParams(dp(30), WRAP_CONTENT),
+            )
+            val value = text(DASH, 11.5f, palette.onSurface, tabular = true).apply { maxLines = 1 }
+            line.addView(value, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+            card.addView(
+                line,
+                LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+                    if (rows.isNotEmpty()) topMargin = dp(3)
+                },
+            )
+            rows.add(MonitorRow(value))
+        }
         val params =
             overlayParams(WRAP_CONTENT, WRAP_CONTENT, touchable = false).apply {
                 // Away from the edge handle, under the status bar area
@@ -733,8 +1119,9 @@ class GameOverlay(
                 x = dp(8)
                 y = dp(28)
             }
-        if (add(view, params)) {
-            monitorView = view
+        if (add(card, params)) {
+            monitorView = card
+            monitorRows = rows
             renderMonitor()
         }
     }
@@ -742,6 +1129,7 @@ class GameOverlay(
     private fun removeMonitor() {
         monitorView?.let { remove(it) }
         monitorView = null
+        monitorRows = emptyList()
     }
 
     /** Monitor reads run once a second while the monitor or the panel shows them. */
@@ -758,48 +1146,49 @@ class GameOverlay(
     }
 
     private fun renderMonitor() {
-        val view = monitorView ?: return
+        val rows = monitorRows
+        if (rows.isEmpty()) return
         val s = snapshot
-        val text = SpannableStringBuilder()
-        fun line(label: String, value: String) {
-            if (text.isNotEmpty()) text.append('\n')
-            val start = text.length
-            text.append(label.padEnd(4))
-            text.setSpan(ForegroundColorSpan(SUBTEXT), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            val valueStart = text.length
-            text.append(value)
-            text.setSpan(ForegroundColorSpan(ACCENT), valueStart, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        line("FPS", if (fps > 0f) fps.roundToInt().toString() else DASH)
-        if (s != null) {
-            // Every cluster's clock, slowest cluster first, in GHz
-            val clocks = s.clusters.joinToString(" ") { c ->
-                c.curKhz?.let { String.format(Locale.US, "%.2f", it / 1e6) } ?: DASH
+        rows[MONITOR_FPS].value.text = if (fps > 0f) fps.roundToInt().toString() else DASH
+        rows[MONITOR_FPS].value.setTextColor(palette.frameColor((fps / targetHz).coerceIn(0f, 1f)))
+        if (s == null) {
+            for (index in MONITOR_CPU until rows.size) {
+                rows[index].value.text = DASH
+                rows[index].value.setTextColor(palette.onSurface)
             }
-            line("CPU", SystemMonitor.formatPercent(s.cpuLoad, DASH) + "  " + clocks + " GHz")
-            line("GPU", SystemMonitor.formatPercent(s.gpu.load, DASH) + "  " + SystemMonitor.formatHz(s.gpu.curHz, DASH))
-            line("DDR", SystemMonitor.formatKhz(s.ddrKhz, DASH))
-            line(
-                "RAM",
-                s.memory?.let {
-                    SystemMonitor.formatBytes(it.usedBytes) + " / " + SystemMonitor.formatBytes(it.totalBytes)
-                } ?: DASH
-            )
-            line(
-                "TMP",
-                "CPU " + degrees(s.temps.cpu) + "  GPU " + degrees(s.temps.gpu) + "  BAT " + degrees(s.battery.celsius)
-            )
-            line(
-                "PWR",
-                s.battery.watts?.let {
-                    String.format(Locale.getDefault(), "%.1f W", it) + if (s.battery.charging) " +" else ""
-                } ?: DASH
-            )
+            return
         }
-        view.text = text
+        // Every cluster's clock, slowest cluster first, in GHz
+        val clocks = s.clusters.joinToString(" ") { c ->
+            c.curKhz?.let { String.format(Locale.US, "%.2f", it / 1e6) } ?: DASH
+        }
+        rows[MONITOR_CPU].value.text = SystemMonitor.formatPercent(s.cpuLoad, DASH) + "  " + clocks
+        rows[MONITOR_CPU].value.setTextColor(palette.loadColor(s.cpuLoad))
+        rows[MONITOR_GPU].value.text =
+            SystemMonitor.formatPercent(s.gpu.load, DASH) + "  " + SystemMonitor.formatHz(s.gpu.curHz, DASH)
+        rows[MONITOR_GPU].value.setTextColor(palette.loadColor(s.gpu.load))
+        rows[MONITOR_DDR].value.text = SystemMonitor.formatKhz(s.ddrKhz, DASH)
+        rows[MONITOR_DDR].value.setTextColor(palette.onSurface)
+        rows[MONITOR_RAM].value.text =
+            s.memory?.let {
+                SystemMonitor.formatBytes(it.usedBytes) + " / " + SystemMonitor.formatBytes(it.totalBytes)
+            } ?: DASH
+        rows[MONITOR_RAM].value.setTextColor(palette.onSurface)
+        rows[MONITOR_TMP].value.text =
+            "CPU " + degrees(s.temps.cpu, precise = false) + "  GPU " +
+                degrees(s.temps.gpu, precise = false) + "  BAT " +
+                degrees(s.battery.celsius, precise = false)
+        rows[MONITOR_TMP].value.setTextColor(palette.temperatureColor(s.temps.cpu, BOARD_COOL, BOARD_HOT))
+        rows[MONITOR_PWR].value.text =
+            s.battery.watts?.let {
+                String.format(Locale.getDefault(), "%.1f W", it) + if (s.battery.charging) " +" else ""
+            } ?: DASH
+        rows[MONITOR_PWR].value.setTextColor(palette.onSurface)
     }
 
-    private fun degrees(celsius: Float?) = celsius?.let { "%.0f°".format(it) } ?: DASH
+    /** A reading in degrees, with the decimal the panel shows and the monitor leaves out. */
+    private fun degrees(celsius: Float?, precise: Boolean): String =
+        celsius?.let { String.format(Locale.getDefault(), if (precise) "%.1f°" else "%.0f°", it) } ?: DASH
 
     // Windows
 
@@ -839,34 +1228,232 @@ class GameOverlay(
 
     private fun dp(value: Int) = (value * density).roundToInt()
 
-    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
+    /**
+     * The sheet's width in dp: a share of the display, kept between the two sizes the layout is
+     * tuned for, so a narrow screen still leaves the game visible and a wide one does not stretch
+     * the tiles past their labels.
+     */
+    private fun panelWidthDp(): Int {
+        val widthDp = (screen().width() / density).roundToInt()
+        return (widthDp * PANEL_WIDTH_FRACTION)
+            .roundToInt()
+            .coerceIn(PANEL_MIN_WIDTH_DP, PANEL_MAX_WIDTH_DP)
+    }
+
+    private fun panelRadius() = SHEET_RADIUS_DP
+
+    /** Rounded on the inner edge only, since the other one sits against the display. */
+    private fun innerCorners(): FloatArray {
+        val radius = SHEET_RADIUS_DP * density
+        return if (prefs.handleRight)
+            floatArrayOf(radius, radius, 0f, 0f, 0f, 0f, radius, radius)
+        else floatArrayOf(0f, 0f, radius, radius, radius, radius, 0f, 0f)
+    }
+
+    /** The scrim: a gradient that fades away from the sheet, so the game stays readable behind it. */
+    private fun scrim(): GradientDrawable {
+        val edge =
+            if (prefs.handleRight) GradientDrawable.Orientation.RIGHT_LEFT
+            else GradientDrawable.Orientation.LEFT_RIGHT
+        return GradientDrawable(
+                edge,
+                intArrayOf(
+                    palette.shaded(palette.surface, SCRIM_NEAR_ALPHA),
+                    palette.shaded(palette.surface, 0x00),
+                ),
+            )
+            .apply { shape = GradientDrawable.RECTANGLE }
+    }
+
+    /** The hero: the theme's primary container falling away into a higher surface tone. */
+    private fun heroSurface() =
+        GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(palette.primaryContainer, palette.surfaceContainerHigh),
+            )
+            .apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = HERO_RADIUS_DP * density
+            }
+
+    /** A tonal surface. M3 separates with tone rather than with an outline. */
+    private fun surface(color: Int, radiusDp: Float, corners: FloatArray? = null) =
+        GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setColor(color)
+            if (corners != null) cornerRadii = corners else cornerRadius = radiusDp * density
+        }
+
+    /** A surface a game shows through: readouts must not hide what is underneath them. */
+    private fun glass(color: Int) =
+        GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setColor(palette.shaded(color, GLASS_ALPHA))
+            cornerRadius = PILL_RADIUS_DP * density
+        }
+
+    private fun text(
+        value: String,
+        size: Float,
+        color: Int,
+        bold: Boolean = false,
+        tabular: Boolean = false,
+    ) =
         TextView(context).apply {
             text = value
             setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
             setTextColor(color)
-            if (bold) typeface = Typeface.DEFAULT_BOLD
+            if (bold) typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            // Tabular figures keep the numbers from shifting as they tick
+            if (tabular) fontFeatureSettings = "tnum"
+            includeFontPadding = false
         }
 
-    private fun rounded(color: Int, radiusDp: Float) =
-        GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = radiusDp * density
+    /**
+     * Lets a label shrink rather than be cut. A chip and a third-width tile both have less room than
+     * a long word wants at the size the design asks for, a translated string is longer still, and a
+     * user who raised the system font scale makes it longer again. The view must be given a width by
+     * its parent before this takes effect.
+     */
+    private fun TextView.autoSize(minSp: Int, maxSp: Int) {
+        setAutoSizeTextTypeUniformWithConfiguration(
+            minSp,
+            maxSp,
+            1,
+            TypedValue.COMPLEX_UNIT_SP,
+        )
+    }
+
+    private class MonitorRow(val value: TextView)
+
+    /** The frame rate over the last minute, drawn against the refresh rate the display runs at. */
+    private class Sparkline(context: Context, private val palette: OverlayPalette) : View(context) {
+
+        private val density = resources.displayMetrics.density
+        private val stroke =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = 2f * density
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
+                color = palette.onPrimaryContainer
+            }
+        private val area = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val baseline =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = max(1, (0.8f * density).roundToInt()).toFloat()
+                color = palette.shaded(palette.onPrimaryContainer, 0x59)
+            }
+        private val line = Path()
+        private val fill = Path()
+        private var shader: Shader? = null
+        private var values: FloatArray = FloatArray(0)
+        private var target = DEFAULT_REFRESH_HZ
+
+        fun update(samples: FloatArray, targetHz: Float) {
+            values = samples
+            target = targetHz
+            invalidate()
         }
 
-    /** The pill on the screen edge: tap to open the panel, drag to move it. */
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            shader = null
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val w = width.toFloat()
+            val h = height.toFloat()
+            if (w <= 0f || h <= 0f) return
+            // The window spans half the target to just over it: a drop from 120 to 96 is the point
+            // of the graph, so it has to move the line, not flatten it against the ceiling
+            val low = (target * 0.5f).coerceAtLeast(1f)
+            val high = (target * 1.05f).coerceAtLeast(low + 1f)
+            fun y(value: Float): Float {
+                val fraction = ((value - low) / (high - low)).coerceIn(0f, 1f)
+                return h - h * 0.04f - fraction * h * 0.92f
+            }
+
+            // The refresh rate the game is aiming at
+            val baselineY = y(target)
+            canvas.drawLine(0f, baselineY, w, baselineY, baseline)
+
+            if (values.size < 2) return
+
+            val step = w / (values.size - 1).toFloat()
+            line.reset()
+            fill.reset()
+            values.forEachIndexed { index, value ->
+                val x = index * step
+                val frameY = y(value)
+                if (index == 0) {
+                    line.moveTo(x, frameY)
+                    fill.moveTo(x, h)
+                    fill.lineTo(x, frameY)
+                } else {
+                    line.lineTo(x, frameY)
+                    fill.lineTo(x, frameY)
+                }
+            }
+            fill.lineTo(w, h)
+            fill.close()
+
+            val gradient =
+                shader
+                    ?: LinearGradient(
+                            0f,
+                            0f,
+                            0f,
+                            h,
+                            palette.shaded(palette.onPrimaryContainer, 0x4D),
+                            palette.shaded(palette.onPrimaryContainer, 0x00),
+                            Shader.TileMode.CLAMP,
+                        )
+                        .also { shader = it }
+            area.shader = gradient
+            canvas.drawPath(fill, area)
+            canvas.drawPath(line, stroke)
+        }
+    }
+
+    /**
+     * The edge handle: a slim capsule whose inner bar is the live frame meter, so a glance at the
+     * screen edge says whether the session holds its frame rate before the panel is opened. The dot
+     * above it wears the theme accent, so the handle belongs to the panel it opens.
+     */
     @SuppressLint("ViewConstructor")
-    private class HandleView(context: Context) : View(context) {
+    private class Beacon(context: Context) : View(context) {
+
+        var palette: OverlayPalette = OverlayPalette.of(context)
+            set(value) {
+                field = value
+                invalidate()
+            }
 
         var onRight = false
             set(value) {
                 field = value
                 invalidate()
             }
+
+        /** Fraction of the refresh target, or negative while unknown. */
+        var health = -1f
+            set(value) {
+                if (field != value) {
+                    field = value
+                    invalidate()
+                }
+            }
+
         var onTap: () -> Unit = {}
         var onDrag: (Float, Float, Boolean) -> Unit = { _, _, _ -> }
 
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = HANDLE }
-        private val pill = RectF()
+        private val density = resources.displayMetrics.density
+        private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val meter = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val capsule = RectF()
         private val slop = ViewConfiguration.get(context).scaledTouchSlop
         private var downX = 0f
         private var downY = 0f
@@ -879,11 +1466,33 @@ class GameOverlay(
         }
 
         override fun onDraw(canvas: Canvas) {
-            val pillWidth = 5 * resources.displayMetrics.density
-            val inset = 4 * resources.displayMetrics.density
-            val x = if (onRight) width - inset - pillWidth else inset
-            pill.set(x, height * 0.15f, x + pillWidth, height * 0.85f)
-            canvas.drawRoundRect(pill, pillWidth, pillWidth, paint)
+            val barWidth = 6f * density
+            val inset = 7f * density
+            val left = if (onRight) width - inset - barWidth else inset
+            val trackHeight = height * 0.52f
+            val top = (height - trackHeight) / 2f
+            capsule.set(left, top, left + barWidth, top + trackHeight)
+
+            track.color = palette.surfaceContainerHighest
+            canvas.drawRoundRect(capsule, barWidth, barWidth, track)
+
+            if (health >= 0f) {
+                val fraction = health.coerceIn(0f, 1f)
+                if (fraction > 0.02f) {
+                    meter.color = palette.frameColor(fraction)
+                    val meterTop = capsule.bottom - capsule.height() * fraction
+                    canvas.drawRoundRect(
+                        RectF(capsule.left, meterTop, capsule.right, capsule.bottom),
+                        barWidth,
+                        barWidth,
+                        meter,
+                    )
+                }
+            }
+
+            // The dot above the capsule says the meter is live, and wears the theme's accent
+            dot.color = palette.primary
+            canvas.drawCircle(capsule.centerX(), capsule.top - 8f * density, 2.5f * density, dot)
         }
 
         @SuppressLint("ClickableViewAccessibility")
@@ -895,7 +1504,9 @@ class GameOverlay(
                     dragging = false
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    if (!dragging && (abs(event.rawY - downY) > slop || abs(event.rawX - downX) > slop * 3)) {
+                    if (!dragging &&
+                        (abs(event.rawY - downY) > slop || abs(event.rawX - downX) > slop * 3)
+                    ) {
                         dragging = true
                     }
                     if (dragging) onDrag(event.rawX, event.rawY, false)
@@ -912,21 +1523,43 @@ class GameOverlay(
         private const val DASH = "–"
         private const val TICK_MS = 1000L
         private const val SCREENSHOT_DELAY_MS = 300L
+        private const val HISTORY_SIZE = 60
+        private const val DEFAULT_REFRESH_HZ = 120f
 
-        private const val HANDLE_TOUCH_WIDTH = 22
-        private const val HANDLE_HEIGHT = 88
-        private const val PANEL_WIDTH = 320
+        private const val HANDLE_TOUCH_WIDTH = 26
+        private const val HANDLE_HEIGHT = 104
+
+        // The panel is tuned for these two widths; anything between is stretched from them
+        private const val PANEL_MIN_WIDTH_DP = 288
+        private const val PANEL_MAX_WIDTH_DP = 344
+        private const val PANEL_WIDTH_FRACTION = 0.88f
+
         private const val APP_TILE_WIDTH = 58
         private const val APPS_PER_ROW = 5
+        private const val TOOLS_PER_ROW = 3
+        private const val TOOL_MIN_HEIGHT_DP = 76
 
-        private val SCRIM = Color.parseColor("#66000000")
-        private val CARD = Color.parseColor("#F20D1117")
-        private val TILE = Color.parseColor("#FF1C2530")
-        private val TEXT = Color.parseColor("#FFE6EDF3")
-        private val SUBTEXT = Color.parseColor("#FF8B98A5")
-        private val ACCENT = Color.parseColor("#FF00E09A")
-        private val HANDLE = Color.parseColor("#B3FFFFFF")
-        private val MONITOR_BACKGROUND = Color.parseColor("#990D1117")
+        private const val SHEET_RADIUS_DP = 32f
+        private const val HERO_RADIUS_DP = 24f
+        private const val TILE_RADIUS_DP = 14f
+        private const val PILL_RADIUS_DP = 20f
+        private const val GLASS_ALPHA = 0xE6
+        private const val SCRIM_NEAR_ALPHA = 0xD0
+
+        /** Blocks inset into the hero share the theme ink, laid over the gradient as a scrim. */
+        private const val MEDIA_BLOCK_TINT = 0x33000000
+
+        private const val BOARD_COOL = 34f
+        private const val BOARD_HOT = 52f
+
+        private const val MONITOR_FPS = 0
+        private const val MONITOR_CPU = 1
+        private const val MONITOR_GPU = 2
+        private const val MONITOR_DDR = 3
+        private const val MONITOR_RAM = 4
+        private const val MONITOR_TMP = 5
+        private const val MONITOR_PWR = 6
+        private val MONITOR_LABELS = listOf("FPS", "CPU", "GPU", "DDR", "RAM", "TMP", "PWR")
 
         private val DEFAULT_FLOATING_APPS =
             listOf(

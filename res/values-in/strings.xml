@@ -147,8 +147,14 @@
     <string name="virtual_windows_title">Jendela dengan bingkai</string>
     <string name="virtual_windows_summary">Aplikasi mengambang berjalan di jendela yang digambar ZeroEngine, bisa digeser dan diubah ukurannya. Matikan untuk memakai jendela mengambang bawaan sistem</string>
     <string name="overlay_fps">FPS</string>
+    <string name="overlay_frames">Frame</string>
+    <string name="overlay_minimum">min %1$d</string>
     <string name="overlay_board">Board</string>
     <string name="overlay_battery">Baterai</string>
+    <string name="overlay_profile_active">Profil %1$s</string>
+    <string name="overlay_profile_performance">Performa</string>
+    <string name="overlay_profile_balanced">Seimbang</string>
+    <string name="overlay_profile_battery">Baterai</string>
     <string name="overlay_battery_cap">Dibatasi %1$d fps</string>
     <string name="overlay_tools">Alat</string>
     <string name="overlay_screenshot">Tangkapan</string>
