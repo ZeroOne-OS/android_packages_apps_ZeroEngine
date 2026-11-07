@@ -168,6 +168,8 @@
     <string name="overlay_profile_battery">Battery</string>
     <string name="overlay_battery_cap">Capped at %1$d fps</string>
     <string name="overlay_tools">Tools</string>
+    <string name="notice_network_channel">Game connection</string>
+    <string name="notice_network_text">Ping %1$d ms · jitter %2$d ms · loss %3$d%%</string>
     <string name="overlay_screenshot">Screenshot</string>
     <string name="overlay_record">Record</string>
     <string name="overlay_dnd">Do not disturb</string>
@@ -408,14 +410,7 @@
     <string name="hud_switch_off">HUD off</string>
     <string name="hud_tile_label">Game panel</string>
     <string name="overlay_music">Music player</string>
-    <string name="overlay_music_nothing">Nothing playing</string>
     <string name="overlay_cpu_temp">CPU temp</string>
-    <string name="overlay_live">Live</string>
-    <string name="overlay_live_ping">Ping %1$d ms · jitter %2$d ms · loss %3$d%%</string>
-    <string name="overlay_live_process">Game %1$d%% CPU · %2$d threads · %3$d MB</string>
-    <string name="overlay_live_frames">Frames %1$d average · %2$d on the 1%% low · %3$d drops</string>
-    <string name="overlay_live_thermal_none">Thermal steady, no clock cap</string>
-    <string name="overlay_live_thermal">%1$s · %2$d events this session</string>
     <string name="overlay_reply">Messages</string>
     <string name="overlay_reply_count">Reply to %1$d messages</string>
     <string name="overlay_reply_title">Reply without leaving the game</string>
@@ -431,7 +426,6 @@
     <string name="overlay_game_cpu">Game CPU</string>
     <string name="overlay_low1">1%% low</string>
     <string name="overlay_boost">Free memory</string>
-    <string name="overlay_live_touch">Touch %1$s · drain %2$.1f%%/h</string>
     <string name="overlay_replay">Replay buffer</string>
     <string name="overlay_replay_save">Save the last 30 s</string>
     <string name="overlay_replay_saved">Clip saved to Movies</string>
