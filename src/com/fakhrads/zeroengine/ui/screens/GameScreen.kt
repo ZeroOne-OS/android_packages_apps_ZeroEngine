@@ -5,6 +5,9 @@
 
 package com.fakhrads.zeroengine.ui.screens
 
+import android.content.Context
+import android.hardware.display.DisplayManager
+import android.view.Display
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.games.GameModes
@@ -55,7 +59,17 @@ import com.fakhrads.zeroengine.ui.profileName
 import com.fakhrads.zeroengine.ui.profileSummary
 import com.fakhrads.zeroengine.ui.rememberPrefsVersion
 
-private val REFRESH_CHOICES = listOf(0, 60, 90, 120, 144)
+/**
+ * The rates this panel actually has, so the list never offers one the screen cannot show. Zero stays
+ * first: it means the game keeps whatever Settings holds.
+ */
+private fun refreshChoices(context: Context): List<Int> {
+    val display =
+        context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
+    val rates =
+        display?.supportedModes.orEmpty().map { it.refreshRate.roundToInt() }.distinct().sorted()
+    return listOf(0) + rates
+}
 
 private fun audioLabel(preset: String): Int =
     when (preset) {
@@ -88,6 +102,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
     var confirmReset by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf(false) }
 
+    val rateChoices = remember(context) { refreshChoices(context) }
     val touchOn = prefs.touchGameMode(pkg)
     val expertOn = prefs.isExpert(pkg)
 
@@ -145,7 +160,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
         item(key = "tuning_$resetVersion") {
             SettingsCard(title = stringResource(R.string.game_tuning_title), icon = Icons.Default.Tune) {
                 ChoiceList(
-                    choices = REFRESH_CHOICES.map { hz ->
+                    choices = rateChoices.map { hz ->
                         Choice(
                             value = hz,
                             title = if (hz == 0) stringResource(R.string.game_refresh_system)

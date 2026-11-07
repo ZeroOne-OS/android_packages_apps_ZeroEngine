@@ -27,8 +27,11 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
     private val charging by lazy { ProviderChargingControl(app) }
     private val audio by lazy { AudioTuning(app) }
 
-    private var savedPeak = Float.NaN
-    private var savedMin = Float.NaN
+    private var savedPeak: Float? = null
+    private var savedMin: Float? = null
+    // Whether the two above are a real snapshot: an unset setting reads as null and must go back to
+    // unset, not to the rate the game left behind.
+    private var savedRates = false
     private var bypassed = false
     private val resolution by lazy { ResolutionScale(app) }
 
@@ -55,8 +58,11 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
 
     private fun applyRefresh(hz: Float) {
         if (hz <= 0f) return
-        if (savedPeak.isNaN()) savedPeak = Settings.System.getFloat(resolver, PEAK, -1f)
-        if (savedMin.isNaN()) savedMin = Settings.System.getFloat(resolver, MIN_RATE, -1f)
+        if (!savedRates) {
+            savedPeak = readRate(PEAK)
+            savedMin = readRate(MIN_RATE)
+            savedRates = true
+        }
         runCatching {
             // Both ends, so the panel actually holds that rate instead of dropping when idle
             Settings.System.putFloat(resolver, MIN_RATE, hz)
@@ -66,17 +72,30 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
     }
 
     private fun restoreRefresh() {
-        if (savedPeak.isNaN() && savedMin.isNaN()) return
+        if (!savedRates) return
         val peak = savedPeak
         val min = savedMin
-        savedPeak = Float.NaN
-        savedMin = Float.NaN
+        savedRates = false
+        savedPeak = null
+        savedMin = null
         runCatching {
-            if (!peak.isNaN() && peak > 0f) Settings.System.putFloat(resolver, PEAK, peak)
-            if (!min.isNaN() && min > 0f) Settings.System.putFloat(resolver, MIN_RATE, min)
+            writeRate(PEAK, peak)
+            writeRate(MIN_RATE, min)
         }
             .onFailure { Log.w(TAG, "Cannot restore the refresh rate", it) }
     }
+
+    /**
+     * A rate the app wrote has to leave no trace. Writing back a value that was never there is not
+     * enough: an unset setting reads as null, and the only way back to unset is to delete the row,
+     * otherwise the game's rate stays the phone's rate after it exits.
+     */
+    private fun writeRate(key: String, value: Float?) {
+        if (value != null) Settings.System.putFloat(resolver, key, value)
+        else Settings.System.putString(resolver, key, null)
+    }
+
+    private fun readRate(key: String): Float? = runCatching { Settings.System.getFloat(resolver, key) }.getOrNull()
 
     fun freeMemory() {
         val manager = app.getSystemService(ActivityManager::class.java) ?: return

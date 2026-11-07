@@ -369,7 +369,7 @@
     <string name="game_refresh_title">Refresh rate</string>
     <string name="game_refresh_system">Ikut sistem</string>
     <string name="game_refresh_system_summary">Layar pakai apa pun yang di-set di Settings</string>
-    <string name="game_refresh_summary">Dipasang selama game ini di depan, dibalikin pas keluar</string>
+    <string name="game_refresh_summary">Layar ditahan di rate ini selama game di depan, balik ke setelan sistem pas keluar. Ini rate layar, bukan batas FPS yang dirender game.</string>
     <string name="game_scale_title">Skala render</string>
     <string name="game_scale_summary">Ngecilin seluruh layar, bukan cuma game-nya. Sebagian game milih letterbox daripada di-upscale.</string>
     <string name="game_audio_title">Audio</string>
