@@ -206,7 +206,11 @@ class BatteryWatchService : Service() {
             .setStyle(Notification.BigTextStyle().bigText(detail))
             .setContentIntent(open)
             .addAction(
-                Notification.Action.Builder(null, getString(R.string.battery_watch_stop), stop).build()
+                Notification.Action.Builder(
+                    android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_battery_watch),
+                    getString(R.string.battery_watch_stop),
+                    stop,
+                ).build()
             )
             .setOngoing(true)
             .setOnlyAlertOnce(true)

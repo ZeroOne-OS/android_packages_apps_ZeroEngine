@@ -27,14 +27,20 @@ object CaptureProfile {
 
     private const val TAG = "ZeroEngineCapture"
 
-    /** Bits per pixel per second. 0.1 keeps fast motion clean without a runaway file. */
-    private const val BITS_PER_PIXEL = 0.10
+    /**
+     * Bits per pixel per second. At 1280x2772 and 120 fps this lands around 24 Mbps, which is the
+     * rate the system recorder uses for the same panel; higher only buys file size on screen content.
+     */
+    private const val BITS_PER_PIXEL = 0.06
 
     /** Below this the clip is not worth recording at full size; the size gives way instead. */
     private const val MIN_GOOD_FPS = 90
 
+    /** Used only when the encoder will not answer at all. */
+    private const val DEFAULT_FPS = 60
+
     private const val MIN_BITRATE = 8_000_000
-    private const val MAX_BITRATE = 60_000_000
+    private const val MAX_BITRATE = 48_000_000
 
     /** Steps tried when the full size cannot hold the requested rate. */
     private val SCALES = floatArrayOf(1f, 0.75f, 0.5f)
@@ -60,8 +66,8 @@ object CaptureProfile {
             // No encoder to ask, so keep the old behaviour rather than refuse to record
             val w = even(wantWidth)
             val h = even(wantHeight)
-            Log.w(TAG, "No encoder capabilities for $mime, assuming ${fps}fps at ${w}x$h")
-            return Choice(w, h, fps, bitRate(w, h, fps), rateCapped = false)
+            Log.w(TAG, "No encoder capabilities for $mime, assuming ${DEFAULT_FPS}fps at ${w}x$h")
+            return Choice(w, h, DEFAULT_FPS, bitRate(w, h, DEFAULT_FPS), rateCapped = fps > DEFAULT_FPS)
         }
 
         val fullWidth = even(wantWidth)
@@ -98,11 +104,32 @@ object CaptureProfile {
             }
         }
 
-        val w = even((wantWidth * SCALES.last()).toInt())
-        val h = even((wantHeight * SCALES.last()).toInt())
-        val held = fastest(capabilities, w, h).coerceAtLeast(24)
-        Log.w(TAG, "$mime caps at ${held}fps for ${w}x$h, asked for $fps")
-        return Choice(w, h, held, bitRate(w, h, held), rateCapped = true)
+        // Nothing reached the wanted rate at any size. Take the best rate any of them holds, and if
+        // the encoder refuses to answer at all keep the old 60 at full size rather than fail to
+        // record, which would be a worse outcome than a slow clip.
+        var bestWidth = fullWidth
+        var bestHeight = fullHeight
+        var bestFps = 0
+        for (scale in SCALES) {
+            val w = even((wantWidth * scale).toInt())
+            val h = even((wantHeight * scale).toInt())
+            if (w < 320 || h < 320) continue
+            val held = fastest(capabilities, w, h)
+            if (held > bestFps) {
+                bestFps = held
+                bestWidth = w
+                bestHeight = h
+            }
+        }
+        val rate = if (bestFps > 0) bestFps else DEFAULT_FPS
+        Log.w(TAG, "$mime caps at ${rate}fps for ${bestWidth}x$bestHeight, asked for $fps")
+        return Choice(
+            bestWidth,
+            bestHeight,
+            rate,
+            bitRate(bestWidth, bestHeight, rate),
+            rateCapped = rate < fps,
+        )
     }
 
     /** Applies the choice to a video format, so both recorders configure the encoder the same way. */
@@ -116,11 +143,17 @@ object CaptureProfile {
         format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, keyFrameSeconds)
     }
 
-    /** The current panel rate, which is what the recorder should try to keep up with. */
+    /**
+     * The current panel rate, which is what the recorder should try to keep up with.
+     *
+     * [android.content.Context.getDisplay] only answers for a context that is showing a window; the
+     * recorder runs in a service, so the default display is asked directly instead of falling back
+     * to 60 and quietly reintroducing the cap this class exists to remove.
+     */
     fun panelFps(context: android.content.Context): Int {
-        val rate = runCatching {
-            context.display?.refreshRate ?: 0f
-        }.getOrDefault(0f)
+        val manager = context.getSystemService(android.hardware.display.DisplayManager::class.java)
+        val display = manager?.getDisplay(android.view.Display.DEFAULT_DISPLAY)
+        val rate = display?.refreshRate ?: 0f
         if (rate <= 0f) return 60
         return Math.round(rate).coerceIn(24, 240)
     }

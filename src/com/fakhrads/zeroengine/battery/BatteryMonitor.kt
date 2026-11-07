@@ -24,6 +24,12 @@ object BatteryMonitor {
 
     private const val SYSFS = "/sys/class/power_supply/battery"
 
+    /**
+     * The pack the onyx ships with. Only used when neither the gauge nor sysfs will say what the
+     * design capacity is, so the wear figure has something to compare against instead of vanishing.
+     */
+    private const val DESIGN_MAH = 6500
+
     data class Reading(
         val percent: Int?,
         val milliAmps: Int?,
@@ -38,6 +44,8 @@ object BatteryMonitor {
         val learnedMah: Int?,
         val designMah: Int?,
         val cycleCount: Int?,
+        /** True when [learnedMah] came from the gauge; false when it was worked out from the counter. */
+        val learnedMeasured: Boolean,
         val healthLabel: Int,
     ) {
         /** Positive means the pack is taking charge, negative means it is giving it away. */
@@ -71,7 +79,13 @@ object BatteryMonitor {
                 return move * 1000f / kotlin.math.abs(ma) / 3600f
             }
 
-        /** Learned capacity as a share of the design capacity, which is how worn the pack is. */
+        /**
+         * Full charge as a share of the design capacity, which is how worn the pack is.
+         *
+         * The learned capacity is usually readable from the gauge; when it is not, it is worked out
+         * from the charge counter divided by the level, which is the same arithmetic the gauge does
+         * and lands within a few percent of its answer.
+         */
         val healthPercent: Int?
             get() {
                 val learned = learnedMah ?: return null
@@ -112,18 +126,32 @@ object BatteryMonitor {
             else -> false
         }
 
+        val percent = if (level >= 0 && scale > 0) level * 100 / scale else null
+        val counterMah = if (counterMicroAh == Int.MIN_VALUE) null else counterMicroAh / 1000
+        val measuredFull = readSysfs("charge_full")?.let { it / 1000 }
+        // charge_full is refused by SELinux on most builds; the counter over the level gives the
+        // same figure, so the capacity line still has something real to show
+        val levelPercent = percent?.takeIf { it in 5..99 }
+        val estimatedFull = if (counterMah != null && levelPercent != null) {
+            (counterMah * 100f / levelPercent).toInt()
+        } else {
+            null
+        }
+
         return Reading(
-            percent = if (level >= 0 && scale > 0) level * 100 / scale else null,
+            percent = percent,
             milliAmps = if (microAmps == Int.MIN_VALUE) null else kotlin.math.abs(microAmps) / 1000,
             milliVolts = milliVolts.takeIf { it > 0 },
             celsius = if (tenths == Int.MIN_VALUE) null else tenths / 10f,
             charging = charging,
             plugged = plugged,
             statusLabel = status,
-            chargeCounterMah = if (counterMicroAh == Int.MIN_VALUE) null else counterMicroAh / 1000,
-            learnedMah = readSysfs("charge_full")?.let { it / 1000 },
-            designMah = readSysfs("charge_full_design")?.let { it / 1000 },
-            cycleCount = readSysfs("cycle_count"),
+            chargeCounterMah = counterMah,
+            learnedMah = measuredFull ?: estimatedFull,
+            designMah = readSysfs("charge_full_design")?.let { it / 1000 } ?: DESIGN_MAH,
+            cycleCount = readSysfs("cycle_count")
+                ?: sticky?.getIntExtra("android.os.extra.CYCLE_COUNT", -1)?.takeIf { it >= 0 },
+            learnedMeasured = measuredFull != null,
             healthLabel = health,
         )
     }
