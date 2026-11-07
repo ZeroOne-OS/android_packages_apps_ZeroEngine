@@ -111,6 +111,15 @@ class EngineService : Service() {
             }
         }
 
+    // The Quick Settings tile's way in. With the HUD style Off nothing rests over the game, so the
+    // panel has no on-screen door; this is it.
+    private val panelReceiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                main.post { overlay.openPanelFromTile() }
+            }
+        }
+
     private val prefsListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             handler.post {
@@ -194,6 +203,13 @@ class EngineService : Service() {
             RECEIVER_NOT_EXPORTED,
         )
         registerReceiver(
+            panelReceiver,
+            IntentFilter(ACTION_OPEN_PANEL),
+            null,
+            handler,
+            RECEIVER_NOT_EXPORTED,
+        )
+        registerReceiver(
             floatingReceiver,
             IntentFilter("com.fakhrads.zeroengine.action.OPEN_FLOATING"),
             null,
@@ -225,6 +241,7 @@ class EngineService : Service() {
         unregisterReceiver(screenReceiver)
         unregisterReceiver(packageReceiver)
         unregisterReceiver(floatingReceiver)
+        unregisterReceiver(panelReceiver)
         registry.unobserve(gameListObserver)
         contentResolver.unregisterContentObserver(highRateObserver)
         EnginePrefs.store(this).unregisterOnSharedPreferenceChangeListener(prefsListener)
@@ -443,8 +460,15 @@ class EngineService : Service() {
     companion object {
         private const val TAG = "ZeroEngine"
 
+        /** Broadcast the Quick Settings tile sends to raise the panel over the running game. */
+        const val ACTION_OPEN_PANEL = "com.fakhrads.zeroengine.action.OPEN_PANEL"
+
         fun start(context: Context) {
             context.startService(Intent(context, EngineService::class.java))
+        }
+
+        fun openPanel(context: Context) {
+            context.sendBroadcast(Intent(ACTION_OPEN_PANEL).setPackage(context.packageName))
         }
     }
 }

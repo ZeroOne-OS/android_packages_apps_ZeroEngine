@@ -84,9 +84,10 @@ class EnginePrefs(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_MONITOR_HUD, value).apply()
 
     /**
-     * Which compact HUD rests over a game: HUD_BEACON, HUD_STRIP, or HUD_CARD for an already open
-     * card. HUD_CARD is no longer offered as a resting style, only as the transient state a tap on
-     * the beacon or the strip moves into, so a stored "card" is read back as the beacon.
+     * Which compact HUD rests over a game: HUD_BEACON, HUD_STRIP or HUD_OFF. HUD_CARD is not a
+     * resting style, only the transient state a tap on the beacon or the strip opens into, so a
+     * stored "card" is read back as the beacon. With HUD_OFF the panel is reached from the Quick
+     * Settings tile instead, which is the only thing that keeps the setting reversible.
      */
     var hudStyle: String
         get() = prefs.getString(KEY_HUD_STYLE, HUD_BEACON)?.takeIf { it in RESTING_HUD_STYLES } ?: HUD_BEACON
@@ -273,9 +274,11 @@ class EnginePrefs(context: Context) {
         const val HUD_STRIP = "strip"
         /** Not a resting style any more: the state a tap on the beacon or the strip opens into. */
         const val HUD_CARD = "card"
+        /** Nothing rests over the game at all. The panel opens from the Quick Settings tile. */
+        const val HUD_OFF = "off"
 
         /** The styles the HUD may rest in over a game. HUD_CARD is deliberately absent. */
-        val RESTING_HUD_STYLES = listOf(HUD_BEACON, HUD_STRIP)
+        val RESTING_HUD_STYLES = listOf(HUD_BEACON, HUD_STRIP, HUD_OFF)
         const val KEY_VIRTUAL_WINDOWS = "virtual_windows"
         const val KEY_WIFI_LOW_LATENCY = "wifi_low_latency"
         const val KEY_BATTERY_WATCH = "battery_watch"

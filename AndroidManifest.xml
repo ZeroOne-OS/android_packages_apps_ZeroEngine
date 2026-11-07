@@ -167,6 +167,17 @@
         </service>
 
         <service
+            android:name=".overlay.HudTileService"
+            android:label="@string/hud_tile_label"
+            android:icon="@drawable/ic_hud_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
             android:name=".wifi.WifiLowLatencyTileService"
             android:label="@string/wifi_low_latency_title"
             android:icon="@drawable/ic_wifi_low_latency"

@@ -207,6 +207,20 @@ class GameOverlay(
         if (prefs.musicPlayer) startMedia()
     }
 
+    /**
+     * Opens the panel from outside the overlay, for the Quick Settings tile. Needed because
+     * [EnginePrefs.HUD_OFF] rests nothing over the game, so there is no beacon to tap; without this
+     * the style would be a one way door.
+     *
+     * Returns false when there is no game in front, because the panel is a panel *for a game*: it
+     * has no meaning on the home screen.
+     */
+    fun openPanelFromTile(): Boolean {
+        if (game == null) return false
+        if (panel == null) openPanel()
+        return true
+    }
+
     fun hide() {
         closePanel()
         removeHud()
@@ -324,8 +338,12 @@ class GameOverlay(
 
     /**
      * [EnginePrefs.HUD_BEACON] keeps only the edge beacon at rest and [EnginePrefs.HUD_STRIP] rests as
-     * a one line readout. The card is never a resting style: tapping the beacon or the strip raises
+     * a one line readout. [EnginePrefs.HUD_OFF] rests nothing at all: no beacon, no readout, nothing
+     * over the game. The card is never a resting style either; tapping the beacon or the strip raises
      * it for as long as you want it, and the card's own button opens the full panel.
+     *
+     * Which leaves Off with no way in from the screen. That is deliberate but it has to stay
+     * reversible, so the Quick Settings tile is the door: see [openPanel] and HudTileService.
      */
     private fun applyHudStyle() {
         expanded = false
@@ -365,7 +383,9 @@ class GameOverlay(
         // The music player lives inside the panel, not on the HUD: an always-on card over the game
         // is exactly the thing this HUD was designed to avoid. It is only built into the HUD when
         // the user explicitly pins it there.
-        val wantsMusic = prefs.musicPlayer && prefs.musicOnHud && musicActive()
+        // Off means off: not even a pinned music card is allowed to rest there.
+        val wantsMusic =
+            prefs.hudStyle != EnginePrefs.HUD_OFF && prefs.musicPlayer && prefs.musicOnHud && musicActive()
         if (!wantsCard && !wantsStrip && !wantsMusic) {
             updateFpsTracking()
             updateSampling()
@@ -2639,6 +2659,7 @@ class GameOverlay(
                 value to
                     when (value) {
                         EnginePrefs.HUD_STRIP -> R.string.overlay_hud_strip
+                        EnginePrefs.HUD_OFF -> R.string.overlay_hud_off
                         else -> R.string.overlay_hud_beacon
                     }
             }

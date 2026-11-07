@@ -407,6 +407,11 @@
     <string name="overlay_hud_style">HUD</string>
     <string name="overlay_hud_beacon">Beacon</string>
     <string name="overlay_hud_strip">Strip</string>
+    <string name="overlay_hud_off">Off</string>
+    <string name="hud_tile_label">Game panel</string>
+    <string name="hud_tile_off">Off</string>
+    <string name="hud_tile_beacon">Beacon</string>
+    <string name="hud_tile_strip">Strip</string>
     <string name="overlay_music">Music player</string>
     <string name="overlay_music_nothing">Nothing playing</string>
     <string name="overlay_cpu_temp">CPU temp</string>
