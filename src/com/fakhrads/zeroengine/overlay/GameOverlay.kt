@@ -114,12 +114,12 @@ class GameOverlay(
     private var monitorView: View? = null
     private var monitorRows: List<MonitorRow> = emptyList()
 
-    // The compact HUD: one window holding the resting readout, the expanded card and the music strip
+    // The compact HUD: one window holding the resting readout and the optional music strip. The
+    // full card is gone; the panel is the only place with the whole readout.
     private var hud: LinearLayout? = null
     private var hudParams: WindowManager.LayoutParams? = null
     private var hudViews: HudViews? = null
     private var musicViews: MusicViews? = null
-    private var expanded = false
 
     private val mediaSessions by lazy {
         runCatching { context.getSystemService(MediaSessionManager::class.java) }.getOrNull()
@@ -261,20 +261,13 @@ class GameOverlay(
             Beacon(context).apply {
                 palette = this@GameOverlay.palette
                 onRight = prefs.handleRight
-                onTap = { toggleHud() }
+                onTap = { togglePanel() }
                 onDoubleTap = {
                     handle?.visibility = View.INVISIBLE
                     main.postDelayed({ tools.takeScreenshot() }, SCREENSHOT_DELAY_MS)
                     main.postDelayed({ handle?.visibility = View.VISIBLE }, SCREENSHOT_DELAY_MS + 1500)
                 }
-                onLongPress = {
-                    if (panel == null) {
-                        expanded = true
-                        openPanel()
-                    } else {
-                        closePanel()
-                    }
-                }
+                onLongPress = { togglePanel() }
                 onDrag = { rawX, rawY, done -> dragHandle(rawX, rawY, done) }
             }
         val params =
@@ -346,7 +339,6 @@ class GameOverlay(
      * reversible, so the Quick Settings tile is the door: see [openPanel] and HudTileService.
      */
     private fun applyHudStyle() {
-        expanded = false
         if (prefs.hudStyle == EnginePrefs.HUD_BEACON) {
             if (handle == null) addHandle()
         } else {
@@ -354,11 +346,6 @@ class GameOverlay(
             handle = null
             handleParams = null
         }
-        refreshHud()
-    }
-
-    private fun toggleHud() {
-        expanded = !expanded
         refreshHud()
     }
 
@@ -378,27 +365,21 @@ class GameOverlay(
             updateSampling()
             return
         }
-        val wantsCard = expanded
-        val wantsStrip = !wantsCard && prefs.hudStyle == EnginePrefs.HUD_STRIP
+        val wantsStrip = prefs.hudStyle == EnginePrefs.HUD_STRIP
         // The music player lives inside the panel, not on the HUD: an always-on card over the game
         // is exactly the thing this HUD was designed to avoid. It is only built into the HUD when
         // the user explicitly pins it there.
         // Off means off: not even a pinned music card is allowed to rest there.
         val wantsMusic =
             prefs.hudStyle != EnginePrefs.HUD_OFF && prefs.musicPlayer && prefs.musicOnHud && musicActive()
-        if (!wantsCard && !wantsStrip && !wantsMusic) {
+        if (!wantsStrip && !wantsMusic) {
             updateFpsTracking()
             updateSampling()
             return
         }
 
         val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        val views =
-            when {
-                wantsCard -> buildHudCard(column)
-                wantsStrip -> buildHudStrip(column)
-                else -> null
-            }
+        val views = if (wantsStrip) buildHudStrip(column) else null
         if (wantsMusic) buildMusicCard(column)
 
         val params =
@@ -445,185 +426,6 @@ class GameOverlay(
             setOnClickListener { onClick() }
         }
 
-    /** A tile: the value on top, its caption underneath; the game shows through the tonal fill. */
-    private fun hudTile(parent: LinearLayout, caption: String, first: Boolean): Pair<TextView, TextView> {
-        val tile =
-            LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                background = surface(palette.surfaceContainerHigh, HUD_TILE_RADIUS_DP)
-                setPadding(dp(8), dp(7), dp(8), dp(8))
-            }
-        val value = text(DASH, 13f, palette.onSurface, bold = true, tabular = true)
-        val sub = text(caption, 9f, palette.onSurfaceVariant)
-        tile.addView(value)
-        tile.addView(
-            sub,
-            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = dp(1) },
-        )
-        parent.addView(
-            tile,
-            LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { if (!first) marginStart = dp(6) },
-        )
-        return value to sub
-    }
-
-    private fun buildHudCard(column: LinearLayout): HudViews {
-        val card =
-            LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                background = surface(palette.surface, HUD_CARD_RADIUS_DP)
-                setPadding(dp(12), dp(10), dp(12), dp(11))
-            }
-
-        val header = hudRow()
-        header.addView(
-            ImageView(context).apply {
-                setImageDrawable(
-                    game?.let { pkg ->
-                        runCatching { context.packageManager.getApplicationIcon(pkg) }.getOrNull()
-                    }
-                )
-                background = surface(palette.surfaceContainerHigh, 8f)
-                setPadding(dp(3), dp(3), dp(3), dp(3))
-            },
-            LinearLayout.LayoutParams(dp(HUD_ICON_DP), dp(HUD_ICON_DP)).apply { marginEnd = dp(7) },
-        )
-        header.addView(
-            text(game?.let(::appLabel) ?: "", 11f, palette.onSurface, bold = true).apply {
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
-            },
-            LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f),
-        )
-        val clock = text("", 9.5f, palette.onSurfaceVariant, tabular = true)
-        header.addView(
-            clock,
-            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(6) },
-        )
-        header.addView(
-            hudButton(R.drawable.ic_overlay_minimize) {
-                expanded = false
-                refreshHud()
-            },
-            LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP))
-                .apply { marginStart = dp(6) },
-        )
-        header.addView(
-            hudButton(R.drawable.ic_overlay_apps) { togglePanel() },
-            LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP)).apply { marginStart = dp(4) },
-        )
-        makeDraggable(header)
-        card.addView(header, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-
-        val fpsRow = hudRow()
-        val fpsValue = text(DASH, 34f, palette.primary, bold = true, tabular = true)
-        fpsRow.addView(fpsValue, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
-        fpsRow.addView(
-            text(context.getString(R.string.overlay_fps), 9.5f, palette.onSurfaceVariant)
-                .apply { setPadding(dp(5), 0, 0, 0) },
-        )
-        fpsRow.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
-        val minValue = text("", 9.5f, palette.onSurfaceVariant, tabular = true)
-        fpsRow.addView(minValue)
-        card.addView(
-            fpsRow,
-            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(4) },
-        )
-
-        val spark = Sparkline(context, palette)
-        card.addView(
-            spark,
-            LinearLayout.LayoutParams(MATCH_PARENT, dp(36)).apply { topMargin = dp(6) },
-        )
-
-        val loadRow = hudRow()
-        val (cpuValue, cpuSub) = hudTile(loadRow, context.getString(R.string.overlay_cpu), true)
-        val (gpuValue, gpuSub) = hudTile(loadRow, context.getString(R.string.overlay_gpu), false)
-        card.addView(
-            loadRow,
-            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) },
-        )
-
-        val temperatureRow = hudRow()
-        val (cpuTempValue, _) = hudTile(temperatureRow, context.getString(R.string.overlay_cpu_temp), true)
-        val (boardValue, _) = hudTile(temperatureRow, context.getString(R.string.overlay_board), false)
-        card.addView(
-            temperatureRow,
-            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) },
-        )
-
-        val liveRow = hudRow()
-        val (pingValue, _) = hudTile(liveRow, context.getString(R.string.overlay_ping), true)
-        val (gameValue, _) = hudTile(liveRow, context.getString(R.string.overlay_game_cpu), false)
-        val (lowValue, _) = hudTile(liveRow, context.getString(R.string.overlay_low1), false)
-        card.addView(
-            liveRow,
-            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) },
-        )
-
-        val profileBar =
-            LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                setPadding(0, dp(8), 0, 0)
-            }
-        val current = game?.let { registry.profile(it) } ?: Profile.DEFAULT
-        Profile.entries.forEach { profile ->
-            val selected = profile == current
-            val chip =
-                text(
-                        context.getString(
-                            when (profile) {
-                                Profile.PERFORMANCE -> R.string.overlay_profile_performance
-                                Profile.BALANCED -> R.string.overlay_profile_balanced
-                                Profile.BATTERY -> R.string.overlay_profile_battery
-                            }
-                        ),
-                        9.5f,
-                        if (selected) palette.onSecondaryContainer else palette.onSurfaceVariant,
-                        bold = selected,
-                    )
-                    .apply {
-                        gravity = Gravity.CENTER
-                        maxLines = 1
-                        ellipsize = TextUtils.TruncateAt.END
-                        background =
-                            surface(
-                                if (selected) palette.secondaryContainer
-                                else palette.surfaceContainerHigh,
-                                PILL_RADIUS_DP,
-                            )
-                        setPadding(dp(3), dp(7), dp(3), dp(7))
-                        setOnClickListener {
-                            game?.let { registry.put(it, profile) }
-                            refreshHud()
-                        }
-                    }
-            profileBar.addView(
-                chip,
-                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
-                    if (profile != Profile.entries.last()) marginEnd = dp(5)
-                },
-            )
-        }
-        card.addView(profileBar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-
-        column.addView(card, LinearLayout.LayoutParams(dp(HUD_CARD_WIDTH_DP), WRAP_CONTENT))
-        return HudViews(
-            fps = fpsValue,
-            min = minValue,
-            spark = spark,
-            clock = clock,
-            cpu = cpuValue,
-            cpuSub = cpuSub,
-            gpu = gpuValue,
-            gpuSub = gpuSub,
-            cpuTemp = cpuTempValue,
-            board = boardValue,
-            ping = pingValue,
-            game = gameValue,
-            low1 = lowValue,
-        )
-    }
 
     private fun buildHudStrip(column: LinearLayout): HudViews {
         val strip =
@@ -631,10 +433,7 @@ class GameOverlay(
                 background = surface(palette.surface, PILL_RADIUS_DP)
                 setPadding(dp(12), dp(8), dp(12), dp(8))
             }
-        makeDraggable(strip) {
-            expanded = true
-            refreshHud()
-        }
+        makeDraggable(strip) { togglePanel() }
 
         val fpsValue = text(DASH, 21f, palette.primary, bold = true, tabular = true)
         strip.addView(fpsValue)
@@ -2619,7 +2418,6 @@ class GameOverlay(
         private const val HUD_CARD_WIDTH_DP = 208
         private const val HUD_CARD_RADIUS_DP = 24f
         private const val HUD_TILE_RADIUS_DP = 12f
-        private const val HUD_ICON_DP = 20
         private const val HUD_BUTTON_DP = 24
 
         // The panel is tuned for these two widths; anything between is stretched from them

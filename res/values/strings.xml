@@ -405,12 +405,16 @@
     <string name="overlay_cpu">CPU</string>
     <string name="overlay_gpu">GPU</string>
     <string name="overlay_hud_style">HUD</string>
+    <string name="home_hud">HUD over games</string>
     <string name="overlay_hud_beacon">Beacon</string>
     <string name="overlay_hud_strip">Strip</string>
     <string name="overlay_hud_off">Off</string>
     <string name="hud_tile_label">Game panel</string>
+    <string name="home_hud_off_summary">Nothing rests over the game. Open the panel from the app or the Quick Settings tile.</string>
     <string name="hud_tile_off">Off</string>
+    <string name="home_hud_strip_summary">One line of FPS, CPU, GPU and temperature.</string>
     <string name="hud_tile_beacon">Beacon</string>
+    <string name="home_hud_beacon_summary">A thin edge handle you tap to open the panel.</string>
     <string name="hud_tile_strip">Strip</string>
     <string name="overlay_music">Music player</string>
     <string name="overlay_music_nothing">Nothing playing</string>
