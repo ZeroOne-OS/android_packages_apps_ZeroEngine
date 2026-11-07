@@ -76,15 +76,17 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * The overlay over a game: the game panel, the optional frame rate counter and the optional system
- * monitor. Nothing rests over the game on its own; the panel opens when a game starts and from the
- * Quick Settings tile. Everything here runs on the main thread, except the monitor's reads.
- * [context] is a window context for application overlays.
+ * The overlay over a game: the edge handle, the game panel it opens, the optional frame rate counter
+ * and the optional system monitor. The handle is the one thing that rests over a game, and it is
+ * shaped like the navigation gesture so it reads as part of the screen rather than as a widget.
+ * Everything here runs on the main thread, except the monitor's reads. [context] is a window context
+ * for application overlays.
  *
  * The panel wears the same clothes as the app: Material 3 shapes, tonal surfaces instead of
  * outlines, sentence case labels, and the dark roles of the system's dynamic colour, so it follows
- * the wallpaper the way the rest of the ROM does. Telemetry keeps a thermal ramp of its own, so a
- * healthy session wears the theme accent and only a struggling one leaves the palette.
+ * the wallpaper the way the rest of the ROM does. Telemetry keeps a thermal ramp of its own, and the
+ * handle's meter reports frame health at a glance, so a healthy session still wears the theme accent
+ * and only a struggling one leaves the palette.
  */
 class GameOverlay(
     private val context: Context,
@@ -111,6 +113,11 @@ class GameOverlay(
     private var fpsValue: TextView? = null
     private var monitorView: View? = null
     private var monitorRows: List<MonitorRow> = emptyList()
+
+    // The edge handle: a slim capsule shaped like the navigation gesture, resting where the thumb
+    // already is. A tap opens the panel; a drag parks it wherever it was dropped.
+    private var handle: Beacon? = null
+    private var handleParams: WindowManager.LayoutParams? = null
 
     // The panel owns the music views while it is open.
     private var musicViews: MusicViews? = null
@@ -194,7 +201,7 @@ class GameOverlay(
         }
         game = pkg
         taskId = task
-        if (prefs.hudShown && panel == null) openPanel()
+        syncHandle()
         updateCounters()
         if (prefs.musicPlayer) startMedia()
     }
@@ -220,10 +227,27 @@ class GameOverlay(
      */
     fun setHudShown(shown: Boolean) {
         prefs.hudShown = shown
-        if (shown && game != null && panel == null) openPanel()
+        syncHandle()
+    }
+
+    /** Puts the edge handle up or takes it down, and leaves the panel alone either way. */
+    private fun syncHandle() {
+        if (game != null && prefs.hudShown) {
+            if (handle == null) addHandle()
+        } else {
+            removeHandle()
+        }
+        updateFpsTracking()
+    }
+
+    private fun removeHandle() {
+        handle?.let { remove(it) }
+        handle = null
+        handleParams = null
     }
 
     fun hide() {
+        removeHandle()
         closePanel()
         stopMedia()
         removeFpsCounter()
@@ -240,6 +264,7 @@ class GameOverlay(
         val fresh = OverlayPalette.of(context)
         if (fresh.primary == palette.primary && fresh.surface == palette.surface) return
         palette = fresh
+        handle?.palette = fresh
         if (panel != null) reopen()
         if (fpsView != null) {
             removeFpsCounter()
@@ -422,6 +447,71 @@ class GameOverlay(
 
     private fun togglePanel() {
         if (panel != null) closePanel() else openPanel()
+    }
+
+    private fun addHandle() {
+        val view =
+            Beacon(context).apply {
+                palette = this@GameOverlay.palette
+                onRight = prefs.handleRight
+                onTap = { togglePanel() }
+                onDoubleTap = {
+                    handle?.visibility = View.INVISIBLE
+                    main.postDelayed({ tools.takeScreenshot() }, SCREENSHOT_DELAY_MS)
+                    main.postDelayed({ handle?.visibility = View.VISIBLE }, SCREENSHOT_DELAY_MS + 1500)
+                }
+                onLongPress = { togglePanel() }
+                onDrag = { rawX, rawY, done -> dragHandle(rawX, rawY, done) }
+            }
+        val params =
+            overlayParams(dp(HANDLE_TOUCH_WIDTH), dp(HANDLE_HEIGHT), touchable = true).apply {
+                gravity = Gravity.TOP or if (prefs.handleRight) Gravity.RIGHT else Gravity.LEFT
+                y = handleTop(prefs.handleY)
+            }
+        if (add(view, params)) {
+            handle = view
+            handleParams = params
+        }
+    }
+
+    private fun handleTop(center: Float): Int {
+        val height = screen().height()
+        val top = (center * height).roundToInt() - dp(HANDLE_HEIGHT) / 2
+        return top.coerceIn(0, (height - dp(HANDLE_HEIGHT)).coerceAtLeast(0))
+    }
+
+    private fun dragHandle(rawX: Float, rawY: Float, done: Boolean) {
+        val view = handle ?: return
+        val params = handleParams ?: return
+        val screen = screen()
+        val center = (rawY / screen.height()).coerceIn(0.05f, 0.95f)
+        params.y = handleTop(center)
+        if (done) {
+            val right = rawX > screen.width() / 2
+            params.gravity = Gravity.TOP or if (right) Gravity.RIGHT else Gravity.LEFT
+            view.onRight = right
+            prefs.handleRight = right
+            prefs.handleY = center
+            // The monitor sits on the other side from the handle
+            if (monitorView != null) {
+                removeMonitor()
+                addMonitor()
+            }
+        }
+        runCatching { windowManager.updateViewLayout(view, params) }
+    }
+
+    private fun moveToSide(right: Boolean) {
+        prefs.handleRight = right
+        handle?.onRight = right
+        handleParams?.let { params ->
+            params.gravity = Gravity.TOP or if (right) Gravity.RIGHT else Gravity.LEFT
+            handle?.let { beacon -> runCatching { windowManager.updateViewLayout(beacon, params) } }
+        }
+        if (monitorView != null) {
+            removeMonitor()
+            addMonitor()
+        }
     }
 
     private fun openPanel() {
@@ -1543,6 +1633,7 @@ class GameOverlay(
             sampled?.clusters?.mapNotNull { it.hwMaxKhz }?.minOrNull(),
         )
         val health = (value / targetHz).coerceIn(0f, 1f)
+        handle?.health = health
         fpsValue?.text = value.roundToInt().toString()
         fpsValue?.setTextColor(palette.frameColor(health))
     }
@@ -1561,7 +1652,7 @@ class GameOverlay(
     private fun updateFpsTracking() {
         val wanted =
             if (game != null &&
-                (panel != null || fpsView != null || monitorView != null))
+                (panel != null || handle != null || fpsView != null || monitorView != null))
                 taskId
             else -1
         if (wanted == fpsTask) return
@@ -1911,6 +2002,126 @@ class GameOverlay(
             area.shader = gradient
             canvas.drawPath(fill, area)
             canvas.drawPath(line, stroke)
+        }
+    }
+
+    private class Beacon(context: Context) : View(context) {
+
+        var palette: OverlayPalette = OverlayPalette.of(context)
+            set(value) {
+                field = value
+                invalidate()
+            }
+
+        var onRight = false
+            set(value) {
+                field = value
+                invalidate()
+            }
+
+        /** Fraction of the refresh target, or negative while unknown. */
+        var health = -1f
+            set(value) {
+                if (field != value) {
+                    field = value
+                    invalidate()
+                }
+            }
+
+        var onTap: () -> Unit = {}
+        var onDoubleTap: () -> Unit = {}
+        var onLongPress: () -> Unit = {}
+        var onDrag: (Float, Float, Boolean) -> Unit = { _, _, _ -> }
+
+        private val density = resources.displayMetrics.density
+        private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val meter = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val capsule = RectF()
+        private val slop = ViewConfiguration.get(context).scaledTouchSlop
+        private val LONG_PRESS_MS = ViewConfiguration.getLongPressTimeout().toLong()
+        private val DOUBLE_TAP_MS = 320L
+        private var downX = 0f
+        private var downY = 0f
+        private var dragging = false
+        private var downAt = 0L
+        private var lastTapAt = 0L
+
+        override fun onLayout(changed: Boolean, left: Int, top: Int, r: Int, bottom: Int) {
+            super.onLayout(changed, left, top, r, bottom)
+            // Keep the system back gesture from taking the handle's touches
+            systemGestureExclusionRects = listOf(Rect(0, 0, width, height))
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val barWidth = 6f * density
+            val inset = 7f * density
+            val left = if (onRight) width - inset - barWidth else inset
+            val trackHeight = height * 0.52f
+            val top = (height - trackHeight) / 2f
+            capsule.set(left, top, left + barWidth, top + trackHeight)
+
+            track.color = palette.surfaceContainerHighest
+            canvas.drawRoundRect(capsule, barWidth, barWidth, track)
+
+            if (health >= 0f) {
+                val fraction = health.coerceIn(0f, 1f)
+                if (fraction > 0.02f) {
+                    meter.color = palette.frameColor(fraction)
+                    val meterTop = capsule.bottom - capsule.height() * fraction
+                    canvas.drawRoundRect(
+                        RectF(capsule.left, meterTop, capsule.right, capsule.bottom),
+                        barWidth,
+                        barWidth,
+                        meter,
+                    )
+                }
+            }
+
+            // The dot above the capsule says the meter is live, and wears the theme's accent
+            dot.color = palette.primary
+            canvas.drawCircle(capsule.centerX(), capsule.top - 8f * density, 2.5f * density, dot)
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX
+                    downY = event.rawY
+                    downAt = SystemClock.uptimeMillis()
+                    dragging = false
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!dragging &&
+                        (abs(event.rawY - downY) > slop || abs(event.rawX - downX) > slop * 3)
+                    ) {
+                        dragging = true
+                    }
+                    if (dragging) onDrag(event.rawX, event.rawY, false)
+                }
+                MotionEvent.ACTION_UP ->
+                    if (dragging) {
+                        onDrag(event.rawX, event.rawY, true)
+                    } else {
+                        val held = SystemClock.uptimeMillis() - downAt
+                        val now = SystemClock.uptimeMillis()
+                        when {
+                            // A long press opens the panel directly, a tap raises the card
+                            held >= LONG_PRESS_MS -> onLongPress()
+                            now - lastTapAt <= DOUBLE_TAP_MS -> {
+                                lastTapAt = 0L
+                                onDoubleTap()
+                            }
+                            else -> {
+                                lastTapAt = now
+                                onTap()
+                            }
+                        }
+                    }
+                MotionEvent.ACTION_CANCEL -> if (dragging) onDrag(event.rawX, event.rawY, true)
+            }
+            return true
         }
     }
 
