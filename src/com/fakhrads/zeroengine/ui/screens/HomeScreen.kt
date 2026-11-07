@@ -47,8 +47,6 @@ import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.ui.Routes
 import com.fakhrads.zeroengine.ui.TabNav
-import com.fakhrads.zeroengine.ui.components.Choice
-import com.fakhrads.zeroengine.ui.components.ChoiceList
 import com.fakhrads.zeroengine.ui.components.FeatureTileGrid
 import com.fakhrads.zeroengine.ui.components.FeatureTileItem
 import com.fakhrads.zeroengine.ui.components.HeroCard
@@ -158,35 +156,6 @@ fun HomeScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> Unit) {
                     },
                 )
             )
-        }
-
-        item {
-            // The resting HUD style lives here as well as in the in-game panel, because Off hides
-            // every on-screen handle: without a door in the app itself the style would be a one way
-            // trip, and the Quick Settings tile is not always in the shade.
-            SettingsCard(title = stringResource(R.string.home_hud), icon = Icons.Default.ViewQuilt) {
-                ChoiceList(
-                    choices = listOf(
-                        Choice(
-                            value = EnginePrefs.HUD_BEACON,
-                            title = stringResource(R.string.overlay_hud_beacon),
-                            summary = stringResource(R.string.home_hud_beacon_summary)
-                        ),
-                        Choice(
-                            value = EnginePrefs.HUD_STRIP,
-                            title = stringResource(R.string.overlay_hud_strip),
-                            summary = stringResource(R.string.home_hud_strip_summary)
-                        ),
-                        Choice(
-                            value = EnginePrefs.HUD_OFF,
-                            title = stringResource(R.string.overlay_hud_off),
-                            summary = stringResource(R.string.home_hud_off_summary)
-                        )
-                    ),
-                    selected = prefs.hudStyle,
-                    onSelect = { prefs.hudStyle = it }
-                )
-            }
         }
 
         item {

@@ -76,15 +76,15 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * The overlay over a game: a beacon handle on the screen edge that opens the game panel, the
- * optional frame rate counter and the optional system monitor. Everything here runs on the main
- * thread, except the monitor's reads. [context] is a window context for application overlays.
+ * The overlay over a game: the game panel, the optional frame rate counter and the optional system
+ * monitor. Nothing rests over the game on its own; the panel is opened from the notification, the
+ * Quick Settings tile or the app. Everything here runs on the main thread, except the monitor's
+ * reads. [context] is a window context for application overlays.
  *
  * The panel wears the same clothes as the app: Material 3 shapes, tonal surfaces instead of
  * outlines, sentence case labels, and the dark roles of the system's dynamic colour, so it follows
- * the wallpaper the way the rest of the ROM does. Telemetry keeps a thermal ramp of its own, and the
- * beacon's meter reports frame health at a glance, so a healthy session still wears the theme accent
- * and only a struggling one leaves the palette.
+ * the wallpaper the way the rest of the ROM does. Telemetry keeps a thermal ramp of its own, so a
+ * healthy session wears the theme accent and only a struggling one leaves the palette.
  */
 class GameOverlay(
     private val context: Context,
@@ -105,8 +105,6 @@ class GameOverlay(
     private var game: String? = null
     private var taskId = -1
 
-    private var handle: Beacon? = null
-    private var handleParams: WindowManager.LayoutParams? = null
     private var panel: View? = null
     private var panelViews: PanelViews? = null
     private var fpsView: View? = null
@@ -114,11 +112,7 @@ class GameOverlay(
     private var monitorView: View? = null
     private var monitorRows: List<MonitorRow> = emptyList()
 
-    // The compact HUD: one window holding the resting readout and the optional music strip. The
-    // full card is gone; the panel is the only place with the whole readout.
-    private var hud: LinearLayout? = null
-    private var hudParams: WindowManager.LayoutParams? = null
-    private var hudViews: HudViews? = null
+    // The panel owns the music views while it is open.
     private var musicViews: MusicViews? = null
 
     private val mediaSessions by lazy {
@@ -167,7 +161,6 @@ class GameOverlay(
         object : Runnable {
             override fun run() {
                 panelViews?.let(::updateStats)
-                updateHudStats()
                 updateMusic()
                 main.postDelayed(this, TICK_MS)
             }
@@ -186,7 +179,6 @@ class GameOverlay(
                             snapshot = s
                             renderMonitor()
                             panelViews?.let(::updateStats)
-                            updateHudStats()
                         }
                     }
                 }
@@ -195,22 +187,20 @@ class GameOverlay(
         }
 
     fun show(pkg: String, task: Int) {
-        if (game == pkg && taskId == task && (handle != null || hud != null)) return
+        if (game == pkg && taskId == task && panel != null) return
         if (game != pkg) {
             clearHistory()
             syncPalette()
         }
         game = pkg
         taskId = task
-        applyHudStyle()
+        if (panel == null) openPanel()
         updateCounters()
         if (prefs.musicPlayer) startMedia()
     }
 
     /**
-     * Opens the panel from outside the overlay, for the Quick Settings tile. Needed because
-     * [EnginePrefs.HUD_OFF] rests nothing over the game, so there is no beacon to tap; without this
-     * the style would be a one way door.
+     * Opens the panel from outside the overlay, for the Quick Settings tile.
      *
      * Returns false when there is no game in front, because the panel is a panel *for a game*: it
      * has no meaning on the home screen.
@@ -223,12 +213,9 @@ class GameOverlay(
 
     fun hide() {
         closePanel()
-        removeHud()
         stopMedia()
         removeFpsCounter()
         removeMonitor()
-        handle?.let { remove(it) }
-        handle = null
         game = null
         taskId = -1
         clearHistory()
@@ -241,8 +228,6 @@ class GameOverlay(
         val fresh = OverlayPalette.of(context)
         if (fresh.primary == palette.primary && fresh.surface == palette.surface) return
         palette = fresh
-        handle?.palette = fresh
-        if (hud != null) refreshHud()
         if (panel != null) reopen()
         if (fpsView != null) {
             removeFpsCounter()
@@ -256,57 +241,8 @@ class GameOverlay(
 
     // Handle
 
-    private fun addHandle() {
-        val view =
-            Beacon(context).apply {
-                palette = this@GameOverlay.palette
-                onRight = prefs.handleRight
-                onTap = { togglePanel() }
-                onDoubleTap = {
-                    handle?.visibility = View.INVISIBLE
-                    main.postDelayed({ tools.takeScreenshot() }, SCREENSHOT_DELAY_MS)
-                    main.postDelayed({ handle?.visibility = View.VISIBLE }, SCREENSHOT_DELAY_MS + 1500)
-                }
-                onLongPress = { togglePanel() }
-                onDrag = { rawX, rawY, done -> dragHandle(rawX, rawY, done) }
-            }
-        val params =
-            overlayParams(dp(HANDLE_TOUCH_WIDTH), dp(HANDLE_HEIGHT), touchable = true).apply {
-                gravity = Gravity.TOP or if (prefs.handleRight) Gravity.RIGHT else Gravity.LEFT
-                y = handleTop(prefs.handleY)
-            }
-        if (add(view, params)) {
-            handle = view
-            handleParams = params
-        }
-    }
 
-    private fun handleTop(center: Float): Int {
-        val height = screen().height()
-        val top = (center * height).roundToInt() - dp(HANDLE_HEIGHT) / 2
-        return top.coerceIn(0, (height - dp(HANDLE_HEIGHT)).coerceAtLeast(0))
-    }
 
-    private fun dragHandle(rawX: Float, rawY: Float, done: Boolean) {
-        val view = handle ?: return
-        val params = handleParams ?: return
-        val screen = screen()
-        val center = (rawY / screen.height()).coerceIn(0.05f, 0.95f)
-        params.y = handleTop(center)
-        if (done) {
-            val right = rawX > screen.width() / 2
-            params.gravity = Gravity.TOP or if (right) Gravity.RIGHT else Gravity.LEFT
-            view.onRight = right
-            prefs.handleRight = right
-            prefs.handleY = center
-            // The monitor sits on the other side from the handle
-            if (monitorView != null) {
-                removeMonitor()
-                addMonitor()
-            }
-        }
-        runCatching { windowManager.updateViewLayout(view, params) }
-    }
 
     private fun nextAudioPreset(current: String): String {
         val presets = EnginePrefs.AUDIO_PRESETS
@@ -329,93 +265,11 @@ class GameOverlay(
 
     // Compact HUD
 
-    /**
-     * [EnginePrefs.HUD_BEACON] keeps only the edge beacon at rest and [EnginePrefs.HUD_STRIP] rests as
-     * a one line readout. [EnginePrefs.HUD_OFF] rests nothing at all: no beacon, no readout, nothing
-     * over the game. The card is never a resting style either; tapping the beacon or the strip raises
-     * it for as long as you want it, and the card's own button opens the full panel.
-     *
-     * Which leaves Off with no way in from the screen. That is deliberate but it has to stay
-     * reversible, so the Quick Settings tile is the door: see [openPanel] and HudTileService.
-     */
-    private fun applyHudStyle() {
-        if (prefs.hudStyle == EnginePrefs.HUD_BEACON) {
-            if (handle == null) addHandle()
-        } else {
-            handle?.let { remove(it) }
-            handle = null
-            handleParams = null
-        }
-        refreshHud()
-    }
 
-    private fun hudTop(): Int {
-        val top = handleTop(prefs.handleY) - dp(28)
-        return top.coerceIn(dp(4), (screen().height() - dp(72)).coerceAtLeast(dp(4)))
-    }
 
-    /**
-     * One window holds the readout and the music strip, so the two stack on their own and a style the
-     * user picked stays where the beacon was instead of jumping to a corner.
-     */
-    private fun refreshHud() {
-        removeHud()
-        if (game == null) {
-            updateFpsTracking()
-            updateSampling()
-            return
-        }
-        val wantsStrip = prefs.hudStyle == EnginePrefs.HUD_STRIP
-        // The music player lives inside the panel, not on the HUD: an always-on card over the game
-        // is exactly the thing this HUD was designed to avoid. It is only built into the HUD when
-        // the user explicitly pins it there.
-        // Off means off: not even a pinned music card is allowed to rest there.
-        val wantsMusic =
-            prefs.hudStyle != EnginePrefs.HUD_OFF && prefs.musicPlayer && prefs.musicOnHud && musicActive()
-        if (!wantsStrip && !wantsMusic) {
-            updateFpsTracking()
-            updateSampling()
-            return
-        }
 
-        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        val views = if (wantsStrip) buildHudStrip(column) else null
-        if (wantsMusic) buildMusicCard(column)
 
-        val params =
-            overlayParams(WRAP_CONTENT, WRAP_CONTENT, touchable = true).apply {
-                gravity = Gravity.TOP or if (prefs.handleRight) Gravity.RIGHT else Gravity.LEFT
-                x = dp(8)
-                y = hudTop()
-            }
-        if (!add(column, params)) return
-        hud = column
-        hudParams = params
-        hudViews = views
-        updateHudStats()
-        updateMusic()
-        updateFpsTracking()
-        updateSampling()
-    }
 
-    private fun removeHud() {
-        hud?.let { remove(it) }
-        hud = null
-        hudParams = null
-        hudViews = null
-        musicViews = null
-    }
-
-    private fun hudRow() =
-        LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-
-    private fun hudDivider() =
-        View(context).apply {
-            background = GradientDrawable().apply { setColor(palette.shaded(palette.onSurface, 0x1F)) }
-        }
 
     private fun hudButton(iconRes: Int, onClick: () -> Unit) =
         ImageView(context).apply {
@@ -427,225 +281,10 @@ class GameOverlay(
         }
 
 
-    private fun buildHudStrip(column: LinearLayout): HudViews {
-        val strip =
-            hudRow().apply {
-                background = surface(palette.surface, PILL_RADIUS_DP)
-                setPadding(dp(12), dp(8), dp(12), dp(8))
-            }
-        makeDraggable(strip) { togglePanel() }
 
-        val fpsValue = text(DASH, 21f, palette.primary, bold = true, tabular = true)
-        strip.addView(fpsValue)
-        strip.addView(
-            text(context.getString(R.string.overlay_fps), 8.5f, palette.onSurfaceVariant)
-                .apply { setPadding(dp(4), dp(6), 0, 0) },
-        )
 
-        val minValue = text("", 8.5f, palette.onSurfaceVariant, tabular = true)
-        minValue.visibility = View.GONE
-        strip.addView(minValue)
 
-        strip.addView(
-            hudDivider(),
-            LinearLayout.LayoutParams(dp(1), dp(18)).apply { marginStart = dp(10); marginEnd = dp(10) },
-        )
-        val cpuValue = text(DASH, 11.5f, palette.onSurface, tabular = true)
-        strip.addView(cpuValue)
-        strip.addView(
-            hudDivider(),
-            LinearLayout.LayoutParams(dp(1), dp(18)).apply { marginStart = dp(10); marginEnd = dp(10) },
-        )
-        val gpuValue = text(DASH, 11.5f, palette.onSurface, tabular = true)
-        strip.addView(gpuValue)
-        strip.addView(
-            hudDivider(),
-            LinearLayout.LayoutParams(dp(1), dp(18)).apply { marginStart = dp(10); marginEnd = dp(10) },
-        )
-        val cpuTempValue = text(DASH, 11.5f, palette.onSurface, tabular = true)
-        strip.addView(cpuTempValue)
-        strip.addView(
-            hudDivider(),
-            LinearLayout.LayoutParams(dp(1), dp(18)).apply { marginStart = dp(10); marginEnd = dp(10) },
-        )
-        val pingValue = text(DASH, 11.5f, palette.onSurface, tabular = true)
-        strip.addView(pingValue)
 
-        val spark = Sparkline(context, palette)
-        strip.addView(
-            spark,
-            LinearLayout.LayoutParams(dp(56), dp(18)).apply { marginStart = dp(10) },
-        )
-
-        column.addView(strip, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
-        return HudViews(
-            fps = fpsValue,
-            min = minValue,
-            spark = spark,
-            cpu = cpuValue,
-            gpu = gpuValue,
-            cpuTemp = cpuTempValue,
-            ping = pingValue,
-        )
-    }
-
-    /** The music controller: only there while a session is playing or paused. */
-    private fun buildMusicCard(column: LinearLayout) {
-        val card =
-            LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                background = surface(palette.surface, HUD_CARD_RADIUS_DP)
-                setPadding(dp(12), dp(10), dp(12), dp(10))
-            }
-        val title = text("", 11f, palette.onSurface, bold = true).apply {
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-        }
-        val artist = text("", 9.5f, palette.onSurfaceVariant).apply {
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-        }
-        card.addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        card.addView(
-            artist,
-            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(1) },
-        )
-
-        val controls = hudRow().apply { setPadding(0, dp(9), 0, 0) }
-        val playPause = hudButton(android.R.drawable.ic_media_play) { togglePlayback() }
-        controls.addView(
-            hudButton(android.R.drawable.ic_media_previous) {
-                mediaController?.transportControls?.skipToPrevious()
-            },
-            LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP)),
-        )
-        controls.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
-        controls.addView(
-            playPause,
-            LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP)),
-        )
-        controls.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
-        controls.addView(
-            hudButton(android.R.drawable.ic_media_next) {
-                mediaController?.transportControls?.skipToNext()
-            },
-            LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP)),
-        )
-        card.addView(controls, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-
-        column.addView(
-            card,
-            LinearLayout.LayoutParams(dp(HUD_CARD_WIDTH_DP), WRAP_CONTENT).apply {
-                if (column.childCount > 0) topMargin = dp(6)
-            },
-        )
-        musicViews = MusicViews(title, artist, playPause)
-    }
-
-    /** Drags the HUD vertically and drops it onto the nearer edge, like the beacon. */
-    @SuppressLint("ClickableViewAccessibility")
-    private fun makeDraggable(view: View, onTap: (() -> Unit)? = null) {
-        val slop = ViewConfiguration.get(context).scaledTouchSlop
-        var downX = 0f
-        var downY = 0f
-        var startY = 0
-        var dragging = false
-        view.setOnTouchListener { _, event ->
-            val params = hudParams
-            if (params == null) return@setOnTouchListener false
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    downX = event.rawX
-                    downY = event.rawY
-                    startY = params.y
-                    dragging = false
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    val dx = event.rawX - downX
-                    val dy = event.rawY - downY
-                    if (!dragging && (abs(dx) > slop * 2 || abs(dy) > slop * 2)) dragging = true
-                    if (dragging) {
-                        params.y =
-                            (startY + dy)
-                                .roundToInt()
-                                .coerceIn(dp(4), (screen().height() - dp(64)).coerceAtLeast(dp(4)))
-                        runCatching { windowManager.updateViewLayout(view, params) }
-                    }
-                }
-                MotionEvent.ACTION_UP ->
-                    if (dragging) {
-                        prefs.handleY =
-                            ((params.y + dp(40)).toFloat() / screen().height()).coerceIn(0.05f, 0.95f)
-                        moveToSide(event.rawX > screen().width() / 2f)
-                        refreshHud()
-                    } else {
-                        onTap?.invoke()
-                    }
-                MotionEvent.ACTION_CANCEL -> if (dragging) refreshHud()
-            }
-            true
-        }
-    }
-
-    private fun moveToSide(right: Boolean) {
-        prefs.handleRight = right
-        handle?.onRight = right
-        handleParams?.let { params ->
-            params.gravity = Gravity.TOP or if (right) Gravity.RIGHT else Gravity.LEFT
-            handle?.let { beacon -> runCatching { windowManager.updateViewLayout(beacon, params) } }
-        }
-        if (monitorView != null) {
-            removeMonitor()
-            addMonitor()
-        }
-    }
-
-    private fun updateHudStats() {
-        val views = hudViews ?: return
-        val samples = historyInOrder()
-        views.fps.text = if (fps > 0f) fps.roundToInt().toString() else DASH
-        views.spark.update(samples, targetHz)
-        views.min.text =
-            samples.minOrNull()?.let { context.getString(R.string.overlay_minimum, it.roundToInt()) }
-                ?: DASH
-        views.clock?.let { clock ->
-            val time = DateFormat.getTimeFormat(context).format(Date())
-            val battery = tools.battery()?.let { (level, _) -> "$level%" }
-            clock.text = if (battery != null) "$time  $battery" else time
-        }
-
-        val s = snapshot
-        views.cpu?.let { cpu ->
-            cpu.text = SystemMonitor.formatPercent(s?.cpuLoad, DASH)
-            cpu.setTextColor(palette.loadColor(s?.cpuLoad))
-        }
-        val cpuKhz = s?.clusters?.mapNotNull { it.curKhz }?.maxOrNull()
-        views.cpuSub?.text = SystemMonitor.formatKhz(cpuKhz, DASH)
-        views.gpu?.let { gpu ->
-            gpu.text = SystemMonitor.formatPercent(s?.gpu?.load, DASH)
-            gpu.setTextColor(palette.loadColor(s?.gpu?.load))
-        }
-        views.gpuSub?.text = SystemMonitor.formatHz(s?.gpu?.curHz, DASH)
-
-        val cpuTemp = s?.temps?.cpu
-        views.cpuTemp?.let { temperature ->
-            temperature.text = degrees(cpuTemp, precise = true)
-            temperature.setTextColor(palette.temperatureColor(cpuTemp, BOARD_COOL, BOARD_HOT))
-        }
-        val board = tools.boardTemperature()
-        views.board?.let { temperature ->
-            temperature.text = degrees(board, precise = true)
-            temperature.setTextColor(palette.temperatureColor(board, BOARD_COOL, BOARD_HOT))
-        }
-
-        views.ping?.text = GameMetrics.ping.latest()?.let { result -> "${result.rttMs}ms" } ?: DASH
-        views.game?.text =
-            GameMetrics.processSample()?.let { sample -> "${sample.cpuPercent.roundToInt()}%" } ?: DASH
-        views.low1?.text =
-            GameMetrics.summary(targetHz).let { stats ->
-                if (stats.samples > 0) stats.low1.roundToInt().toString() else DASH
-            }
-    }
 
     private fun appLabel(pkg: String): String =
         runCatching {
@@ -661,17 +300,17 @@ class GameOverlay(
     private val mediaCallback =
         object : MediaController.Callback() {
             override fun onPlaybackStateChanged(state: PlaybackState?) {
-                refreshHud()
+                if (panel == null) updateMusic()
             }
 
             override fun onMetadataChanged(metadata: MediaMetadata?) {
-                refreshHud()
+                if (panel == null) updateMusic()
             }
 
             override fun onSessionDestroyed() {
                 mediaController?.unregisterCallback(this)
                 mediaController = null
-                refreshHud()
+                musicViews = null
             }
         }
 
@@ -722,13 +361,13 @@ class GameOverlay(
 
     private fun bindMedia(controller: MediaController?) {
         if (controller?.sessionToken == mediaController?.sessionToken) {
-            refreshHud()
+            updateMusic()
             return
         }
         mediaController?.unregisterCallback(mediaCallback)
         mediaController = controller
         controller?.registerCallback(mediaCallback, main)
-        refreshHud()
+        updateMusic()
     }
 
     /**
@@ -835,64 +474,6 @@ class GameOverlay(
         val gpuClock: TextView,
     )
 
-    /** The readouts of whichever compact HUD is showing; the card fills every field, the strip some. */
-    private class HudViews(
-        val fps: TextView,
-        val min: TextView,
-        val spark: Sparkline,
-        val clock: TextView? = null,
-        val cpu: TextView? = null,
-        val cpuSub: TextView? = null,
-        val gpu: TextView? = null,
-        val gpuSub: TextView? = null,
-        val cpuTemp: TextView? = null,
-        val board: TextView? = null,
-        val ping: TextView? = null,
-        val game: TextView? = null,
-        val low1: TextView? = null,
-    )
-
-    private class MusicViews(
-        val title: TextView,
-        val artist: TextView,
-        val playPause: ImageView,
-    )
-
-    private fun updateStats(views: PanelViews) {
-        views.clock.text = DateFormat.getTimeFormat(context).format(Date())
-
-        val samples = historyInOrder()
-        views.fps.text = if (fps > 0f) fps.roundToInt().toString() else DASH
-        views.spark.update(samples, targetHz)
-        views.min.text =
-            samples.minOrNull()?.let { context.getString(R.string.overlay_minimum, it.roundToInt()) }
-                ?: DASH
-
-        val battery = tools.battery()
-        views.battery.text = battery?.let { (level, _) -> "$level%" } ?: DASH
-        val board = tools.boardTemperature()
-        views.board.text = degrees(board, precise = true)
-        views.board.setTextColor(palette.temperatureColor(board, BOARD_COOL, BOARD_HOT))
-
-        val s = snapshot
-        val cpuTemp = s?.temps?.cpu
-        views.cpuTemp.text = degrees(cpuTemp, precise = true)
-        views.cpuTemp.setTextColor(palette.temperatureColor(cpuTemp, BOARD_COOL, BOARD_HOT))
-
-        views.cpuLoad.text = SystemMonitor.formatPercent(s?.cpuLoad, DASH)
-        views.cpuLoad.setTextColor(palette.loadColor(s?.cpuLoad))
-        // The fastest cluster's clock: the one the game is most likely waiting on
-        val cpuKhz = s?.clusters?.mapNotNull { it.curKhz }?.maxOrNull()
-        views.cpuClock.text =
-            context.getString(R.string.overlay_cpu) +
-                (cpuKhz?.let { " " + SystemMonitor.formatKhz(it, DASH) } ?: "")
-
-        views.gpuLoad.text = SystemMonitor.formatPercent(s?.gpu?.load, DASH)
-        views.gpuLoad.setTextColor(palette.loadColor(s?.gpu?.load))
-        views.gpuClock.text =
-            context.getString(R.string.overlay_gpu) +
-                (s?.gpu?.curHz?.let { " " + SystemMonitor.formatHz(it, DASH) } ?: "")
-    }
 
     /** Builds the panel for [pkg]; rebuilt every time it opens, so it always shows the state. */
     private inner class PanelBuilder(private val pkg: String) {
@@ -1364,44 +945,6 @@ class GameOverlay(
             updateMusic()
         }
 
-        private fun addHudStyle() {
-            section(R.string.overlay_hud_style)
-            val line = row().apply { setPadding(0, dp(7), 0, 0) }
-            HUD_STYLES.forEach { (value, name) ->
-                val active = prefs.hudStyle == value
-                val chip =
-                    text(
-                            context.getString(name),
-                            11.5f,
-                            if (active) palette.onPrimaryContainer else palette.onSurfaceVariant,
-                            bold = active,
-                        )
-                        .apply {
-                            gravity = Gravity.CENTER
-                            maxLines = 1
-                            ellipsize = TextUtils.TruncateAt.END
-                            background =
-                                surface(
-                                    if (active) palette.primaryContainer
-                                    else palette.surfaceContainerHigh,
-                                    PILL_RADIUS_DP,
-                                )
-                            setPadding(dp(4), dp(9), dp(4), dp(9))
-                            setOnClickListener {
-                                prefs.hudStyle = value
-                                applyHudStyle()
-                                closePanel()
-                            }
-                        }
-                line.addView(
-                    chip,
-                    LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
-                        if (value != HUD_STYLES.last().first) marginEnd = dp(6)
-                    },
-                )
-            }
-            content.addView(line, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        }
 
         private fun addTools() {
             section(R.string.overlay_tools)
@@ -1423,9 +966,7 @@ class GameOverlay(
             listOf(
                 Tile(R.drawable.ic_overlay_screenshot, R.string.overlay_screenshot, false) {
                     closePanel()
-                    handle?.visibility = View.INVISIBLE
                     main.postDelayed({ tools.takeScreenshot() }, SCREENSHOT_DELAY_MS)
-                    main.postDelayed({ handle?.visibility = View.VISIBLE }, SCREENSHOT_DELAY_MS + 1500)
                 },
                 Tile(R.drawable.ic_overlay_record, R.string.overlay_record, RecorderEngine.isRecording()) {
                     closePanel()
@@ -1490,7 +1031,6 @@ class GameOverlay(
                 Tile(android.R.drawable.ic_media_play, R.string.overlay_music, prefs.musicPlayer) {
                     prefs.musicPlayer = !prefs.musicPlayer
                     if (prefs.musicPlayer) startMedia() else stopMedia()
-                    refreshHud()
                     reopen()
                 },
                 Tile(R.drawable.ic_overlay_reply, R.string.overlay_reply, ReplyStore.all().isNotEmpty()) {
@@ -1829,7 +1369,6 @@ class GameOverlay(
         fpsCount = 0
         fpsNext = 0
         fps = 0f
-        handle?.health = -1f
     }
 
     private fun recordFps(value: Float) {
@@ -1901,7 +1440,6 @@ class GameOverlay(
             sampled?.clusters?.mapNotNull { it.hwMaxKhz }?.minOrNull(),
         )
         val health = (value / targetHz).coerceIn(0f, 1f)
-        handle?.health = health
         fpsValue?.text = value.roundToInt().toString()
         fpsValue?.setTextColor(palette.frameColor(health))
     }
@@ -1916,22 +1454,17 @@ class GameOverlay(
         updateSampling()
     }
 
-    /**
-     * Frame rate reports run while the handle, the panel or a readout needs them: the handle's meter
-     * is part of the overlay now, and the callback fires once a second.
-     */
+    /** Frame rate reports run while something on screen needs them; the callback fires once a second. */
     private fun updateFpsTracking() {
         val wanted =
             if (game != null &&
-                (handle != null || panel != null || fpsView != null || hud != null ||
-                    monitorView != null))
+                (panel != null || fpsView != null || monitorView != null))
                 taskId
             else -1
         if (wanted == fpsTask) return
         if (fpsTask != -1) runCatching { windowManager.unregisterTaskFpsCallback(fpsCallback) }
         fpsTask = -1
         fps = 0f
-        handle?.health = -1f
         if (wanted != -1) {
             try {
                 windowManager.registerTaskFpsCallback(wanted, Runnable::run, fpsCallback)
@@ -2278,132 +1811,6 @@ class GameOverlay(
         }
     }
 
-    /**
-     * The edge handle: a slim capsule whose inner bar is the live frame meter, so a glance at the
-     * screen edge says whether the session holds its frame rate before the panel is opened. The dot
-     * above it wears the theme accent, so the handle belongs to the panel it opens.
-     */
-    @SuppressLint("ViewConstructor")
-    private class Beacon(context: Context) : View(context) {
-
-        var palette: OverlayPalette = OverlayPalette.of(context)
-            set(value) {
-                field = value
-                invalidate()
-            }
-
-        var onRight = false
-            set(value) {
-                field = value
-                invalidate()
-            }
-
-        /** Fraction of the refresh target, or negative while unknown. */
-        var health = -1f
-            set(value) {
-                if (field != value) {
-                    field = value
-                    invalidate()
-                }
-            }
-
-        var onTap: () -> Unit = {}
-        var onDoubleTap: () -> Unit = {}
-        var onLongPress: () -> Unit = {}
-        var onDrag: (Float, Float, Boolean) -> Unit = { _, _, _ -> }
-
-        private val density = resources.displayMetrics.density
-        private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        private val meter = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        private val capsule = RectF()
-        private val slop = ViewConfiguration.get(context).scaledTouchSlop
-        private val LONG_PRESS_MS = ViewConfiguration.getLongPressTimeout().toLong()
-        private val DOUBLE_TAP_MS = 320L
-        private var downX = 0f
-        private var downY = 0f
-        private var dragging = false
-        private var downAt = 0L
-        private var lastTapAt = 0L
-
-        override fun onLayout(changed: Boolean, left: Int, top: Int, r: Int, bottom: Int) {
-            super.onLayout(changed, left, top, r, bottom)
-            // Keep the system back gesture from taking the handle's touches
-            systemGestureExclusionRects = listOf(Rect(0, 0, width, height))
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            val barWidth = 6f * density
-            val inset = 7f * density
-            val left = if (onRight) width - inset - barWidth else inset
-            val trackHeight = height * 0.52f
-            val top = (height - trackHeight) / 2f
-            capsule.set(left, top, left + barWidth, top + trackHeight)
-
-            track.color = palette.surfaceContainerHighest
-            canvas.drawRoundRect(capsule, barWidth, barWidth, track)
-
-            if (health >= 0f) {
-                val fraction = health.coerceIn(0f, 1f)
-                if (fraction > 0.02f) {
-                    meter.color = palette.frameColor(fraction)
-                    val meterTop = capsule.bottom - capsule.height() * fraction
-                    canvas.drawRoundRect(
-                        RectF(capsule.left, meterTop, capsule.right, capsule.bottom),
-                        barWidth,
-                        barWidth,
-                        meter,
-                    )
-                }
-            }
-
-            // The dot above the capsule says the meter is live, and wears the theme's accent
-            dot.color = palette.primary
-            canvas.drawCircle(capsule.centerX(), capsule.top - 8f * density, 2.5f * density, dot)
-        }
-
-        @SuppressLint("ClickableViewAccessibility")
-        override fun onTouchEvent(event: MotionEvent): Boolean {
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    downX = event.rawX
-                    downY = event.rawY
-                    downAt = SystemClock.uptimeMillis()
-                    dragging = false
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    if (!dragging &&
-                        (abs(event.rawY - downY) > slop || abs(event.rawX - downX) > slop * 3)
-                    ) {
-                        dragging = true
-                    }
-                    if (dragging) onDrag(event.rawX, event.rawY, false)
-                }
-                MotionEvent.ACTION_UP ->
-                    if (dragging) {
-                        onDrag(event.rawX, event.rawY, true)
-                    } else {
-                        val held = SystemClock.uptimeMillis() - downAt
-                        val now = SystemClock.uptimeMillis()
-                        when {
-                            // A long press opens the panel directly, a tap raises the card
-                            held >= LONG_PRESS_MS -> onLongPress()
-                            now - lastTapAt <= DOUBLE_TAP_MS -> {
-                                lastTapAt = 0L
-                                onDoubleTap()
-                            }
-                            else -> {
-                                lastTapAt = now
-                                onTap()
-                            }
-                        }
-                    }
-                MotionEvent.ACTION_CANCEL -> if (dragging) onDrag(event.rawX, event.rawY, true)
-            }
-            return true
-        }
-    }
-
     companion object {
         private const val TAG = "ZeroEngineOverlay"
         private const val DASH = "–"
@@ -2415,7 +1822,6 @@ class GameOverlay(
         private const val HANDLE_TOUCH_WIDTH = 26
         private const val HANDLE_HEIGHT = 104
 
-        private const val HUD_CARD_WIDTH_DP = 208
         private const val HUD_CARD_RADIUS_DP = 24f
         private const val HUD_TILE_RADIUS_DP = 12f
         private const val HUD_BUTTON_DP = 24
@@ -2452,15 +1858,6 @@ class GameOverlay(
         private const val MONITOR_PWR = 6
         private val MONITOR_LABELS = listOf("FPS", "CPU", "GPU", "DDR", "RAM", "TMP", "PWR")
 
-        private val HUD_STYLES =
-            EnginePrefs.RESTING_HUD_STYLES.map { value ->
-                value to
-                    when (value) {
-                        EnginePrefs.HUD_STRIP -> R.string.overlay_hud_strip
-                        EnginePrefs.HUD_OFF -> R.string.overlay_hud_off
-                        else -> R.string.overlay_hud_beacon
-                    }
-            }
 
         private val DEFAULT_FLOATING_APPS =
             listOf(

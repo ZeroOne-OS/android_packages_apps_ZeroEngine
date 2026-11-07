@@ -83,27 +83,7 @@ class EnginePrefs(context: Context) {
         get() = prefs.getBoolean(KEY_MONITOR_HUD, false)
         set(value) = prefs.edit().putBoolean(KEY_MONITOR_HUD, value).apply()
 
-    /**
-     * Which compact HUD rests over a game: HUD_BEACON, HUD_STRIP or HUD_OFF. HUD_CARD is not a
-     * resting style, only the transient state a tap on the beacon or the strip opens into, so a
-     * stored "card" is read back as the beacon. With HUD_OFF the panel is reached from the Quick
-     * Settings tile instead, which is the only thing that keeps the setting reversible.
-     */
-    var hudStyle: String
-        get() = prefs.getString(KEY_HUD_STYLE, HUD_BEACON)?.takeIf { it in RESTING_HUD_STYLES } ?: HUD_BEACON
-        set(value) = prefs.edit().putString(KEY_HUD_STYLE, value).apply()
-
-    /** Whether the music controller appears while something is playing or paused. */
-    /**
-     * Whether to also pin the player to the HUD, outside the panel.
-     *
-     * Off by default: the player belongs in the panel, and a card that sits over the game for the
-     * whole session is the one thing this HUD is meant not to do.
-     */
-    var musicOnHud: Boolean
-        get() = prefs.getBoolean(KEY_MUSIC_ON_HUD, false)
-        set(value) = prefs.edit().putBoolean(KEY_MUSIC_ON_HUD, value).apply()
-
+    /** Whether the music controller appears in the panel while something is playing or paused. */
     var musicPlayer: Boolean
         get() = prefs.getBoolean(KEY_MUSIC_PLAYER, true)
         set(value) = prefs.edit().putBoolean(KEY_MUSIC_PLAYER, value).apply()
@@ -265,20 +245,7 @@ class EnginePrefs(context: Context) {
         const val KEY_BLOCK_HEADSUP = "block_headsup"
         const val KEY_FPS_COUNTER = "fps_counter"
         const val KEY_MONITOR_HUD = "monitor_hud"
-        private const val KEY_HUD_STYLE = "hud_style"
-        private const val KEY_MUSIC_ON_HUD = "music_on_hud"
         private const val KEY_MUSIC_PLAYER = "music_player"
-
-        /** The resting shape of the in-game HUD. */
-        const val HUD_BEACON = "beacon"
-        const val HUD_STRIP = "strip"
-        /** Not a resting style any more: the state a tap on the beacon or the strip opens into. */
-        const val HUD_CARD = "card"
-        /** Nothing rests over the game at all. The panel opens from the Quick Settings tile. */
-        const val HUD_OFF = "off"
-
-        /** The styles the HUD may rest in over a game. HUD_CARD is deliberately absent. */
-        val RESTING_HUD_STYLES = listOf(HUD_BEACON, HUD_STRIP, HUD_OFF)
         const val KEY_VIRTUAL_WINDOWS = "virtual_windows"
         const val KEY_WIFI_LOW_LATENCY = "wifi_low_latency"
         const val KEY_BATTERY_WATCH = "battery_watch"
