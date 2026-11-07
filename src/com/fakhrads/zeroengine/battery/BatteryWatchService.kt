@@ -40,10 +40,13 @@ class BatteryWatchService : Service() {
     private lateinit var prefs: EnginePrefs
     private var lastPercent: Int? = null
     private var lastPercentAt = 0L
+    private val session = BatterySession()
+    private lateinit var power: android.os.PowerManager
 
     override fun onCreate() {
         super.onCreate()
         prefs = EnginePrefs(this)
+        power = getSystemService(android.os.PowerManager::class.java)
         val manager = getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(
@@ -80,6 +83,9 @@ class BatteryWatchService : Service() {
     private val tick = object : Runnable {
         override fun run() {
             val reading = BatteryMonitor.read(this@BatteryWatchService)
+            // The totals follow the screen state, which is what separates active from idle drain
+            val interactive = power?.isInteractive ?: true
+            session.update(reading, interactive, reading.learnedMah ?: reading.designMah)
             val manager = getSystemService(NotificationManager::class.java)
             manager?.notify(NOTIFICATION_ID, build(reading))
             main.postDelayed(this, REFRESH_MS)
@@ -87,66 +93,90 @@ class BatteryWatchService : Service() {
     }
 
     /**
-     * The percentage the system reports only steps every few minutes, so the trend is taken from
-     * two samples far enough apart that a single step is not noise.
+     * The notification, laid out the way a battery app does it: one live line at the top and the
+     * session totals underneath, so the answer to "is it the screen or the standby" is visible
+     * without opening anything.
      */
-    private fun observeTrend(reading: BatteryMonitor.Reading): Float? {
-        val percent = reading.percent ?: return null
-        val now = SystemClock.elapsedRealtime()
-        val previous = lastPercent
-        val previousAt = lastPercentAt
-        if (previous == null || percent != previous) {
-            lastPercent = percent
-            lastPercentAt = now
-        }
-        if (previous == null || previousAt == 0L || now - previousAt < 60_000L) return null
-        return (percent - previous) * 3_600_000f / (now - previousAt)
-    }
-
     private fun build(reading: BatteryMonitor.Reading): Notification {
         val unknown = getString(R.string.battery_watch_unknown)
+        val totals = session.totals()
+
         val temp = reading.celsius?.let { String.format(Locale.getDefault(), "%.1f", it) }
         val amps = reading.signedMilliAmps?.let { formatMilliAmps(it) }
         val watts = reading.watts?.let { String.format(Locale.getDefault(), "%+.2f W", it) }
 
-        val head = listOfNotNull(
-            reading.percent?.let { "$it%" },
-            temp?.let { "$it°C" },
-            watts,
-        ).joinToString(" · ").ifEmpty { getString(R.string.battery_watch_notif_channel) }
+        // Title: temperature and how long this watch has been running, like a session header
+        val title = listOfNotNull(
+            getString(R.string.battery_watch_notif_channel),
+            reading.celsius?.let { String.format(Locale.getDefault(), "%.0f°C", it) },
+            duration(totals.durationMs),
+        ).joinToString(" • ")
 
-        val line = listOfNotNull(
+        val now = listOfNotNull(
             amps,
-            reading.milliVolts?.let { String.format(Locale.getDefault(), "%.2f V", it / 1000f) },
-            reading.statusLabel.let { statusText(it) },
-        ).joinToString(" · ")
+            watts?.let { "($it)" },
+            reading.celsius?.let { String.format(Locale.getDefault(), "%.1f°", it) },
+            reading.hoursRemaining?.let { getString(R.string.battery_watch_left, duration((it * 3_600_000).toLong())) },
+        ).joinToString(" • ")
 
-        // The expanded view is where the complete picture lives
         val detail = buildString {
-            append(getString(R.string.battery_watch_detail_status, statusText(reading.statusLabel)))
-            append('\n')
-            append(getString(R.string.battery_watch_detail_temp, temp ?: unknown))
-            append('\n')
-            append(getString(R.string.battery_watch_detail_current, amps ?: unknown))
-            append('\n')
-            append(getString(R.string.battery_watch_detail_power, watts ?: unknown))
-            reading.percentPerHour?.let {
+            append(getString(R.string.battery_watch_line_now, now))
+            if (totals.activePerHour != null || totals.idlePerHour != null) {
                 append('\n')
-                append(getString(R.string.battery_watch_detail_rate, String.format(Locale.getDefault(), "%+.1f", it)))
+                append(
+                    getString(
+                        R.string.battery_watch_line_drain,
+                        totals.activePerHour?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: unknown,
+                        totals.idlePerHour?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: unknown,
+                    )
+                )
             }
-            reading.hoursRemaining?.let {
-                append('\n')
-                append(getString(R.string.battery_watch_detail_eta, formatHours(it)))
-            }
-            reading.chargeCounterMah?.let {
-                append('\n')
-                append(getString(R.string.battery_watch_detail_counter, it))
-            }
+            append('\n')
+            append(
+                getString(
+                    R.string.battery_watch_line_screen_on,
+                    duration(totals.screenOnMs),
+                    share(totals.onPercent, totals.screenOnMah, unknown),
+                )
+            )
+            append('\n')
+            append(
+                getString(
+                    R.string.battery_watch_line_screen_off,
+                    duration(totals.screenOffMs),
+                    share(totals.offPercent, totals.screenOffMah, unknown),
+                )
+            )
+            append('\n')
+            append(
+                getString(
+                    R.string.battery_watch_line_sleep,
+                    duration(totals.deepSleepMs),
+                    totals.sleepShare?.let { String.format(Locale.getDefault(), "%.1f%%", it) } ?: unknown,
+                )
+            )
+            append('\n')
+            append(
+                getString(
+                    R.string.battery_watch_line_awake,
+                    duration(totals.awakeMs),
+                    totals.sleepShare?.let {
+                        String.format(Locale.getDefault(), "%.1f%%", (100f - it).coerceAtLeast(0f))
+                    } ?: unknown,
+                )
+            )
+            // The pack's own numbers go last, they change once a month at most
             val health = reading.healthPercent
-            val learned = reading.learnedMah
-            if (health != null && learned != null) {
+            if (health != null) {
                 append('\n')
-                append(getString(R.string.battery_watch_detail_health, health, learned, reading.designMah ?: 0))
+                append(
+                    getString(
+                        R.string.battery_watch_detail_health,
+                        health,
+                        reading.learnedMah ?: 0,
+                        reading.designMah ?: 0,
+                    )
+                )
             }
             reading.cycleCount?.let {
                 append('\n')
@@ -170,9 +200,9 @@ class BatteryWatchService : Service() {
 
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_battery_watch)
-            .setContentTitle(head)
-            .setContentText(line)
-            .setSubText(getString(R.string.battery_watch_notif_channel))
+            .setContentTitle(title)
+            .setContentText(now)
+            .setSubText(statusText(reading.statusLabel))
             .setStyle(Notification.BigTextStyle().bigText(detail))
             .setContentIntent(open)
             .addAction(
@@ -187,13 +217,23 @@ class BatteryWatchService : Service() {
             .build()
     }
 
+    private fun share(percent: Float?, mah: Float?, unknown: String): String =
+        if (percent == null) unknown
+        else getString(R.string.battery_watch_share, String.format(Locale.getDefault(), "%.1f", percent), mah?.toInt() ?: 0)
+
+    /** "2h 39m 53s", the shape a battery app uses for elapsed time. */
+    private fun duration(millis: Long): String {
+        val seconds = (millis / 1000).coerceAtLeast(0)
+        return getString(
+            R.string.battery_watch_duration,
+            seconds / 3600,
+            (seconds % 3600) / 60,
+            seconds % 60,
+        )
+    }
+
     private fun formatMilliAmps(ma: Int): String =
         String.format(Locale.getDefault(), "%+d mA", ma)
-
-    private fun formatHours(hours: Float): String {
-        val minutes = (hours * 60).toInt().coerceAtLeast(0)
-        return getString(R.string.battery_watch_eta_value, minutes / 60, minutes % 60)
-    }
 
     private fun statusText(status: Int): String = getString(
         when (status) {

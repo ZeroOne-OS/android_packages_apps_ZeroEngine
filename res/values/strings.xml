@@ -498,4 +498,13 @@
     <string name="monitor_battery_health_value">%1$d%% of design (%2$d of %3$d mAh)</string>
     <string name="monitor_battery_rate">Moving</string>
     <string name="monitor_battery_cycles">Charge cycles</string>
+    <string name="battery_watch_left">%1$s left</string>
+    <string name="battery_watch_duration">%1$dh %2$dm %3$ds</string>
+    <string name="battery_watch_share">%1$s%% (%2$d mAh)</string>
+    <string name="battery_watch_line_now">Now: %1$s</string>
+    <string name="battery_watch_line_drain">Active: %1$s%%/h • Idle: %2$s%%/h</string>
+    <string name="battery_watch_line_screen_on">Screen on: %1$s • %2$s</string>
+    <string name="battery_watch_line_screen_off">Screen off: %1$s • %2$s</string>
+    <string name="battery_watch_line_sleep">Deep sleep: %1$s • %2$s</string>
+    <string name="battery_watch_line_awake">Awake: %1$s • %2$s</string>
 </resources>
