@@ -12,11 +12,12 @@ import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.engine.EngineService
 
 /**
- * The HUD's switch, and the way into it from outside a game.
+ * A way into the panel from outside a game, nothing more.
  *
- * On means the panel comes up by itself over a game; tapping the tile while it is on also raises the
- * panel right now. Off means nothing comes up, and the tile stays the way back in, so the switch is
- * never a one way door.
+ * The panel has one switch and it lives in the app, under Game panel. A second switch here would be
+ * a second answer to the same question, and the two would disagree the moment one of them was used.
+ * So the tile only opens the panel; whether the handle comes up over a game at all is the app's
+ * setting, and the tile's state shows it rather than changing it.
  */
 class HudTileService : TileService() {
 
@@ -25,17 +26,15 @@ class HudTileService : TileService() {
     override fun onStartListening() {
         super.onStartListening()
         val tile = qsTile ?: return
-        val shown = prefs.hudShown
-        tile.state = if (shown) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        val enabled = prefs.overlayEnabled
+        tile.state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_UNAVAILABLE
         tile.label = getString(R.string.hud_tile_label)
         tile.updateTile()
     }
 
     override fun onClick() {
         super.onClick()
-        val shown = !prefs.hudShown
-        prefs.hudShown = shown
-        if (shown) EngineService.openPanel(this)
+        if (prefs.overlayEnabled) EngineService.openPanel(this)
         onStartListening()
     }
 }

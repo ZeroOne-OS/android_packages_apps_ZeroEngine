@@ -218,21 +218,9 @@ class GameOverlay(
         return true
     }
 
-    /**
-     * Turns the HUD on or off for the games from here on.
-     *
-     * Off only means it stops coming up by itself: the panel that is already open stays open, so the
-     * switch can be flipped back from inside it without hunting for the Quick Settings tile. That is
-     * the difference between this and the old HUD_OFF style, which took its own door with it.
-     */
-    fun setHudShown(shown: Boolean) {
-        prefs.hudShown = shown
-        syncHandle()
-    }
-
-    /** Puts the edge handle up or takes it down, and leaves the panel alone either way. */
+    /** Puts the edge handle up while a game is in front, and takes it down when one is not. */
     private fun syncHandle() {
-        if (game != null && prefs.hudShown) {
+        if (game != null) {
             if (handle == null) addHandle()
         } else {
             removeHandle()
@@ -653,7 +641,6 @@ class GameOverlay(
             )
 
             val clock = buildHeader()
-            addHudSwitch()
             val hero = buildHero()
             val loads = buildLoads()
             addProfiles()
@@ -849,50 +836,6 @@ class GameOverlay(
                 LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { if (addGap) marginEnd = dp(8) },
             )
             return value to detail
-        }
-
-        /**
-         * The HUD's own switch, at the top of the panel: the panel is what the switch controls, so
-         * it has to be flippable from inside it.
-         */
-        private fun addHudSwitch() {
-            val bar =
-                LinearLayout(context).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    background = surface(palette.surfaceContainerLow, PILL_RADIUS_DP)
-                    setPadding(dp(4), dp(4), dp(4), dp(4))
-                }
-            listOf(true to R.string.hud_switch_on, false to R.string.hud_switch_off)
-                .forEach { (state, labelRes) ->
-                    val selected = prefs.hudShown == state
-                    val chip =
-                        text(
-                                context.getString(labelRes),
-                                12.5f,
-                                if (selected) palette.onSecondaryContainer
-                                else palette.onSurfaceVariant,
-                                bold = selected,
-                            )
-                            .apply {
-                                gravity = Gravity.CENTER
-                                if (selected) {
-                                    background = surface(palette.secondaryContainer, PILL_RADIUS_DP)
-                                }
-                                setPadding(dp(4), dp(9), dp(4), dp(9))
-                                setOnClickListener {
-                                    if (prefs.hudShown == state) return@setOnClickListener
-                                    setHudShown(state)
-                                    reopen()
-                                }
-                            }
-                    bar.addView(
-                        chip,
-                        LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
-                            if (state) marginEnd = dp(4)
-                        },
-                    )
-                }
-            content.addView(bar)
         }
 
         private fun addProfiles() {
