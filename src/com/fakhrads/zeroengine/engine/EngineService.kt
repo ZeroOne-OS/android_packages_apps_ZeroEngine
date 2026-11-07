@@ -281,6 +281,10 @@ class EngineService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     private fun onForeground(top: Foreground?) {
+        // One of ZeroEngine's own screens on top - the capture consent, the panel's activities - is
+        // not the game going away. Keeping the last real foreground is what stops the session from
+        // being torn down and rebuilt every time a tool needs something from the user.
+        if (top?.pkg == packageName) return
         foreground = top
         update()
     }
