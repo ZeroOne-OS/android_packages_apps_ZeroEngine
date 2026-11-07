@@ -95,14 +95,21 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
     val prefs = remember { EnginePrefs(context) }
     val registry = remember { GameRegistry(context) }
     val label = remember(pkg) { appLabel(context.packageManager, pkg) }
-    // The engine applies touch changes to the running game as they are written
-    rememberPrefsVersion()
+    // The engine applies touch changes to the running game as they are written. The version has to be
+    // read, not just requested: a preference written by a choice below only reaches the screen again
+    // if something the composition depends on changes, and this is that something. Without it the
+    // tick mark stays where it was until the screen is left and opened again.
+    val prefsVersion = rememberPrefsVersion()
     var profile by remember { mutableStateOf(registry.profile(pkg) ?: Profile.DEFAULT) }
     var resetVersion by remember { mutableIntStateOf(0) }
     var confirmReset by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf(false) }
 
     val rateChoices = remember(context) { refreshChoices(context) }
+    // Values the controls draw from, re-read whenever the store changes
+    val rateNow = remember(pkg, prefsVersion) { prefs.refreshRate(pkg).toInt() }
+    val scaleNow = remember(pkg, prefsVersion) { (prefs.resolutionScale(pkg) * 100).toInt() }
+    val audioNow = remember(pkg, prefsVersion) { prefs.audioPreset(pkg) }
     val touchOn = prefs.touchGameMode(pkg)
     val expertOn = prefs.isExpert(pkg)
 
@@ -169,7 +176,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                             else stringResource(R.string.game_refresh_summary)
                         )
                     },
-                    selected = prefs.refreshRate(pkg).toInt(),
+                    selected = rateNow,
                     onSelect = { hz ->
                         // The engine applies it as soon as this game comes to the front
                         prefs.setRefreshRate(pkg, hz.toFloat())
@@ -177,7 +184,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                 )
                 SettingSlider(
                     title = stringResource(R.string.game_scale_title),
-                    value = (prefs.resolutionScale(pkg) * 100).toInt(),
+                    value = scaleNow,
                     min = 50,
                     max = 100,
                     step = 5,
@@ -194,7 +201,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     choices = EnginePrefs.AUDIO_PRESETS.map { preset ->
                         Choice(value = preset, title = stringResource(audioLabel(preset)))
                     },
-                    selected = prefs.audioPreset(pkg),
+                    selected = audioNow,
                     onSelect = { prefs.setAudioPreset(pkg, it) }
                 )
                 SettingSwitch(
