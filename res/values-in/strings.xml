@@ -319,4 +319,12 @@
     <string name="overlay_monitor">Monitor</string>
     <string name="overlay_cpu">CPU</string>
     <string name="overlay_gpu">GPU</string>
+    <string name="overlay_hud_style">HUD</string>
+    <string name="overlay_hud_beacon">Beacon</string>
+    <string name="overlay_hud_strip">Strip</string>
+    <string name="overlay_hud_card">Kartu</string>
+    <string name="overlay_music">Pemutar musik</string>
+    <string name="overlay_music_nothing">Nggak ada yang diputar</string>
+    <string name="overlay_cpu_temp">Suhu CPU</string>
+    <string name="overlay_board">Board</string>
 </resources>

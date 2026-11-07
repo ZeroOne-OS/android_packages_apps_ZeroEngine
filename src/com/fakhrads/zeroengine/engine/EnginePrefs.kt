@@ -83,6 +83,16 @@ class EnginePrefs(context: Context) {
         get() = prefs.getBoolean(KEY_MONITOR_HUD, false)
         set(value) = prefs.edit().putBoolean(KEY_MONITOR_HUD, value).apply()
 
+    /** Which compact HUD rests over a game: one of HUD_BEACON, HUD_STRIP or HUD_CARD. */
+    var hudStyle: String
+        get() = prefs.getString(KEY_HUD_STYLE, HUD_BEACON) ?: HUD_BEACON
+        set(value) = prefs.edit().putString(KEY_HUD_STYLE, value).apply()
+
+    /** Whether the music controller appears while something is playing or paused. */
+    var musicPlayer: Boolean
+        get() = prefs.getBoolean(KEY_MUSIC_PLAYER, true)
+        set(value) = prefs.edit().putBoolean(KEY_MUSIC_PLAYER, value).apply()
+
     /** The edge handle: on the right edge, and its center as a share of the screen height. */
     var handleRight: Boolean
         get() = prefs.getBoolean(KEY_HANDLE_RIGHT, false)
@@ -173,6 +183,13 @@ class EnginePrefs(context: Context) {
         const val KEY_BLOCK_HEADSUP = "block_headsup"
         const val KEY_FPS_COUNTER = "fps_counter"
         const val KEY_MONITOR_HUD = "monitor_hud"
+        private const val KEY_HUD_STYLE = "hud_style"
+        private const val KEY_MUSIC_PLAYER = "music_player"
+
+        /** The resting shape of the in-game HUD. */
+        const val HUD_BEACON = "beacon"
+        const val HUD_STRIP = "strip"
+        const val HUD_CARD = "card"
         const val KEY_VIRTUAL_WINDOWS = "virtual_windows"
         const val KEY_WIFI_LOW_LATENCY = "wifi_low_latency"
         private const val KEY_HANDLE_RIGHT = "handle_right"
