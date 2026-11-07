@@ -157,6 +157,8 @@
     <string name="overlay_profile_battery">Baterai</string>
     <string name="overlay_battery_cap">Dibatasi %1$d fps</string>
     <string name="overlay_tools">Alat</string>
+    <string name="notice_network_channel">Koneksi game</string>
+    <string name="notice_network_text">Ping %1$d ms · jitter %2$d ms · loss %3$d%%</string>
     <string name="overlay_screenshot">Tangkapan</string>
     <string name="overlay_record">Rekam</string>
     <string name="overlay_dnd">Jangan ganggu</string>
@@ -321,14 +323,7 @@
     <string name="overlay_gpu">GPU</string>
     <string name="hud_tile_label">Panel game</string>
     <string name="overlay_music">Pemutar musik</string>
-    <string name="overlay_music_nothing">Nggak ada yang diputar</string>
     <string name="overlay_cpu_temp">Suhu CPU</string>
-    <string name="overlay_live">Live</string>
-    <string name="overlay_live_ping">Ping %1$d ms · jitter %2$d ms · loss %3$d%%</string>
-    <string name="overlay_live_process">Game %1$d%% CPU · %2$d thread · %3$d MB</string>
-    <string name="overlay_live_frames">Frame %1$d rata-rata · %2$d di 1%% low · %3$d drop</string>
-    <string name="overlay_live_thermal_none">Suhu stabil, nggak ada freq yang dikunci</string>
-    <string name="overlay_live_thermal">%1$s · %2$d kejadian sesi ini</string>
     <string name="overlay_reply">Pesan</string>
     <string name="overlay_reply_count">Balas %1$d pesan</string>
     <string name="overlay_reply_title">Balas tanpa keluar game</string>
@@ -344,7 +339,6 @@
     <string name="overlay_game_cpu">CPU game</string>
     <string name="overlay_low1">1%% low</string>
     <string name="overlay_boost">Bebasin memori</string>
-    <string name="overlay_live_touch">Touch %1$s · drain %2$.1f%%/jam</string>
     <string name="overlay_replay">Buffer replay</string>
     <string name="overlay_replay_save">Simpan 30 detik terakhir</string>
     <string name="overlay_replay_saved">Klip tersimpan di Movies</string>
