@@ -111,8 +111,8 @@ class EngineService : Service() {
             }
         }
 
-    // The Quick Settings tile's way in. With the HUD style Off nothing rests over the game, so the
-    // panel has no on-screen door; this is it.
+    // The Quick Settings tile's way in. Nothing rests over a game on its own, so the panel's door
+    // from outside a game is this broadcast.
     private val panelReceiver =
         object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {

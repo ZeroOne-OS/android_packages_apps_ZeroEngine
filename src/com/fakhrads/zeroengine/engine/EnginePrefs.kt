@@ -83,6 +83,14 @@ class EnginePrefs(context: Context) {
         get() = prefs.getBoolean(KEY_MONITOR_HUD, false)
         set(value) = prefs.edit().putBoolean(KEY_MONITOR_HUD, value).apply()
 
+    /**
+     * Whether the panel comes up over a game on its own. Off means the HUD stays out of the way and
+     * the Quick Settings tile is the only way in, so the switch is always reversible.
+     */
+    var hudShown: Boolean
+        get() = prefs.getBoolean(KEY_HUD_SHOWN, true)
+        set(value) = prefs.edit().putBoolean(KEY_HUD_SHOWN, value).apply()
+
     /** Whether the music controller appears in the panel while something is playing or paused. */
     var musicPlayer: Boolean
         get() = prefs.getBoolean(KEY_MUSIC_PLAYER, true)
@@ -245,6 +253,7 @@ class EnginePrefs(context: Context) {
         const val KEY_BLOCK_HEADSUP = "block_headsup"
         const val KEY_FPS_COUNTER = "fps_counter"
         const val KEY_MONITOR_HUD = "monitor_hud"
+        private const val KEY_HUD_SHOWN = "hud_shown"
         private const val KEY_MUSIC_PLAYER = "music_player"
         const val KEY_VIRTUAL_WINDOWS = "virtual_windows"
         const val KEY_WIFI_LOW_LATENCY = "wifi_low_latency"

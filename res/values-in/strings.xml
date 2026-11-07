@@ -319,6 +319,8 @@
     <string name="overlay_monitor">Monitor</string>
     <string name="overlay_cpu">CPU</string>
     <string name="overlay_gpu">GPU</string>
+    <string name="hud_switch_on">HUD aktif</string>
+    <string name="hud_switch_off">HUD mati</string>
     <string name="hud_tile_label">Panel game</string>
     <string name="overlay_music">Pemutar musik</string>
     <string name="overlay_music_nothing">Nggak ada yang diputar</string>
