@@ -169,7 +169,6 @@ class GameOverlay(
             override fun run() {
                 panelViews?.let(::updateStats)
                 updateMusic()
-                refreshNetworkNotice()
                 main.postDelayed(this, TICK_MS)
             }
         }
@@ -247,17 +246,7 @@ class GameOverlay(
         handleParams = null
     }
 
-    /**
-     * Ping, jitter and loss belong in a notification, not in a panel opened to change a setting:
-     * they are worth a glance when something feels off and nothing the rest of the time.
-     */
-    private fun refreshNetworkNotice() {
-        val pkg = game ?: return
-        NetworkNotice.update(context, appLabel(pkg))
-    }
-
     fun hide() {
-        NetworkNotice.hide(context)
         removeHandle()
         closePanel()
         stopMedia()
@@ -323,7 +312,11 @@ class GameOverlay(
 
 
 
-    /** The app's own name, for anything that has to name the game it is talking about. */
+    /** Drags the HUD vertically and drops it onto the nearer edge, like the beacon. */
+    @SuppressLint("ClickableViewAccessibility")
+
+
+
     private fun appLabel(pkg: String): String =
         runCatching {
                 context.packageManager.getApplicationLabel(
@@ -436,18 +429,15 @@ class GameOverlay(
      */
     private fun updateMusic() {
         val views = musicViews ?: return
-        // Nothing playing, nothing on screen: no header, no "Nothing playing" line, no card
-        val playing = mediaController?.playbackState?.state == PlaybackState.STATE_PLAYING
-        views.card.visibility = if (playing) View.VISIBLE else View.GONE
-        if (!playing) return
         val metadata = mediaController?.metadata
         val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
         val artist =
             metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)
                 ?: metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM)
-        views.title.text = title ?: ""
+        views.title.text = title ?: context.getString(R.string.overlay_music_nothing)
         views.artist.text = artist ?: ""
         views.artist.visibility = if (artist.isNullOrBlank()) View.GONE else View.VISIBLE
+        val playing = mediaController?.playbackState?.state == PlaybackState.STATE_PLAYING
         views.playPause.setImageResource(
             if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
         )
@@ -583,7 +573,6 @@ class GameOverlay(
 
     /** Builds the panel for [pkg]; rebuilt every time it opens, so it always shows the state. */
     private class MusicViews(
-        val card: View,
         val title: TextView,
         val artist: TextView,
         val playPause: ImageView,
@@ -669,6 +658,7 @@ class GameOverlay(
             val loads = buildLoads()
             addProfiles()
             addMusic()
+            addLive()
             addReplies()
             addSession()
             addTools()
@@ -958,6 +948,67 @@ class GameOverlay(
             }
         }
 
+        private fun addLive() {
+            section(R.string.overlay_live)
+            val stats = GameMetrics.summary(targetHz)
+            val ping = GameMetrics.ping.latest()
+            val process = GameMetrics.processSample()
+            val lines =
+                buildString {
+                    append(
+                        context.getString(
+                            R.string.overlay_live_ping,
+                            ping?.rttMs ?: 0,
+                            ping?.jitterMs ?: 0,
+                            ping?.lossPercent ?: 0,
+                        )
+                    )
+                    append('\n')
+                    append(
+                        context.getString(
+                            R.string.overlay_live_process,
+                            process?.cpuPercent?.roundToInt() ?: 0,
+                            process?.threads ?: 0,
+                            process?.rssMb ?: 0,
+                        )
+                    )
+                    append('\n')
+                    append(
+                        context.getString(
+                            R.string.overlay_live_frames,
+                            stats.average.roundToInt(),
+                            stats.low1.roundToInt(),
+                            stats.drops,
+                        )
+                    )
+                    append('\n')
+                    append(
+                        context.getString(
+                            R.string.overlay_live_touch,
+                            TouchRate.label(),
+                            GameMetrics.drainPerHour() ?: 0f,
+                        )
+                    )
+                    append('\n')
+                    append(lastThermalLabel())
+                }
+            content.addView(
+                text(lines, 11f, palette.onSurfaceVariant).apply { setPadding(0, dp(7), 0, 0) },
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
+            )
+        }
+
+        /** The newest thermal or clock event, or the honest "nothing happened" line. */
+        private fun lastThermalLabel(): String {
+            val events = GameMetrics.thermalEvents()
+            val last = events.lastOrNull()
+            return if (last == null) {
+                context.getString(R.string.overlay_live_thermal_none)
+            } else {
+                context.getString(R.string.overlay_live_thermal, last.label, GameMetrics.thermalCount())
+            }
+        }
+
         private fun addReplies() {
             if (!prefs.quickReply) return
             val waiting = ReplyStore.all()
@@ -1013,9 +1064,19 @@ class GameOverlay(
          * already opened on purpose, and disappears with the panel.
          */
         private fun addMusic() {
-            // No header, and no placeholder either: the card is built anyway and keeps itself out of
-            // sight until something is actually playing, so music that starts while the panel is
-            // open appears without a rebuild.
+            section(R.string.overlay_music)
+            if (mediaController == null) {
+                content.addView(
+                    text(
+                            context.getString(R.string.overlay_music_nothing),
+                            11.5f,
+                            palette.onSurfaceVariant,
+                        )
+                        .apply { setPadding(dp(2), dp(2), 0, dp(2)) },
+                    LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
+                )
+                return
+            }
             val card =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
@@ -1062,9 +1123,8 @@ class GameOverlay(
                     topMargin = dp(7)
                 },
             )
-            card.visibility = if (musicActive()) View.VISIBLE else View.GONE
             // The panel owns these views now, so the live update path has to write to them.
-            musicViews = MusicViews(card, title, artist, playPause)
+            musicViews = MusicViews(title, artist, playPause)
             updateMusic()
         }
 

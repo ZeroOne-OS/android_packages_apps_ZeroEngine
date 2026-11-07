@@ -13,7 +13,5 @@
 <exceptions>
     <exception package="com.fakhrads.zeroengine">
         <permission name="android.permission.RECORD_AUDIO" fixed="false" />
-        <!-- The connection figures are a notification now, not a row in the panel -->
-        <permission name="android.permission.POST_NOTIFICATIONS" fixed="false" />
     </exception>
 </exceptions>
