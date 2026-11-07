@@ -89,6 +89,16 @@ class EnginePrefs(context: Context) {
         set(value) = prefs.edit().putString(KEY_HUD_STYLE, value).apply()
 
     /** Whether the music controller appears while something is playing or paused. */
+    /**
+     * Whether to also pin the player to the HUD, outside the panel.
+     *
+     * Off by default: the player belongs in the panel, and a card that sits over the game for the
+     * whole session is the one thing this HUD is meant not to do.
+     */
+    var musicOnHud: Boolean
+        get() = prefs.getBoolean(KEY_MUSIC_ON_HUD, false)
+        set(value) = prefs.edit().putBoolean(KEY_MUSIC_ON_HUD, value).apply()
+
     var musicPlayer: Boolean
         get() = prefs.getBoolean(KEY_MUSIC_PLAYER, true)
         set(value) = prefs.edit().putBoolean(KEY_MUSIC_PLAYER, value).apply()
@@ -251,6 +261,7 @@ class EnginePrefs(context: Context) {
         const val KEY_FPS_COUNTER = "fps_counter"
         const val KEY_MONITOR_HUD = "monitor_hud"
         private const val KEY_HUD_STYLE = "hud_style"
+        private const val KEY_MUSIC_ON_HUD = "music_on_hud"
         private const val KEY_MUSIC_PLAYER = "music_player"
 
         /** The resting shape of the in-game HUD. */

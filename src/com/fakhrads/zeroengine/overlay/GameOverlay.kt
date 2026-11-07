@@ -366,7 +366,10 @@ class GameOverlay(
         }
         val wantsCard = expanded || prefs.hudStyle == EnginePrefs.HUD_CARD
         val wantsStrip = !wantsCard && prefs.hudStyle == EnginePrefs.HUD_STRIP
-        val wantsMusic = prefs.musicPlayer && musicActive()
+        // The music player lives inside the panel, not on the HUD: an always-on card over the game
+        // is exactly the thing this HUD was designed to avoid. It is only built into the HUD when
+        // the user explicitly pins it there.
+        val wantsMusic = prefs.musicPlayer && prefs.musicOnHud && musicActive()
         if (!wantsCard && !wantsStrip && !wantsMusic) {
             updateFpsTracking()
             updateSampling()
@@ -865,11 +868,15 @@ class GameOverlay(
             main.post { bindMedia(picked) }
         }
 
-    private fun pickSession(controllers: List<MediaController>?): MediaController? {
-        val list = controllers ?: return null
-        return list.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-            ?: list.firstOrNull()
-    }
+    /**
+     * The session to follow, or null when nothing is playing.
+     *
+     * Falls back to null rather than to "whatever session exists": an idle browser tab or a paused
+     * podcast still exposes a session, and following one of those is how the card ended up pinned
+     * to the HUD with nothing to show.
+     */
+    private fun pickSession(controllers: List<MediaController>?): MediaController? =
+        controllers?.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
 
     /**
      * Sessions are read through the notification listener ZeroEngine already runs, which is the only
@@ -911,14 +918,16 @@ class GameOverlay(
         refreshHud()
     }
 
-    private fun musicActive(): Boolean {
-        val state = mediaController?.playbackState?.state ?: return false
-        return state == PlaybackState.STATE_PLAYING ||
-            state == PlaybackState.STATE_PAUSED ||
-            state == PlaybackState.STATE_BUFFERING ||
-            state == PlaybackState.STATE_FAST_FORWARDING ||
-            state == PlaybackState.STATE_REWINDING
-    }
+    /**
+     * Whether there is something to show behind the music card.
+     *
+     * Only a session that is actually playing counts. Paused used to be included, which meant the
+     * card never went away: pausing a track left the session alive, so the HUD kept drawing a
+     * player for music that had stopped. A paused player is not something to look at, and the
+     * overlay is an overlay - it should be out of the way the moment it has nothing to say.
+     */
+    private fun musicActive(): Boolean =
+        mediaController?.playbackState?.state == PlaybackState.STATE_PLAYING
 
     private fun togglePlayback() {
         val controls = mediaController?.transportControls ?: return
@@ -929,6 +938,12 @@ class GameOverlay(
         }
     }
 
+    /**
+     * Writes the current track into whichever music views are on screen.
+     *
+     * The panel and the optional HUD card each own their own views, and only one of them exists at
+     * a time, so this is a no-op when the other is open.
+     */
     private fun updateMusic() {
         val views = musicViews ?: return
         val metadata = mediaController?.metadata
@@ -969,6 +984,9 @@ class GameOverlay(
         panel?.let { remove(it) }
         panel = null
         panelViews = null
+        // The panel is the owner of the music views now. Leaving the reference behind would make
+        // updateMusic write into a detached view and, worse, keep it alive.
+        musicViews = null
         updateFpsTracking()
         updateSampling()
     }
@@ -1105,6 +1123,7 @@ class GameOverlay(
             val hero = buildHero()
             val loads = buildLoads()
             addProfiles()
+            addMusic()
             addHudStyle()
             addLive()
             addReplies()
@@ -1457,6 +1476,79 @@ class GameOverlay(
                 text(lines, 11f, palette.onSurfaceVariant).apply { setPadding(0, dp(7), 0, 0) },
                 LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
             )
+        }
+
+        /**
+         * The player, inside the panel.
+         *
+         * It used to be a card in its own window over the game, which meant it was on screen the
+         * whole session whether or not anything was playing - and it could not be dismissed
+         * without opening the panel anyway. In here it costs one section of a sheet the user
+         * already opened on purpose, and disappears with the panel.
+         */
+        private fun addMusic() {
+            section(R.string.overlay_music)
+            if (mediaController == null) {
+                content.addView(
+                    text(
+                            context.getString(R.string.overlay_music_nothing),
+                            11.5f,
+                            palette.onSurfaceVariant,
+                        )
+                        .apply { setPadding(dp(2), dp(2), 0, dp(2)) },
+                    LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
+                )
+                return
+            }
+            val card =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = surface(palette.surfaceContainerHigh, HUD_CARD_RADIUS_DP)
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                }
+            val title = text("", 12f, palette.onSurface, bold = true).apply {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            }
+            val artist = text("", 10f, palette.onSurfaceVariant).apply {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            }
+            card.addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            card.addView(
+                artist,
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(1) },
+            )
+            val controls = row().apply { setPadding(0, dp(9), 0, 0) }
+            val playPause = hudButton(android.R.drawable.ic_media_play) { togglePlayback() }
+            controls.addView(
+                hudButton(android.R.drawable.ic_media_previous) {
+                    mediaController?.transportControls?.skipToPrevious()
+                },
+                LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP)),
+            )
+            controls.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
+            controls.addView(
+                playPause,
+                LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP)),
+            )
+            controls.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
+            controls.addView(
+                hudButton(android.R.drawable.ic_media_next) {
+                    mediaController?.transportControls?.skipToNext()
+                },
+                LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP)),
+            )
+            card.addView(controls, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            content.addView(
+                card,
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+                    topMargin = dp(7)
+                },
+            )
+            // The panel owns these views now, so the live update path has to write to them.
+            musicViews = MusicViews(title, artist, playPause)
+            updateMusic()
         }
 
         private fun addHudStyle() {
