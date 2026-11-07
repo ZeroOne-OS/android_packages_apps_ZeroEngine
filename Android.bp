@@ -23,6 +23,7 @@ android_app {
     required: [
         "init.zeroengine.rc",
         "privapp-permissions-zeroengine.xml",
+        "default-permissions-zeroengine.xml",
     ],
     static_libs: [
         "androidx.activity_activity-compose",
@@ -50,6 +51,13 @@ prebuilt_etc {
     name: "privapp-permissions-zeroengine.xml",
     src: "privapp-permissions-zeroengine.xml",
     sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "default-permissions-zeroengine.xml",
+    src: "default-permissions-zeroengine.xml",
+    sub_dir: "default-permissions",
     system_ext_specific: true,
 }
 

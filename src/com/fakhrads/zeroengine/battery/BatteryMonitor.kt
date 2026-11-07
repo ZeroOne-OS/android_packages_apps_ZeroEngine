@@ -150,16 +150,19 @@ object BatteryMonitor {
             learnedMah = measuredFull ?: estimatedFull,
             designMah = readSysfs("charge_full_design")?.let { it / 1000 } ?: DESIGN_MAH,
             cycleCount = readSysfs("cycle_count")
-                ?: sticky?.getIntExtra("android.os.extra.CYCLE_COUNT", -1)?.takeIf { it >= 0 },
+                ?: sticky?.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1)?.takeIf { it >= 0 },
             learnedMeasured = measuredFull != null,
             healthLabel = health,
         )
     }
 
     /**
-     * Reads one node of the fuel gauge. It is tried because it carries the cycle count and the
-     * design capacity, which BatteryManager never exposes; a device that hides the node simply
-     * reports null and the notification drops that line.
+     * Reads one node of the fuel gauge.
+     *
+     * On this device the whole node is labelled vendor_sysfs_xm_power and the only domains allowed
+     * to open it are the vendor's own health HAL and batterysecret; system_app is not among them, so
+     * every read here is expected to be refused and the estimates above carry the line instead. It
+     * is still tried because a build with a plain sysfs_batteryinfo label would answer.
      */
     private fun readSysfs(name: String): Int? = try {
         val file = File(SYSFS, name)

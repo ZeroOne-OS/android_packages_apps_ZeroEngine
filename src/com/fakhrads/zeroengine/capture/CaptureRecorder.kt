@@ -133,11 +133,20 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
                 handler,
             )
 
-        if (withAudio) startAudio(projection)
+        // Audio is a bonus: a build where the grant is missing, or a game that forbids capture,
+        // must still produce a video rather than lose the whole recording
+        if (withAudio) runCatching { startAudio(projection) }
+            .onFailure { Log.w(TAG, "Cannot capture playback audio, recording video only", it) }
         handler.post(videoDrain)
     }
 
     private fun startAudio(projection: MediaProjection) {
+        if (app.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            Log.w(TAG, "No RECORD_AUDIO grant, recording video only")
+            return
+        }
         val configuration =
             AudioPlaybackCaptureConfiguration.Builder(projection)
                 .addMatchingUsage(AudioAttributes.USAGE_MEDIA)

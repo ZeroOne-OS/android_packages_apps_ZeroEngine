@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!--
+     AudioPlaybackCapture has no permission of its own; the framework gates it on RECORD_AUDIO.
+     Without the grant the recorder still produces a video, but silently loses the game audio, and
+     the consent dialog that MediaProjection shows would look like it covered sound when it did not.
+     The capture is scoped by the projection the user just approved, not by this grant: it can only
+     record playback that the same consent dialog allowed.
+-->
+<exceptions>
+    <exception package="com.fakhrads.zeroengine">
+        <permission name="android.permission.RECORD_AUDIO" fixed="false" />
+    </exception>
+</exceptions>

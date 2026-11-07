@@ -411,7 +411,6 @@
     <string name="overlay_music">Music player</string>
     <string name="overlay_music_nothing">Nothing playing</string>
     <string name="overlay_cpu_temp">CPU temp</string>
-    <string name="overlay_board">Board</string>
     <string name="overlay_live">Live</string>
     <string name="overlay_live_ping">Ping %1$d ms · jitter %2$d ms · loss %3$d%%</string>
     <string name="overlay_live_process">Game %1$d%% CPU · %2$d threads · %3$d MB</string>
@@ -477,6 +476,7 @@
     <string name="battery_watch_detail_eta">About %1$s to go</string>
     <string name="battery_watch_detail_counter">Charge counter %1$d mAh</string>
     <string name="battery_watch_detail_health">Capacity %1$d%% of design (%2$d of %3$d mAh)</string>
+    <string name="battery_watch_detail_health_estimated">Capacity %1$d%% of design (~%2$d of %3$d mAh, from the counter)</string>
     <string name="battery_watch_detail_cycles">%1$d charge cycles</string>
     <string name="battery_watch_detail_health_flag">Health report %1$s</string>
     <string name="battery_watch_eta_value">%1$d h %2$d min</string>

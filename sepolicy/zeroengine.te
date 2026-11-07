@@ -16,6 +16,16 @@ allow system_app vendor_sysfs_thermal_sconfig:file rw_file_perms;
 # KProfiles
 allow system_app sysfs_kprofiles:file rw_file_perms;
 
+# The fuel gauge. Everything under /sys/class/power_supply/battery is labeled
+# vendor_sysfs_xm_power, and the vendor only granted that to its own health HAL and to batterysecret;
+# platform_app gets a directory search and nothing more, which is why every read from an app is
+# denied. Reading the nodes is what turns the capacity line from an estimate worked out of the
+# charge counter into the gauge's own trained figure, and it is the only way to see the cycle count.
+# Read only: nothing here writes to the gauge.
+allow system_app vendor_sysfs_xm_power:dir r_dir_perms;
+allow system_app vendor_sysfs_xm_power:file r_file_perms;
+allow system_app vendor_sysfs_xm_power:lnk_file r_file_perms;
+
 # System monitor: CPU load from /proc/stat, the GPU clock and load from kgsl (cpufreq, the DDR
 # clock and meminfo are readable already)
 allow system_app proc_stat:file r_file_perms;

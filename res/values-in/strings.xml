@@ -326,7 +326,6 @@
     <string name="overlay_music">Pemutar musik</string>
     <string name="overlay_music_nothing">Nggak ada yang diputar</string>
     <string name="overlay_cpu_temp">Suhu CPU</string>
-    <string name="overlay_board">Board</string>
     <string name="overlay_live">Live</string>
     <string name="overlay_live_ping">Ping %1$d ms · jitter %2$d ms · loss %3$d%%</string>
     <string name="overlay_live_process">Game %1$d%% CPU · %2$d thread · %3$d MB</string>
@@ -392,6 +391,7 @@
     <string name="battery_watch_detail_eta">Sisa sekitar %1$s</string>
     <string name="battery_watch_detail_counter">Charge counter %1$d mAh</string>
     <string name="battery_watch_detail_health">Kapasitas %1$d%% dari desain (%2$d dari %3$d mAh)</string>
+    <string name="battery_watch_detail_health_estimated">Kapasitas %1$d%% dari desain (~%2$d dari %3$d mAh, dari counter)</string>
     <string name="battery_watch_detail_cycles">%1$d siklus cas</string>
     <string name="battery_watch_detail_health_flag">Laporan kesehatan %1$s</string>
     <string name="battery_watch_eta_value">%1$d jam %2$d mnt</string>

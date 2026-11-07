@@ -171,7 +171,12 @@ class BatteryWatchService : Service() {
                 append('\n')
                 append(
                     getString(
-                        R.string.battery_watch_detail_health,
+                        if (reading.learnedMeasured) {
+                            R.string.battery_watch_detail_health
+                        } else {
+                            // the gauge node is closed to us, so this figure came from the counter
+                            R.string.battery_watch_detail_health_estimated
+                        },
                         health,
                         reading.learnedMah ?: 0,
                         reading.designMah ?: 0,
