@@ -111,6 +111,68 @@ class EnginePrefs(context: Context) {
     val virtualWindows: Boolean
         get() = prefs.getBoolean(KEY_VIRTUAL_WINDOWS, true)
 
+    /** Whether the HUD offers a reply to the messages that arrived during the game. */
+    var quickReply: Boolean
+        get() = prefs.getBoolean(KEY_QUICK_REPLY, true)
+        set(value) = prefs.edit().putBoolean(KEY_QUICK_REPLY, value).apply()
+
+    /** Whether every session is recorded, so a report can be read afterwards. */
+    var sessionHistory: Boolean
+        get() = prefs.getBoolean(KEY_SESSION_HISTORY, true)
+        set(value) = prefs.edit().putBoolean(KEY_SESSION_HISTORY, value).apply()
+
+    /** Whether a game sets the panel refresh rate instead of using the one from Settings. */
+    var refreshRatePerGame: Boolean
+        get() = prefs.getBoolean(KEY_REFRESH_PER_GAME, false)
+        set(value) = prefs.edit().putBoolean(KEY_REFRESH_PER_GAME, value).apply()
+
+    /** Which packages may interrupt [pkg] with a notification; empty means every app may. */
+    fun notificationAllow(pkg: String): Set<String> =
+        prefs.getStringSet(allowKey(pkg), null)?.toSet() ?: emptySet()
+
+    fun setNotificationAllow(pkg: String, packages: Set<String>) {
+        prefs.edit().putStringSet(allowKey(pkg), packages.toMutableSet()).apply()
+    }
+
+    fun hasNotificationAllow(pkg: String): Boolean = prefs.contains(allowKey(pkg))
+
+    fun clearNotificationAllow(pkg: String) {
+        prefs.edit().remove(allowKey(pkg)).apply()
+    }
+
+    /** The refresh rate [pkg] wants, 0 when it keeps whatever the system has. */
+    fun refreshRate(pkg: String): Float = prefs.getFloat(refreshKey(pkg), 0f)
+
+    fun setRefreshRate(pkg: String, hz: Float) =
+        prefs.edit().putFloat(refreshKey(pkg), hz).apply()
+
+    /** Whether background apps are killed when a game starts. */
+    var autoBoost: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_BOOST, false)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_BOOST, value).apply()
+
+    /** The render scale [pkg] runs at, 1.0 when the display is left alone. */
+    fun resolutionScale(pkg: String): Float = prefs.getFloat(scaleKey(pkg), 1f)
+
+    fun setResolutionScale(pkg: String, scale: Float) =
+        prefs.edit().putFloat(scaleKey(pkg), scale).apply()
+
+    /** The audio preset [pkg] wants: off, bass, vocal or flat. */
+    fun audioPreset(pkg: String): String = prefs.getString(presetKey(pkg), AUDIO_OFF) ?: AUDIO_OFF
+
+    fun setAudioPreset(pkg: String, preset: String) =
+        prefs.edit().putString(presetKey(pkg), preset).apply()
+
+    /** Whether the replay buffer keeps the last half minute of play. */
+    var replayBuffer: Boolean
+        get() = prefs.getBoolean(KEY_REPLAY, false)
+        set(value) = prefs.edit().putBoolean(KEY_REPLAY, value).apply()
+
+    /** Whether charging is bypassed while a game is in front. */
+    var autoBypassCharging: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_BYPASS, false)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_BYPASS, value).apply()
+
     /** Whether Wi-Fi low latency (power save off) is forced for gaming. */
     var wifiLowLatency: Boolean
         get() = prefs.getBoolean(KEY_WIFI_LOW_LATENCY, false)
@@ -195,6 +257,32 @@ class EnginePrefs(context: Context) {
         private const val KEY_HANDLE_RIGHT = "handle_right"
         private const val KEY_HANDLE_Y = "handle_y"
         private const val KEY_FLOATING_APPS = "floating_apps"
+        const val KEY_QUICK_REPLY = "quick_reply"
+        const val KEY_SESSION_HISTORY = "session_history"
+        const val KEY_REFRESH_PER_GAME = "refresh_per_game"
+        const val KEY_AUTO_BOOST = "auto_boost"
+        const val KEY_AUTO_BYPASS = "auto_bypass_charging"
+        private const val KEY_REFRESH_PREFIX = "refresh_"
+        const val KEY_REPLAY = "replay_buffer"
+
+        fun refreshKey(pkg: String) = "$KEY_REFRESH_PREFIX$pkg"
+        private const val KEY_ALLOW_PREFIX = "notif_allow_"
+        private const val KEY_SCALE_PREFIX = "res_scale_"
+        private const val KEY_PRESET_PREFIX = "audio_preset_"
+
+        private fun allowKey(pkg: String) = "$KEY_ALLOW_PREFIX$pkg"
+
+        private fun scaleKey(pkg: String) = "$KEY_SCALE_PREFIX$pkg"
+
+        private fun presetKey(pkg: String) = "$KEY_PRESET_PREFIX$pkg"
+
+        const val AUDIO_OFF = "off"
+        const val AUDIO_BASS = "bass"
+        const val AUDIO_VOCAL = "vocal"
+        const val AUDIO_FLAT = "flat"
+
+        /** Every audio preset, in the order the picker shows them. */
+        val AUDIO_PRESETS = listOf(AUDIO_OFF, AUDIO_BASS, AUDIO_VOCAL, AUDIO_FLAT)
 
         fun store(context: Context): SharedPreferences =
             context

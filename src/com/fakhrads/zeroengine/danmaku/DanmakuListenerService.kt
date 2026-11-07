@@ -13,6 +13,16 @@ import android.util.Log
 
 class DanmakuListenerService : NotificationListenerService() {
 
+    companion object {
+        @Volatile private var instance: DanmakuListenerService? = null
+
+        /** The notifications the service is bound to; empty until it is connected. */
+        fun notifications(): List<StatusBarNotification> =
+            runCatching { instance?.activeNotifications?.toList() }.getOrNull() ?: emptyList()
+
+        fun isConnected(): Boolean = instance != null
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         sbn ?: return
         if (sbn.isOngoing) return
@@ -73,15 +83,38 @@ class DanmakuListenerService : NotificationListenerService() {
         if (finalTitle.isEmpty() && finalText.isEmpty()) return
 
         DanmakuManager.get()?.postNotification(sbn.packageName, finalTitle, finalText)
+
+        // A chat notification carries a free form reply action; those are the ones worth answering
+        if (notif.actions?.any { action -> action.remoteInputs?.any { it.allowFreeFormInput } == true } == true) {
+            ReplyStore.put(
+                ReplyStore.Target(
+                    key = sbn.key,
+                    packageName = sbn.packageName,
+                    appLabel =
+                        runCatching {
+                                packageManager.getApplicationLabel(
+                                    packageManager.getApplicationInfo(sbn.packageName, 0)
+                                )
+                                .toString()
+                            }
+                            .getOrDefault(sbn.packageName),
+                    title = finalTitle,
+                    text = finalText,
+                    at = System.currentTimeMillis(),
+                )
+            )
+        }
     }
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        instance = this
         Log.i("DanmakuListenerService", "Notification listener connected")
     }
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
+        instance = null
         Log.i("DanmakuListenerService", "Notification listener disconnected")
     }
 }

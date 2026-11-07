@@ -28,8 +28,10 @@ import com.fakhrads.zeroengine.games.GameDetector
 import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.platform.RomPlatform
+import com.fakhrads.zeroengine.session.SessionRecorder
 import com.fakhrads.zeroengine.games.Profile
 import com.fakhrads.zeroengine.kprofiles.KProfiles
+import com.fakhrads.zeroengine.metrics.GameMetrics
 import com.fakhrads.zeroengine.overlay.GameOverlay
 import com.fakhrads.zeroengine.overlay.GameTools
 import com.fakhrads.zeroengine.thermal.ThermalScenario
@@ -58,6 +60,8 @@ class EngineService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var tools: GameTools
     private lateinit var overlay: GameOverlay
+    private lateinit var session: SessionRecorder
+    private lateinit var tuning: GameTuning
 
     private var foreground: Foreground? = null
     private var activeTask = -1
@@ -162,7 +166,9 @@ class EngineService : Service() {
         tools.releaseLocks()
         val floating = FloatingWindows(windowContext)
         floating.enableFreeform()
-        overlay = GameOverlay(windowContext, prefs, registry, tools, floating)
+        session = SessionRecorder(this)
+        tuning = GameTuning(this, prefs)
+        overlay = GameOverlay(windowContext, prefs, registry, tools, floating, session, tuning)
         DanmakuManager.init(windowContext)
 
         registerReceiver(
@@ -230,6 +236,7 @@ class EngineService : Service() {
             ThermalScenario.apply(ThermalScenario.NORMAL)
         }
         thread.quitSafely()
+        session.shutdown()
         main.post { overlay.hide() }
         super.onDestroy()
     }
@@ -316,6 +323,9 @@ class EngineService : Service() {
             if (lockStatusBar) tools.setStatusBarLocked(true)
             if (lockNavigation) tools.setNavigationLocked(true)
         }
+        GameMetrics.begin(this, pkg)
+        tuning.apply(pkg)
+        if (prefs.sessionHistory) session.start(pkg)
         DanmakuManager.get()?.onGameEntered(pkg)
         showOverlay(pkg)
     }
@@ -326,6 +336,17 @@ class EngineService : Service() {
         activeGame = null
         activeTask = -1
         setTouch(false)
+        val stats = GameMetrics.summary(GameMetrics.targetHz)
+        session.stop(
+            SessionRecorder.Summary(
+                low5 = stats.low5,
+                low1 = stats.low1,
+                drops = stats.drops,
+                throttles = GameMetrics.thermalCount(),
+            )
+        )
+        GameMetrics.end()
+        tuning.restore()
         DanmakuManager.get()?.onGameLeft()
         main.post {
             overlay.hide()

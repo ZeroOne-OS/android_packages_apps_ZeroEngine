@@ -26,6 +26,7 @@ import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.SystemClock
 import android.text.TextUtils
 import android.text.format.DateFormat
 import android.util.Log
@@ -44,9 +45,23 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import android.window.TaskFpsCallback
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.danmaku.DanmakuListenerService
+import android.content.Intent
+import com.fakhrads.zeroengine.audio.AudioTuning
+import com.fakhrads.zeroengine.capture.CaptureActivity
+import com.fakhrads.zeroengine.capture.CaptureService
+import com.fakhrads.zeroengine.capture.RecorderEngine
+import com.fakhrads.zeroengine.capture.ReplayEngine
+import com.fakhrads.zeroengine.danmaku.QuickReplyActivity
+import com.fakhrads.zeroengine.danmaku.ReplyStore
+import com.fakhrads.zeroengine.engine.GameTuning
+import com.fakhrads.zeroengine.metrics.GameMetrics
+import com.fakhrads.zeroengine.session.SessionRecorder
+import com.fakhrads.zeroengine.session.SessionReportActivity
+import com.fakhrads.zeroengine.touch.TouchRate
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.floating.FloatingTask
 import com.fakhrads.zeroengine.floating.FloatingWindows
@@ -77,6 +92,8 @@ class GameOverlay(
     private val registry: GameRegistry,
     private val tools: GameTools,
     private val floating: FloatingWindows,
+    private val session: SessionRecorder,
+    private val tuning: GameTuning,
 ) {
     private val windowManager = context.getSystemService(WindowManager::class.java)
     private val main = Handler(Looper.getMainLooper())
@@ -133,6 +150,7 @@ class GameOverlay(
 
     // The monitor reads sysfs and /proc off the main thread; only one read is in flight
     private val monitor by lazy { SystemMonitor(context) }
+    private val audio by lazy { AudioTuning(context) }
     private val worker by lazy { Handler(HandlerThread("ZeroEngineMonitor").apply { start() }.looper) }
     private var snapshot: SystemMonitor.Snapshot? = null
     private var sampling = false
@@ -230,6 +248,19 @@ class GameOverlay(
                 palette = this@GameOverlay.palette
                 onRight = prefs.handleRight
                 onTap = { toggleHud() }
+                onDoubleTap = {
+                    handle?.visibility = View.INVISIBLE
+                    main.postDelayed({ tools.takeScreenshot() }, SCREENSHOT_DELAY_MS)
+                    main.postDelayed({ handle?.visibility = View.VISIBLE }, SCREENSHOT_DELAY_MS + 1500)
+                }
+                onLongPress = {
+                    if (panel == null) {
+                        expanded = true
+                        openPanel()
+                    } else {
+                        closePanel()
+                    }
+                }
                 onDrag = { rawX, rawY, done -> dragHandle(rawX, rawY, done) }
             }
         val params =
@@ -268,6 +299,25 @@ class GameOverlay(
             }
         }
         runCatching { windowManager.updateViewLayout(view, params) }
+    }
+
+    private fun nextAudioPreset(current: String): String {
+        val presets = EnginePrefs.AUDIO_PRESETS
+        val index = presets.indexOf(current)
+        return presets[(index + 1) % presets.size]
+    }
+
+    private fun toast(res: Int) {
+        runCatching { Toast.makeText(context, res, Toast.LENGTH_SHORT).show() }
+    }
+
+    private fun openReplies() {
+        runCatching {
+            context.startActivity(
+                Intent(context, QuickReplyActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
     }
 
     // Compact HUD
@@ -485,6 +535,15 @@ class GameOverlay(
             LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) },
         )
 
+        val liveRow = hudRow()
+        val (pingValue, _) = hudTile(liveRow, context.getString(R.string.overlay_ping), true)
+        val (gameValue, _) = hudTile(liveRow, context.getString(R.string.overlay_game_cpu), false)
+        val (lowValue, _) = hudTile(liveRow, context.getString(R.string.overlay_low1), false)
+        card.addView(
+            liveRow,
+            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) },
+        )
+
         val profileBar =
             LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -543,6 +602,9 @@ class GameOverlay(
             gpuSub = gpuSub,
             cpuTemp = cpuTempValue,
             board = boardValue,
+            ping = pingValue,
+            game = gameValue,
+            low1 = lowValue,
         )
     }
 
@@ -586,6 +648,12 @@ class GameOverlay(
         )
         val cpuTempValue = text(DASH, 11.5f, palette.onSurface, tabular = true)
         strip.addView(cpuTempValue)
+        strip.addView(
+            hudDivider(),
+            LinearLayout.LayoutParams(dp(1), dp(18)).apply { marginStart = dp(10); marginEnd = dp(10) },
+        )
+        val pingValue = text(DASH, 11.5f, palette.onSurface, tabular = true)
+        strip.addView(pingValue)
 
         val spark = Sparkline(context, palette)
         strip.addView(
@@ -601,6 +669,7 @@ class GameOverlay(
             cpu = cpuValue,
             gpu = gpuValue,
             cpuTemp = cpuTempValue,
+            ping = pingValue,
         )
     }
 
@@ -752,6 +821,14 @@ class GameOverlay(
             temperature.text = degrees(board, precise = true)
             temperature.setTextColor(palette.temperatureColor(board, BOARD_COOL, BOARD_HOT))
         }
+
+        views.ping?.text = GameMetrics.ping.latest()?.let { result -> "${result.rttMs}ms" } ?: DASH
+        views.game?.text =
+            GameMetrics.processSample()?.let { sample -> "${sample.cpuPercent.roundToInt()}%" } ?: DASH
+        views.low1?.text =
+            GameMetrics.summary(targetHz).let { stats ->
+                if (stats.samples > 0) stats.low1.roundToInt().toString() else DASH
+            }
     }
 
     private fun appLabel(pkg: String): String =
@@ -939,6 +1016,9 @@ class GameOverlay(
         val gpuSub: TextView? = null,
         val cpuTemp: TextView? = null,
         val board: TextView? = null,
+        val ping: TextView? = null,
+        val game: TextView? = null,
+        val low1: TextView? = null,
     )
 
     private class MusicViews(
@@ -1026,6 +1106,9 @@ class GameOverlay(
             val loads = buildLoads()
             addProfiles()
             addHudStyle()
+            addLive()
+            addReplies()
+            addSession()
             addTools()
             addFloatingApps()
             addOpenWindows()
@@ -1269,6 +1352,113 @@ class GameOverlay(
             }
         }
 
+        private fun addLive() {
+            section(R.string.overlay_live)
+            val stats = GameMetrics.summary(targetHz)
+            val ping = GameMetrics.ping.latest()
+            val process = GameMetrics.processSample()
+            val lines =
+                buildString {
+                    append(
+                        context.getString(
+                            R.string.overlay_live_ping,
+                            ping?.rttMs ?: 0,
+                            ping?.jitterMs ?: 0,
+                            ping?.lossPercent ?: 0,
+                        )
+                    )
+                    append('\n')
+                    append(
+                        context.getString(
+                            R.string.overlay_live_process,
+                            process?.cpuPercent?.roundToInt() ?: 0,
+                            process?.threads ?: 0,
+                            process?.rssMb ?: 0,
+                        )
+                    )
+                    append('\n')
+                    append(
+                        context.getString(
+                            R.string.overlay_live_frames,
+                            stats.average.roundToInt(),
+                            stats.low1.roundToInt(),
+                            stats.drops,
+                        )
+                    )
+                    append('\n')
+                    append(
+                        context.getString(
+                            R.string.overlay_live_touch,
+                            TouchRate.label(),
+                            GameMetrics.drainPerHour() ?: 0f,
+                        )
+                    )
+                    append('\n')
+                    append(lastThermalLabel())
+                }
+            content.addView(
+                text(lines, 11f, palette.onSurfaceVariant).apply { setPadding(0, dp(7), 0, 0) },
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
+            )
+        }
+
+        /** The newest thermal or clock event, or the honest "nothing happened" line. */
+        private fun lastThermalLabel(): String {
+            val events = GameMetrics.thermalEvents()
+            val last = events.lastOrNull()
+            return if (last == null) {
+                context.getString(R.string.overlay_live_thermal_none)
+            } else {
+                context.getString(R.string.overlay_live_thermal, last.label, GameMetrics.thermalCount())
+            }
+        }
+
+        private fun addReplies() {
+            if (!prefs.quickReply) return
+            val waiting = ReplyStore.all()
+            if (waiting.isEmpty()) return
+            section(R.string.overlay_reply)
+            val button =
+                text(
+                        context.getString(R.string.overlay_reply_count, waiting.size),
+                        11.5f,
+                        palette.onSecondaryContainer,
+                        bold = true,
+                    )
+                    .apply {
+                        gravity = Gravity.CENTER
+                        background = surface(palette.secondaryContainer, PILL_RADIUS_DP)
+                        setPadding(dp(10), dp(9), dp(10), dp(9))
+                        setOnClickListener {
+                            closePanel()
+                            openReplies()
+                        }
+                    }
+            content.addView(
+                button,
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(7) },
+            )
+        }
+
+        private fun addSession() {
+            if (!prefs.sessionHistory) return
+            val last = session.recent(1).firstOrNull() ?: return
+            section(R.string.overlay_history)
+            val lines =
+                context.getString(
+                    R.string.overlay_history_line,
+                    appLabel(last.packageName),
+                    last.seconds / 60,
+                    last.average.roundToInt(),
+                    last.low1.roundToInt(),
+                    last.throttles,
+                )
+            content.addView(
+                text(lines, 11f, palette.onSurfaceVariant).apply { setPadding(0, dp(7), 0, 0) },
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
+            )
+        }
+
         private fun addHudStyle() {
             section(R.string.overlay_hud_style)
             val line = row().apply { setPadding(0, dp(7), 0, 0) }
@@ -1332,9 +1522,48 @@ class GameOverlay(
                     main.postDelayed({ tools.takeScreenshot() }, SCREENSHOT_DELAY_MS)
                     main.postDelayed({ handle?.visibility = View.VISIBLE }, SCREENSHOT_DELAY_MS + 1500)
                 },
-                Tile(R.drawable.ic_overlay_record, R.string.overlay_record, false) {
+                Tile(R.drawable.ic_overlay_record, R.string.overlay_record, RecorderEngine.isRecording()) {
                     closePanel()
-                    tools.toggleScreenRecord()
+                    if (RecorderEngine.isRecording()) {
+                        // Stops the encoder and keeps the file; the toast names where it went
+                        val path = RecorderEngine.stop()
+                        CaptureService.stop(context)
+                        toast(
+                            if (path == null) R.string.overlay_record_failed else R.string.overlay_record_saved
+                        )
+                    } else {
+                        CaptureActivity.record(context)
+                    }
+                },
+                Tile(R.drawable.ic_overlay_replay, R.string.overlay_replay, prefs.replayBuffer) {
+                    prefs.replayBuffer = !prefs.replayBuffer
+                    if (prefs.replayBuffer) {
+                        CaptureActivity.replay(context)
+                    } else {
+                        ReplayEngine.detach()
+                        CaptureService.stop(context)
+                    }
+                    reopen()
+                },
+                Tile(R.drawable.ic_overlay_clip, R.string.overlay_replay_save, false) {
+                    closePanel()
+                    ReplayEngine.save { path ->
+                        main.post {
+                            toast(
+                                if (path == null) R.string.overlay_replay_empty
+                                else R.string.overlay_replay_saved
+                            )
+                        }
+                    }
+                },
+                Tile(R.drawable.ic_overlay_report, R.string.overlay_report_title, false) {
+                    closePanel()
+                    runCatching {
+                        context.startActivity(
+                            Intent(context, SessionReportActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
                 },
                 Tile(R.drawable.ic_overlay_dnd, R.string.overlay_dnd, tools.dndOn) {
                     tools.setDnd(!tools.dndOn)
@@ -1357,6 +1586,24 @@ class GameOverlay(
                     prefs.musicPlayer = !prefs.musicPlayer
                     if (prefs.musicPlayer) startMedia() else stopMedia()
                     refreshHud()
+                    reopen()
+                },
+                Tile(R.drawable.ic_overlay_reply, R.string.overlay_reply, ReplyStore.all().isNotEmpty()) {
+                    closePanel()
+                    openReplies()
+                },
+                Tile(R.drawable.ic_overlay_boost, R.string.overlay_boost, false) {
+                    tuning.freeMemory()
+                    reopen()
+                },
+                Tile(
+                    R.drawable.ic_overlay_audio,
+                    R.string.overlay_audio,
+                    prefs.audioPreset(pkg) != EnginePrefs.AUDIO_OFF,
+                ) {
+                    val next = nextAudioPreset(prefs.audioPreset(pkg))
+                    prefs.setAudioPreset(pkg, next)
+                    audio.attachPreset(next)
                     reopen()
                 },
                 Tile(
@@ -1730,6 +1977,24 @@ class GameOverlay(
     private fun onFps(value: Float) {
         fps = value
         recordFps(value)
+        GameMetrics.onFps(value)
+        GameMetrics.targetHz = targetHz
+        val sampled = snapshot
+        session.note(
+            fps = value,
+            cpuLoad = sampled?.cpuLoad,
+            gpuLoad = sampled?.gpu?.load,
+            cpuMhz = sampled?.clusters?.mapNotNull { it.curKhz }?.maxOrNull(),
+            gpuMhz = sampled?.gpu?.curHz,
+            cpuTemp = sampled?.temps?.cpu,
+            boardTemp = tools.boardTemperature(),
+            battery = tools.battery()?.first ?: 0,
+        )
+        tools.battery()?.let { (level, _) -> GameMetrics.recordBattery(level) }
+        GameMetrics.noteClusterCap(
+            sampled?.clusters?.mapNotNull { it.maxKhz }?.minOrNull(),
+            sampled?.clusters?.mapNotNull { it.hwMaxKhz }?.minOrNull(),
+        )
         val health = (value / targetHz).coerceIn(0f, 1f)
         handle?.health = health
         fpsValue?.text = value.roundToInt().toString()
@@ -2138,6 +2403,8 @@ class GameOverlay(
             }
 
         var onTap: () -> Unit = {}
+        var onDoubleTap: () -> Unit = {}
+        var onLongPress: () -> Unit = {}
         var onDrag: (Float, Float, Boolean) -> Unit = { _, _, _ -> }
 
         private val density = resources.displayMetrics.density
@@ -2146,9 +2413,13 @@ class GameOverlay(
         private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         private val capsule = RectF()
         private val slop = ViewConfiguration.get(context).scaledTouchSlop
+        private val LONG_PRESS_MS = ViewConfiguration.getLongPressTimeout().toLong()
+        private val DOUBLE_TAP_MS = 320L
         private var downX = 0f
         private var downY = 0f
         private var dragging = false
+        private var downAt = 0L
+        private var lastTapAt = 0L
 
         override fun onLayout(changed: Boolean, left: Int, top: Int, r: Int, bottom: Int) {
             super.onLayout(changed, left, top, r, bottom)
@@ -2192,6 +2463,7 @@ class GameOverlay(
                 MotionEvent.ACTION_DOWN -> {
                     downX = event.rawX
                     downY = event.rawY
+                    downAt = SystemClock.uptimeMillis()
                     dragging = false
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -2202,7 +2474,25 @@ class GameOverlay(
                     }
                     if (dragging) onDrag(event.rawX, event.rawY, false)
                 }
-                MotionEvent.ACTION_UP -> if (dragging) onDrag(event.rawX, event.rawY, true) else onTap()
+                MotionEvent.ACTION_UP ->
+                    if (dragging) {
+                        onDrag(event.rawX, event.rawY, true)
+                    } else {
+                        val held = SystemClock.uptimeMillis() - downAt
+                        val now = SystemClock.uptimeMillis()
+                        when {
+                            // A long press opens the panel directly, a tap raises the card
+                            held >= LONG_PRESS_MS -> onLongPress()
+                            now - lastTapAt <= DOUBLE_TAP_MS -> {
+                                lastTapAt = 0L
+                                onDoubleTap()
+                            }
+                            else -> {
+                                lastTapAt = now
+                                onTap()
+                            }
+                        }
+                    }
                 MotionEvent.ACTION_CANCEL -> if (dragging) onDrag(event.rawX, event.rawY, true)
             }
             return true

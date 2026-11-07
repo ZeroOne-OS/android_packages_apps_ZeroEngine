@@ -80,6 +80,7 @@ class DanmakuManager private constructor(private val context: Context) {
         main.post {
             isGameActive = true
             activeGamePkg = pkg
+            NotificationRules.applyPrefs(prefs, pkg)
 
             if (prefs.blockHeadsUp || prefs.danmakuEnabled) {
                 suppressHeadsUp(true)
@@ -95,6 +96,7 @@ class DanmakuManager private constructor(private val context: Context) {
         main.post {
             isGameActive = false
             activeGamePkg = null
+            NotificationRules.clear()
             suppressHeadsUp(false)
             detachOverlay()
         }
@@ -115,6 +117,8 @@ class DanmakuManager private constructor(private val context: Context) {
 
     fun postNotification(pkg: String, title: String, text: String) {
         if (!isGameActive || !prefs.danmakuEnabled) return
+        // The per game allowlist is applied here; Android only has one global heads-up switch
+        if (!NotificationRules.permits(pkg)) return
         if (pkg == activeGamePkg) return // Don't show notifications from the running game itself
 
         main.post {

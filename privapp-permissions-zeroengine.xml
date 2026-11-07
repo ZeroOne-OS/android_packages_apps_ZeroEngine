@@ -5,6 +5,10 @@
 -->
 <permissions>
     <privapp-permissions package="com.fakhrads.zeroengine">
+        <permission name="android.permission.KILL_BACKGROUND_PROCESSES" />
+        <permission name="android.permission.MODIFY_AUDIO_ROUTING" />
+        <permission name="android.permission.CAPTURE_AUDIO_OUTPUT" />
+        <permission name="android.permission.CAPTURE_MEDIA_OUTPUT" />
         <permission name="android.permission.MANAGE_GAME_MODE" />
         <permission name="android.permission.MANAGE_NOTIFICATION_LISTENERS" />
         <permission name="android.permission.REAL_GET_TASKS" />

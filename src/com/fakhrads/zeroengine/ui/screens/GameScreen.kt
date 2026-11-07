@@ -17,6 +17,8 @@ import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Rocket
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -52,6 +54,16 @@ import com.fakhrads.zeroengine.ui.components.SubScaffold
 import com.fakhrads.zeroengine.ui.profileName
 import com.fakhrads.zeroengine.ui.profileSummary
 import com.fakhrads.zeroengine.ui.rememberPrefsVersion
+
+private val REFRESH_CHOICES = listOf(0, 60, 90, 120, 144)
+
+private fun audioLabel(preset: String): Int =
+    when (preset) {
+        EnginePrefs.AUDIO_BASS -> R.string.audio_bass
+        EnginePrefs.AUDIO_VOCAL -> R.string.audio_vocal
+        EnginePrefs.AUDIO_FLAT -> R.string.audio_flat
+        else -> R.string.audio_off
+    }
 
 private val TUNING_LABELS =
     mapOf(
@@ -126,6 +138,55 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                         registry.put(pkg, it)
                         profile = it
                     }
+                )
+            }
+        }
+
+        item(key = "tuning_$resetVersion") {
+            SettingsCard(title = stringResource(R.string.game_tuning_title), icon = Icons.Default.Tune) {
+                ChoiceList(
+                    choices = REFRESH_CHOICES.map { hz ->
+                        Choice(
+                            value = hz,
+                            title = if (hz == 0) stringResource(R.string.game_refresh_system)
+                            else "$hz Hz",
+                            summary = if (hz == 0) stringResource(R.string.game_refresh_system_summary)
+                            else stringResource(R.string.game_refresh_summary)
+                        )
+                    },
+                    selected = prefs.refreshRate(pkg).toInt(),
+                    onSelect = { hz ->
+                        // The engine applies it as soon as this game comes to the front
+                        prefs.setRefreshRate(pkg, hz.toFloat())
+                    }
+                )
+                SettingSlider(
+                    title = stringResource(R.string.game_scale_title),
+                    value = (prefs.resolutionScale(pkg) * 100).toInt(),
+                    min = 50,
+                    max = 100,
+                    step = 5,
+                    valueLabel = { "$it%" },
+                    onValueChange = { prefs.setResolutionScale(pkg, it / 100f) }
+                )
+                FooterText(stringResource(R.string.game_scale_summary))
+            }
+        }
+
+        item {
+            SettingsCard(title = stringResource(R.string.game_audio_title), icon = Icons.Default.VolumeUp) {
+                ChoiceList(
+                    choices = EnginePrefs.AUDIO_PRESETS.map { preset ->
+                        Choice(value = preset, title = stringResource(audioLabel(preset)))
+                    },
+                    selected = prefs.audioPreset(pkg),
+                    onSelect = { prefs.setAudioPreset(pkg, it) }
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.game_replay_title),
+                    subtitle = stringResource(R.string.game_replay_summary),
+                    checked = prefs.replayBuffer,
+                    onCheckedChange = { prefs.replayBuffer = it }
                 )
             }
         }
