@@ -323,12 +323,12 @@ class GameOverlay(
     // Compact HUD
 
     /**
-     * [EnginePrefs.HUD_BEACON] keeps only the edge beacon at rest, [EnginePrefs.HUD_STRIP] rests as a
-     * one line readout and [EnginePrefs.HUD_CARD] rests as the card. Tapping the beacon or the strip
-     * raises the card, and the card's own button opens the full panel.
+     * [EnginePrefs.HUD_BEACON] keeps only the edge beacon at rest and [EnginePrefs.HUD_STRIP] rests as
+     * a one line readout. The card is never a resting style: tapping the beacon or the strip raises
+     * it for as long as you want it, and the card's own button opens the full panel.
      */
     private fun applyHudStyle() {
-        expanded = prefs.hudStyle == EnginePrefs.HUD_CARD
+        expanded = false
         if (prefs.hudStyle == EnginePrefs.HUD_BEACON) {
             if (handle == null) addHandle()
         } else {
@@ -340,10 +340,6 @@ class GameOverlay(
     }
 
     private fun toggleHud() {
-        if (prefs.hudStyle == EnginePrefs.HUD_CARD) {
-            togglePanel()
-            return
-        }
         expanded = !expanded
         refreshHud()
     }
@@ -364,7 +360,7 @@ class GameOverlay(
             updateSampling()
             return
         }
-        val wantsCard = expanded || prefs.hudStyle == EnginePrefs.HUD_CARD
+        val wantsCard = expanded
         val wantsStrip = !wantsCard && prefs.hudStyle == EnginePrefs.HUD_STRIP
         // The music player lives inside the panel, not on the HUD: an always-on card over the game
         // is exactly the thing this HUD was designed to avoid. It is only built into the HUD when
@@ -484,16 +480,14 @@ class GameOverlay(
             clock,
             LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(6) },
         )
-        if (prefs.hudStyle != EnginePrefs.HUD_CARD) {
-            header.addView(
-                hudButton(R.drawable.ic_overlay_minimize) {
-                    expanded = false
-                    refreshHud()
-                },
-                LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP))
-                    .apply { marginStart = dp(6) },
-            )
-        }
+        header.addView(
+            hudButton(R.drawable.ic_overlay_minimize) {
+                expanded = false
+                refreshHud()
+            },
+            LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP))
+                .apply { marginStart = dp(6) },
+        )
         header.addView(
             hudButton(R.drawable.ic_overlay_apps) { togglePanel() },
             LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP)).apply { marginStart = dp(4) },
@@ -2641,11 +2635,13 @@ class GameOverlay(
         private val MONITOR_LABELS = listOf("FPS", "CPU", "GPU", "DDR", "RAM", "TMP", "PWR")
 
         private val HUD_STYLES =
-            listOf(
-                EnginePrefs.HUD_BEACON to R.string.overlay_hud_beacon,
-                EnginePrefs.HUD_STRIP to R.string.overlay_hud_strip,
-                EnginePrefs.HUD_CARD to R.string.overlay_hud_card,
-            )
+            EnginePrefs.RESTING_HUD_STYLES.map { value ->
+                value to
+                    when (value) {
+                        EnginePrefs.HUD_STRIP -> R.string.overlay_hud_strip
+                        else -> R.string.overlay_hud_beacon
+                    }
+            }
 
         private val DEFAULT_FLOATING_APPS =
             listOf(

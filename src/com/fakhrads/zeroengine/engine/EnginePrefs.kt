@@ -83,9 +83,13 @@ class EnginePrefs(context: Context) {
         get() = prefs.getBoolean(KEY_MONITOR_HUD, false)
         set(value) = prefs.edit().putBoolean(KEY_MONITOR_HUD, value).apply()
 
-    /** Which compact HUD rests over a game: one of HUD_BEACON, HUD_STRIP or HUD_CARD. */
+    /**
+     * Which compact HUD rests over a game: HUD_BEACON, HUD_STRIP, or HUD_CARD for an already open
+     * card. HUD_CARD is no longer offered as a resting style, only as the transient state a tap on
+     * the beacon or the strip moves into, so a stored "card" is read back as the beacon.
+     */
     var hudStyle: String
-        get() = prefs.getString(KEY_HUD_STYLE, HUD_BEACON) ?: HUD_BEACON
+        get() = prefs.getString(KEY_HUD_STYLE, HUD_BEACON)?.takeIf { it in RESTING_HUD_STYLES } ?: HUD_BEACON
         set(value) = prefs.edit().putString(KEY_HUD_STYLE, value).apply()
 
     /** Whether the music controller appears while something is playing or paused. */
@@ -267,7 +271,11 @@ class EnginePrefs(context: Context) {
         /** The resting shape of the in-game HUD. */
         const val HUD_BEACON = "beacon"
         const val HUD_STRIP = "strip"
+        /** Not a resting style any more: the state a tap on the beacon or the strip opens into. */
         const val HUD_CARD = "card"
+
+        /** The styles the HUD may rest in over a game. HUD_CARD is deliberately absent. */
+        val RESTING_HUD_STYLES = listOf(HUD_BEACON, HUD_STRIP)
         const val KEY_VIRTUAL_WINDOWS = "virtual_windows"
         const val KEY_WIFI_LOW_LATENCY = "wifi_low_latency"
         const val KEY_BATTERY_WATCH = "battery_watch"
