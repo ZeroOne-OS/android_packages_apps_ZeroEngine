@@ -60,6 +60,11 @@ object KernelTweaks {
 
     private const val CPUFREQ = "/sys/devices/system/cpu/cpufreq"
     private const val GPU_DEVFREQ = "/sys/class/kgsl/kgsl-3d0/devfreq"
+    // onyx has no kgsl devfreq class: the GPU takes its limits as clock levels in MHz instead, and a
+    // level has to be one of the power levels exactly. min_clock_mhz is the node the power HAL
+    // already writes while SurfaceFlinger blurs, max_clock_mhz the ceiling next to it.
+    private const val GPU_CLOCK = "/sys/class/kgsl/kgsl-3d0"
+    private const val GPU_LEVELS_HZ = "$GPU_CLOCK/gpu_available_frequencies"
     private const val BLOCK = "/sys/block/sda/queue"
     private const val TCP_AVAILABLE = "/proc/sys/net/ipv4/tcp_available_congestion_control"
     private const val TCP_CURRENT = "/proc/sys/net/ipv4/tcp_congestion_control"
@@ -178,7 +183,9 @@ object KernelTweaks {
     }
 
     private fun gpuKnobs(): List<Knob> {
-        val freqs = words(read("$GPU_DEVFREQ/available_frequencies")).sortedBy { it.toLongOrNull() }
+        val devfreq = words(read("$GPU_DEVFREQ/available_frequencies"))
+        if (devfreq.isEmpty()) return gpuClockKnobs()
+        val freqs = devfreq.sortedBy { it.toLongOrNull() }
         return listOfNotNull(
             knob("gpu_governor", Group.GPU, Kind.GOVERNOR, null,
                 words(read("$GPU_DEVFREQ/available_governors")), "$GPU_DEVFREQ/governor", null),
@@ -187,6 +194,26 @@ object KernelTweaks {
                 atMost(GPU_BLUR_FLOOR_HZ)),
             knob("gpu_max", Group.GPU, Kind.MAX_FREQ, null, freqs, "$GPU_DEVFREQ/max_freq", "0",
                 atLeast(GPU_BLUR_FLOOR_HZ)),
+        )
+    }
+
+    /**
+     * The GPU limits for a GPU without a devfreq class, which is what onyx has: the levels come from
+     * gpu_available_frequencies in Hz and are written as whole MHz, because min_clock_mhz and
+     * max_clock_mhz only accept a level that exists in the current speed bin.
+     */
+    private fun gpuClockKnobs(): List<Knob> {
+        val levels =
+            words(read(GPU_LEVELS_HZ)).mapNotNull { it.toLongOrNull() }.sorted().map {
+                (it / 1_000_000).toString()
+            }.distinct()
+        if (levels.isEmpty()) return emptyList()
+        val floorMhz = GPU_BLUR_FLOOR_HZ / 1_000_000
+        return listOfNotNull(
+            knob("gpu_min", Group.GPU, Kind.MIN_FREQ, null, levels, "$GPU_CLOCK/min_clock_mhz", null,
+                atMost(floorMhz)),
+            knob("gpu_max", Group.GPU, Kind.MAX_FREQ, null, levels, "$GPU_CLOCK/max_clock_mhz", null,
+                atLeast(floorMhz)),
         )
     }
 

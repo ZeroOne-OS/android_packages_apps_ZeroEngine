@@ -123,11 +123,16 @@ class SystemMonitor(context: Context) {
     private fun readGpu(): Gpu {
         // Busy and total time of the last sampling window the driver closed
         val busy = readText(GPU_BUSY)?.split(WHITESPACE)?.mapNotNull { it.toLongOrNull() }
-        val load = if (busy != null && busy.size == 2 && busy[1] > 0) {
-            (busy[0].toFloat() / busy[1]).coerceIn(0f, 1f)
-        } else {
-            null
-        }
+        val load =
+            if (busy != null && busy.size == 2 && busy[1] > 0) {
+                (busy[0].toFloat() / busy[1]).coerceIn(0f, 1f)
+            } else {
+                // kgsl also publishes the figure it works out itself, as "NN %" or "NN". Without it
+                // the load line stayed empty on onyx, where the pair above never adds up.
+                readText(GPU_BUSY_PERCENT)?.trim()?.removeSuffix("%")?.trim()?.toFloatOrNull()
+                    ?.div(100f)
+                    ?.coerceIn(0f, 1f)
+            }
         return Gpu(
             curHz = readText(GPU_CLK)?.toLongOrNull(),
             maxHz = readText(GPU_MAX_CLK)?.toLongOrNull(),
@@ -232,6 +237,7 @@ class SystemMonitor(context: Context) {
         private const val GPU_CLK = "$GPU_DIR/gpuclk"
         private const val GPU_MAX_CLK = "$GPU_DIR/max_gpuclk"
         private const val GPU_BUSY = "$GPU_DIR/gpubusy"
+        private const val GPU_BUSY_PERCENT = "$GPU_DIR/gpu_busy_percentage"
         // In kHz, like cpufreq
         private const val DDR_FREQ = "$CPU_DIR/bus_dcvs/DDR/cur_freq"
 
