@@ -177,6 +177,12 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit) {
                     icon = Icons.Default.Science,
                     onClick = { open(Routes.EXPERT) }
                 )
+                NavRow(
+                    title = stringResource(R.string.experimental_title),
+                    summary = stringResource(R.string.experimental_summary),
+                    icon = Icons.Default.Warning,
+                    onClick = { open(Routes.EXPERIMENTAL) }
+                )
                 FooterText(
                     stringResource(
                         if (thermalAvailable) R.string.thermal_mode_footer else R.string.thermal_unavailable_summary
