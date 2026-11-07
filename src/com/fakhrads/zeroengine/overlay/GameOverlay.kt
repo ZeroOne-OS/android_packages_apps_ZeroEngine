@@ -1090,13 +1090,13 @@ class GameOverlay(
                             if (path == null) R.string.overlay_record_failed else R.string.overlay_record_saved
                         )
                     } else {
-                        CaptureActivity.record(context, taskId)
+                        CaptureActivity.record(context)
                     }
                 },
                 Tile(R.drawable.ic_overlay_replay, R.string.overlay_replay, prefs.replayBuffer) {
                     prefs.replayBuffer = !prefs.replayBuffer
                     if (prefs.replayBuffer) {
-                        CaptureActivity.replay(context, taskId)
+                        CaptureActivity.replay(context)
                     } else {
                         ReplayEngine.detach()
                         CaptureService.stop(context)
