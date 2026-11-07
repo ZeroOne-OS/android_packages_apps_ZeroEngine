@@ -169,6 +169,7 @@ class GameOverlay(
             override fun run() {
                 panelViews?.let(::updateStats)
                 updateMusic()
+                refreshNetworkNotice()
                 main.postDelayed(this, TICK_MS)
             }
         }
@@ -246,7 +247,17 @@ class GameOverlay(
         handleParams = null
     }
 
+    /**
+     * Ping, jitter and loss belong in a notification, not in a panel opened to change a setting:
+     * they are worth a glance when something feels off and nothing the rest of the time.
+     */
+    private fun refreshNetworkNotice() {
+        val pkg = game ?: return
+        NetworkNotice.update(context, appLabel(pkg))
+    }
+
     fun hide() {
+        NetworkNotice.hide(context)
         removeHandle()
         closePanel()
         stopMedia()
