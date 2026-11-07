@@ -77,9 +77,9 @@ import kotlin.math.roundToInt
 
 /**
  * The overlay over a game: the game panel, the optional frame rate counter and the optional system
- * monitor. Nothing rests over the game on its own; the panel is opened from the notification, the
- * Quick Settings tile or the app. Everything here runs on the main thread, except the monitor's
- * reads. [context] is a window context for application overlays.
+ * monitor. Nothing rests over the game on its own; the panel opens when a game starts and from the
+ * Quick Settings tile. Everything here runs on the main thread, except the monitor's reads.
+ * [context] is a window context for application overlays.
  *
  * The panel wears the same clothes as the app: Material 3 shapes, tonal surfaces instead of
  * outlines, sentence case labels, and the dark roles of the system's dynamic colour, so it follows
@@ -271,18 +271,12 @@ class GameOverlay(
 
 
 
-    private fun hudButton(iconRes: Int, onClick: () -> Unit) =
-        ImageView(context).apply {
-            setImageResource(iconRes)
-            setColorFilter(palette.onSurfaceVariant)
-            background = surface(palette.surfaceContainerHigh, HUD_TILE_RADIUS_DP)
-            setPadding(dp(5), dp(5), dp(5), dp(5))
-            setOnClickListener { onClick() }
-        }
 
 
 
 
+    /** Drags the HUD vertically and drops it onto the nearer edge, like the beacon. */
+    @SuppressLint("ClickableViewAccessibility")
 
 
 
@@ -476,6 +470,49 @@ class GameOverlay(
 
 
     /** Builds the panel for [pkg]; rebuilt every time it opens, so it always shows the state. */
+    private class MusicViews(
+        val title: TextView,
+        val artist: TextView,
+        val playPause: ImageView,
+    )
+
+    private fun updateStats(views: PanelViews) {
+        views.clock.text = DateFormat.getTimeFormat(context).format(Date())
+
+        val samples = historyInOrder()
+        views.fps.text = if (fps > 0f) fps.roundToInt().toString() else DASH
+        views.spark.update(samples, targetHz)
+        views.min.text =
+            samples.minOrNull()?.let { context.getString(R.string.overlay_minimum, it.roundToInt()) }
+                ?: DASH
+
+        val battery = tools.battery()
+        views.battery.text = battery?.let { (level, _) -> "$level%" } ?: DASH
+        val board = tools.boardTemperature()
+        views.board.text = degrees(board, precise = true)
+        views.board.setTextColor(palette.temperatureColor(board, BOARD_COOL, BOARD_HOT))
+
+        val s = snapshot
+        val cpuTemp = s?.temps?.cpu
+        views.cpuTemp.text = degrees(cpuTemp, precise = true)
+        views.cpuTemp.setTextColor(palette.temperatureColor(cpuTemp, BOARD_COOL, BOARD_HOT))
+
+        views.cpuLoad.text = SystemMonitor.formatPercent(s?.cpuLoad, DASH)
+        views.cpuLoad.setTextColor(palette.loadColor(s?.cpuLoad))
+        // The fastest cluster's clock: the one the game is most likely waiting on
+        val cpuKhz = s?.clusters?.mapNotNull { it.curKhz }?.maxOrNull()
+        views.cpuClock.text =
+            context.getString(R.string.overlay_cpu) +
+                (cpuKhz?.let { " " + SystemMonitor.formatKhz(it, DASH) } ?: "")
+
+        views.gpuLoad.text = SystemMonitor.formatPercent(s?.gpu?.load, DASH)
+        views.gpuLoad.setTextColor(palette.loadColor(s?.gpu?.load))
+        views.gpuClock.text =
+            context.getString(R.string.overlay_gpu) +
+                (s?.gpu?.curHz?.let { " " + SystemMonitor.formatHz(it, DASH) } ?: "")
+    }
+
+
     private inner class PanelBuilder(private val pkg: String) {
 
         private val pm = context.packageManager
@@ -518,7 +555,6 @@ class GameOverlay(
             val loads = buildLoads()
             addProfiles()
             addMusic()
-            addHudStyle()
             addLive()
             addReplies()
             addSession()
@@ -1314,6 +1350,16 @@ class GameOverlay(
             )
         }
 
+        /** A small round icon button on a tonal plate; the music controls use it. */
+        private fun hudButton(iconRes: Int, onClick: () -> Unit) =
+            ImageView(context).apply {
+                setImageResource(iconRes)
+                setColorFilter(palette.onSurfaceVariant)
+                background = surface(palette.surfaceContainerHigh, HUD_TILE_RADIUS_DP)
+                setPadding(dp(5), dp(5), dp(5), dp(5))
+                setOnClickListener { onClick() }
+            }
+
         private fun row() =
             LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -1822,6 +1868,7 @@ class GameOverlay(
         private const val HANDLE_TOUCH_WIDTH = 26
         private const val HANDLE_HEIGHT = 104
 
+        private const val HUD_CARD_WIDTH_DP = 208
         private const val HUD_CARD_RADIUS_DP = 24f
         private const val HUD_TILE_RADIUS_DP = 12f
         private const val HUD_BUTTON_DP = 24
