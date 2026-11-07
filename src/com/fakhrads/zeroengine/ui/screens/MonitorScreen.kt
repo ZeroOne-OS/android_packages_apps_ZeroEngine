@@ -38,6 +38,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
+import com.fakhrads.zeroengine.battery.BatteryMonitor
+import com.fakhrads.zeroengine.battery.BatteryWatchService
+import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.monitor.SystemMonitor
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.ui.Routes
@@ -47,6 +50,7 @@ import com.fakhrads.zeroengine.ui.components.GraphSeries
 import com.fakhrads.zeroengine.ui.components.HistoryGraph
 import com.fakhrads.zeroengine.ui.components.NavRow
 import com.fakhrads.zeroengine.ui.components.SettingsCard
+import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.SubScaffold
 import com.fakhrads.zeroengine.ui.rememberPolled
 import java.util.Locale
@@ -204,6 +208,38 @@ fun MonitorScreen(onBack: () -> Unit, open: (String) -> Unit) {
                 )
                 ValueRow(stringResource(R.string.monitor_power), watts(b.watts, unknown))
                 ValueRow(stringResource(R.string.monitor_temperature), Temperatures.format(b.celsius, unknown))
+
+                // The gauge's own view of the pack: learned capacity against design, and whether
+                // it is still taking current
+                val gauge = BatteryMonitor.read(context)
+                gauge.healthPercent?.let { health ->
+                    ValueRow(
+                        stringResource(R.string.monitor_battery_health),
+                        stringResource(
+                            R.string.monitor_battery_health_value,
+                            health,
+                            gauge.learnedMah ?: 0,
+                            gauge.designMah ?: 0
+                        )
+                    )
+                }
+                gauge.percentPerHour?.let {
+                    ValueRow(
+                        stringResource(R.string.monitor_battery_rate),
+                        String.format(Locale.getDefault(), "%+.1f %%/h", it)
+                    )
+                }
+                gauge.cycleCount?.let { ValueRow(stringResource(R.string.monitor_battery_cycles), "$it") }
+
+                SettingSwitch(
+                    title = stringResource(R.string.battery_watch_title),
+                    subtitle = stringResource(R.string.battery_watch_summary),
+                    checked = EnginePrefs(context).batteryWatch,
+                    onCheckedChange = { on ->
+                        EnginePrefs(context).batteryWatch = on
+                        if (on) BatteryWatchService.start(context) else BatteryWatchService.stop(context)
+                    }
+                )
             }
         }
 

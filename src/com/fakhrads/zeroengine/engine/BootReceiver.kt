@@ -8,6 +8,7 @@ package com.fakhrads.zeroengine.engine
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.fakhrads.zeroengine.battery.BatteryWatchService
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.tuning.KernelTweaks
 import com.fakhrads.zeroengine.wifi.WifiPowerSave
@@ -20,6 +21,9 @@ class BootReceiver : BroadcastReceiver() {
         if (prefs.thermalMode == ThermalScenario.MODE_BYPASS ||
             prefs.thermalMode == ThermalScenario.MODE_NO_LIMITS) {
             prefs.thermalMode = ThermalScenario.MODE_AUTO
+        }
+        if (prefs.batteryWatch) {
+            BatteryWatchService.start(context)
         }
         if (prefs.wifiLowLatency) {
             WifiPowerSave.apply(context, true)

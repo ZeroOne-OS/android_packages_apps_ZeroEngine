@@ -91,17 +91,14 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         val projection = projection ?: return
         muxer = MediaMuxer(file.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
 
+        // The panel rate is what we ask for; the encoder decides how much of it it can hold
+        val choice = CaptureProfile.choose(VIDEO_MIME, width, height, CaptureProfile.panelFps(app))
+        Log.i(TAG, "Recording ${choice.width}x${choice.height} at ${choice.fps} fps, ${choice.bitRate / 1000} kbps")
         val video =
             MediaCodec.createEncoderByType(VIDEO_MIME).apply {
                 configure(
-                    MediaFormat.createVideoFormat(VIDEO_MIME, width, height).apply {
-                        setInteger(
-                            MediaFormat.KEY_COLOR_FORMAT,
-                            MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface,
-                        )
-                        setInteger(MediaFormat.KEY_BIT_RATE, VIDEO_BITRATE)
-                        setInteger(MediaFormat.KEY_FRAME_RATE, VIDEO_FPS)
-                        setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+                    MediaFormat.createVideoFormat(VIDEO_MIME, choice.width, choice.height).apply {
+                        CaptureProfile.applyTo(this, choice, VIDEO_MIME, 1)
                     },
                     null,
                     null,
@@ -127,8 +124,8 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         display =
             projection.createVirtualDisplay(
                 "ZeroEngineRecord",
-                width,
-                height,
+                choice.width,
+                choice.height,
                 densityDpi,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 surface,
@@ -335,8 +332,6 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         const val TAG = "ZeroEngineCapture"
         const val VIDEO_MIME = "video/avc"
         const val AUDIO_MIME = "audio/mp4a-latm"
-        const val VIDEO_BITRATE = 12_000_000
-        const val VIDEO_FPS = 60
         const val AUDIO_RATE = 48_000
         const val AUDIO_CHANNELS = 2
         const val AUDIO_BITRATE = 160_000

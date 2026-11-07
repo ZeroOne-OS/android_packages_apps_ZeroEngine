@@ -37,6 +37,8 @@ class ReplayBuffer(context: Context, resultCode: Int, token: Intent) {
     private val handler = Handler(thread.looper)
 
     private val projection: MediaProjection?
+    /** Size and rate the encoder advertises it can hold; set before the encoder is built. */
+    private val choice: CaptureProfile.Choice
     private val encoder: MediaCodec?
     private var display: VirtualDisplay? = null
     private var format: MediaFormat? = null
@@ -97,13 +99,7 @@ class ReplayBuffer(context: Context, resultCode: Int, token: Intent) {
         val codec = MediaCodec.createEncoderByType(MIME)
         val format =
             MediaFormat.createVideoFormat(MIME, width, height).apply {
-                setInteger(
-                    MediaFormat.KEY_COLOR_FORMAT,
-                    MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface,
-                )
-                setInteger(MediaFormat.KEY_BIT_RATE, BITRATE)
-                setInteger(MediaFormat.KEY_FRAME_RATE, FRAME_RATE)
-                setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, KEYFRAME_INTERVAL_S)
+                CaptureProfile.applyTo(this, choice, MIME, KEYFRAME_INTERVAL_S)
             }
         codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         return codec
@@ -145,8 +141,11 @@ class ReplayBuffer(context: Context, resultCode: Int, token: Intent) {
         val manager = app.getSystemService(MediaProjectionManager::class.java)
         projection = runCatching { manager?.getMediaProjection(resultCode, token) }.getOrNull()
         val metrics = app.resources.displayMetrics
-        val width = (metrics.widthPixels / 2) * 2
-        val height = (metrics.heightPixels / 2) * 2
+        val panelRate = CaptureProfile.panelFps(app)
+        choice = CaptureProfile.choose(MIME, metrics.widthPixels, metrics.heightPixels, panelRate)
+        Log.i(TAG, "Replay ${choice.width}x${choice.height} at ${choice.fps} fps")
+        val width = choice.width
+        val height = choice.height
         encoder = runCatching { createEncoder(width, height) }.getOrNull()
         val active = projection
         val codec = encoder
@@ -248,8 +247,6 @@ class ReplayBuffer(context: Context, resultCode: Int, token: Intent) {
     private companion object {
         const val TAG = "ZeroEngineReplay"
         const val MIME = "video/avc"
-        const val BITRATE = 8_000_000
-        const val FRAME_RATE = 60
         const val KEYFRAME_INTERVAL_S = 1
         const val WINDOW_SECONDS = 30
         const val WINDOW_US = WINDOW_SECONDS * 1_000_000L
