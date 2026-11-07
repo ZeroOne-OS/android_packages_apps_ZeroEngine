@@ -33,6 +33,7 @@ import com.fakhrads.zeroengine.games.Profile
 import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.metrics.GameMetrics
 import com.fakhrads.zeroengine.overlay.GameOverlay
+import com.fakhrads.zeroengine.overlay.NetworkNotice
 import com.fakhrads.zeroengine.overlay.GameTools
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.touch.Touch
@@ -58,6 +59,25 @@ class EngineService : Service() {
     private lateinit var gameListObserver: ContentObserver
     private lateinit var highRateObserver: ContentObserver
     private val main = Handler(Looper.getMainLooper())
+
+    /**
+     * The connection figures, driven from the service rather than from the overlay: they are worth
+     * having with the HUD switched off, and with no panel open at all. The notice refreshes itself
+     * no faster than NetworkNotice allows, so this is free when the game has no ping sample.
+     */
+    private val noticeTick =
+        object : Runnable {
+            override fun run() {
+                val pkg = activeGame ?: return
+                NetworkNotice.update(this@EngineService, gameLabel(pkg))
+                main.postDelayed(this, NETWORK_NOTICE_MS)
+            }
+        }
+
+    private fun gameLabel(pkg: String) =
+        runCatching {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+        }.getOrDefault(pkg)
     private lateinit var tools: GameTools
     private lateinit var overlay: GameOverlay
     private lateinit var session: SessionRecorder
@@ -341,6 +361,8 @@ class EngineService : Service() {
             if (lockNavigation) tools.setNavigationLocked(true)
         }
         GameMetrics.begin(this, pkg)
+        main.removeCallbacks(noticeTick)
+        main.post(noticeTick)
         tuning.apply(pkg)
         if (prefs.sessionHistory) session.start(pkg)
         DanmakuManager.get()?.onGameEntered(pkg)
@@ -363,6 +385,8 @@ class EngineService : Service() {
             )
         )
         GameMetrics.end()
+        main.removeCallbacks(noticeTick)
+        main.post { NetworkNotice.hide(this) }
         tuning.restore()
         DanmakuManager.get()?.onGameLeft()
         main.post {
@@ -458,6 +482,8 @@ class EngineService : Service() {
     }
 
     companion object {
+        // A number a person can read, and no more often than that
+        private const val NETWORK_NOTICE_MS = 5_000L
         private const val TAG = "ZeroEngine"
 
         /** Broadcast the Quick Settings tile sends to raise the panel over the running game. */
