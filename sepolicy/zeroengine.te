@@ -39,7 +39,11 @@ allow system_app sysfs_devices_system_cpu:file w_file_perms;
 allow system_app vendor_sysfs_kgsl:file w_file_perms;
 r_dir_file(system_app, vendor_sysfs_sd)
 allow system_app vendor_sysfs_sd:file w_file_perms;
-allow system_app proc_net:file r_file_perms;
+# The socket tables PingMonitor reads to find the server the game already talks to. Their label is
+# proc_net_tcp_udp, not proc_net: the rule that used to sit here never matched, so every sample was
+# denied and the connection figures were never real. Reading the directory already works, only the
+# four table files were refused.
+allow system_app proc_net_tcp_udp:file r_file_perms;
 
 # Expert mode sched boost: the power HAL's extension (IPowerExt) holds ZEROENGINE_SCHED_BOOST
 hal_client_domain(system_app, hal_power)
