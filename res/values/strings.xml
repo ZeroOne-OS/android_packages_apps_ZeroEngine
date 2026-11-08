@@ -296,7 +296,9 @@
     <string name="charging_toggle_failed">Could not change charging control</string>
     <string name="charging_summary_smart">The battery charges up to %1$d%%, then the phone runs from the charger. Charging resumes at %2$d%%.</string>
     <string name="charging_summary_bypass" formatted="false">The battery stops charging at its current level and the phone runs straight from the charger, for gaming or recording while plugged in. If the phone needs more power than the charger gives, the battery tops up again once it is 3% lower.</string>
-    <string name="charging_category_bypass_mode">Bypass mode</string>
+    <string name="charging_category_bypass_mode">Charging mode</string>
+    <string name="charging_mode_off">Off</string>
+    <string name="charging_summary_off">The battery charges as usual. The fast charging limits below still apply.</string>
     <string name="charging_category_fast_charging">Fast charging</string>
     <string name="charging_cool_title">Cool charging</string>
     <string name="charging_cool_summary">Slows fast charging once the battery passes 40 °C, so it stays around 42 °C. Charging takes a little longer when the phone is warm.</string>

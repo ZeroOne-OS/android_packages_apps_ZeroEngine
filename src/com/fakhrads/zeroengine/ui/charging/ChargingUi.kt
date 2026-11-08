@@ -60,6 +60,9 @@ import java.util.Locale
 
 private const val READING_INTERVAL_MS = 2000L
 
+// Off is a choice of its own next to the two modes, which are the values BypassCharging stores
+private const val MODE_OFF = -1
+
 // The USB node is in tenths of a degree, the board node in thousandths
 private const val USB_TEMP = "/sys/class/power_supply/usb/temp"
 private const val BOARD_TEMP = "/sys/devices/virtual/thermal/thermal_message/board_sensor_temp"
@@ -153,7 +156,7 @@ private fun temp(celsius: Double) =
     else stringResource(R.string.charging_hero_temp_unknown)
 
 /**
- * The charging page: live hero with the bypass switch, bypass mode and fast charging.
+ * The charging page: live hero, the charging mode (off, smart or bypass) and fast charging.
  * [notInstalled] is the title and text shown when the app that does the work is missing.
  */
 fun LazyListScope.chargingItems(ui: ChargingUi, notInstalled: Pair<String, String>? = null) {
@@ -176,6 +179,12 @@ fun LazyListScope.chargingItems(ui: ChargingUi, notInstalled: Pair<String, Strin
             ChoiceList(
                 choices = listOf(
                     Choice(
+                        MODE_OFF,
+                        stringResource(R.string.charging_mode_off),
+                        stringResource(R.string.charging_summary_off),
+                        Icons.Default.PowerOff
+                    ),
+                    Choice(
                         ChargingState.MODE_SMART,
                         stringResource(R.string.charging_mode_smart),
                         stringResource(R.string.charging_summary_smart, state.smartLimit, state.smartLimit - 3),
@@ -188,9 +197,19 @@ fun LazyListScope.chargingItems(ui: ChargingUi, notInstalled: Pair<String, Strin
                         Icons.Default.Power
                     ),
                 ),
-                selected = state.mode,
+                selected = if (state.active) state.mode else MODE_OFF,
                 enabled = state.supported,
-                onSelect = { mode -> ui.act { setMode(mode) } }
+                onSelect = { mode ->
+                    ui.act {
+                        if (mode == MODE_OFF) {
+                            setBypass(false)
+                        } else {
+                            // The mode is stored first, so switching on applies it once; while
+                            // on, setMode re-applies and the switch call finds nothing to do
+                            setMode(mode) ?: setBypass(true)
+                        }
+                    }
+                }
             )
         }
     }
@@ -290,7 +309,7 @@ private fun ChargingHero(ui: ChargingUi) {
     }
     val modeLabel = when {
         state == null || !state.installed -> null
-        active -> stringResource(R.string.charging_mode_bypass)
+        active -> stringResource(if (bypass) R.string.charging_mode_bypass else R.string.charging_mode_smart)
         state.coolEnabled -> stringResource(R.string.charging_cool_title)
         state.limitEnabled -> "${state.watts} W"
         else -> stringResource(R.string.charging_limit_off_title)
@@ -307,9 +326,8 @@ private fun ChargingHero(ui: ChargingUi) {
             HeroStat(stringResource(R.string.charging_hero_stat_board), temp(reading.boardTemp)),
         ),
         chips = listOfNotNull(modeLabel?.let { Icons.Default.Bolt to it }),
-        checked = if (state?.installed == true) active else null,
-        switchEnabled = state?.supported == true,
-        onCheckedChange = { enabled -> ui.act { setBypass(enabled) } }
+        // The mode list below turns it on and off
+        checked = null
     )
 }
 
