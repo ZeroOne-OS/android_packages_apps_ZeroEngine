@@ -30,6 +30,12 @@ class DanmakuListenerService : NotificationListenerService() {
         val notif = sbn.notification ?: return
         val extras = notif.extras ?: return
 
+        // A player's notification is the player talking about itself, and the panel's music card is
+        // where that belongs. Ongoing ones were already skipped above, but a player drops that flag
+        // when it pauses and posts again on every track change, which scrolled the title across the
+        // game as a chat message.
+        if (isMedia(notif)) return
+
         // 1. Extract title (conversation title, big title, standard title)
         var title = extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE)?.toString()?.trim()
         if (title.isNullOrEmpty()) {
@@ -105,6 +111,11 @@ class DanmakuListenerService : NotificationListenerService() {
             )
         }
     }
+
+    /** Transport category or a media session on it: Spotify's is both, MediaStyle apps carry the session. */
+    private fun isMedia(notification: Notification): Boolean =
+        notification.category == Notification.CATEGORY_TRANSPORT ||
+            notification.extras?.containsKey(Notification.EXTRA_MEDIA_SESSION) == true
 
     override fun onListenerConnected() {
         super.onListenerConnected()

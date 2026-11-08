@@ -415,6 +415,11 @@
     <string name="overlay_gpu">GPU</string>
     <string name="hud_tile_label">Game panel</string>
     <string name="overlay_music">Music player</string>
+    <string name="overlay_music_previous">Previous track</string>
+    <string name="overlay_music_next">Next track</string>
+    <string name="overlay_music_play">Play</string>
+    <string name="overlay_music_pause">Pause</string>
+    <string name="overlay_back">Back</string>
     <string name="overlay_cpu_temp">CPU temp</string>
     <string name="overlay_reply_title">Reply without leaving the game</string>
     <string name="overlay_reply_from">%1$s · %2$s</string>

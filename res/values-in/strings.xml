@@ -329,6 +329,11 @@
     <string name="overlay_gpu">GPU</string>
     <string name="hud_tile_label">Panel game</string>
     <string name="overlay_music">Pemutar musik</string>
+    <string name="overlay_music_previous">Lagu sebelumnya</string>
+    <string name="overlay_music_next">Lagu berikutnya</string>
+    <string name="overlay_music_play">Putar</string>
+    <string name="overlay_music_pause">Jeda</string>
+    <string name="overlay_back">Kembali</string>
     <string name="overlay_cpu_temp">Suhu CPU</string>
     <string name="overlay_reply_title">Balas tanpa keluar game</string>
     <string name="overlay_reply_from">%1$s · %2$s</string>

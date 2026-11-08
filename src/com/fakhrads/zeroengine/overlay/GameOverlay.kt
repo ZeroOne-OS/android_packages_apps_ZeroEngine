@@ -8,7 +8,9 @@ package com.fakhrads.zeroengine.overlay
 import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Insets
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
@@ -38,9 +40,9 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -71,6 +73,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
@@ -110,6 +113,7 @@ class GameOverlay(
     // Where the panel was scrolled to. Rebuilding the sheet for a tile reset the list to the top,
     // which read as the panel jumping away under the finger.
     private var panelScrollY = 0
+    private var animateOpen = false
     private var fpsView: View? = null
     private var fpsValue: TextView? = null
     private var monitorView: View? = null
@@ -169,6 +173,7 @@ class GameOverlay(
         object : Runnable {
             override fun run() {
                 panelViews?.let(::updateStats)
+                refreshMedia()
                 updateMusic()
                 main.postDelayed(this, TICK_MS)
             }
@@ -321,17 +326,19 @@ class GameOverlay(
     private val mediaCallback =
         object : MediaController.Callback() {
             override fun onPlaybackStateChanged(state: PlaybackState?) {
-                if (panel == null) updateMusic()
+                updateMusic()
             }
 
             override fun onMetadataChanged(metadata: MediaMetadata?) {
-                if (panel == null) updateMusic()
+                updateMusic()
             }
 
+            // The views belong to the panel, not to the session: when the session goes the card
+            // hides itself, and the next refresh finds whatever replaced it.
             override fun onSessionDestroyed() {
                 mediaController?.unregisterCallback(this)
                 mediaController = null
-                musicViews = null
+                updateMusic()
             }
         }
 
@@ -342,14 +349,40 @@ class GameOverlay(
         }
 
     /**
-     * The session to follow, or null when nothing is playing.
+     * The session to follow, or null when there is nothing worth showing.
      *
-     * Falls back to null rather than to "whatever session exists": an idle browser tab or a paused
-     * podcast still exposes a session, and following one of those is how the card ended up pinned
-     * to the HUD with nothing to show.
+     * Whatever is playing wins. With nothing playing, the session already on the card stays while
+     * it is merely paused, so Pause does not make the card vanish with the play button on it; after
+     * that, the most recent paused session that actually has a track. A session that is stopped, or
+     * has no title (an idle browser tab, a call), is never followed.
      */
-    private fun pickSession(controllers: List<MediaController>?): MediaController? =
-        controllers?.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+    private fun pickSession(controllers: List<MediaController>?): MediaController? {
+        val list = controllers.orEmpty()
+        list.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }?.let { return it }
+        val current = mediaController?.sessionToken
+        list.firstOrNull { it.sessionToken == current && isPaused(it) }?.let { return it }
+        return list.firstOrNull { isPaused(it) }
+    }
+
+    private fun isPaused(controller: MediaController): Boolean =
+        controller.playbackState?.state == PlaybackState.STATE_PAUSED &&
+            !controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).isNullOrBlank()
+
+    /**
+     * Looks the sessions up again.
+     *
+     * The active sessions listener only fires when the set of sessions changes. A player that was
+     * already open and paused when the game started, and then plays, changes nothing in that set,
+     * so waiting for the listener left the card unbound for good. The panel asks while it is open
+     * instead, which costs one binder call a second.
+     */
+    private fun refreshMedia() {
+        if (!mediaListening || panel == null) return
+        val manager = mediaSessions ?: return
+        val component = ComponentName(context, DanmakuListenerService::class.java)
+        val sessions = runCatching { manager.getActiveSessions(component) }.getOrNull() ?: return
+        bindMedia(pickSession(sessions))
+    }
 
     /**
      * Sessions are read through the notification listener ZeroEngine already runs, which is the only
@@ -391,17 +424,6 @@ class GameOverlay(
         updateMusic()
     }
 
-    /**
-     * Whether there is something to show behind the music card.
-     *
-     * Only a session that is actually playing counts. Paused used to be included, which meant the
-     * card never went away: pausing a track left the session alive, so the HUD kept drawing a
-     * player for music that had stopped. A paused player is not something to look at, and the
-     * overlay is an overlay - it should be out of the way the moment it has nothing to say.
-     */
-    private fun musicActive(): Boolean =
-        mediaController?.playbackState?.state == PlaybackState.STATE_PLAYING
-
     private fun togglePlayback() {
         val controls = mediaController?.transportControls ?: return
         if (mediaController?.playbackState?.state == PlaybackState.STATE_PLAYING) {
@@ -412,18 +434,28 @@ class GameOverlay(
     }
 
     /**
-     * Writes the current track into whichever music views are on screen.
+     * Writes the current track into the music card, when the panel is open.
      *
-     * The panel and the optional HUD card each own their own views, and only one of them exists at
-     * a time, so this is a no-op when the other is open.
+     * The card shows for a session that is playing or paused, and hides for anything else: a
+     * paused player is still something to press play on, a stopped one is not. The cover is the
+     * track's own art, or the player's icon when the track has none, so the card is never blank.
      */
     private fun updateMusic() {
         val views = musicViews ?: return
-        // Nothing playing, nothing on screen: no header, no "Nothing playing" line, no card
-        val playing = mediaController?.playbackState?.state == PlaybackState.STATE_PLAYING
-        views.card.visibility = if (playing) View.VISIBLE else View.GONE
-        if (!playing) return
-        val metadata = mediaController?.metadata
+        val controller = mediaController
+        val state = controller?.playbackState
+        if (
+            controller == null ||
+                state == null ||
+                (state.state != PlaybackState.STATE_PLAYING &&
+                    state.state != PlaybackState.STATE_PAUSED)
+        ) {
+            views.card.visibility = View.GONE
+            return
+        }
+        views.card.visibility = View.VISIBLE
+        val playing = state.state == PlaybackState.STATE_PLAYING
+        val metadata = controller.metadata
         val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
         val artist =
             metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)
@@ -431,9 +463,52 @@ class GameOverlay(
         views.title.text = title ?: ""
         views.artist.text = artist ?: ""
         views.artist.visibility = if (artist.isNullOrBlank()) View.GONE else View.VISIBLE
+
+        val art: Bitmap? =
+            metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
+                ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+        val coverKey: Any = art ?: controller.packageName
+        if (views.coverKey != coverKey) {
+            views.coverKey = coverKey
+            if (art != null) {
+                views.cover.setImageBitmap(art)
+            } else {
+                views.cover.setImageDrawable(
+                    runCatching { context.packageManager.getApplicationIcon(controller.packageName) }
+                        .getOrNull()
+                )
+            }
+        }
+
+        val duration = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+        val timed = duration > 0
+        views.progress.visibility = if (timed) View.VISIBLE else View.GONE
+        views.times.visibility = if (timed) View.VISIBLE else View.GONE
+        if (timed) {
+            // The position is only reported when it changes, so a playing track is carried forward
+            val elapsed =
+                if (playing) {
+                    ((SystemClock.elapsedRealtime() - state.lastPositionUpdateTime) *
+                            state.playbackSpeed)
+                        .toLong()
+                } else 0L
+            val position = (state.position + elapsed).coerceIn(0L, duration)
+            views.progress.fraction = position.toFloat() / duration
+            views.position.text = timeText(position)
+            views.duration.text = timeText(duration)
+        }
+
         views.playPause.setImageResource(
-            if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
+            if (playing) R.drawable.ic_overlay_pause else R.drawable.ic_overlay_play
         )
+        views.playPause.contentDescription =
+            context.getString(if (playing) R.string.overlay_music_pause else R.string.overlay_music_play)
+    }
+
+    private fun timeText(millis: Long): String {
+        val seconds = millis / 1000
+        return String.format(Locale.getDefault(), "%d:%02d", seconds / 60, seconds % 60)
     }
 
     // Panel
@@ -517,6 +592,14 @@ class GameOverlay(
         if (panelScrollY > 0) {
             views.scroll.post { views.scroll.scrollTo(0, panelScrollY) }
         }
+        if (animateOpen) {
+            // Only when the user opened it. A tile rebuilds the panel, and replaying this on every
+            // tap would read as the panel flickering.
+            animateOpen = false
+            views.root.alpha = 0f
+            views.root.translationX = dp(24).toFloat() * if (prefs.handleRight) 1 else -1
+            views.root.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).start()
+        }
         updateStats(views)
         updateFpsTracking()
         updateSampling()
@@ -539,6 +622,7 @@ class GameOverlay(
     /** The panel is being opened by the user, not rebuilt under them: start at the top. */
     private fun openPanelFresh() {
         panelScrollY = 0
+        animateOpen = true
         openPanel()
     }
 
@@ -575,13 +659,20 @@ class GameOverlay(
     )
 
 
-    /** Builds the panel for [pkg]; rebuilt every time it opens, so it always shows the state. */
+    /** The music card's views; [coverKey] is what the cover shows now, so it is only set on change. */
     private class MusicViews(
         val card: View,
+        val cover: ImageView,
         val title: TextView,
         val artist: TextView,
+        val progress: Progress,
+        val times: View,
+        val position: TextView,
+        val duration: TextView,
         val playPause: ImageView,
-    )
+    ) {
+        var coverKey: Any? = null
+    }
 
     private fun updateStats(views: PanelViews) {
         views.clock.text = DateFormat.getTimeFormat(context).format(Date())
@@ -623,39 +714,44 @@ class GameOverlay(
     private inner class PanelBuilder(private val pkg: String) {
 
         private val pm = context.packageManager
+
+        // Header, hero and loads are the status side; profile, music, tools and windows are the
+        // controls. Two panes when the display is wide enough, one column otherwise.
+        private lateinit var cardColumn: LinearLayout
+        private lateinit var status: LinearLayout
         private lateinit var content: LinearLayout
+        private lateinit var controlsScroll: ScrollView
+        private lateinit var root: FrameLayout
+        private var dockView: View? = null
+        private var twoPane = false
+
+        // Where the card and the dock sit, worked out once per build
+        private var edge = 0
+        private var marginTop = 0
+        private var marginBottom = 0
+
+        private val side get() = if (prefs.handleRight) Gravity.RIGHT else Gravity.LEFT
 
         fun build(): PanelViews {
-            val root =
-                FrameLayout(context).apply {
-                    background = scrim()
-                    setOnClickListener { closePanel() }
-                }
-            val sheet =
-                FrameLayout(context).apply {
-                    background = surface(palette.surface, panelRadius(), innerCorners())
-                    clipToOutline = true
-                    // Taps on the sheet must not reach the scrim
-                    isClickable = true
-                }
-            val column =
+            val bounds = screen()
+            val cutout = cutoutInsets()
+            twoPane =
+                bounds.width() > bounds.height() &&
+                    bounds.width() / density >= TWO_PANE_MIN_SCREEN_DP
+            edge = dp(EDGE_MARGIN_DP) + if (prefs.handleRight) cutout.right else cutout.left
+            marginTop = max(dp(EDGE_MARGIN_DP), cutout.top)
+            marginBottom = max(dp(EDGE_MARGIN_DP), cutout.bottom)
+
+            // No scrim: the game stays as bright as it was. A tap anywhere outside the card closes.
+            root = FrameLayout(context).apply { setOnClickListener { closePanel() } }
+
+            status = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            cardColumn =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPadding(dp(16), dp(16), dp(16), dp(24))
+                    setPadding(dp(14), dp(14), dp(14), dp(14))
                 }
-            content = column
-            val scroll =
-                ScrollView(context).apply {
-                    isVerticalScrollBarEnabled = false
-                    addView(column, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-                }
-            sheet.addView(scroll, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-            root.addView(
-                sheet,
-                FrameLayout.LayoutParams(dp(panelWidthDp()), MATCH_PARENT).apply {
-                    gravity = Gravity.TOP or if (prefs.handleRight) Gravity.RIGHT else Gravity.LEFT
-                },
-            )
 
             val clock = buildHeader()
             val hero = buildHero()
@@ -663,12 +759,55 @@ class GameOverlay(
             addProfiles()
             addMusic()
             addTools()
-            addFloatingApps()
             addOpenWindows()
+
+            controlsScroll = scroller()
+            if (twoPane) {
+                controlsScroll.addView(content, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+                val body = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+                body.addView(
+                    scroller().apply { addView(status, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) },
+                    LinearLayout.LayoutParams(dp(STATUS_PANE_DP), WRAP_CONTENT),
+                )
+                body.addView(
+                    controlsScroll,
+                    LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(12) },
+                )
+                cardColumn.addView(
+                    body,
+                    LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) },
+                )
+            } else {
+                val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+                column.addView(status)
+                column.addView(content)
+                controlsScroll.addView(column, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+                cardColumn.addView(controlsScroll, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            }
+
+            val card =
+                FrameLayout(context).apply {
+                    background = surface(palette.shaded(palette.surface, CARD_ALPHA), CARD_RADIUS_DP)
+                    clipToOutline = true
+                    elevation = dp(CARD_ELEVATION_DP).toFloat()
+                    // Taps on the card must not reach the root
+                    isClickable = true
+                }
+            card.addView(cardColumn, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            root.addView(
+                card,
+                FrameLayout.LayoutParams(cardWidth(), WRAP_CONTENT).apply {
+                    gravity = Gravity.CENTER_VERTICAL or side
+                    topMargin = marginTop
+                    bottomMargin = marginBottom
+                    setSideMargin(this, edge + dp(DOCK_WIDTH_DP) + dp(DOCK_GAP_DP))
+                },
+            )
+            addDock()
 
             return PanelViews(
                 root = root,
-                scroll = scroll,
+                scroll = controlsScroll,
                 clock = clock,
                 fps = hero.fps,
                 min = hero.min,
@@ -681,6 +820,31 @@ class GameOverlay(
                 gpuLoad = loads.gpuLoad,
                 gpuClock = loads.gpuClock,
             )
+        }
+
+        private fun scroller() =
+            ScrollView(context).apply {
+                isVerticalScrollBarEnabled = false
+                overScrollMode = View.OVER_SCROLL_NEVER
+            }
+
+        private fun setSideMargin(params: FrameLayout.LayoutParams, value: Int) {
+            if (prefs.handleRight) params.rightMargin = value else params.leftMargin = value
+        }
+
+        /**
+         * The card's width: two panes get their own width, one column keeps the width the layout was
+         * tuned for. Either way it leaves room for the dock and the margins on a narrow display.
+         */
+        private fun cardWidth(): Int {
+            val room = screen().width() - 2 * edge - dp(DOCK_WIDTH_DP) - dp(DOCK_GAP_DP)
+            val wanted =
+                if (twoPane) dp(CARD_TWO_PANE_DP)
+                else
+                    (screen().width() * PANEL_WIDTH_FRACTION)
+                        .roundToInt()
+                        .coerceIn(dp(PANEL_MIN_WIDTH_DP), dp(PANEL_MAX_WIDTH_DP))
+            return min(wanted, room)
         }
 
         private fun buildHeader(): TextView {
@@ -718,7 +882,7 @@ class GameOverlay(
             header.addView(titles, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             val clock = text("", 12f, palette.onSurfaceVariant, tabular = true)
             header.addView(clock)
-            content.addView(header)
+            cardColumn.addView(header)
             return clock
         }
 
@@ -732,9 +896,12 @@ class GameOverlay(
             val card =
                 FrameLayout(context).apply {
                     background = heroSurface()
-                    setPadding(dp(14), dp(13), dp(14), dp(13))
+                    if (twoPane) setPadding(dp(11), dp(11), dp(11), dp(11))
+                    else setPadding(dp(14), dp(13), dp(14), dp(13))
                     layoutParams =
-                        LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(14) }
+                        LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+                            topMargin = if (twoPane) 0 else dp(14)
+                        }
                 }
             val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
@@ -749,7 +916,8 @@ class GameOverlay(
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.BOTTOM
                 }
-            val fps = text(DASH, 42f, palette.onPrimaryContainer, bold = true, tabular = true)
+            val fps =
+                text(DASH, if (twoPane) 36f else 42f, palette.onPrimaryContainer, bold = true, tabular = true)
             numberRow.addView(fps)
             numberRow.addView(
                 text(context.getString(R.string.overlay_fps), 13f, palette.onPrimaryContainer)
@@ -788,7 +956,7 @@ class GameOverlay(
             body.addView(media)
 
             card.addView(body, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-            content.addView(card)
+            status.addView(card)
             return Hero(fps, min, spark, battery, board, cpuTemp)
         }
 
@@ -797,22 +965,28 @@ class GameOverlay(
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
                     background = surface(MEDIA_BLOCK_TINT, 14f)
-                    setPadding(dp(9), dp(8), dp(9), dp(9))
+                    if (twoPane) setPadding(dp(7), dp(7), dp(7), dp(8))
+                    else setPadding(dp(9), dp(8), dp(9), dp(9))
                 }
             block.addView(
-                text(context.getString(name), 11f, palette.onPrimaryContainer).apply { alpha = 0.76f }
+                text(context.getString(name), if (twoPane) 10f else 11f, palette.onPrimaryContainer)
+                    .apply { alpha = 0.76f }
             )
             val value =
-                text(DASH, 17f, palette.onPrimaryContainer, bold = true, tabular = true).apply {
-                    // The widest reading is "47.3°": keep it on one line, never wrapped mid number
-                    maxLines = 1
-                    ellipsize = TextUtils.TruncateAt.END
-                    setPadding(0, dp(3), 0, 0)
-                }
+                text(DASH, if (twoPane) 15f else 17f, palette.onPrimaryContainer, bold = true, tabular = true)
+                    .apply {
+                        // The widest reading is "47.3°": keep it on one line, never wrapped mid number
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                        setPadding(0, dp(3), 0, 0)
+                        if (twoPane) autoSize(11, 15)
+                    }
             block.addView(value)
             parent.addView(
                 block,
-                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { if (addGap) marginEnd = dp(8) },
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
+                    if (addGap) marginEnd = dp(if (twoPane) 5 else 8)
+                },
             )
             return value
         }
@@ -821,7 +995,7 @@ class GameOverlay(
             val loads = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
             val cpu = loadBlock(loads, R.string.overlay_cpu, addGap = true)
             val gpu = loadBlock(loads, R.string.overlay_gpu, addGap = false)
-            content.addView(
+            status.addView(
                 loads,
                 LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) },
             )
@@ -833,10 +1007,12 @@ class GameOverlay(
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
                     background = surface(palette.surfaceContainerLow, 16f)
-                    setPadding(dp(13), dp(10), dp(13), dp(11))
+                    if (twoPane) setPadding(dp(10), dp(9), dp(10), dp(10))
+                    else setPadding(dp(13), dp(10), dp(13), dp(11))
                 }
             val value =
-                text(DASH, 19f, palette.onSurface, bold = true, tabular = true).apply { maxLines = 1 }
+                text(DASH, if (twoPane) 17f else 19f, palette.onSurface, bold = true, tabular = true)
+                    .apply { maxLines = 1 }
             block.addView(value)
             val detail =
                 text(context.getString(name), 11f, palette.onSurfaceVariant, tabular = true).apply {
@@ -848,7 +1024,9 @@ class GameOverlay(
             block.addView(detail)
             parent.addView(
                 block,
-                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { if (addGap) marginEnd = dp(8) },
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
+                    if (addGap) marginEnd = dp(if (twoPane) 5 else 8)
+                },
             )
             return value to detail
         }
@@ -907,83 +1085,156 @@ class GameOverlay(
         }
 
         /**
-         * The player, inside the panel.
+         * The player, in the controls.
          *
-         * It used to be a card in its own window over the game, which meant it was on screen the
-         * whole session whether or not anything was playing - and it could not be dismissed
-         * without opening the panel anyway. In here it costs one section of a sheet the user
-         * already opened on purpose, and disappears with the panel.
+         * Cover, title and artist, a progress bar with the time, and the transport. Tapping the
+         * cover or the title opens the player in a floating window, over the game. The card is
+         * built whenever the setting is on and keeps itself out of sight until a session is
+         * playing or paused, so music that starts while the panel is open appears without a rebuild.
          */
         private fun addMusic() {
-            // No header, and no placeholder either: the card is built anyway and keeps itself out of
-            // sight until something is actually playing, so music that starts while the panel is
-            // open appears without a rebuild.
+            if (!prefs.musicPlayer) return
             val card =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    background = surface(palette.surfaceContainerHigh, HUD_CARD_RADIUS_DP)
-                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                    background = surface(palette.surfaceContainerHigh, MUSIC_RADIUS_DP)
+                    setPadding(dp(12), dp(12), dp(12), dp(8))
+                    visibility = View.GONE
                 }
-            val title = text("", 12f, palette.onSurface, bold = true).apply {
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
-            }
-            val artist = text("", 10f, palette.onSurfaceVariant).apply {
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
-            }
-            card.addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-            card.addView(
-                artist,
-                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(1) },
+            val top = row()
+            val cover =
+                ImageView(context).apply {
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    background = surface(palette.surfaceContainerLow, 14f)
+                    clipToOutline = true
+                    setOnClickListener { openPlayer() }
+                }
+            top.addView(
+                cover,
+                LinearLayout.LayoutParams(dp(MUSIC_COVER_DP), dp(MUSIC_COVER_DP)).apply { marginEnd = dp(12) },
             )
-            val controls = row().apply { setPadding(0, dp(9), 0, 0) }
-            val playPause = hudButton(android.R.drawable.ic_media_play) { togglePlayback() }
-            controls.addView(
-                hudButton(android.R.drawable.ic_media_previous) {
+            val texts =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setOnClickListener { openPlayer() }
+                }
+            val title =
+                text("", 14f, palette.onSurface, bold = true).apply {
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                }
+            val artist =
+                text("", 11.5f, palette.onSurfaceVariant).apply {
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPadding(0, dp(2), 0, 0)
+                }
+            texts.addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            texts.addView(artist, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            top.addView(texts, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            card.addView(top, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+
+            val progress = Progress(context, palette)
+            card.addView(
+                progress,
+                LinearLayout.LayoutParams(MATCH_PARENT, dp(4)).apply { topMargin = dp(12) },
+            )
+            val times = row()
+            val position = text("0:00", 10f, palette.onSurfaceVariant, tabular = true)
+            val duration = text("0:00", 10f, palette.onSurfaceVariant, tabular = true)
+            times.addView(position)
+            times.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
+            times.addView(duration)
+            card.addView(
+                times,
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(5) },
+            )
+
+            val transport = row().apply { gravity = Gravity.CENTER }
+            transport.addView(
+                musicButton(R.drawable.ic_overlay_previous, R.string.overlay_music_previous) {
                     mediaController?.transportControls?.skipToPrevious()
                 },
-                LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP)),
+                LinearLayout.LayoutParams(dp(40), dp(40)),
             )
-            controls.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
-            controls.addView(
+            val playPause =
+                ImageView(context).apply {
+                    setImageResource(R.drawable.ic_overlay_play)
+                    setColorFilter(palette.onPrimaryContainer)
+                    background = surface(palette.primaryContainer, 24f)
+                    setPadding(dp(11), dp(11), dp(11), dp(11))
+                    setOnClickListener { togglePlayback() }
+                }
+            transport.addView(
                 playPause,
-                LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP)),
+                LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                    marginStart = dp(14)
+                    marginEnd = dp(14)
+                },
             )
-            controls.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
-            controls.addView(
-                hudButton(android.R.drawable.ic_media_next) {
+            transport.addView(
+                musicButton(R.drawable.ic_overlay_next, R.string.overlay_music_next) {
                     mediaController?.transportControls?.skipToNext()
                 },
-                LinearLayout.LayoutParams(dp(HUD_BUTTON_DP), dp(HUD_BUTTON_DP)),
+                LinearLayout.LayoutParams(dp(40), dp(40)),
             )
-            card.addView(controls, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            card.addView(
+                transport,
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) },
+            )
+
             content.addView(
                 card,
-                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-                    topMargin = dp(7)
-                },
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) },
             )
-            card.visibility = if (musicActive()) View.VISIBLE else View.GONE
             // The panel owns these views now, so the live update path has to write to them.
-            musicViews = MusicViews(card, title, artist, playPause)
+            musicViews = MusicViews(card, cover, title, artist, progress, times, position, duration, playPause)
             updateMusic()
         }
 
+        /** Opens the player that is on the card in a floating window, over the game. */
+        private fun openPlayer() {
+            val player = mediaController?.packageName ?: return
+            closePanel()
+            floating.open(player)
+        }
+
+        private fun musicButton(icon: Int, name: Int, onClick: () -> Unit) =
+            ImageView(context).apply {
+                setImageResource(icon)
+                setColorFilter(palette.onSurface)
+                contentDescription = context.getString(name)
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+                setOnClickListener { onClick() }
+            }
 
         private fun addTools() {
             section(R.string.overlay_tools)
-            toolTiles().chunked(TOOLS_PER_ROW).forEach { line ->
-                val lineRow = row().apply { setPadding(0, dp(7), 0, 0) }
-                line.forEach { tile -> tool(lineRow, tile) }
+            val perRow = if (twoPane) TOOLS_PER_ROW_WIDE else TOOLS_PER_ROW
+            val gap = dp(if (twoPane) 5 else 7)
+            toolTiles().chunked(perRow).forEach { line ->
+                val lineRow = row().apply { setPadding(0, gap, 0, 0) }
+                line.forEach { tile -> tool(lineRow, tile, gap) }
                 // Empty cells keep the last tile as wide as the others
-                repeat(TOOLS_PER_ROW - line.size) {
+                repeat(perRow - line.size) {
                     lineRow.addView(
                         View(context),
-                        LinearLayout.LayoutParams(0, 0, 1f).apply { marginEnd = dp(7) },
+                        LinearLayout.LayoutParams(0, 0, 1f).apply {
+                            marginStart = gap / 2
+                            marginEnd = gap / 2
+                        },
                     )
                 }
-                content.addView(lineRow)
+                // Each tile carries half the gap on both sides, so the row reaches half a gap past
+                // the pane and the outer tiles sit flush with its edges
+                content.addView(
+                    lineRow,
+                    LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+                        marginStart = -gap / 2
+                        marginEnd = -gap / 2
+                    },
+                )
             }
         }
 
@@ -1103,7 +1354,7 @@ class GameOverlay(
                 },
             )
 
-        private fun tool(parent: LinearLayout, tile: Tile) {
+        private fun tool(parent: LinearLayout, tile: Tile, gap: Int) {
             val container =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
@@ -1113,8 +1364,9 @@ class GameOverlay(
                             if (tile.active) palette.primaryContainer else palette.surfaceContainerLow,
                             TILE_RADIUS_DP,
                         )
-                    minimumHeight = dp(TOOL_MIN_HEIGHT_DP)
-                    setPadding(dp(7), dp(10), dp(7), dp(9))
+                    minimumHeight = dp(if (twoPane) TOOL_MIN_HEIGHT_WIDE_DP else TOOL_MIN_HEIGHT_DP)
+                    if (twoPane) setPadding(dp(3), dp(9), dp(3), dp(8))
+                    else setPadding(dp(7), dp(10), dp(7), dp(9))
                     setOnClickListener { tile.onClick() }
                 }
             container.addView(
@@ -1137,41 +1389,18 @@ class GameOverlay(
                         // Two lines, because a third of the panel cannot hold "Lock navigation"
                         maxLines = 2
                         ellipsize = TextUtils.TruncateAt.END
-                        autoSize(9, 10)
-                        setPadding(0, dp(7), 0, 0)
+                        autoSize(if (twoPane) 8 else 9, 10)
+                        setPadding(0, dp(6), 0, 0)
                     },
                 LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
             )
             parent.addView(
                 container,
-                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(7) },
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
+                    marginStart = gap / 2
+                    marginEnd = gap / 2
+                },
             )
-        }
-
-        private fun addFloatingApps() {
-            section(R.string.overlay_floating)
-            val pinned = pinnedApps()
-            val strip = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-            pinned.forEach { app -> strip.addView(appTile(app, showLabel = false)) }
-            strip.addView(
-                iconTile(R.drawable.ic_overlay_apps, context.getString(R.string.overlay_all_apps)) {
-                    showAllApps()
-                }
-            )
-            content.addView(
-                HorizontalScrollView(context).apply {
-                    layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-                    isHorizontalScrollBarEnabled = false
-                    clipChildren = true
-                    addView(strip)
-                }
-            )
-            if (pinned.isEmpty()) {
-                content.addView(
-                    text(context.getString(R.string.overlay_pin_hint), 11f, palette.onSurfaceVariant)
-                        .apply { setPadding(0, dp(6), 0, 0) }
-                )
-            }
         }
 
         private fun addOpenWindows() {
@@ -1233,24 +1462,122 @@ class GameOverlay(
             return row
         }
 
-        /** Replaces the panel's sections below the header and the hero with every app. */
+        /** Replaces the controls with every app that can open in a window. */
         private fun showAllApps() {
-            while (content.childCount > 2) content.removeViewAt(2)
-            section(R.string.overlay_all_apps)
+            content.removeAllViews()
+            controlsScroll.post { controlsScroll.scrollTo(0, 0) }
+            val bar = row()
+            bar.addView(
+                text(context.getString(R.string.overlay_all_apps), 14f, palette.onSurface, bold = true)
+                    .apply { setPadding(dp(2), 0, 0, 0) },
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f),
+            )
+            bar.addView(
+                text(
+                        context.getString(R.string.overlay_back),
+                        12f,
+                        palette.onSecondaryContainer,
+                        bold = true,
+                    )
+                    .apply {
+                        background = surface(palette.secondaryContainer, PILL_RADIUS_DP)
+                        setPadding(dp(12), dp(6), dp(12), dp(6))
+                        setOnClickListener {
+                            closePanel()
+                            panelScrollY = 0
+                            openPanel()
+                        }
+                    }
+            )
+            content.addView(bar)
             content.addView(
                 text(context.getString(R.string.overlay_all_apps_hint), 11f, palette.onSurfaceVariant)
-                    .apply { setPadding(0, 0, 0, dp(8)) }
+                    .apply { setPadding(0, dp(6), 0, dp(8)) }
             )
+            val perRow = if (twoPane) APPS_PER_ROW_WIDE else APPS_PER_ROW
             val pinned = pinnedApps().toSet()
             var line: LinearLayout? = null
             floating.launchableApps().forEachIndexed { index, app ->
-                if (index % APPS_PER_ROW == 0) {
+                if (index % perRow == 0) {
                     line = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
                     content.addView(line)
                 }
                 line?.addView(appTile(app, showLabel = true, pinned = app in pinned))
             }
         }
+
+        /**
+         * The dock: the pinned apps in a capsule of their own, next to the card, like the strip
+         * a game launcher keeps beside its panel. A tap opens the app in a window over the game,
+         * a long press takes it off the dock, and the last button lists every app to pin from.
+         * Built again whenever the pins change.
+         */
+        private fun addDock() {
+            dockView?.let { root.removeView(it) }
+            val tile = dp(DOCK_TILE_DP)
+            val pad = dp(DOCK_PADDING_DP)
+            val gap = dp(DOCK_TILE_GAP_DP)
+            val pinned = pinnedApps()
+            val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            pinned.forEach { app ->
+                column.addView(
+                    dockTile(app),
+                    LinearLayout.LayoutParams(tile, tile).apply { bottomMargin = gap },
+                )
+            }
+            val scroll =
+                scroller().apply { addView(column, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }
+            val all =
+                ImageView(context).apply {
+                    setImageResource(R.drawable.ic_overlay_apps)
+                    setColorFilter(palette.onSurfaceVariant)
+                    contentDescription = context.getString(R.string.overlay_all_apps)
+                    background = surface(palette.surfaceContainerHigh, 14f)
+                    setPadding(dp(9), dp(9), dp(9), dp(9))
+                    setOnClickListener { showAllApps() }
+                }
+            val dock =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = surface(palette.shaded(palette.surface, CARD_ALPHA), DOCK_RADIUS_DP)
+                    clipToOutline = true
+                    elevation = dp(CARD_ELEVATION_DP).toFloat()
+                    isClickable = true
+                    setPadding(pad, pad, pad, pad)
+                }
+            dock.addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+            dock.addView(all, LinearLayout.LayoutParams(tile, tile))
+            // Sized to what it holds, up to the height the margins leave
+            val wanted = 2 * pad + pinned.size * (tile + gap) + tile
+            val room = screen().height() - marginTop - marginBottom
+            root.addView(
+                dock,
+                FrameLayout.LayoutParams(dp(DOCK_WIDTH_DP), min(wanted, room)).apply {
+                    gravity = Gravity.CENTER_VERTICAL or side
+                    topMargin = marginTop
+                    bottomMargin = marginBottom
+                    setSideMargin(this, edge)
+                },
+            )
+            dockView = dock
+        }
+
+        private fun dockTile(app: String): View =
+            ImageView(context).apply {
+                setImageDrawable(runCatching { pm.getApplicationIcon(app) }.getOrNull())
+                contentDescription = label(app)
+                background = surface(palette.surfaceContainerLow, 14f)
+                setPadding(dp(5), dp(5), dp(5), dp(5))
+                setOnClickListener {
+                    closePanel()
+                    floating.open(app)
+                }
+                setOnLongClickListener {
+                    togglePin(app)
+                    addDock()
+                    true
+                }
+            }
 
         private fun appTile(app: String, showLabel: Boolean, pinned: Boolean = false): View {
             val tile =
@@ -1270,6 +1597,7 @@ class GameOverlay(
                     setOnLongClickListener {
                         togglePin(app)
                         showAllApps()
+                        addDock()
                         true
                     }
                 }
@@ -1295,27 +1623,6 @@ class GameOverlay(
             return tile
         }
 
-        private fun iconTile(icon: Int, name: String, onClick: () -> Unit): View {
-            val tile =
-                LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER
-                    background = surface(palette.surfaceContainer, 14f)
-                    contentDescription = name
-                    setPadding(dp(4), dp(6), dp(4), dp(6))
-                    setOnClickListener { onClick() }
-                }
-            tile.addView(
-                ImageView(context).apply {
-                    setImageResource(icon)
-                    setColorFilter(palette.onSurfaceVariant)
-                },
-                LinearLayout.LayoutParams(dp(34), dp(34)),
-            )
-            tile.layoutParams = LinearLayout.LayoutParams(dp(APP_TILE_WIDTH), WRAP_CONTENT)
-            return tile
-        }
-
         private fun smallButton(icon: Int, name: Int, onClick: () -> Unit) =
             ImageView(context).apply {
                 setImageResource(icon)
@@ -1334,16 +1641,6 @@ class GameOverlay(
                 }
             )
         }
-
-        /** A small round icon button on a tonal plate; the music controls use it. */
-        private fun hudButton(iconRes: Int, onClick: () -> Unit) =
-            ImageView(context).apply {
-                setImageResource(iconRes)
-                setColorFilter(palette.onSurfaceVariant)
-                background = surface(palette.surfaceContainerHigh, HUD_TILE_RADIUS_DP)
-                setPadding(dp(5), dp(5), dp(5), dp(5))
-                setOnClickListener { onClick() }
-            }
 
         private fun row() =
             LinearLayout(context).apply {
@@ -1654,42 +1951,12 @@ class GameOverlay(
 
     private fun dp(value: Int) = (value * density).roundToInt()
 
-    /**
-     * The sheet's width in dp: a share of the display, kept between the two sizes the layout is
-     * tuned for, so a narrow screen still leaves the game visible and a wide one does not stretch
-     * the tiles past their labels.
-     */
-    private fun panelWidthDp(): Int {
-        val widthDp = (screen().width() / density).roundToInt()
-        return (widthDp * PANEL_WIDTH_FRACTION)
-            .roundToInt()
-            .coerceIn(PANEL_MIN_WIDTH_DP, PANEL_MAX_WIDTH_DP)
-    }
-
-    private fun panelRadius() = SHEET_RADIUS_DP
-
-    /** Rounded on the inner edge only, since the other one sits against the display. */
-    private fun innerCorners(): FloatArray {
-        val radius = SHEET_RADIUS_DP * density
-        return if (prefs.handleRight)
-            floatArrayOf(radius, radius, 0f, 0f, 0f, 0f, radius, radius)
-        else floatArrayOf(0f, 0f, radius, radius, radius, radius, 0f, 0f)
-    }
-
-    /** The scrim: a gradient that fades away from the sheet, so the game stays readable behind it. */
-    private fun scrim(): GradientDrawable {
-        val edge =
-            if (prefs.handleRight) GradientDrawable.Orientation.RIGHT_LEFT
-            else GradientDrawable.Orientation.LEFT_RIGHT
-        return GradientDrawable(
-                edge,
-                intArrayOf(
-                    palette.shaded(palette.surface, SCRIM_NEAR_ALPHA),
-                    palette.shaded(palette.surface, 0x00),
-                ),
-            )
-            .apply { shape = GradientDrawable.RECTANGLE }
-    }
+    /** The display cutout's insets, so the card and the dock keep clear of a punch hole in landscape. */
+    private fun cutoutInsets(): Insets =
+        runCatching {
+                windowManager.currentWindowMetrics.windowInsets.getInsets(WindowInsets.Type.displayCutout())
+            }
+            .getOrDefault(Insets.NONE)
 
     /** The hero: the theme's primary container falling away into a higher surface tone. */
     private fun heroSurface() =
@@ -1763,6 +2030,32 @@ class GameOverlay(
     private class MonitorRow(val value: TextView)
 
     /** The frame rate over the last minute, drawn against the refresh rate the display runs at. */
+    /** The music card's thin progress bar: a track and the part that has played. Not touchable. */
+    private class Progress(context: Context, private val palette: OverlayPalette) : View(context) {
+        var fraction = 0f
+            set(value) {
+                val clamped = value.coerceIn(0f, 1f)
+                if (clamped != field) {
+                    field = clamped
+                    invalidate()
+                }
+            }
+
+        private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.outlineVariant }
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.primary }
+        private val bounds = RectF()
+
+        override fun onDraw(canvas: Canvas) {
+            val radius = height / 2f
+            bounds.set(0f, 0f, width.toFloat(), height.toFloat())
+            canvas.drawRoundRect(bounds, radius, radius, track)
+            if (fraction > 0f) {
+                bounds.right = max(width * fraction, height.toFloat())
+                canvas.drawRoundRect(bounds, radius, radius, fill)
+            }
+        }
+    }
+
     private class Sparkline(context: Context, private val palette: OverlayPalette) : View(context) {
 
         private val density = resources.displayMetrics.density
@@ -1984,27 +2277,47 @@ class GameOverlay(
         private const val HANDLE_TOUCH_WIDTH = 26
         private const val HANDLE_HEIGHT = 104
 
-        private const val HUD_CARD_WIDTH_DP = 208
-        private const val HUD_CARD_RADIUS_DP = 24f
-        private const val HUD_TILE_RADIUS_DP = 12f
-        private const val HUD_BUTTON_DP = 24
+        private const val OPEN_MS = 180L
+
+        // The card floats: margins all round, rounded on every corner, the game left undimmed
+        private const val EDGE_MARGIN_DP = 10
+        private const val CARD_RADIUS_DP = 28f
+        private const val CARD_ELEVATION_DP = 10
+        private const val CARD_ALPHA = 0xF2
+
+        // Two panes (status | controls) once the display is this wide in landscape
+        private const val TWO_PANE_MIN_SCREEN_DP = 720
+        private const val CARD_TWO_PANE_DP = 480
+        private const val STATUS_PANE_DP = 208
+
+        // The dock: pinned apps in a capsule beside the card
+        private const val DOCK_TILE_DP = 40
+        private const val DOCK_PADDING_DP = 6
+        private const val DOCK_WIDTH_DP = DOCK_TILE_DP + 2 * DOCK_PADDING_DP
+        private const val DOCK_TILE_GAP_DP = 6
+        private const val DOCK_GAP_DP = 8
+        private const val DOCK_RADIUS_DP = 26f
+
+        private const val MUSIC_RADIUS_DP = 22f
+        private const val MUSIC_COVER_DP = 52
 
         // The panel is tuned for these two widths; anything between is stretched from them
         private const val PANEL_MIN_WIDTH_DP = 268
         private const val PANEL_MAX_WIDTH_DP = 316
         private const val PANEL_WIDTH_FRACTION = 0.78f
 
-        private const val APP_TILE_WIDTH = 58
+        private const val APP_TILE_WIDTH = 54
         private const val APPS_PER_ROW = 5
+        private const val APPS_PER_ROW_WIDE = 4
         private const val TOOLS_PER_ROW = 3
+        private const val TOOLS_PER_ROW_WIDE = 4
         private const val TOOL_MIN_HEIGHT_DP = 76
+        private const val TOOL_MIN_HEIGHT_WIDE_DP = 58
 
-        private const val SHEET_RADIUS_DP = 32f
         private const val HERO_RADIUS_DP = 24f
         private const val TILE_RADIUS_DP = 14f
         private const val PILL_RADIUS_DP = 20f
         private const val GLASS_ALPHA = 0xE6
-        private const val SCRIM_NEAR_ALPHA = 0xD0
 
         /** Blocks inset into the hero share the theme ink, laid over the gradient as a scrim. */
         private const val MEDIA_BLOCK_TINT = 0x33000000
