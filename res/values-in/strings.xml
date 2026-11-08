@@ -324,8 +324,6 @@
     <string name="hud_tile_label">Panel game</string>
     <string name="overlay_music">Pemutar musik</string>
     <string name="overlay_cpu_temp">Suhu CPU</string>
-    <string name="overlay_reply">Pesan</string>
-    <string name="overlay_reply_count">Balas %1$d pesan</string>
     <string name="overlay_reply_title">Balas tanpa keluar game</string>
     <string name="overlay_reply_from">%1$s · %2$s</string>
     <string name="overlay_reply_hint">Tulis balasan</string>
@@ -333,8 +331,6 @@
     <string name="overlay_reply_sent">Terkirim</string>
     <string name="overlay_reply_failed">App-nya nolak balasannya</string>
     <string name="overlay_reply_empty">Nggak ada yang bisa dibalas</string>
-    <string name="overlay_history">Sesi terakhir</string>
-    <string name="overlay_history_line">%1$s · %2$d menit · %3$d rata-rata · %4$d di 1%% low · %5$d kejadian throttle</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU game</string>
     <string name="overlay_low1">1%% low</string>

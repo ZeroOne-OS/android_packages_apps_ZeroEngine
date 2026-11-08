@@ -409,8 +409,6 @@
     <string name="hud_tile_label">Game panel</string>
     <string name="overlay_music">Music player</string>
     <string name="overlay_cpu_temp">CPU temp</string>
-    <string name="overlay_reply">Messages</string>
-    <string name="overlay_reply_count">Reply to %1$d messages</string>
     <string name="overlay_reply_title">Reply without leaving the game</string>
     <string name="overlay_reply_from">%1$s · %2$s</string>
     <string name="overlay_reply_hint">Write a reply</string>
@@ -418,8 +416,6 @@
     <string name="overlay_reply_sent">Sent</string>
     <string name="overlay_reply_failed">The app refused the reply</string>
     <string name="overlay_reply_empty">Nothing to reply to</string>
-    <string name="overlay_history">Last session</string>
-    <string name="overlay_history_line">%1$s · %2$d min · %3$d average · %4$d on the 1%% low · %5$d throttle events</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">Game CPU</string>
     <string name="overlay_low1">1%% low</string>

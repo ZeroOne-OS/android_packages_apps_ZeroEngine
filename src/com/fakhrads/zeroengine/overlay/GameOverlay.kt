@@ -55,8 +55,6 @@ import com.fakhrads.zeroengine.capture.CaptureActivity
 import com.fakhrads.zeroengine.capture.CaptureService
 import com.fakhrads.zeroengine.capture.RecorderEngine
 import com.fakhrads.zeroengine.capture.ReplayEngine
-import com.fakhrads.zeroengine.danmaku.QuickReplyActivity
-import com.fakhrads.zeroengine.danmaku.ReplyStore
 import com.fakhrads.zeroengine.engine.GameTuning
 import com.fakhrads.zeroengine.metrics.GameMetrics
 import com.fakhrads.zeroengine.session.SessionRecorder
@@ -109,6 +107,9 @@ class GameOverlay(
 
     private var panel: View? = null
     private var panelViews: PanelViews? = null
+    // Where the panel was scrolled to. Rebuilding the sheet for a tile reset the list to the top,
+    // which read as the panel jumping away under the finger.
+    private var panelScrollY = 0
     private var fpsView: View? = null
     private var fpsValue: TextView? = null
     private var monitorView: View? = null
@@ -214,7 +215,7 @@ class GameOverlay(
      */
     fun openPanelFromTile(): Boolean {
         if (game == null) return false
-        if (panel == null) openPanel()
+        if (panel == null) openPanelFresh()
         return true
     }
 
@@ -279,14 +280,6 @@ class GameOverlay(
         runCatching { Toast.makeText(context, res, Toast.LENGTH_SHORT).show() }
     }
 
-    private fun openReplies() {
-        runCatching {
-            context.startActivity(
-                Intent(context, QuickReplyActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
-        }
-    }
 
     // Compact HUD
 
@@ -433,7 +426,7 @@ class GameOverlay(
     // Panel
 
     private fun togglePanel() {
-        if (panel != null) closePanel() else openPanel()
+        if (panel != null) closePanel() else openPanelFresh()
     }
 
     private fun addHandle() {
@@ -508,6 +501,9 @@ class GameOverlay(
         if (!add(views.root, params)) return
         panel = views.root
         panelViews = views
+        if (panelScrollY > 0) {
+            views.scroll.post { views.scroll.scrollTo(0, panelScrollY) }
+        }
         updateStats(views)
         updateFpsTracking()
         updateSampling()
@@ -515,6 +511,7 @@ class GameOverlay(
     }
 
     private fun closePanel() {
+        panelViews?.scroll?.let { panelScrollY = it.scrollY }
         main.removeCallbacks(tick)
         panel?.let { remove(it) }
         panel = null
@@ -526,8 +523,15 @@ class GameOverlay(
         updateSampling()
     }
 
+    /** The panel is being opened by the user, not rebuilt under them: start at the top. */
+    private fun openPanelFresh() {
+        panelScrollY = 0
+        openPanel()
+    }
+
     private class PanelViews(
         val root: View,
+        val scroll: ScrollView,
         val clock: TextView,
         val fps: TextView,
         val min: TextView,
@@ -645,14 +649,13 @@ class GameOverlay(
             val loads = buildLoads()
             addProfiles()
             addMusic()
-            addReplies()
-            addSession()
             addTools()
             addFloatingApps()
             addOpenWindows()
 
             return PanelViews(
                 root = root,
+                scroll = scroll,
                 clock = clock,
                 fps = hero.fps,
                 min = hero.min,
@@ -890,52 +893,6 @@ class GameOverlay(
             }
         }
 
-        private fun addReplies() {
-            if (!prefs.quickReply) return
-            val waiting = ReplyStore.all()
-            if (waiting.isEmpty()) return
-            section(R.string.overlay_reply)
-            val button =
-                text(
-                        context.getString(R.string.overlay_reply_count, waiting.size),
-                        11.5f,
-                        palette.onSecondaryContainer,
-                        bold = true,
-                    )
-                    .apply {
-                        gravity = Gravity.CENTER
-                        background = surface(palette.secondaryContainer, PILL_RADIUS_DP)
-                        setPadding(dp(10), dp(9), dp(10), dp(9))
-                        setOnClickListener {
-                            closePanel()
-                            openReplies()
-                        }
-                    }
-            content.addView(
-                button,
-                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(7) },
-            )
-        }
-
-        private fun addSession() {
-            if (!prefs.sessionHistory) return
-            val last = session.recent(1).firstOrNull() ?: return
-            section(R.string.overlay_history)
-            val lines =
-                context.getString(
-                    R.string.overlay_history_line,
-                    appLabel(last.packageName),
-                    last.seconds / 60,
-                    last.average.roundToInt(),
-                    last.low1.roundToInt(),
-                    last.throttles,
-                )
-            content.addView(
-                text(lines, 11f, palette.onSurfaceVariant).apply { setPadding(0, dp(7), 0, 0) },
-                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
-            )
-        }
-
         /**
          * The player, inside the panel.
          *
@@ -1087,10 +1044,6 @@ class GameOverlay(
                     prefs.musicPlayer = !prefs.musicPlayer
                     if (prefs.musicPlayer) startMedia() else stopMedia()
                     reopen()
-                },
-                Tile(R.drawable.ic_overlay_reply, R.string.overlay_reply, ReplyStore.all().isNotEmpty()) {
-                    closePanel()
-                    openReplies()
                 },
                 Tile(R.drawable.ic_overlay_boost, R.string.overlay_boost, false) {
                     tuning.freeMemory()
@@ -2014,9 +1967,9 @@ class GameOverlay(
         private const val HUD_BUTTON_DP = 24
 
         // The panel is tuned for these two widths; anything between is stretched from them
-        private const val PANEL_MIN_WIDTH_DP = 288
-        private const val PANEL_MAX_WIDTH_DP = 344
-        private const val PANEL_WIDTH_FRACTION = 0.88f
+        private const val PANEL_MIN_WIDTH_DP = 268
+        private const val PANEL_MAX_WIDTH_DP = 316
+        private const val PANEL_WIDTH_FRACTION = 0.78f
 
         private const val APP_TILE_WIDTH = 58
         private const val APPS_PER_ROW = 5
