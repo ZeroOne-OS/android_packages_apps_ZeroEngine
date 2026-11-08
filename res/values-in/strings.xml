@@ -17,7 +17,7 @@
     <string name="retry">Coba lagi</string>
 
     <!-- Thermal -->
-    <string name="thermal_category_title">Profil termal</string>
+    <string name="thermal_category_title">Profil termal bawaan</string>
     <string name="thermal_mode_title">Profil</string>
     <string-array name="thermal_mode_entries">
         <item>Otomatis (per aplikasi)</item>
@@ -27,7 +27,7 @@
         <item>Performa</item>
         <item>Ultra Performance (Bypass Everything)</item>
     </string-array>
-    <string name="thermal_mode_footer">Otomatis memakai profil termal Xiaomi per-aplikasi. Ultra Cool Battery mengunci profil paling dingin untuk outdoor/sinar matahari langsung. Normal menjaga kestabilan harian. Normal but not Normal memberikan headroom termal ekstra tanpa stuttering. Performa membuka toleransi game. Ultra Performance melepas seluruh batasan software (proteksi hardware PMIC tetap aktif).</string>
+    <string name="thermal_mode_footer">Otomatis memakai profil termal Xiaomi per-aplikasi. Ultra Cool Battery mengunci profil paling dingin untuk outdoor/sinar matahari langsung. Normal menjaga kestabilan harian. Normal but not Normal memberikan headroom termal ekstra tanpa stuttering. Performa membuka toleransi game. Ultra Performance melepas seluruh batasan software (proteksi hardware PMIC tetap aktif). Ini bawaan untuk aplikasi yang tidak punya setelan lebih spesifik: game mengikuti profil game-nya dan aplikasi di Profil termal per-aplikasi mengikuti profilnya sendiri. Ultra Performance pengecualian, ia menimpa semua aplikasi.</string>
     <string name="thermal_nolimits_title">Lewati mesin termal?</string>
     <string name="thermal_nolimits_message">Ini melepas seluruh batasan software termal Xiaomi selama layar menyala, sehingga ponsel bisa sangat panas. Gunakan hanya dengan pendingin aktif eksternal. Proteksi thermal trip hardware PMIC tetap aktif untuk mencegah kerusakan fisik komponen.</string>
     <string name="thermal_nolimits_confirm">Saya punya pendingin, lanjut</string>
@@ -52,7 +52,7 @@
         <item>4</item>
         <item>5</item>
     </string-array>
-    <string name="kprofiles_mode_footer">Mengatur langsung scheduler Qualcomm WALT ring-0 dan batas frekuensi CPU di semua cluster. Cool Battery (1) membatasi frekuensi ke titik terendah (&lt;35°C); Battery (2) menjaga daya baterai harian; Balance (3) mengunci efisiensi pada hardware V/F knee (&lt;1.05V); High Performance (4) membuka clock penuh; Ultra High Performance (5) menyalakan touch boost agresif dan migrasi instan ke big-cluster.</string>
+    <string name="kprofiles_mode_footer">Mengatur langsung scheduler Qualcomm WALT ring-0 dan batas frekuensi CPU di semua cluster. Cool Battery (1) membatasi frekuensi ke titik terendah (&lt;35°C); Battery (2) menjaga daya baterai harian; Balance (3) mengunci efisiensi pada hardware V/F knee (&lt;1.05V); High Performance (4) membuka clock penuh; Ultra High Performance (5) menyalakan touch boost agresif dan migrasi instan ke big-cluster. Ini profil untuk aplikasi yang tidak dipilihkan profil lain; game memakai profil CPU dari profil game-nya.</string>
     <string name="kprofiles_unavailable_summary">Node KProfiles (/sys/kernel/kprofiles/kp_mode) tidak tersedia atau tidak bisa ditulis.</string>
 
     <!-- Power & Charging -->
@@ -221,12 +221,12 @@
 
     <!-- Profil Termal Per-Aplikasi -->
     <string name="app_profiles_title">Profil termal per-aplikasi</string>
-    <string name="app_profiles_summary_none">Tidak ada aplikasi dikonfigurasi (mengikuti global)</string>
+    <string name="app_profiles_summary_none">Tidak ada aplikasi dikonfigurasi (semua memakai bawaan)</string>
     <plurals name="app_profiles_summary">
         <item quantity="other">%d aplikasi dikonfigurasi</item>
     </plurals>
     <string name="app_profiles_search_hint">Cari aplikasi…</string>
-    <string name="app_profile_follow_global">Ikuti Global (%s)</string>
+    <string name="app_profile_follow_global">Bawaan (%s)</string>
     <string name="app_profiles_reset_all">Reset semua ke default</string>
     <string name="app_profiles_reset_confirm">Kembalikan semua pengaturan per-aplikasi ke Ikuti Global?</string>
 

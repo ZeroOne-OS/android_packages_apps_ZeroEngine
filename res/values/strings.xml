@@ -18,7 +18,7 @@
     <string name="retry">Retry</string>
 
     <!-- Thermal -->
-    <string name="thermal_category_title">Thermal profile</string>
+    <string name="thermal_category_title">Default thermal profile</string>
     <string name="thermal_mode_title">Profile</string>
     <string-array name="thermal_mode_entries">
         <item>Automatic (per app)</item>
@@ -36,7 +36,7 @@
         <item>performance</item>
         <item>bypass</item>
     </string-array>
-    <string name="thermal_mode_footer">Zero Engine 5-mode thermal architecture. Ultra Cool limits thermal ceiling for lowest heat; Normal balances daily efficiency; Normal but not Normal provides higher skin headroom for stutter-free social media; Performance unlocks sustained gaming frequencies; Ultra Performance bypasses software thermal throttling.</string>
+    <string name="thermal_mode_footer">Zero Engine 5-mode thermal architecture. Ultra Cool limits thermal ceiling for lowest heat; Normal balances daily efficiency; Normal but not Normal provides higher skin headroom for stutter-free social media; Performance unlocks sustained gaming frequencies; Ultra Performance bypasses software thermal throttling. This is the default for apps with nothing more specific: a game follows its game profile and an app in Per-app thermal profiles follows that. Ultra Performance is the exception, it overrides every app.</string>
     <string name="thermal_nolimits_title">Bypass the thermal engine?</string>
     <string name="thermal_nolimits_message">This switches to Xiaomi\'s loosest evaluation profile with thermalbreak boost unconstrained, completely bypassing software thermal throttling. Only use it with an external cooler. The kernel PMIC hardware safety shutdown still protects the phone from physical damage.</string>
     <string name="thermal_nolimits_confirm">I have a cooler, do it</string>
@@ -61,7 +61,7 @@
         <item>4</item>
         <item>5</item>
     </string-array>
-    <string name="kprofiles_mode_footer">Directly tunes ring-0 Qualcomm WALT scheduler and V/F frequency clamping across all CPU clusters. Cool Battery (1) forces lowest power-saving frequencies (&lt;35°C); Battery (2) preserves daily battery life; Balance (3) locks at the hardware V/F knee (&lt;1.05V); High Performance (4) uncaps clocks; Ultra High Performance (5) adds aggressive touch boost and immediate big-cluster migration.</string>
+    <string name="kprofiles_mode_footer">Directly tunes ring-0 Qualcomm WALT scheduler and V/F frequency clamping across all CPU clusters. Cool Battery (1) forces lowest power-saving frequencies (&lt;35°C); Battery (2) preserves daily battery life; Balance (3) locks at the hardware V/F knee (&lt;1.05V); High Performance (4) uncaps clocks; Ultra High Performance (5) adds aggressive touch boost and immediate big-cluster migration. This is the profile for apps that nothing more specific picks one for; a game uses the CPU profile of its own game profile.</string>
     <string name="kprofiles_unavailable_summary">KProfiles node (/sys/kernel/kprofiles/kp_mode) is not available or not writable.</string>
 
     <!-- Power & Charging -->
@@ -232,13 +232,13 @@
 
     <!-- Per-App Thermal Profiles -->
     <string name="app_profiles_title">Per-app thermal profiles</string>
-    <string name="app_profiles_summary_none">No apps configured (following global)</string>
+    <string name="app_profiles_summary_none">No apps configured (all use the default)</string>
     <plurals name="app_profiles_summary">
         <item quantity="one">%d app configured</item>
         <item quantity="other">%d apps configured</item>
     </plurals>
     <string name="app_profiles_search_hint">Search apps…</string>
-    <string name="app_profile_follow_global">Follow Global (%s)</string>
+    <string name="app_profile_follow_global">Default (%s)</string>
     <string name="app_profiles_reset_all">Reset all to default</string>
     <string name="app_profiles_reset_confirm">Reset all per-app overrides to Follow Global?</string>
     <!-- Navigation -->
@@ -264,6 +264,9 @@
     <string name="games_manage">Game list</string>
     <string name="add_game_summary">Pick an app that was not detected as a game</string>
     <string name="games_list_title">Your games</string>
+    <string name="game_profile_overridden_bypass">Ultra Performance is on and overrides every profile, this one included.</string>
+    <string name="game_profile_overridden_app">Not used: this game has its own thermal profile (%1$s) under Per-app thermal profiles, which comes before this one.</string>
+    <string name="game_profile_use_game">Use this profile instead</string>
     <string name="game_touch_chip_on">Touch game mode on</string>
     <string name="game_touch_chip_off">Touch game mode off</string>
     <!-- Performance -->
@@ -273,7 +276,7 @@
     <string name="kprofiles_summary_balanced">Holds the clocks at the hardware V/F knee (below 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Uncaps the clocks</string>
     <string name="kprofiles_summary_ultra_performance">Adds aggressive touch boost and moves work to the big cores at once</string>
-    <string name="thermal_summary_auto">Follows the per-app and game profiles</string>
+    <string name="thermal_summary_auto">By app: camera, video and maps get their own, the rest Normal</string>
     <string name="thermal_summary_ultra_cool">Lowest thermal ceiling, the least heat</string>
     <string name="thermal_summary_normal">Balanced for daily efficiency</string>
     <string name="thermal_summary_normal_plus">More skin headroom for stutter-free social media</string>

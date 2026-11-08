@@ -35,6 +35,7 @@ import com.fakhrads.zeroengine.metrics.GameMetrics
 import com.fakhrads.zeroengine.overlay.GameOverlay
 import com.fakhrads.zeroengine.overlay.NetworkNotice
 import com.fakhrads.zeroengine.overlay.GameTools
+import com.fakhrads.zeroengine.thermal.ThermalPolicy
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.wifi.WifiPowerSave
 import com.fakhrads.zeroengine.touch.Touch
@@ -153,7 +154,8 @@ class EngineService : Service() {
                         update()
                     }
                     key != null && key.startsWith(EnginePrefs.PREFIX_APP_THERMAL) -> update()
-                    key == EnginePrefs.KEY_KPROFILES_MODE -> updateKProfiles()
+                    // Through update(), so a game in front keeps the CPU profile of its own profile
+                    key == EnginePrefs.KEY_KPROFILES_MODE -> update()
                     key == EnginePrefs.KEY_DANMAKU -> DanmakuManager.get()?.syncListener()
                     key == EnginePrefs.KEY_OVERLAY -> activeGame?.let(::showOverlay)
                     // Live, so the slider shows the change on the monitor behind it
@@ -303,16 +305,17 @@ class EngineService : Service() {
         val task = top?.taskId ?: -1
         val appThermal = pkg?.let { prefs.appThermalProfile(it) } ?: ThermalScenario.MODE_AUTO
 
-        val scenario = when {
-            prefs.thermalMode != ThermalScenario.MODE_AUTO ->
-                ThermalScenario.modeToScenario(prefs.thermalMode, power.isInteractive)
-            appThermal != ThermalScenario.MODE_AUTO ->
-                ThermalScenario.modeToScenario(appThermal, power.isInteractive)
-            else -> ThermalScenario.forApp(this, pkg, profile)
-        }
-        ThermalScenario.apply(scenario)
-
-        updateKProfiles(profile, appThermal)
+        // One place decides, and the screens ask the same one: the most specific setting wins
+        val effective = ThermalPolicy.resolve(
+            global = prefs.thermalMode,
+            app = appThermal,
+            profile = profile,
+            kprofiles = prefs.kprofilesMode,
+            autoScenario = ThermalScenario.forApp(this, pkg),
+            interactive = power.isInteractive
+        )
+        ThermalScenario.apply(effective.scenario)
+        KProfiles.setMode(effective.kprofiles)
 
         if (game != activeGame) {
             leaveGame()
@@ -331,24 +334,6 @@ class EngineService : Service() {
         }
         applyReportRate()
     }
-
-    private fun updateKProfiles(
-        profile: Profile? = null,
-        appThermal: String = ThermalScenario.MODE_AUTO
-    ) {
-        val mode = when {
-            prefs.thermalMode != ThermalScenario.MODE_AUTO ->
-                KProfiles.forThermalMode(prefs.thermalMode) ?: prefs.kprofilesMode
-            appThermal != ThermalScenario.MODE_AUTO ->
-                KProfiles.forThermalMode(appThermal) ?: prefs.kprofilesMode
-            profile == Profile.PERFORMANCE -> KProfiles.MODE_HIGH_PERFORMANCE
-            profile == Profile.BATTERY -> KProfiles.MODE_BATTERY
-            profile == Profile.BALANCED -> KProfiles.MODE_BALANCED
-            else -> prefs.kprofilesMode
-        }
-        KProfiles.setMode(mode)
-    }
-
 
     /**
      * The report rate stays high while a game is on, or everywhere with the high touch polling

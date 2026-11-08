@@ -11,7 +11,6 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.provider.MediaStore
 import android.util.Log
-import com.fakhrads.zeroengine.games.Profile
 import java.io.File
 
 /**
@@ -67,15 +66,13 @@ object ThermalScenario {
             else -> NORMAL
         }
 
-    /** The scenario in automatic mode for [pkg], a game with [profile] when that is not null. */
-    fun forApp(context: Context, pkg: String?, profile: Profile?): Int {
+    /**
+     * The scenario Automatic picks for [pkg] by its kind: camera, video and maps get their own,
+     * everything else is Normal. A game's profile and the per-app profile come before this, in
+     * [ThermalPolicy].
+     */
+    fun forApp(context: Context, pkg: String?): Int {
         if (pkg == null) return NORMAL
-        when (profile) {
-            Profile.PERFORMANCE -> return GAME
-            Profile.BALANCED,
-            Profile.BATTERY -> return NORMAL
-            null -> {}
-        }
         if (pkg in cameraPackages(context)) return CAMERA
         val info =
             try {

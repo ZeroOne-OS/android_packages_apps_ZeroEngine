@@ -16,9 +16,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Rocket
 import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VolumeUp
@@ -44,13 +46,18 @@ import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.games.Profile
+import com.fakhrads.zeroengine.thermal.ThermalPolicy
+import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.touch.Touch
 import com.fakhrads.zeroengine.ui.appLabel
+import com.fakhrads.zeroengine.ui.kprofilesLabel
+import com.fakhrads.zeroengine.ui.thermalLabel
 import com.fakhrads.zeroengine.ui.components.Choice
 import com.fakhrads.zeroengine.ui.components.ChoiceList
 import com.fakhrads.zeroengine.ui.components.ConfirmDialog
 import com.fakhrads.zeroengine.ui.components.FooterText
 import com.fakhrads.zeroengine.ui.components.HeroCard
+import com.fakhrads.zeroengine.ui.components.NavRow
 import com.fakhrads.zeroengine.ui.components.SettingSlider
 import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.SettingsCard
@@ -113,6 +120,19 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
     val audioNow = remember(pkg, prefsVersion) { prefs.audioPreset(pkg) }
     val touchOn = prefs.touchGameMode(pkg)
     val expertOn = prefs.isExpert(pkg)
+    // What this game gets, from the same rule the engine applies, so this page never claims a
+    // profile that something more specific is overriding
+    val globalThermal = rememberPref { prefs.thermalMode }
+    val appThermal = rememberPref(pkg) { prefs.appThermalProfile(pkg) }
+    val globalKProfiles = rememberPref { prefs.kprofilesMode }
+    val effective = ThermalPolicy.resolve(
+        global = globalThermal,
+        app = appThermal,
+        profile = profile,
+        kprofiles = globalKProfiles,
+        autoScenario = ThermalScenario.NORMAL,
+        interactive = true
+    )
 
     SubScaffold(
         title = label,
@@ -132,6 +152,10 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                 chips = listOf(
                     Icons.Default.TouchApp to stringResource(
                         if (touchOn) R.string.game_touch_chip_on else R.string.game_touch_chip_off
+                    ),
+                    Icons.Default.Thermostat to stringResource(thermalLabel(effective.mode)),
+                    Icons.Default.Memory to stringResource(
+                        R.string.hero_chip_kprofiles, stringResource(kprofilesLabel(effective.kprofiles))
                     )
                 )
             )
@@ -162,6 +186,23 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                         profile = it
                     }
                 )
+                // Said here, where the choice is made, when something else decides instead
+                when (effective.source) {
+                    ThermalPolicy.Source.OVERRIDE ->
+                        FooterText(stringResource(R.string.game_profile_overridden_bypass))
+                    ThermalPolicy.Source.APP -> {
+                        FooterText(
+                            stringResource(R.string.game_profile_overridden_app, stringResource(thermalLabel(appThermal)))
+                        )
+                        NavRow(
+                            title = stringResource(R.string.game_profile_use_game),
+                            summary = null,
+                            icon = Icons.Default.RestartAlt,
+                            onClick = { prefs.setAppThermalProfile(pkg, ThermalScenario.MODE_AUTO) }
+                        )
+                    }
+                    else -> {}
+                }
             }
         }
 
