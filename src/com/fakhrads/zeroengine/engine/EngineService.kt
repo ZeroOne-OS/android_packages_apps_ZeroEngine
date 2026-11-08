@@ -83,6 +83,8 @@ class EngineService : Service() {
     private lateinit var overlay: GameOverlay
     private lateinit var session: SessionRecorder
     private lateinit var tuning: GameTuning
+    // The profile the running game was last tuned for, so a change mid game is noticed
+    private var appliedProfile: Profile? = null
 
     private var foreground: Foreground? = null
     private var activeTask = -1
@@ -316,6 +318,13 @@ class EngineService : Service() {
             showOverlay(game)
         }
         if (game != null && profile != null) gameModes.apply(game, profile)
+        // The profile picks the refresh rate when the picker says "follow the system", so switching
+        // it mid game has to land now rather than the next time the game is opened. Re-applying is
+        // safe: the snapshot is only taken once, so this cannot lose the pre-game values.
+        if (game != null && game == activeGame && profile != null && profile != appliedProfile) {
+            appliedProfile = profile
+            tuning.apply(game)
+        }
         applyReportRate()
     }
 
@@ -366,6 +375,7 @@ class EngineService : Service() {
         main.removeCallbacks(noticeTick)
         main.post(noticeTick)
         tuning.apply(pkg)
+        appliedProfile = registry.profile(pkg)
         if (prefs.wifiLowLatency) WifiPowerSave.apply(this, true)
         if (prefs.sessionHistory) session.start(pkg)
         DanmakuManager.get()?.onGameEntered(pkg)
@@ -377,6 +387,7 @@ class EngineService : Service() {
         Log.i(TAG, "Left $game")
         activeGame = null
         activeTask = -1
+        appliedProfile = null
         setTouch(false)
         val stats = GameMetrics.summary(GameMetrics.targetHz)
         session.stop(

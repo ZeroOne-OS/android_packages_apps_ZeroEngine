@@ -35,6 +35,11 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
 
     private var savedPeak: Float? = null
     private var savedMin: Float? = null
+    // What this class actually wrote. The restore only puts back a setting that still holds our
+    // value: if something else changed it while the game was running, that is the newer intent and
+    // overwriting it with a snapshot from before the game started would be wrong.
+    private var wrotePeak: Float? = null
+    private var wroteMin: Float? = null
     // Whether the two above are a real snapshot: an unset setting reads as null and must go back to
     // unset, not to the rate the game left behind.
     private var savedRates = false
@@ -105,37 +110,51 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
             // On disk as well as in memory. The engine is started by the framework and killed by
             // it too; a rate this app wrote would then outlive the snapshot that knew how to put it
             // back, and the panel would stay pinned at the game's rate for good.
-            rememberRate(app, savedPeak, savedMin)
+            rememberRate(app, savedPeak, savedMin, hz)
         }
         runCatching {
             // Both ends, so the panel actually holds that rate instead of dropping when idle
             Settings.System.putFloat(resolver, MIN_RATE, hz)
             Settings.System.putFloat(resolver, PEAK, hz)
+            wroteMin = hz
+            wrotePeak = hz
+            // The disk copy follows every write, not just the first: a profile change mid game
+            // moves the rate, and a repair that compared against the stale number would refuse to
+            // put the pre-game value back and leave the panel pinned.
+            markWrote(app, hz)
         }
             .onFailure { Log.w(TAG, "Cannot set the refresh rate", it) }
     }
 
     private fun restoreRefresh() {
-        if (!savedRates) return
+        if (!savedRates) {
+            wrotePeak = null
+            wroteMin = null
+            return
+        }
         val peak = savedPeak
         val min = savedMin
         savedRates = false
         savedPeak = null
         savedMin = null
         runCatching {
-            writeRateStatic(resolver, PEAK, peak)
-            writeRateStatic(resolver, MIN_RATE, min)
+            if (unchanged(PEAK, wrotePeak)) writeRateStatic(resolver, PEAK, peak)
+            if (unchanged(MIN_RATE, wroteMin)) writeRateStatic(resolver, MIN_RATE, min)
+            wrotePeak = null
+            wroteMin = null
             forgetRate(app)
         }
             .onFailure { Log.w(TAG, "Cannot restore the refresh rate", it) }
     }
 
-    /**
-     * A rate the app wrote has to leave no trace. Writing back a value that was never there is not
-     * enough: an unset setting reads as null, and the only way back to unset is to delete the row,
-     * otherwise the game's rate stays the phone's rate after it exits.
-     */
     private fun readRate(key: String): Float? = runCatching { Settings.System.getFloat(resolver, key) }.getOrNull()
+
+    /** Whether [key] still holds the value this class put there, so undoing it is safe. */
+    private fun unchanged(key: String, wrote: Float?): Boolean {
+        if (wrote == null) return false
+        val current = readRate(key)
+        return current != null && kotlin.math.abs(current - wrote) < 0.5f
+    }
 
     fun freeMemory() {
         val manager = app.getSystemService(ActivityManager::class.java) ?: return
@@ -166,15 +185,24 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         const val KEY_SAVED_SET = "rate_saved_set"
         const val KEY_SAVED_PEAK = "rate_saved_peak"
         const val KEY_SAVED_MIN = "rate_saved_min"
+        const val KEY_SAVED_WROTE = "rate_saved_wrote"
 
-        private fun rememberRate(context: Context, peak: Float?, min: Float?) {
+        private fun rememberRate(context: Context, peak: Float?, min: Float?, wrote: Float) {
             val store = EnginePrefs.store(context)
             store
                 .edit()
                 .putBoolean(KEY_SAVED_SET, true)
                 .putString(KEY_SAVED_PEAK, peak?.toString())
                 .putString(KEY_SAVED_MIN, min?.toString())
+                .putString(KEY_SAVED_WROTE, wrote.toString())
                 .apply()
+        }
+
+        /** Keep the persisted "what this app wrote" in step with the live one. */
+        private fun markWrote(context: Context, hz: Float) {
+            val store = EnginePrefs.store(context)
+            if (!store.getBoolean(KEY_SAVED_SET, false)) return
+            store.edit().putString(KEY_SAVED_WROTE, hz.toString()).apply()
         }
 
         private fun forgetRate(context: Context) {
@@ -183,6 +211,7 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
                 .remove(KEY_SAVED_SET)
                 .remove(KEY_SAVED_PEAK)
                 .remove(KEY_SAVED_MIN)
+                .remove(KEY_SAVED_WROTE)
                 .apply()
         }
 
@@ -197,14 +226,27 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
             val resolver = context.applicationContext.contentResolver
             val peak = store.getString(KEY_SAVED_PEAK, null)?.toFloatOrNull()
             val min = store.getString(KEY_SAVED_MIN, null)?.toFloatOrNull()
+            val wrote = store.getString(KEY_SAVED_WROTE, null)?.toFloatOrNull()
             runCatching {
-                    writeRateStatic(resolver, PEAK, peak)
-                    writeRateStatic(resolver, MIN_RATE, min)
+                    // A rate that no longer matches what this app wrote was changed by someone
+                    // else after the engine died; that is the newer intent, so leave it alone.
+                    var undone = false
+                    for ((key, original) in listOf(PEAK to peak, MIN_RATE to min)) {
+                        val current = readRateStatic(resolver, key)
+                        if (wrote == null || current == null) continue
+                        if (kotlin.math.abs(current - wrote) >= 0.5f) continue
+                        writeRateStatic(resolver, key, original)
+                        undone = true
+                    }
+                    if (!undone) Log.i(TAG, "Left a refresh rate alone: it is not ours any more")
                 }
                 .onSuccess { Log.i(TAG, "Put back a refresh rate a game left behind") }
                 .onFailure { Log.w(TAG, "Cannot put back the refresh rate", it) }
             forgetRate(context)
         }
+
+        private fun readRateStatic(target: ContentResolver, key: String): Float? =
+            runCatching { Settings.System.getFloat(target, key) }.getOrNull()
 
         fun writeRateStatic(target: ContentResolver, key: String, value: Float?) {
             if (value != null) Settings.System.putFloat(target, key, value)

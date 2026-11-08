@@ -8,7 +8,6 @@ package com.fakhrads.zeroengine.wifi
 import android.content.Context
 import android.net.wifi.WifiManager
 import android.util.Log
-import com.fakhrads.zeroengine.engine.EnginePrefs
 
 /**
  * The low latency Wi-Fi lock, held only while a game is in front.
@@ -21,9 +20,6 @@ import com.fakhrads.zeroengine.engine.EnginePrefs
 object WifiPowerSave {
     private const val TAG = "WifiPowerSave"
     private var wifiLock: WifiManager.WifiLock? = null
-
-    /** Whether the saved setting asks for the lock; the lock itself is per game. */
-    fun wanted(context: Context): Boolean = EnginePrefs(context).wifiLowLatency
 
     fun apply(context: Context, lowLatency: Boolean) {
         val appContext = context.applicationContext
