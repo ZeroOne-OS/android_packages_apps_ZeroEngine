@@ -28,9 +28,9 @@ class BootReceiver : BroadcastReceiver() {
         if (prefs.batteryWatch) {
             BatteryWatchService.start(context)
         }
-        if (prefs.wifiLowLatency) {
-            WifiPowerSave.apply(context, true)
-        }
+        // The low latency Wi-Fi lock is per game now, so boot does not take it. One left over by
+        // an engine that died in a match is dropped instead.
+        WifiPowerSave.apply(context, false)
         // restore() waits out its boot guard, so off the main thread
         Thread { KernelTweaks.restore(context) }.start()
         EngineService.start(context)

@@ -8,10 +8,14 @@ package com.fakhrads.zeroengine.engine
 import android.app.ActivityManager
 import android.content.ContentResolver
 import android.content.Context
+import android.hardware.display.DisplayManager
 import android.os.Process
 import android.provider.Settings
 import android.util.Log
+import android.view.Display
 import com.fakhrads.zeroengine.audio.AudioTuning
+import com.fakhrads.zeroengine.games.GameRegistry
+import com.fakhrads.zeroengine.games.Profile
 import com.fakhrads.zeroengine.ui.charging.ProviderChargingControl
 
 /**
@@ -27,6 +31,7 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
     private val resolver = app.contentResolver
     private val charging by lazy { ProviderChargingControl(app) }
     private val audio by lazy { AudioTuning(app) }
+    private val registry = GameRegistry(app)
 
     private var savedPeak: Float? = null
     private var savedMin: Float? = null
@@ -37,8 +42,9 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
     private val resolution by lazy { ResolutionScale(app) }
 
     fun apply(pkg: String) {
-        // A rate is per game: 0 means this game keeps whatever Settings holds
-        applyRefresh(prefs.refreshRate(pkg))
+        // A rate is per game: 0 means this game keeps whatever Settings holds, and the switch turns
+        // the whole per game rate off for anyone who would rather pick it once in Settings.
+        applyRefresh(gameRate(pkg))
         if (prefs.autoBoost) freeMemory()
         val scale = prefs.resolutionScale(pkg)
         if (scale < 0.99f) resolution.apply(scale)
@@ -56,6 +62,39 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
             bypassed = false
         }
     }
+
+    /**
+     * The rate this game runs at: what the picker says, or the profile's step when the picker says
+     * "follow the system".
+     *
+     * 0 used to mean "whatever Settings holds", which on this panel is 120 Hz everywhere, so every
+     * profile below Performance ran the panel flat out for no reason. 90 Hz and 60 Hz are both real
+     * modes of this display; that is the whole ladder below Performance.
+     */
+    private fun gameRate(pkg: String): Float {
+        if (!prefs.refreshRatePerGame) return 0f
+        val chosen = prefs.refreshRate(pkg)
+        if (chosen > 0f) return chosen
+        val profile = registry.profile(pkg) ?: Profile.DEFAULT
+        // A step for each profile below Performance, so the picker's "follow the system" is not the
+        // same answer everywhere. Performance is the one that must not be held back.
+        val step = when (profile) {
+            Profile.BATTERY -> BATTERY_HZ
+            Profile.BALANCED -> BALANCED_HZ
+            else -> 0f
+        }
+        // Only a rate this panel actually has; a device without a 90 Hz mode keeps "follow system"
+        return if (step > 0f && supports(step)) step else 0f
+    }
+
+    private fun supports(hz: Float): Boolean =
+        runCatching {
+                app.getSystemService(DisplayManager::class.java)
+                    ?.getDisplay(Display.DEFAULT_DISPLAY)
+                    ?.supportedModes
+                    ?.any { kotlin.math.abs(it.refreshRate - hz) < 1f } == true
+            }
+            .getOrDefault(false)
 
     private fun applyRefresh(hz: Float) {
         if (hz <= 0f) return
@@ -117,6 +156,10 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
     companion object {
         private const val TAG = "ZeroEngineTuning"
         const val PEAK = "peak_refresh_rate"
+        // What "follow the system" means per profile: Battery matches the 60 fps cap the game mode
+        // already asks of the game, Balanced takes the middle mode of this panel.
+        const val BALANCED_HZ = 90f
+        const val BATTERY_HZ = 60f
         const val MIN_RATE = "min_refresh_rate"
 
         // The snapshot, written before the game's rate replaces it and cleared once it is back

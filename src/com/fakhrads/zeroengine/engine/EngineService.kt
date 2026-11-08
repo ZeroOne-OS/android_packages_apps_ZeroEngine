@@ -36,6 +36,7 @@ import com.fakhrads.zeroengine.overlay.GameOverlay
 import com.fakhrads.zeroengine.overlay.NetworkNotice
 import com.fakhrads.zeroengine.overlay.GameTools
 import com.fakhrads.zeroengine.thermal.ThermalScenario
+import com.fakhrads.zeroengine.wifi.WifiPowerSave
 import com.fakhrads.zeroengine.touch.Touch
 import com.fakhrads.zeroengine.tuning.KernelTweaks
 
@@ -151,6 +152,7 @@ class EngineService : Service() {
                     }
                     key != null && key.startsWith(EnginePrefs.PREFIX_APP_THERMAL) -> update()
                     key == EnginePrefs.KEY_KPROFILES_MODE -> updateKProfiles()
+                    key == EnginePrefs.KEY_DANMAKU -> DanmakuManager.get()?.syncListener()
                     key == EnginePrefs.KEY_OVERLAY -> activeGame?.let(::showOverlay)
                     key != null && activeGame?.let { EnginePrefs.isTouchKey(key, it) } == true ->
                         activeGame?.let(::applyTouch)
@@ -364,6 +366,7 @@ class EngineService : Service() {
         main.removeCallbacks(noticeTick)
         main.post(noticeTick)
         tuning.apply(pkg)
+        if (prefs.wifiLowLatency) WifiPowerSave.apply(this, true)
         if (prefs.sessionHistory) session.start(pkg)
         DanmakuManager.get()?.onGameEntered(pkg)
         showOverlay(pkg)
@@ -388,6 +391,7 @@ class EngineService : Service() {
         main.removeCallbacks(noticeTick)
         main.post { NetworkNotice.hide(this) }
         tuning.restore()
+        WifiPowerSave.apply(this, false)
         DanmakuManager.get()?.onGameLeft()
         main.post {
             overlay.hide()

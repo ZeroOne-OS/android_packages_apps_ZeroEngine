@@ -65,10 +65,19 @@ object KProfiles {
         }
     }
 
+    /**
+     * The mode node takes one line and no more; writing the same value again is pure cost.
+     *
+     * The engine walks the foreground on every switch between apps, and every walk ends here. A
+     * write wakes the kernel's own readers of this node even when nothing changed, so the value is
+     * read back first and a matching one is left alone.
+     */
     fun setMode(mode: String): Boolean {
         return try {
             val file = File(NODE_KP_MODE)
             if (file.exists() && file.canWrite()) {
+                val current = runCatching { file.readText().trim() }.getOrNull()
+                if (current == mode) return true
                 file.writeText(mode)
                 Log.i(TAG, "Set KProfiles mode to $mode")
                 true

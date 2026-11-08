@@ -116,9 +116,12 @@ class EnginePrefs(context: Context) {
         get() = prefs.getBoolean(KEY_SESSION_HISTORY, true)
         set(value) = prefs.edit().putBoolean(KEY_SESSION_HISTORY, value).apply()
 
-    /** Whether a game sets the panel refresh rate instead of using the one from Settings. */
+    /**
+     * Whether a game sets the panel refresh rate instead of using the one from Settings. On by
+     * default: the per game picker is the feature, and off it would look broken.
+     */
     var refreshRatePerGame: Boolean
-        get() = prefs.getBoolean(KEY_REFRESH_PER_GAME, false)
+        get() = prefs.getBoolean(KEY_REFRESH_PER_GAME, true)
         set(value) = prefs.edit().putBoolean(KEY_REFRESH_PER_GAME, value).apply()
 
     /** Which packages may interrupt [pkg] with a notification; empty means every app may. */

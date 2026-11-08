@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
+import com.fakhrads.zeroengine.danmaku.DanmakuManager
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.kprofiles.KProfiles
@@ -59,7 +60,6 @@ import com.fakhrads.zeroengine.ui.rememberGamesVersion
 import com.fakhrads.zeroengine.ui.rememberPolled
 import com.fakhrads.zeroengine.ui.rememberPrefsVersion
 import com.fakhrads.zeroengine.ui.thermalLabel
-import com.fakhrads.zeroengine.wifi.WifiPowerSave
 
 private const val HERO_REFRESH_MS = 3000L
 
@@ -146,14 +146,21 @@ fun HomeScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> Unit) {
                     FeatureTileItem(Icons.Default.Lock, stringResource(R.string.overlay_lock_navigation),
                         prefs.autoLockNavigation) { prefs.autoLockNavigation = it },
                     FeatureTileItem(Icons.Default.Chat, stringResource(R.string.overlay_danmaku),
-                        prefs.danmakuEnabled) { prefs.danmakuEnabled = it },
+                        prefs.danmakuEnabled) {
+                        // Through the manager, so the notification listener is bound or released
+                        // with it instead of staying bound all day
+                        prefs.danmakuEnabled = it
+                        DanmakuManager.get()?.syncListener()
+                    },
                     FeatureTileItem(Icons.Default.NotificationsOff, stringResource(R.string.home_block_headsup),
                         prefs.blockHeadsUp) { prefs.blockHeadsUp = it },
                     FeatureTileItem(Icons.Default.Wifi, stringResource(R.string.home_wifi_low_latency),
                         prefs.wifiLowLatency) {
+                        // Only the setting: the lock itself is taken while a game is in front
                         prefs.wifiLowLatency = it
-                        WifiPowerSave.apply(context, it)
                     },
+                    FeatureTileItem(Icons.Default.Speed, stringResource(R.string.home_refresh_per_game),
+                        prefs.refreshRatePerGame) { prefs.refreshRatePerGame = it },
                 )
             )
         }

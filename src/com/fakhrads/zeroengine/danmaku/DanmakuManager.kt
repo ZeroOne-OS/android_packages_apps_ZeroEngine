@@ -22,7 +22,7 @@ class DanmakuManager private constructor(private val context: Context) {
     private val prefs = EnginePrefs(context)
 
     private var danmakuView: DanmakuView? = null
-    private var isGameActive = false
+    @Volatile private var isGameActive = false
     private var activeGamePkg: String? = null
     private var headsUpBefore: Int? = null
 
@@ -36,7 +36,7 @@ class DanmakuManager private constructor(private val context: Context) {
             instance ?: synchronized(this) {
                 instance ?: DanmakuManager(context.applicationContext).also {
                     instance = it
-                    it.ensureListenerEnabled()
+                    it.syncListener()
                 }
             }
 
@@ -44,35 +44,38 @@ class DanmakuManager private constructor(private val context: Context) {
     }
 
     /**
-     * Ensures DanmakuListenerService is authorized in NotificationManager and enabled_notification_listeners.
+     * Binds or unbinds the notification listener, and keeps it in step with what is actually needed.
+     *
+     * The listener wakes for every notification posted by every app, pulls the title and the message
+     * out of each one, and then throws it away unless a game is on screen and danmaku is on. Left
+     * bound it is the biggest thing this app does all day; the last dropbox put it above the engine
+     * itself. So it is bound only while it has something to deliver, and released the moment the
+     * game ends or danmaku is switched off.
      */
-    fun ensureListenerEnabled() {
-        try {
-            val comp = ComponentName(context, DanmakuListenerService::class.java)
-            val nm = context.getSystemService(android.app.NotificationManager::class.java)
-            try {
-                nm?.setNotificationListenerAccessGranted(comp, true)
-            } catch (_: Throwable) {
-                try {
-                    val m = nm?.javaClass?.getMethod(
-                        "setNotificationListenerAccessGranted",
-                        ComponentName::class.java,
-                        Boolean::class.javaPrimitiveType
-                    )
-                    m?.invoke(nm, comp, true)
-                } catch (_: Throwable) {}
-            }
+    fun syncListener() {
+        val wanted = isGameActive && prefs.danmakuEnabled
+        setListenerEnabled(wanted)
+    }
 
-            val cr = context.contentResolver
-            val compStr = comp.flattenToString()
+    private fun setListenerEnabled(enabled: Boolean) {
+        val comp = ComponentName(context, DanmakuListenerService::class.java)
+        val compStr = comp.flattenToString()
+        val cr = context.contentResolver
+        try {
             val current = Settings.Secure.getString(cr, "enabled_notification_listeners") ?: ""
-            if (!current.contains(compStr)) {
-                val updated = if (current.isEmpty()) compStr else "$current:$compStr"
-                Settings.Secure.putString(cr, "enabled_notification_listeners", updated)
-                Log.i(TAG, "Added DanmakuListenerService to enabled_notification_listeners")
-            }
+            val names = current.split(':').filter { it.isNotEmpty() }
+            val listed = names.any { it.equals(compStr, ignoreCase = true) }
+            if (listed == enabled) return
+            val updated = if (enabled) names + compStr else names.filterNot { it.equals(compStr, true) }
+            Settings.Secure.putString(cr, "enabled_notification_listeners", updated.joinToString(":"))
+            Log.i(TAG, if (enabled) "Listener bound" else "Listener released")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to register notification listener in secure settings", e)
+            Log.e(TAG, "Cannot change enabled_notification_listeners", e)
+        }
+        // The manager grant is what lets the service stay bound; drop it with the setting
+        runCatching {
+            val nm = context.getSystemService(android.app.NotificationManager::class.java)
+            nm?.setNotificationListenerAccessGranted(comp, enabled)
         }
     }
 
@@ -89,6 +92,7 @@ class DanmakuManager private constructor(private val context: Context) {
             if (prefs.danmakuEnabled) {
                 attachOverlay()
             }
+            syncListener()
         }
     }
 
@@ -99,6 +103,7 @@ class DanmakuManager private constructor(private val context: Context) {
             NotificationRules.clear()
             suppressHeadsUp(false)
             detachOverlay()
+            syncListener()
         }
     }
 
@@ -112,6 +117,7 @@ class DanmakuManager private constructor(private val context: Context) {
                     detachOverlay()
                 }
             }
+            syncListener()
         }
     }
 

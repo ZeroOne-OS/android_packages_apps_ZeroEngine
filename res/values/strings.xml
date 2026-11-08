@@ -251,7 +251,8 @@
     <!-- Home -->
     <string name="home_game_tools">While playing</string>
     <string name="home_block_headsup">Block heads-up</string>
-    <string name="home_wifi_low_latency">Wi-Fi low latency</string>
+    <string name="home_wifi_low_latency">Wi-Fi low latency in game</string>
+    <string name="home_refresh_per_game">Per-game refresh rate</string>
     <string name="home_shortcuts">Shortcuts</string>
     <string name="home_performance_summary">Kernel profile, thermal profile and per-app profiles</string>
     <plurals name="home_games_count">
@@ -441,7 +442,7 @@
     <string name="game_tuning_title">Per game tuning</string>
     <string name="game_refresh_title">Refresh rate</string>
     <string name="game_refresh_system">Follow the system</string>
-    <string name="game_refresh_system_summary">The panel keeps whatever Settings has</string>
+    <string name="game_refresh_system_summary">Follows the profile: 60 Hz on Battery, 90 Hz on Balanced, and Settings on Performance</string>
     <string name="game_refresh_summary">The panel holds this rate while the game is in front, and goes back to the system when it leaves. It is the screen\'s rate, not a cap on what the game itself renders.</string>
     <string name="game_scale_title">Render scale</string>
     <string name="game_scale_summary">Shrinks the whole display, not just the game. Some games letterbox instead of upscaling.</string>
