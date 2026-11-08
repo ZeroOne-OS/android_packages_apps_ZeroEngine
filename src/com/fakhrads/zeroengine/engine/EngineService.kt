@@ -156,6 +156,8 @@ class EngineService : Service() {
                     key == EnginePrefs.KEY_KPROFILES_MODE -> updateKProfiles()
                     key == EnginePrefs.KEY_DANMAKU -> DanmakuManager.get()?.syncListener()
                     key == EnginePrefs.KEY_OVERLAY -> activeGame?.let(::showOverlay)
+                    // Live, so the slider shows the change on the monitor behind it
+                    key == EnginePrefs.KEY_MONITOR_OPACITY -> overlay?.syncMonitorOpacity()
                     key != null && activeGame?.let { EnginePrefs.isTouchKey(key, it) } == true ->
                         activeGame?.let(::applyTouch)
                 }

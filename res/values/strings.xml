@@ -318,7 +318,13 @@
 
     <!-- System monitor -->
     <string name="monitor_title">System monitor</string>
-    <string name="monitor_summary">CPU and GPU clocks and load, memory, battery power and temperatures, live</string>
+    <!-- The floating monitor over the game -->
+    <string name="monitor_hud_title">Floating monitor</string>
+    <string name="monitor_hud_switch">Show over the game</string>
+    <string name="monitor_hud_switch_summary">CPU, GPU, memory, power and temperature in the corner of the screen while a game runs</string>
+    <string name="monitor_hud_opacity">Background opacity</string>
+    <string name="monitor_hud_opacity_summary">How solid the monitor plate is. Below 35% the digits stop reading against a bright game, whatever the theme, so the slider stops there.</string>
+        <string name="monitor_summary">CPU and GPU clocks and load, memory, battery power and temperatures, live</string>
     <string name="expert_title">Expert mode</string>
     <string name="expert_summary">CPU and GPU frequency and governor, storage and network, straight from the kernel</string>
     <string name="expert_apply_boot_title">Apply at boot</string>

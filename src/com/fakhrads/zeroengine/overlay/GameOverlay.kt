@@ -194,6 +194,19 @@ class GameOverlay(
             }
         }
 
+    /**
+     * Redraws the monitor after its opacity was changed in the app.
+     *
+     * The panel is not touched: only the monitor has an adjustable surface, and rebuilding the
+     * panel would close it under the user's finger while they are still dragging the slider.
+     */
+    fun syncMonitorOpacity() {
+        if (monitorView != null) {
+            removeMonitor()
+            addMonitor()
+        }
+    }
+
     fun show(pkg: String, task: Int) {
         if (game == pkg && taskId == task && panel != null) return
         if (game != pkg) {
@@ -1501,7 +1514,7 @@ class GameOverlay(
         val card =
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                background = glass(palette.surfaceContainer)
+                background = monitorGlass(palette.surfaceContainer)
                 setPadding(dp(12), dp(10), dp(14), dp(11))
             }
         val rows = ArrayList<MonitorRow>(MONITOR_LABELS.size)
@@ -1698,12 +1711,22 @@ class GameOverlay(
         }
 
     /** A surface a game shows through: readouts must not hide what is underneath them. */
-    private fun glass(color: Int) =
+    private fun glass(color: Int, alpha: Int = GLASS_ALPHA) =
         GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            setColor(palette.shaded(color, GLASS_ALPHA))
+            setColor(palette.shaded(color, alpha))
             cornerRadius = PILL_RADIUS_DP * density
         }
+
+    /**
+     * The monitor's own solidity, from the slider in the app.
+     *
+     * Resolved here rather than stored as an alpha: the layer is re-drawn on every sample anyway,
+     * and the pref can change while the overlay is up, so reading it each time keeps the panel and
+     * the monitor from disagreeing about what the setting says.
+     */
+    private fun monitorGlass(color: Int): GradientDrawable =
+        glass(color, (prefs.monitorOpacity * 0xFF / 100).coerceIn(0, 0xFF))
 
     private fun text(
         value: String,

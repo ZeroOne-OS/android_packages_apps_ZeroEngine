@@ -232,7 +232,13 @@
 
     <!-- System monitor -->
     <string name="monitor_title">Monitor sistem</string>
-    <string name="monitor_summary">Clock dan beban CPU dan GPU, memori, daya baterai, dan suhu, secara langsung</string>
+    <!-- Monitor mengapung di atas game -->
+    <string name="monitor_hud_title">Monitor mengapung</string>
+    <string name="monitor_hud_switch">Tampilkan di atas game</string>
+    <string name="monitor_hud_switch_summary">CPU, GPU, memori, daya dan suhu di pojok layar selama game berjalan</string>
+    <string name="monitor_hud_opacity">Ketebalan latar</string>
+    <string name="monitor_hud_opacity_summary">Seberapa pekat pelat monitor. Di bawah 35% angkanya tidak terbaca di atas game yang terang, apa pun temanya, jadi slidernya berhenti di situ.</string>
+        <string name="monitor_summary">Clock dan beban CPU dan GPU, memori, daya baterai, dan suhu, secara langsung</string>
     <string name="expert_title">Mode ahli</string>
     <string name="expert_summary">Frekuensi dan governor CPU dan GPU, penyimpanan, dan jaringan, langsung dari kernel</string>
     <string name="expert_apply_boot_title">Terapkan saat boot</string>

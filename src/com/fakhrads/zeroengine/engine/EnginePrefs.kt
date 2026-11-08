@@ -94,6 +94,20 @@ class EnginePrefs(context: Context) {
         get() = prefs.getBoolean(KEY_MONITOR_HUD, false)
         set(value) = prefs.edit().putBoolean(KEY_MONITOR_HUD, value).apply()
 
+    /**
+     * How solid the floating monitor is over the game, in percent.
+     *
+     * The monitor sits on top of the game, so the useful range is the one that still lets the text
+     * read: below [MONITOR_ALPHA_MIN] the digits disappear into whatever is behind them whatever
+     * palette is in use, so the slider stops there rather than offering a setting that cannot work.
+     */
+    var monitorOpacity: Int
+        get() = prefs.getInt(KEY_MONITOR_OPACITY, MONITOR_ALPHA_DEFAULT).coerceIn(MONITOR_ALPHA_MIN, 100)
+        set(value) =
+            prefs.edit()
+                .putInt(KEY_MONITOR_OPACITY, value.coerceIn(MONITOR_ALPHA_MIN, 100))
+                .apply()
+
     /** Whether the music controller appears in the panel while something is playing or paused. */
     var musicPlayer: Boolean
         get() = prefs.getBoolean(KEY_MUSIC_PLAYER, true)
@@ -262,6 +276,10 @@ class EnginePrefs(context: Context) {
         const val KEY_BLOCK_HEADSUP = "block_headsup"
         const val KEY_FPS_COUNTER = "fps_counter"
         const val KEY_MONITOR_HUD = "monitor_hud"
+        const val KEY_MONITOR_OPACITY = "monitor_opacity"
+        // 90% is what the monitor used before it was adjustable
+        const val MONITOR_ALPHA_DEFAULT = 90
+        const val MONITOR_ALPHA_MIN = 35
         private const val KEY_MUSIC_PLAYER = "music_player"
         const val KEY_VIRTUAL_WINDOWS = "virtual_windows"
         const val KEY_WIFI_LOW_LATENCY = "wifi_low_latency"

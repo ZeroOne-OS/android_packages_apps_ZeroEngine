@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryFull
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material.icons.filled.Storage
@@ -50,9 +51,11 @@ import com.fakhrads.zeroengine.ui.components.GraphSeries
 import com.fakhrads.zeroengine.ui.components.HistoryGraph
 import com.fakhrads.zeroengine.ui.components.NavRow
 import com.fakhrads.zeroengine.ui.components.SettingsCard
+import com.fakhrads.zeroengine.ui.components.SettingSlider
 import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.SubScaffold
 import com.fakhrads.zeroengine.ui.rememberPolled
+import com.fakhrads.zeroengine.ui.rememberPrefsVersion
 import java.util.Locale
 
 private const val REFRESH_MS = 1000L
@@ -64,6 +67,8 @@ private const val HISTORY = (2 * 60 * 1000 / REFRESH_MS).toInt()
 @Composable
 fun MonitorScreen(onBack: () -> Unit, open: (String) -> Unit) {
     val context = LocalContext.current
+    // The switch and the slider below write prefs, so the whole screen re-reads them
+    rememberPrefsVersion()
     val monitor = remember { SystemMonitor(context) }
     val snapshot = rememberPolled<SystemMonitor.Snapshot?>(REFRESH_MS, null) { monitor.sample() }
     val cpuHistory = remember { mutableStateListOf<Float?>() }
@@ -107,6 +112,32 @@ fun MonitorScreen(onBack: () -> Unit, open: (String) -> Unit) {
                         series[1] to SystemMonitor.formatPercent(s.gpu.load, unknown),
                     )
                 )
+            }
+        }
+
+        item {
+            val prefs = remember { EnginePrefs(context) }
+            SettingsCard(
+                title = stringResource(R.string.monitor_hud_title),
+                icon = Icons.Default.Layers,
+            ) {
+                SettingSwitch(
+                    title = stringResource(R.string.monitor_hud_switch),
+                    subtitle = stringResource(R.string.monitor_hud_switch_summary),
+                    checked = prefs.monitorHud,
+                    onCheckedChange = { prefs.monitorHud = it },
+                )
+                SettingSlider(
+                    title = stringResource(R.string.monitor_hud_opacity),
+                    value = prefs.monitorOpacity,
+                    min = EnginePrefs.MONITOR_ALPHA_MIN,
+                    max = 100,
+                    step = 5,
+                    enabled = prefs.monitorHud,
+                    valueLabel = { "$it%" },
+                    onValueChange = { prefs.monitorOpacity = it },
+                )
+                FooterText(stringResource(R.string.monitor_hud_opacity_summary))
             }
         }
 
