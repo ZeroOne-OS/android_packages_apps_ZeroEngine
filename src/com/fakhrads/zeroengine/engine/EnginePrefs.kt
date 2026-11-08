@@ -84,6 +84,24 @@ class EnginePrefs(context: Context) {
         get() = prefs.getBoolean(KEY_BLOCK_HEADSUP, true)
         set(value) = prefs.edit().putBoolean(KEY_BLOCK_HEADSUP, value).apply()
 
+    /**
+     * The heads-up setting from before a game suppressed it, or null while nothing is suppressed.
+     *
+     * It is kept here and not in memory. It used to live in a field of the danmaku manager, so a
+     * game that ended without the restore running (or a restart in the middle of one) left the
+     * setting at 0 with nothing that knew the old value, and the next game then took that 0 for the
+     * normal value and put it back. [commit] because it is written once per game and has to be on
+     * disk before the setting is changed.
+     */
+    var headsUpBefore: Int?
+        get() = if (prefs.contains(KEY_HEADSUP_BEFORE)) prefs.getInt(KEY_HEADSUP_BEFORE, 1) else null
+        set(value) {
+            prefs.edit().apply {
+                    if (value == null) remove(KEY_HEADSUP_BEFORE) else putInt(KEY_HEADSUP_BEFORE, value)
+                }
+                .commit()
+        }
+
     /** Whether the small frame rate counter shows over games. */
     var fpsCounter: Boolean
         get() = prefs.getBoolean(KEY_FPS_COUNTER, false)
@@ -270,6 +288,7 @@ class EnginePrefs(context: Context) {
         const val KEY_AUTO_LOCK_STATUS_BAR = "auto_lock_status_bar"
         const val KEY_AUTO_LOCK_NAVIGATION = "auto_lock_navigation"
         const val KEY_DANMAKU = "danmaku_enabled"
+        private const val KEY_HEADSUP_BEFORE = "heads_up_before"
         const val KEY_PING_HOST = "ping_host"
         // A global anycast resolver: always reachable, close to everyone, and never a game server
         const val DEFAULT_PING_HOST = "1.1.1.1"

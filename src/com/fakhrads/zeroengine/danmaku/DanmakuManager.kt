@@ -24,10 +24,10 @@ class DanmakuManager private constructor(private val context: Context) {
     private var danmakuView: DanmakuView? = null
     @Volatile private var isGameActive = false
     private var activeGamePkg: String? = null
-    private var headsUpBefore: Int? = null
 
     companion object {
         private const val TAG = "DanmakuManager"
+        private const val HEADS_UP = "heads_up_notifications_enabled"
 
         @Volatile
         private var instance: DanmakuManager? = null
@@ -164,20 +164,32 @@ class DanmakuManager private constructor(private val context: Context) {
         try {
             val cr = context.contentResolver
             if (suppress) {
-                if (headsUpBefore == null) {
-                    headsUpBefore = Settings.Global.getInt(cr, "heads_up_notifications_enabled", 1)
+                // Only the first suppression records the value: a second one would record our own 0
+                if (prefs.headsUpBefore == null) {
+                    prefs.headsUpBefore = Settings.Global.getInt(cr, HEADS_UP, 1)
                 }
-                Settings.Global.putInt(cr, "heads_up_notifications_enabled", 0)
-                Log.i(TAG, "Heads-up notifications suppressed (was $headsUpBefore)")
+                Settings.Global.putInt(cr, HEADS_UP, 0)
+                Log.i(TAG, "Heads-up notifications suppressed (was ${prefs.headsUpBefore})")
             } else {
-                val before = headsUpBefore ?: 1
-                headsUpBefore = null
-                Settings.Global.putInt(cr, "heads_up_notifications_enabled", before)
+                // Nothing recorded means nothing was suppressed, so there is nothing to put back:
+                // writing a default here used to turn heads-up on for someone who had it off
+                val before = prefs.headsUpBefore ?: return
+                Settings.Global.putInt(cr, HEADS_UP, before)
+                prefs.headsUpBefore = null
                 Log.i(TAG, "Heads-up notifications restored to $before")
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to update heads_up_notifications_enabled", e)
+            Log.e(TAG, "Failed to update $HEADS_UP", e)
         }
+    }
+
+    /**
+     * Puts back a heads-up setting that an earlier run suppressed and never restored. The engine
+     * has just started, so no game is in front and whatever is recorded is left over; a game that
+     * is in front is picked up again by the engine and suppresses it again.
+     */
+    fun restoreStaleHeadsUp() {
+        main.post { if (!isGameActive) suppressHeadsUp(false) }
     }
 
     private fun attachOverlay() {

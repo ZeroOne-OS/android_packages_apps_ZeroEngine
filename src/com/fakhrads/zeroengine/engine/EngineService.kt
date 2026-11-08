@@ -205,6 +205,8 @@ class EngineService : Service() {
         tuning = GameTuning(this, prefs)
         overlay = GameOverlay(windowContext, prefs, registry, tools, floating, session, tuning)
         DanmakuManager.init(windowContext)
+        // A heads-up setting an earlier run suppressed and never put back
+        DanmakuManager.get()?.restoreStaleHeadsUp()
 
         registerReceiver(
             screenReceiver,
@@ -390,28 +392,34 @@ class EngineService : Service() {
         activeGame = null
         activeTask = -1
         appliedProfile = null
-        setTouch(false)
-        val stats = GameMetrics.summary(GameMetrics.targetHz)
-        session.stop(
-            SessionRecorder.Summary(
-                low5 = stats.low5,
-                low1 = stats.low1,
-                drops = stats.drops,
-                throttles = GameMetrics.thermalCount(),
+        // What the game changed outside the engine's own state goes back whatever happens in the
+        // steps before it. They used to come first, so one of them failing skipped the heads-up
+        // restore, the danmaku listener release, the overlay and the DND and lock restore.
+        try {
+            setTouch(false)
+            val stats = GameMetrics.summary(GameMetrics.targetHz)
+            session.stop(
+                SessionRecorder.Summary(
+                    low5 = stats.low5,
+                    low1 = stats.low1,
+                    drops = stats.drops,
+                    throttles = GameMetrics.thermalCount(),
+                )
             )
-        )
-        GameMetrics.end()
-        main.removeCallbacks(noticeTick)
-        main.post { NetworkNotice.hide(this) }
-        tuning.restore()
-        WifiPowerSave.apply(this, false)
-        DanmakuManager.get()?.onGameLeft()
-        main.post {
-            overlay.hide()
-            // What the game changed goes back; a DND or brightness lock set by hand too
-            tools.restoreDnd()
-            tools.restoreBrightness()
-            tools.releaseLocks()
+            GameMetrics.end()
+            main.removeCallbacks(noticeTick)
+            main.post { NetworkNotice.hide(this) }
+            tuning.restore()
+            WifiPowerSave.apply(this, false)
+        } finally {
+            DanmakuManager.get()?.onGameLeft()
+            main.post {
+                overlay.hide()
+                // What the game changed goes back; a DND or brightness lock set by hand too
+                tools.restoreDnd()
+                tools.restoreBrightness()
+                tools.releaseLocks()
+            }
         }
     }
 
