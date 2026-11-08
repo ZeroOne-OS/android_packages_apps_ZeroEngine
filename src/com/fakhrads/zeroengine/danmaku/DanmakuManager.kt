@@ -36,7 +36,7 @@ class DanmakuManager private constructor(private val context: Context) {
             instance ?: synchronized(this) {
                 instance ?: DanmakuManager(context.applicationContext).also {
                     instance = it
-                    it.syncListener()
+                    it.grantAccessOnce()
                 }
             }
 
@@ -57,6 +57,39 @@ class DanmakuManager private constructor(private val context: Context) {
         setListenerEnabled(wanted)
     }
 
+    /**
+     * Puts this service on the notification listener list, once, and never takes it off.
+     *
+     * Whether the listener is granted access belongs to the feature, not to the moment: the list
+     * survives reboots, so revoking it when a game ends would leave nothing to grant back on the
+     * next launch, and the setting would be rewritten on every game. Revoking it would also blind
+     * the free form reply, which reads the active notifications through this service. Going quiet is
+     * [setListenerEnabled]'s job, and that is done by leaving the list.
+     */
+    private fun grantAccessOnce() {
+        val comp = ComponentName(context, DanmakuListenerService::class.java)
+        val compStr = comp.flattenToString()
+        try {
+            val cr = context.contentResolver
+            val current = Settings.Secure.getString(cr, "enabled_notification_listeners") ?: ""
+            val names = current.split(':').filter { it.isNotEmpty() }
+            if (names.none { it.equals(compStr, ignoreCase = true) }) {
+                Settings.Secure.putString(
+                    cr,
+                    "enabled_notification_listeners",
+                    (names + compStr).joinToString(":"),
+                )
+                Log.i(TAG, "Listener listed")
+            }
+            runCatching {
+                context.getSystemService(android.app.NotificationManager::class.java)
+                    ?.setNotificationListenerAccessGranted(comp, true)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Cannot grant notification listener access", e)
+        }
+    }
+
     private fun setListenerEnabled(enabled: Boolean) {
         val comp = ComponentName(context, DanmakuListenerService::class.java)
         val compStr = comp.flattenToString()
@@ -71,11 +104,6 @@ class DanmakuManager private constructor(private val context: Context) {
             Log.i(TAG, if (enabled) "Listener bound" else "Listener released")
         } catch (e: Exception) {
             Log.e(TAG, "Cannot change enabled_notification_listeners", e)
-        }
-        // The manager grant is what lets the service stay bound; drop it with the setting
-        runCatching {
-            val nm = context.getSystemService(android.app.NotificationManager::class.java)
-            nm?.setNotificationListenerAccessGranted(comp, enabled)
         }
     }
 
