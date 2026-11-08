@@ -64,6 +64,17 @@ class EnginePrefs(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_AUTO_LOCK_NAVIGATION, value).apply()
 
     /** Whether notifications fly across the screen as danmaku during games. */
+    /**
+     * The host the ping measures against. Blank means it does not measure at all.
+     *
+     * A game's own server cannot be discovered: that needs the socket tables, which are a neverallow
+     * for every app domain. So the figure is against a host chosen here, and it says what the link
+     * is doing rather than what the match is doing.
+     */
+    var pingHost: String
+        get() = prefs.getString(KEY_PING_HOST, DEFAULT_PING_HOST) ?: DEFAULT_PING_HOST
+        set(value) = prefs.edit().putString(KEY_PING_HOST, value.trim()).apply()
+
     var danmakuEnabled: Boolean
         get() = prefs.getBoolean(KEY_DANMAKU, true)
         set(value) = prefs.edit().putBoolean(KEY_DANMAKU, value).apply()
@@ -245,6 +256,9 @@ class EnginePrefs(context: Context) {
         const val KEY_AUTO_LOCK_STATUS_BAR = "auto_lock_status_bar"
         const val KEY_AUTO_LOCK_NAVIGATION = "auto_lock_navigation"
         const val KEY_DANMAKU = "danmaku_enabled"
+        const val KEY_PING_HOST = "ping_host"
+        // A global anycast resolver: always reachable, close to everyone, and never a game server
+        const val DEFAULT_PING_HOST = "1.1.1.1"
         const val KEY_BLOCK_HEADSUP = "block_headsup"
         const val KEY_FPS_COUNTER = "fps_counter"
         const val KEY_MONITOR_HUD = "monitor_hud"

@@ -157,8 +157,8 @@
     <string name="overlay_profile_battery">Baterai</string>
     <string name="overlay_battery_cap">Dibatasi %1$d fps</string>
     <string name="overlay_tools">Alat</string>
-    <string name="notice_network_channel">Koneksi game</string>
-    <string name="notice_network_text">Ping %1$d ms · jitter %2$d ms · loss %3$d%%</string>
+    <string name="notice_network_channel">Latensi jaringan</string>
+    <string name="notice_network_text">RTT %1$d ms · jitter %2$d ms · loss %3$d%% · ke %4$s</string>
     <string name="overlay_screenshot">Tangkapan</string>
     <string name="overlay_record">Rekam</string>
     <string name="overlay_dnd">Jangan ganggu</string>

@@ -8,18 +8,24 @@ package com.fakhrads.zeroengine.net
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
-import java.io.File
 import java.net.InetSocketAddress
 import java.net.Socket
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Round trip time to the server the game already talks to.
+ * Round trip time and jitter to a host this app dials itself.
  *
- * The endpoint comes from the socket table filtered by the game's uid, so nothing has to be
- * configured and nothing is guessed: connecting to that address again costs one handshake every few
- * seconds, and a refused connection still proves the round trip.
+ * It used to find the server the game was already talking to by reading the socket tables in
+ * /proc/net and filtering them by the game's uid. That cannot be done from an app at all:
+ * private/app.te carries `neverallow { appdomain -shell } proc_net_tcp_udp:file *;`, with no
+ * exception for system_app, and a neverallow is a build time assertion that no vendor sepolicy can
+ * override. The tables were therefore always denied, the figures were never real, and the rule that
+ * claimed to allow them broke the build instead.
+ *
+ * What is left is still worth showing: the round trip and its jitter to a host this app chooses.
+ * That is the shape of the connection - a latency climb or a loss spike shows up here too - but it
+ * is this app's dial, not the game's socket, so the panel must not present it as the game's ping.
  */
 class PingMonitor {
 
@@ -39,15 +45,15 @@ class PingMonitor {
         val attempts: Int,
     )
 
-    fun start(uid: Int) {
+    fun start(host: String, port: Int = DEFAULT_PORT) {
         stop()
-        if (uid < 0) return
+        if (host.isBlank()) return
+        target = Host(host, port)
         val worker = HandlerThread("ZeroEnginePing").apply { start() }
         thread = worker
         val looperHandler = Handler(worker.looper)
         handler = looperHandler
         running = true
-        this.uid = uid
         looperHandler.post(sampleTask)
     }
 
@@ -92,24 +98,23 @@ class PingMonitor {
             )
         }
 
-    private var uid = -1
+    private var target: Host? = null
 
     private val sampleTask =
         object : Runnable {
             override fun run() {
                 if (!running) return
-                val endpoint = endpoint(uid)
-                if (endpoint != null) measure(endpoint)
+                target?.let { measure(it) }
                 handler?.postDelayed(this, INTERVAL_MS)
             }
         }
 
-    private fun measure(endpoint: Endpoint) {
+    private fun measure(host: Host) {
         val started = SystemClock.elapsedRealtime()
         val connected =
             runCatching {
                     Socket().use { socket ->
-                        socket.connect(InetSocketAddress(endpoint.address, endpoint.port), TIMEOUT_MS)
+                        socket.connect(InetSocketAddress(host.address, host.port), TIMEOUT_MS)
                     }
                     true
                 }
@@ -118,7 +123,7 @@ class PingMonitor {
         // A refused port answers fast, only a silent timeout is treated as a lost packet
         val ok = connected || elapsed < TIMEOUT_MS
         synchronized(rtts) {
-            lastHost = "${endpoint.address}:${endpoint.port}"
+            lastHost = "${host.address}:${host.port}"
             if (ok) {
                 rtts.addLast(elapsed)
                 while (rtts.size > WINDOW) rtts.removeFirst()
@@ -128,48 +133,12 @@ class PingMonitor {
         }
     }
 
-    private class Endpoint(val address: String, val port: Int)
-
-    private fun endpoint(uid: Int): Endpoint? {
-        for (table in TABLES) {
-            val found = endpointIn(table, uid) ?: continue
-            return found
-        }
-        return null
-    }
-
-    private fun endpointIn(table: String, uid: Int): Endpoint? {
-        val lines = runCatching { File(table).readLines() }.getOrDefault(emptyList())
-        for (line in lines.drop(1)) {
-            val parts = line.trim().split(WHITESPACE)
-            if (parts.size < 8) continue
-            if (parts[7].toIntOrNull() != uid) continue
-            if (parts[3] == "0A") continue
-            val remote = parts[2]
-            val colon = remote.lastIndexOf(':')
-            if (colon <= 0) continue
-            val port = remote.substring(colon + 1).toIntOrNull(16) ?: continue
-            if (port == 0) continue
-            val address = ipv4(remote.substring(0, colon)) ?: continue
-            if (address.startsWith("127.") || address == "0.0.0.0") continue
-            return Endpoint(address, port)
-        }
-        return null
-    }
-
-    private fun ipv4(hex: String): String? {
-        if (hex.length != 8) return null
-        val value = hex.toLongOrNull(16) ?: return null
-        return listOf(0, 8, 16, 24).joinToString(".") { shift ->
-            ((value shr shift) and 0xFF).toString()
-        }
-    }
+    private class Host(val address: String, val port: Int)
 
     private companion object {
         const val INTERVAL_MS = 3000L
         const val TIMEOUT_MS = 1200
         const val WINDOW = 12
-        val WHITESPACE = Regex("\\s+")
-        val TABLES = listOf("/proc/net/tcp", "/proc/net/udp", "/proc/net/tcp6", "/proc/net/udp6")
+        const val DEFAULT_PORT = 443
     }
 }

@@ -58,6 +58,7 @@ object NetworkNotice {
                 ping.rttMs,
                 ping.jitterMs,
                 ping.lossPercent,
+                ping.host,
             )
         val notification =
             Notification.Builder(context, CHANNEL)

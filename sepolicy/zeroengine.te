@@ -39,11 +39,11 @@ allow system_app sysfs_devices_system_cpu:file w_file_perms;
 allow system_app vendor_sysfs_kgsl:file w_file_perms;
 r_dir_file(system_app, vendor_sysfs_sd)
 allow system_app vendor_sysfs_sd:file w_file_perms;
-# The socket tables PingMonitor reads to find the server the game already talks to. Their label is
-# proc_net_tcp_udp, not proc_net: the rule that used to sit here never matched, so every sample was
-# denied and the connection figures were never real. Reading the directory already works, only the
-# four table files were refused.
-allow system_app proc_net_tcp_udp:file r_file_perms;
+# No rule for /proc/net/{tcp,tcp6,udp,udp6}. Reading them is
+#   neverallow { appdomain -shell } proc_net_tcp_udp:file *;
+# in private/app.te, and system_app is one of the app domains it names. A neverallow is a build time
+# assertion, so any rule granting it fails the build instead of taking effect: an `allow` here broke
+# sepolicy_neverallows. There is nothing to grant, and the ping no longer asks.
 
 # Expert mode sched boost: the power HAL's extension (IPowerExt) holds ZEROENGINE_SCHED_BOOST
 hal_client_domain(system_app, hal_power)

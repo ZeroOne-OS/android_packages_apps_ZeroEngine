@@ -7,11 +7,12 @@ package com.fakhrads.zeroengine.metrics
 
 import android.content.Context
 import android.os.SystemClock
+import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.net.PingMonitor
 
 /**
  * The per game metrics the overlay cannot get from one /proc read: the frame rate history, what the
- * game process costs, the ping to its server and the thermal events that explain a drop.
+ * game process costs, the latency of the link and the thermal events that explain a drop.
  *
  * One instance lives for the whole process; [begin] and [end] follow the game.
  */
@@ -40,8 +41,9 @@ object GameMetrics {
         fps.reset()
         process = GameProcessStats(app)
         throttle = ThrottleLog(app).also { it.start() }
-        val uid = runCatching { app.packageManager.getApplicationInfo(pkg, 0).uid }.getOrDefault(-1)
-        ping.start(uid)
+        // A host this app dials itself. The game's own socket is out of reach: reading the tables
+        // that would name it is a neverallow for every app domain, system_app included.
+        ping.start(prefs(context).pingHost)
     }
 
     fun end() {
@@ -104,4 +106,9 @@ object GameMetrics {
     }
 
     private const val PROCESS_INTERVAL_MS = 2000L
+
+    private val prefsByContext = java.util.WeakHashMap<Context, EnginePrefs>()
+
+    private fun prefs(context: Context): EnginePrefs =
+        prefsByContext.getOrPut(context.applicationContext) { EnginePrefs(context.applicationContext) }
 }

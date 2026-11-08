@@ -168,8 +168,8 @@
     <string name="overlay_profile_battery">Battery</string>
     <string name="overlay_battery_cap">Capped at %1$d fps</string>
     <string name="overlay_tools">Tools</string>
-    <string name="notice_network_channel">Game connection</string>
-    <string name="notice_network_text">Ping %1$d ms · jitter %2$d ms · loss %3$d%%</string>
+    <string name="notice_network_channel">Link latency</string>
+    <string name="notice_network_text">RTT %1$d ms · jitter %2$d ms · loss %3$d%% · to %4$s</string>
     <string name="overlay_screenshot">Screenshot</string>
     <string name="overlay_record">Record</string>
     <string name="overlay_dnd">Do not disturb</string>
