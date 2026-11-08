@@ -126,6 +126,8 @@ fun ExpertScreen(onBack: () -> Unit) {
                         if (fullRange) R.string.expert_full_range_on else R.string.expert_full_range_off
                     ),
                     checked = fullRange,
+                    // Turning it on opens a warning first, and the switch must not show it on yet
+                    optimistic = false,
                     onCheckedChange = {
                         if (it) {
                             confirmFullRange = true

@@ -70,6 +70,8 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -92,6 +94,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /** Haptic feedback through the view, which needs no permission. */
@@ -134,6 +137,40 @@ fun Modifier.squishable(enabled: Boolean = true, scaleDown: Float = 0.94f): Modi
                 }
             }
         }
+}
+
+/** How long a switch shows what was tapped while its owner has not caught up. */
+private const val TAPPED_MS = 2000L
+
+/**
+ * What a switch shows: the value its owner holds, except right after a tap, when it shows what was
+ * tapped without waiting for the owner. Some switches only change when a write to the kernel or
+ * the HAL has finished and the screen has been told, and a switch that waits for that feels
+ * broken. When the owner takes the value up, or does not within [TAPPED_MS] (the write failed, or a
+ * confirmation was dismissed), the switch goes back to what the owner holds.
+ */
+@Stable
+private class SwitchTap(private val enabled: Boolean) {
+    var tapped by mutableStateOf<Boolean?>(null)
+
+    fun shown(checked: Boolean) = tapped ?: checked
+
+    fun tap(value: Boolean) {
+        if (enabled) tapped = value
+    }
+}
+
+@Composable
+private fun rememberSwitchTap(checked: Boolean, optimistic: Boolean): SwitchTap {
+    val tap = remember(optimistic) { SwitchTap(optimistic) }
+    LaunchedEffect(checked) { tap.tapped = null }
+    LaunchedEffect(tap.tapped) {
+        if (tap.tapped != null) {
+            delay(TAPPED_MS)
+            tap.tapped = null
+        }
+    }
+    return tap
 }
 
 /** A titled card with an icon badge, the main building block of every screen. */
@@ -189,21 +226,26 @@ fun SettingSwitch(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    icon: ImageVector? = null
+    icon: ImageVector? = null,
+    /** False where a tap opens a confirmation instead of changing anything yet. */
+    optimistic: Boolean = true
 ) {
     val haptic = rememberHaptic()
     val colors = MaterialTheme.colorScheme
+    val tap = rememberSwitchTap(checked, optimistic)
+    val shown = tap.shown(checked)
     val container by animateColorAsState(
-        if (checked && enabled) colors.primaryContainer.copy(alpha = 0.5f)
+        if (shown && enabled) colors.primaryContainer.copy(alpha = 0.5f)
         else colors.surfaceVariant.copy(alpha = 0.6f),
         label = "switch_row"
     )
     val toggle = { value: Boolean ->
         haptic(if (value) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
+        tap.tap(value)
         onCheckedChange(value)
     }
     Surface(
-        onClick = { toggle(!checked) },
+        onClick = { toggle(!shown) },
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
@@ -219,7 +261,7 @@ fun SettingSwitch(
                 Icon(
                     imageVector = it,
                     contentDescription = null,
-                    tint = if (checked) colors.primary else colors.onSurfaceVariant,
+                    tint = if (shown) colors.primary else colors.onSurfaceVariant,
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
@@ -241,12 +283,12 @@ fun SettingSwitch(
             }
             Spacer(modifier = Modifier.width(12.dp))
             Switch(
-                checked = checked,
+                checked = shown,
                 enabled = enabled,
                 onCheckedChange = toggle,
                 thumbContent = {
                     Icon(
-                        imageVector = if (checked) Icons.Rounded.Check else Icons.Rounded.Close,
+                        imageVector = if (shown) Icons.Rounded.Check else Icons.Rounded.Close,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
@@ -542,6 +584,7 @@ fun HeroCard(
     onCheckedChange: (Boolean) -> Unit = {}
 ) {
     val haptic = rememberHaptic()
+    val heroTap = rememberSwitchTap(checked ?: false, optimistic = true)
     val colors = MaterialTheme.colorScheme
     val start by animateColorAsState(
         if (active) colors.primaryContainer else colors.surfaceContainerHighest, label = "hero_start"
@@ -588,17 +631,19 @@ fun HeroCard(
                     )
                 }
                 if (checked != null) {
+                    val heroShown = heroTap.shown(checked)
                     Spacer(modifier = Modifier.width(12.dp))
                     Switch(
-                        checked = checked,
+                        checked = heroShown,
                         enabled = switchEnabled,
                         onCheckedChange = {
                             haptic(Haptic.CONFIRM)
+                            heroTap.tap(it)
                             onCheckedChange(it)
                         },
                         thumbContent = {
                             Icon(
-                                imageVector = if (checked) Icons.Rounded.Check else Icons.Rounded.Close,
+                                imageVector = if (heroShown) Icons.Rounded.Check else Icons.Rounded.Close,
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp)
                             )

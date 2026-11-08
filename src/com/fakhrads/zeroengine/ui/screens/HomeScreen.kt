@@ -70,6 +70,19 @@ fun HomeScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> Unit) {
     val registry = remember { GameRegistry(context) }
     // Read on every change so the hero and the tiles follow the engine and the game panel
     rememberPrefsVersion()
+    // Read here, in the screen's own scope, and used below by name. Read inside the items they
+    // were not subscribed to anything, so a tile followed a tap only when the temperature poll
+    // happened to recompose the screen, up to three seconds later.
+    val thermalMode = prefs.thermalMode
+    val kprofilesMode = prefs.kprofilesMode
+    val overlayOn = prefs.overlayEnabled
+    val dndOn = prefs.autoDnd
+    val lockStatusBarOn = prefs.autoLockStatusBar
+    val lockNavigationOn = prefs.autoLockNavigation
+    val danmakuOn = prefs.danmakuEnabled
+    val blockHeadsUpOn = prefs.blockHeadsUp
+    val wifiLowLatencyOn = prefs.wifiLowLatency
+    val refreshPerGameOn = prefs.refreshRatePerGame
     val gamesVersion = rememberGamesVersion(registry)
     val gameCount = remember(gamesVersion) { registry.games().size }
     val temps = rememberPolled(HERO_REFRESH_MS, Temperatures.Summary(null, null, null)) {
@@ -113,7 +126,7 @@ fun HomeScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> Unit) {
         item {
             HeroCard(
                 title = stringResource(
-                    kprofilesLabel(KProfiles.forThermalMode(prefs.thermalMode) ?: prefs.kprofilesMode)
+                    kprofilesLabel(KProfiles.forThermalMode(thermalMode) ?: kprofilesMode)
                 ),
                 subtitle = stringResource(R.string.hero_status_subtitle),
                 icon = Icons.Default.Memory,
@@ -124,7 +137,7 @@ fun HomeScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> Unit) {
                     HeroStat(stringResource(R.string.hero_stat_cpu), Temperatures.format(temps.cpu, unknown)),
                 ),
                 chips = listOf(
-                    Icons.Default.Thermostat to stringResource(thermalLabel(prefs.thermalMode)),
+                    Icons.Default.Thermostat to stringResource(thermalLabel(thermalMode)),
                     Icons.Default.SportsEsports to
                         context.resources.getQuantityString(R.plurals.home_games_count, gameCount, gameCount),
                 )
@@ -138,29 +151,29 @@ fun HomeScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> Unit) {
                 offLabel = stringResource(R.string.tile_off),
                 tiles = listOf(
                     FeatureTileItem(Icons.Default.ViewQuilt, stringResource(R.string.overlay_enable_title),
-                        prefs.overlayEnabled) { prefs.overlayEnabled = it },
+                        overlayOn) { prefs.overlayEnabled = it },
                     FeatureTileItem(Icons.Default.DoNotDisturbOn, stringResource(R.string.overlay_dnd),
-                        prefs.autoDnd) { prefs.autoDnd = it },
+                        dndOn) { prefs.autoDnd = it },
                     FeatureTileItem(Icons.Default.Lock, stringResource(R.string.overlay_lock_status_bar),
-                        prefs.autoLockStatusBar) { prefs.autoLockStatusBar = it },
+                        lockStatusBarOn) { prefs.autoLockStatusBar = it },
                     FeatureTileItem(Icons.Default.Lock, stringResource(R.string.overlay_lock_navigation),
-                        prefs.autoLockNavigation) { prefs.autoLockNavigation = it },
+                        lockNavigationOn) { prefs.autoLockNavigation = it },
                     FeatureTileItem(Icons.Default.Chat, stringResource(R.string.overlay_danmaku),
-                        prefs.danmakuEnabled) {
+                        danmakuOn) {
                         // Through the manager, so the notification listener is bound or released
                         // with it instead of staying bound all day
                         prefs.danmakuEnabled = it
                         DanmakuManager.get()?.syncListener()
                     },
                     FeatureTileItem(Icons.Default.NotificationsOff, stringResource(R.string.home_block_headsup),
-                        prefs.blockHeadsUp) { prefs.blockHeadsUp = it },
+                        blockHeadsUpOn) { prefs.blockHeadsUp = it },
                     FeatureTileItem(Icons.Default.Wifi, stringResource(R.string.home_wifi_low_latency),
-                        prefs.wifiLowLatency) {
+                        wifiLowLatencyOn) {
                         // Only the setting: the lock itself is taken while a game is in front
                         prefs.wifiLowLatency = it
                     },
                     FeatureTileItem(Icons.Default.Speed, stringResource(R.string.home_refresh_per_game),
-                        prefs.refreshRatePerGame) { prefs.refreshRatePerGame = it },
+                        refreshPerGameOn) { prefs.refreshRatePerGame = it },
                 )
             )
         }

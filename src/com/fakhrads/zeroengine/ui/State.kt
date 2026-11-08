@@ -55,6 +55,38 @@ fun rememberPrefsVersion(prefs: SharedPreferences = EnginePrefs.store(LocalConte
     return version
 }
 
+/**
+ * A value read from the engine's preferences that follows them.
+ *
+ * Reading `prefs.something` straight inside a lazy item, or inside a lambda that is handed to a
+ * scaffold, subscribes to nothing: a preference is not a Compose state, so the value on screen only
+ * changed when something else recomposed that part. On the home and monitor screens that something
+ * was the temperature poll, so a switch followed a tap by up to a poll period (three seconds on Home,
+ * one on Monitor). This reads through a state that a listener updates, so the composable that
+ * reads the result is recomposed when the preference changes, and in the next frame.
+ *
+ * [keys] are what [read] depends on besides the preferences (a package name), so the value is read
+ * again when they change.
+ */
+@Composable
+fun <T> rememberPref(
+    vararg keys: Any?,
+    prefs: SharedPreferences = EnginePrefs.store(LocalContext.current),
+    read: () -> T,
+): T {
+    val current by rememberUpdatedState(read)
+    var value by remember(*keys) { mutableStateOf(read()) }
+    DisposableEffect(prefs, *keys) {
+        // SharedPreferences holds listeners weakly; this one lives as long as the effect
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> value = current() }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        // A write between the first read and the listener
+        value = current()
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    return value
+}
+
 /** Bumps when the game list changes, also from the framework adding a new install. */
 @Composable
 fun rememberGamesVersion(registry: GameRegistry): Int {

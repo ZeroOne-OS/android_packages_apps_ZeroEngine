@@ -57,6 +57,7 @@ import com.fakhrads.zeroengine.ui.components.SettingsCard
 import com.fakhrads.zeroengine.ui.components.SubScaffold
 import com.fakhrads.zeroengine.ui.profileName
 import com.fakhrads.zeroengine.ui.profileSummary
+import com.fakhrads.zeroengine.ui.rememberPref
 import com.fakhrads.zeroengine.ui.rememberPrefsVersion
 
 /**
@@ -204,10 +205,11 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     selected = audioNow,
                     onSelect = { prefs.setAudioPreset(pkg, it) }
                 )
+                val replayOn = rememberPref { prefs.replayBuffer }
                 SettingSwitch(
                     title = stringResource(R.string.game_replay_title),
                     subtitle = stringResource(R.string.game_replay_summary),
-                    checked = prefs.replayBuffer,
+                    checked = replayOn,
                     onCheckedChange = { prefs.replayBuffer = it }
                 )
             }
@@ -228,10 +230,11 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     enabled = touchOn,
                     onCheckedChange = { prefs.setExpert(pkg, it) }
                 )
+                val expertPreset = rememberPref(pkg) { prefs.expertPreset(pkg) }
                 AnimatedVisibility(visible = expertOn) {
                     SettingSlider(
                         title = stringResource(R.string.expert_preset_title),
-                        value = prefs.expertPreset(pkg),
+                        value = expertPreset,
                         min = Touch.EXPERT_RANGE.min,
                         max = Touch.EXPERT_RANGE.max,
                         enabled = touchOn,
@@ -241,9 +244,10 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                 AnimatedVisibility(visible = !expertOn) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Touch.TUNING.forEach { (mode, range) ->
+                            val tuned = rememberPref(pkg, mode) { prefs.tuning(pkg, mode) }
                             SettingSlider(
                                 title = stringResource(TUNING_LABELS.getValue(mode)),
-                                value = prefs.tuning(pkg, mode),
+                                value = tuned,
                                 min = range.min,
                                 max = range.max,
                                 enabled = touchOn,

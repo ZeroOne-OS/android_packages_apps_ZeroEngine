@@ -55,6 +55,7 @@ import com.fakhrads.zeroengine.ui.components.SettingSlider
 import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.SubScaffold
 import com.fakhrads.zeroengine.ui.rememberPolled
+import com.fakhrads.zeroengine.ui.rememberPref
 import com.fakhrads.zeroengine.ui.rememberPrefsVersion
 import java.util.Locale
 
@@ -117,6 +118,8 @@ fun MonitorScreen(onBack: () -> Unit, open: (String) -> Unit) {
 
         item {
             val prefs = remember { EnginePrefs(context) }
+            val hudOn = rememberPref { prefs.monitorHud }
+            val hudOpacity = rememberPref { prefs.monitorOpacity }
             SettingsCard(
                 title = stringResource(R.string.monitor_hud_title),
                 icon = Icons.Default.Layers,
@@ -124,16 +127,16 @@ fun MonitorScreen(onBack: () -> Unit, open: (String) -> Unit) {
                 SettingSwitch(
                     title = stringResource(R.string.monitor_hud_switch),
                     subtitle = stringResource(R.string.monitor_hud_switch_summary),
-                    checked = prefs.monitorHud,
+                    checked = hudOn,
                     onCheckedChange = { prefs.monitorHud = it },
                 )
                 SettingSlider(
                     title = stringResource(R.string.monitor_hud_opacity),
-                    value = prefs.monitorOpacity,
+                    value = hudOpacity,
                     min = EnginePrefs.MONITOR_ALPHA_MIN,
                     max = 100,
                     step = 5,
-                    enabled = prefs.monitorHud,
+                    enabled = hudOn,
                     valueLabel = { "$it%" },
                     onValueChange = { prefs.monitorOpacity = it },
                 )
@@ -262,10 +265,11 @@ fun MonitorScreen(onBack: () -> Unit, open: (String) -> Unit) {
                 }
                 gauge.cycleCount?.let { ValueRow(stringResource(R.string.monitor_battery_cycles), "$it") }
 
+                val watchOn = rememberPref { EnginePrefs(context).batteryWatch }
                 SettingSwitch(
                     title = stringResource(R.string.battery_watch_title),
                     subtitle = stringResource(R.string.battery_watch_summary),
-                    checked = EnginePrefs(context).batteryWatch,
+                    checked = watchOn,
                     onCheckedChange = { on ->
                         EnginePrefs(context).batteryWatch = on
                         if (on) BatteryWatchService.start(context) else BatteryWatchService.stop(context)
