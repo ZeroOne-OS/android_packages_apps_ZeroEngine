@@ -49,6 +49,10 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import android.window.TaskFpsCallback
+import com.fakhrads.zeroengine.thermal.ThermalPolicy
+import com.fakhrads.zeroengine.thermal.ThermalScenario
+import com.fakhrads.zeroengine.ui.kprofilesLabel
+import com.fakhrads.zeroengine.ui.thermalLabel
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.danmaku.DanmakuListenerService
 import android.content.Intent
@@ -173,6 +177,7 @@ class GameOverlay(
         object : Runnable {
             override fun run() {
                 panelViews?.let(::updateStats)
+                panelViews?.let(::refreshTiles)
                 refreshMedia()
                 updateMusic()
                 main.postDelayed(this, TICK_MS)
@@ -640,6 +645,9 @@ class GameOverlay(
         val cpuClock: TextView,
         val gpuLoad: TextView,
         val gpuClock: TextView,
+        val batteryLevel: TextView,
+        val power: TextView,
+        val tiles: List<TileView>,
     )
 
     private class Hero(
@@ -657,6 +665,19 @@ class GameOverlay(
         val gpuLoad: TextView,
         val gpuClock: TextView,
     )
+
+    private class PowerRow(val level: TextView, val power: TextView)
+
+    /** A tool tile as built: [shown] is what it draws now, [tappedAt] when a tap last flipped it. */
+    private class TileView(
+        val tile: Tile,
+        val container: LinearLayout,
+        val icon: ImageView,
+        val label: TextView,
+    ) {
+        var shown = false
+        var tappedAt = 0L
+    }
 
 
     /** The music card's views; [coverKey] is what the cover shows now, so it is only set on change. */
@@ -684,8 +705,13 @@ class GameOverlay(
             samples.minOrNull()?.let { context.getString(R.string.overlay_minimum, it.roundToInt()) }
                 ?: DASH
 
+        // The battery's own temperature, since that is what a hot phone is judged by; its level
+        // and the power it moves are in the row under the loads
         val battery = tools.battery()
-        views.battery.text = battery?.let { (level, _) -> "$level%" } ?: DASH
+        val batteryTemp = battery?.second
+        views.battery.text = degrees(batteryTemp, precise = true)
+        views.battery.setTextColor(palette.temperatureColor(batteryTemp, BATTERY_COOL, BATTERY_HOT))
+        views.batteryLevel.text = battery?.let { (level, _) -> "$level%" } ?: DASH
         val board = tools.boardTemperature()
         views.board.text = degrees(board, precise = true)
         views.board.setTextColor(palette.temperatureColor(board, BOARD_COOL, BOARD_HOT))
@@ -694,6 +720,11 @@ class GameOverlay(
         val cpuTemp = s?.temps?.cpu
         views.cpuTemp.text = degrees(cpuTemp, precise = true)
         views.cpuTemp.setTextColor(palette.temperatureColor(cpuTemp, BOARD_COOL, BOARD_HOT))
+
+        val watts = s?.battery?.watts
+        views.power.text =
+            if (watts == null || watts < POWER_MIN_W) DASH
+            else String.format(Locale.getDefault(), "%s%.1f W", if (s?.battery?.charging == true) "+" else "\u2212", watts)
 
         views.cpuLoad.text = SystemMonitor.formatPercent(s?.cpuLoad, DASH)
         views.cpuLoad.setTextColor(palette.loadColor(s?.cpuLoad))
@@ -724,6 +755,7 @@ class GameOverlay(
         private lateinit var root: FrameLayout
         private var dockView: View? = null
         private var twoPane = false
+        private val tileViews = mutableListOf<TileView>()
 
         // Where the card and the dock sit, worked out once per build
         private var edge = 0
@@ -756,6 +788,7 @@ class GameOverlay(
             val clock = buildHeader()
             val hero = buildHero()
             val loads = buildLoads()
+            val power = buildPower()
             addProfiles()
             addMusic()
             addTools()
@@ -819,6 +852,9 @@ class GameOverlay(
                 cpuClock = loads.cpuClock,
                 gpuLoad = loads.gpuLoad,
                 gpuClock = loads.gpuClock,
+                batteryLevel = power.level,
+                power = power.power,
+                tiles = tileViews,
             )
         }
 
@@ -826,6 +862,10 @@ class GameOverlay(
             ScrollView(context).apply {
                 isVerticalScrollBarEnabled = false
                 overScrollMode = View.OVER_SCROLL_NEVER
+                // The last row used to end at the card's edge as if cut off; this fades what is
+                // still below (and above, once scrolled), and draws nothing when it all fits
+                isVerticalFadingEdgeEnabled = true
+                setFadingEdgeLength(dp(FADE_EDGE_DP))
             }
 
         private fun setSideMargin(params: FrameLayout.LayoutParams, value: Int) {
@@ -870,14 +910,37 @@ class GameOverlay(
                     autoSize(15, 20)
                 }
             )
-            val current = registry.profile(pkg) ?: Profile.DEFAULT
+            // Not the profile again, the chips below say it: what applies, which another setting
+            // can change (a per-app thermal profile, Ultra Performance)
+            val effective =
+                ThermalPolicy.resolve(
+                    global = prefs.thermalMode,
+                    app = prefs.appThermalProfile(pkg),
+                    profile = registry.profile(pkg) ?: Profile.DEFAULT,
+                    kprofiles = prefs.kprofilesMode,
+                    autoScenario = ThermalScenario.NORMAL,
+                    interactive = true,
+                )
+            var summary =
+                context.getString(
+                    R.string.overlay_effective,
+                    context.getString(thermalLabel(effective.mode)),
+                    context.getString(kprofilesLabel(effective.kprofiles)),
+                )
+            when (effective.source) {
+                ThermalPolicy.Source.OVERRIDE ->
+                    summary += " \u00b7 " + context.getString(R.string.overlay_source_override)
+                ThermalPolicy.Source.APP ->
+                    summary += " \u00b7 " + context.getString(R.string.overlay_source_app)
+                else -> {}
+            }
             titles.addView(
-                text(
-                        context.getString(R.string.overlay_profile_active, profileName(current)),
-                        12f,
-                        palette.onSurfaceVariant,
-                    )
-                    .apply { setPadding(0, dp(2), 0, 0) }
+                text(summary, 12f, palette.onSurfaceVariant).apply {
+                    setPadding(0, dp(2), 0, 0)
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    autoSize(10, 12)
+                }
             )
             header.addView(titles, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             val clock = text("", 12f, palette.onSurfaceVariant, tabular = true)
@@ -942,9 +1005,9 @@ class GameOverlay(
             val spark =
                 Sparkline(context, palette).apply {
                     layoutParams =
-                        LinearLayout.LayoutParams(MATCH_PARENT, dp(38)).apply {
+                        LinearLayout.LayoutParams(MATCH_PARENT, dp(if (twoPane) 30 else 38)).apply {
                             topMargin = dp(7)
-                            bottomMargin = dp(11)
+                            bottomMargin = dp(if (twoPane) 9 else 11)
                         }
                 }
             body.addView(spark)
@@ -1002,6 +1065,37 @@ class GameOverlay(
             return Loads(cpu.first, cpu.second, gpu.first, gpu.second)
         }
 
+        /** The battery's level, and the power it moves: plus while it charges, minus while it gives. */
+        private fun buildPower(): PowerRow {
+            val block =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    background = surface(palette.surfaceContainerLow, 16f)
+                    if (twoPane) setPadding(dp(10), dp(7), dp(10), dp(8))
+                    else setPadding(dp(13), dp(10), dp(13), dp(11))
+                }
+            val left = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            val level =
+                text(DASH, if (twoPane) 17f else 19f, palette.onSurface, bold = true, tabular = true)
+                    .apply { maxLines = 1 }
+            left.addView(level)
+            left.addView(
+                text(context.getString(R.string.overlay_battery), 11f, palette.onSurfaceVariant)
+                    .apply { setPadding(0, dp(3), 0, 0) }
+            )
+            block.addView(left, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            val power =
+                text(DASH, if (twoPane) 15f else 17f, palette.onSurface, bold = true, tabular = true)
+                    .apply { maxLines = 1 }
+            block.addView(power)
+            status.addView(
+                block,
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) },
+            )
+            return PowerRow(level, power)
+        }
+
         private fun loadBlock(parent: LinearLayout, name: Int, addGap: Boolean): Pair<TextView, TextView> {
             val block =
                 LinearLayout(context).apply {
@@ -1032,7 +1126,8 @@ class GameOverlay(
         }
 
         private fun addProfiles() {
-            section(R.string.profile_title)
+            // In two panes the control stands at the top of its column, its names are the title
+            if (!twoPane) section(R.string.profile_title)
             val current = registry.profile(pkg) ?: Profile.DEFAULT
             val bar =
                 LinearLayout(context).apply {
@@ -1238,13 +1333,17 @@ class GameOverlay(
             }
         }
 
+        /**
+         * The tools, the ones used most in a game first: capture, the two readouts, then Do not
+         * disturb and the replay pair, and the settings and locks last.
+         */
         private fun toolTiles(): List<Tile> =
             listOf(
-                Tile(R.drawable.ic_overlay_screenshot, R.string.overlay_screenshot, false) {
+                Tile(R.drawable.ic_overlay_screenshot, R.string.overlay_screenshot, { false }) {
                     closePanel()
                     main.postDelayed({ tools.takeScreenshot() }, SCREENSHOT_DELAY_MS)
                 },
-                Tile(R.drawable.ic_overlay_record, R.string.overlay_record, RecorderEngine.isRecording()) {
+                Tile(R.drawable.ic_overlay_record, R.string.overlay_record, { RecorderEngine.isRecording() }) {
                     closePanel()
                     if (RecorderEngine.isRecording()) {
                         // Stops the encoder and keeps the file; the toast names where it went
@@ -1257,7 +1356,21 @@ class GameOverlay(
                         CaptureActivity.record(context)
                     }
                 },
-                Tile(R.drawable.ic_overlay_replay, R.string.overlay_replay, prefs.replayBuffer) {
+                Tile(R.drawable.ic_overlay_fps, R.string.overlay_fps_counter, { prefs.fpsCounter }) {
+                    prefs.fpsCounter = !prefs.fpsCounter
+                    // One readout at a time: the monitor shows the frame rate too
+                    if (prefs.fpsCounter) prefs.monitorHud = false
+                    updateCounters()
+                },
+                Tile(R.drawable.ic_overlay_monitor, R.string.overlay_monitor, { prefs.monitorHud }) {
+                    prefs.monitorHud = !prefs.monitorHud
+                    if (prefs.monitorHud) prefs.fpsCounter = false
+                    updateCounters()
+                },
+                Tile(R.drawable.ic_overlay_dnd, R.string.overlay_dnd, { tools.dndOn }, optimistic = true) {
+                    tools.setDnd(!tools.dndOn)
+                },
+                Tile(R.drawable.ic_overlay_replay, R.string.overlay_replay, { prefs.replayBuffer }) {
                     prefs.replayBuffer = !prefs.replayBuffer
                     if (prefs.replayBuffer) {
                         CaptureActivity.replay(context)
@@ -1265,9 +1378,8 @@ class GameOverlay(
                         ReplayEngine.detach()
                         CaptureService.stop(context)
                     }
-                    reopen()
                 },
-                Tile(R.drawable.ic_overlay_clip, R.string.overlay_replay_save, false) {
+                Tile(R.drawable.ic_overlay_clip, R.string.overlay_replay_save, { false }) {
                     closePanel()
                     ReplayEngine.save { path ->
                         main.post {
@@ -1278,7 +1390,7 @@ class GameOverlay(
                         }
                     }
                 },
-                Tile(R.drawable.ic_overlay_report, R.string.overlay_report_title, false) {
+                Tile(R.drawable.ic_overlay_report, R.string.overlay_report_title, { false }) {
                     closePanel()
                     runCatching {
                         context.startActivity(
@@ -1287,70 +1399,60 @@ class GameOverlay(
                         )
                     }
                 },
-                Tile(R.drawable.ic_overlay_dnd, R.string.overlay_dnd, tools.dndOn) {
-                    tools.setDnd(!tools.dndOn)
-                    reopen()
-                },
-                Tile(R.drawable.ic_overlay_fps, R.string.overlay_fps_counter, prefs.fpsCounter) {
-                    prefs.fpsCounter = !prefs.fpsCounter
-                    // One readout at a time: the monitor shows the frame rate too
-                    if (prefs.fpsCounter) prefs.monitorHud = false
-                    updateCounters()
-                    reopen()
-                },
-                Tile(R.drawable.ic_overlay_monitor, R.string.overlay_monitor, prefs.monitorHud) {
-                    prefs.monitorHud = !prefs.monitorHud
-                    if (prefs.monitorHud) prefs.fpsCounter = false
-                    updateCounters()
-                    reopen()
-                },
-                Tile(android.R.drawable.ic_media_play, R.string.overlay_music, prefs.musicPlayer) {
-                    prefs.musicPlayer = !prefs.musicPlayer
-                    if (prefs.musicPlayer) startMedia() else stopMedia()
-                    reopen()
-                },
-                Tile(R.drawable.ic_overlay_boost, R.string.overlay_boost, false) {
-                    tuning.freeMemory()
-                    reopen()
+                Tile(R.drawable.ic_overlay_touch, R.string.overlay_touch, { prefs.touchGameMode(pkg) }) {
+                    prefs.setTouchGameMode(pkg, !prefs.touchGameMode(pkg))
                 },
                 Tile(
                     R.drawable.ic_overlay_audio,
                     R.string.overlay_audio,
-                    prefs.audioPreset(pkg) != EnginePrefs.AUDIO_OFF,
+                    { prefs.audioPreset(pkg) != EnginePrefs.AUDIO_OFF },
                 ) {
                     val next = nextAudioPreset(prefs.audioPreset(pkg))
                     prefs.setAudioPreset(pkg, next)
                     audio.attachPreset(next)
-                    reopen()
                 },
                 Tile(
                     R.drawable.ic_overlay_brightness,
                     R.string.overlay_brightness,
-                    tools.brightnessLocked,
+                    { tools.brightnessLocked },
+                    optimistic = true,
                 ) {
                     tools.setBrightnessLocked(!tools.brightnessLocked)
+                },
+                Tile(R.drawable.ic_overlay_boost, R.string.overlay_boost, { false }) {
+                    tuning.freeMemory()
                     reopen()
                 },
-                Tile(R.drawable.ic_overlay_touch, R.string.overlay_touch, prefs.touchGameMode(pkg)) {
-                    prefs.setTouchGameMode(pkg, !prefs.touchGameMode(pkg))
+                Tile(android.R.drawable.ic_media_play, R.string.overlay_music, { prefs.musicPlayer }) {
+                    prefs.musicPlayer = !prefs.musicPlayer
+                    if (prefs.musicPlayer) startMedia() else stopMedia()
+                    // The player card appears or goes, which only a rebuild lays out
                     reopen()
                 },
-                Tile(R.drawable.ic_overlay_danmaku, R.string.overlay_danmaku, prefs.danmakuEnabled) {
+                Tile(
+                    R.drawable.ic_overlay_danmaku,
+                    R.string.overlay_danmaku,
+                    { prefs.danmakuEnabled },
+                    optimistic = true,
+                ) {
                     val newState = !prefs.danmakuEnabled
                     com.fakhrads.zeroengine.danmaku.DanmakuManager.get()?.setDanmakuEnabled(newState)
-                    reopen()
                 },
-                Tile(R.drawable.ic_overlay_lock, R.string.overlay_lock_status_bar, tools.statusBarLocked) {
+                Tile(
+                    R.drawable.ic_overlay_lock,
+                    R.string.overlay_lock_status_bar,
+                    { tools.statusBarLocked },
+                    optimistic = true,
+                ) {
                     tools.setStatusBarLocked(!tools.statusBarLocked)
-                    reopen()
                 },
                 Tile(
                     R.drawable.ic_overlay_lock_nav,
                     R.string.overlay_lock_navigation,
-                    tools.navigationLocked,
+                    { tools.navigationLocked },
+                    optimistic = true,
                 ) {
                     tools.setNavigationLocked(!tools.navigationLocked)
-                    reopen()
                 },
             )
 
@@ -1359,44 +1461,39 @@ class GameOverlay(
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER_HORIZONTAL
-                    background =
-                        surface(
-                            if (tile.active) palette.primaryContainer else palette.surfaceContainerLow,
-                            TILE_RADIUS_DP,
-                        )
                     minimumHeight = dp(if (twoPane) TOOL_MIN_HEIGHT_WIDE_DP else TOOL_MIN_HEIGHT_DP)
                     if (twoPane) setPadding(dp(3), dp(9), dp(3), dp(8))
                     else setPadding(dp(7), dp(10), dp(7), dp(9))
-                    setOnClickListener { tile.onClick() }
                 }
-            container.addView(
-                ImageView(context).apply {
-                    setImageResource(tile.icon)
-                    setColorFilter(
-                        if (tile.active) palette.onPrimaryContainer else palette.onSurfaceVariant
-                    )
-                },
-                LinearLayout.LayoutParams(dp(20), dp(20)),
-            )
-            container.addView(
-                text(
-                        context.getString(tile.name),
-                        10.5f,
-                        if (tile.active) palette.onPrimaryContainer else palette.onSurfaceVariant,
-                    )
-                    .apply {
-                        gravity = Gravity.CENTER
-                        // Two lines, because a third of the panel cannot hold "Lock navigation"
-                        maxLines = 2
-                        ellipsize = TextUtils.TruncateAt.END
-                        autoSize(if (twoPane) 8 else 9, 10)
-                        setPadding(0, dp(6), 0, 0)
-                    },
-                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
-            )
+            val icon =
+                ImageView(context).apply { setImageResource(tile.icon) }
+            container.addView(icon, LinearLayout.LayoutParams(dp(20), dp(20)))
+            val label =
+                text(context.getString(tile.name), 10.5f, palette.onSurfaceVariant).apply {
+                    gravity = Gravity.CENTER
+                    // Two lines, because a third of the panel cannot hold "Lock navigation"
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                    autoSize(if (twoPane) 8 else 9, 10)
+                    setPadding(0, dp(6), 0, 0)
+                }
+            container.addView(label, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            val view = TileView(tile, container, icon, label)
+            styleTile(view, tile.isActive())
+            container.setOnClickListener {
+                if (tile.optimistic) {
+                    // The setting settles a moment after the tap; the tile does not wait for it
+                    styleTile(view, !view.shown)
+                    view.tappedAt = SystemClock.uptimeMillis()
+                }
+                tile.onClick()
+                panelViews?.let(::refreshTiles)
+            }
+            tileViews += view
+            // Match the row's height, so a one line label does not make a shorter tile than its neighbours
             parent.addView(
                 container,
-                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
+                LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply {
                     marginStart = gap / 2
                     marginEnd = gap / 2
                 },
@@ -1663,12 +1760,37 @@ class GameOverlay(
                 .getOrDefault(app)
     }
 
+    /**
+     * A tool: [isActive] is read whenever the tile is drawn, so the tile follows the setting
+     * instead of the state it had when the panel was built. [optimistic] marks the ones whose
+     * setting settles after the tap (Do not disturb, the locks): they show the tap at once.
+     */
     private class Tile(
         val icon: Int,
         val name: Int,
-        val active: Boolean,
+        val isActive: () -> Boolean,
+        val optimistic: Boolean = false,
         val onClick: () -> Unit,
     )
+
+    private fun styleTile(view: TileView, active: Boolean) {
+        view.shown = active
+        view.container.background =
+            surface(if (active) palette.primaryContainer else palette.surfaceContainerLow, TILE_RADIUS_DP)
+        val tint = if (active) palette.onPrimaryContainer else palette.onSurfaceVariant
+        view.icon.setColorFilter(tint)
+        view.label.setTextColor(tint)
+    }
+
+    /** Redraws the tiles from their settings; one a tap just flipped keeps what the tap showed. */
+    private fun refreshTiles(views: PanelViews) {
+        val now = SystemClock.uptimeMillis()
+        views.tiles.forEach { view ->
+            if (now - view.tappedAt < TILE_SETTLE_MS) return@forEach
+            val active = view.tile.isActive()
+            if (active != view.shown) styleTile(view, active)
+        }
+    }
 
     private fun reopen() {
         closePanel()
@@ -2270,6 +2392,8 @@ class GameOverlay(
         private const val TAG = "ZeroEngineOverlay"
         private const val DASH = "–"
         private const val TICK_MS = 1000L
+        // A tapped tile keeps what the tap showed this long, while the setting it flips settles
+        private const val TILE_SETTLE_MS = 1500L
         private const val SCREENSHOT_DELAY_MS = 300L
         private const val HISTORY_SIZE = 60
         private const val DEFAULT_REFRESH_HZ = 120f
@@ -2281,14 +2405,15 @@ class GameOverlay(
 
         // The card floats: margins all round, rounded on every corner, the game left undimmed
         private const val EDGE_MARGIN_DP = 10
+        private const val FADE_EDGE_DP = 28
         private const val CARD_RADIUS_DP = 28f
         private const val CARD_ELEVATION_DP = 10
         private const val CARD_ALPHA = 0xF2
 
         // Two panes (status | controls) once the display is this wide in landscape
         private const val TWO_PANE_MIN_SCREEN_DP = 720
-        private const val CARD_TWO_PANE_DP = 480
-        private const val STATUS_PANE_DP = 208
+        private const val CARD_TWO_PANE_DP = 428
+        private const val STATUS_PANE_DP = 192
 
         // The dock: pinned apps in a capsule beside the card
         private const val DOCK_TILE_DP = 40
@@ -2310,7 +2435,7 @@ class GameOverlay(
         private const val APPS_PER_ROW = 5
         private const val APPS_PER_ROW_WIDE = 4
         private const val TOOLS_PER_ROW = 3
-        private const val TOOLS_PER_ROW_WIDE = 4
+        private const val TOOLS_PER_ROW_WIDE = 3
         private const val TOOL_MIN_HEIGHT_DP = 76
         private const val TOOL_MIN_HEIGHT_WIDE_DP = 58
 
@@ -2322,6 +2447,9 @@ class GameOverlay(
         /** Blocks inset into the hero share the theme ink, laid over the gradient as a scrim. */
         private const val MEDIA_BLOCK_TINT = 0x33000000
 
+        private const val POWER_MIN_W = 0.05
+        private const val BATTERY_COOL = 33f
+        private const val BATTERY_HOT = 44f
         private const val BOARD_COOL = 34f
         private const val BOARD_HOT = 52f
 

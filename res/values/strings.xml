@@ -163,6 +163,9 @@
     <string name="overlay_board">Board</string>
     <string name="overlay_battery">Battery</string>
     <string name="overlay_profile_active">%1$s profile</string>
+    <string name="overlay_effective">Thermal %1$s · CPU %2$s</string>
+    <string name="overlay_source_override">Ultra Performance on</string>
+    <string name="overlay_source_app">per-app profile</string>
     <string name="overlay_profile_performance">Performance</string>
     <string name="overlay_profile_balanced">Balanced</string>
     <string name="overlay_profile_battery">Battery</string>

@@ -152,6 +152,9 @@
     <string name="overlay_board">Board</string>
     <string name="overlay_battery">Baterai</string>
     <string name="overlay_profile_active">Profil %1$s</string>
+    <string name="overlay_effective">Termal %1$s · CPU %2$s</string>
+    <string name="overlay_source_override">Ultra Performance aktif</string>
+    <string name="overlay_source_app">profil per-aplikasi</string>
     <string name="overlay_profile_performance">Performa</string>
     <string name="overlay_profile_balanced">Seimbang</string>
     <string name="overlay_profile_battery">Baterai</string>
