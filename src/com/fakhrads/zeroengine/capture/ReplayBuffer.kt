@@ -155,6 +155,8 @@ class ReplayBuffer(context: Context, resultCode: Int, token: Intent) {
         } else {
             // A projection without a callback is refused once the system wants it back
             active.registerCallback(projectionCallback, handler)
+            // The input surface can only be created between configure() and start()
+            val surface = codec.createInputSurface()
             codec.start()
             display =
                 active.createVirtualDisplay(
@@ -163,7 +165,7 @@ class ReplayBuffer(context: Context, resultCode: Int, token: Intent) {
                     height,
                     metrics.densityDpi,
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-                    codec.createInputSurface(),
+                    surface,
                     null,
                     handler,
                 )

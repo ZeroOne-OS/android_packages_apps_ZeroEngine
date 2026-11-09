@@ -104,11 +104,13 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
                     null,
                     MediaCodec.CONFIGURE_FLAG_ENCODE,
                 )
-                start()
             }
         videoEncoder = video
+        // The input surface can only be created between configure() and start(); once the
+        // codec is running it throws, and the recording never begins
         val surface = video.createInputSurface()
         videoSurface = surface
+        video.start()
         startedAtUs = SystemClock.elapsedRealtime() * 1000
 
         projection.registerCallback(
