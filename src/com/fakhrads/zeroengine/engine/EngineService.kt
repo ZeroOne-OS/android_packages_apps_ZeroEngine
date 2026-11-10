@@ -210,6 +210,8 @@ class EngineService : Service() {
         // First on the engine thread, ahead of anything that could tune a game: what an engine
         // that died in a game left applied is put back before a new snapshot is taken of it.
         handler.post { tuning.repairLeaked() }
+        // Apply at boot's trial, when the ZeroEngine that started it died before it was over
+        KernelTweaks.resumeTrial(this)
         overlay = GameOverlay(windowContext, prefs, registry, tools, floating, session, tuning)
         DanmakuManager.init(windowContext)
         // A heads-up setting an earlier run suppressed and never put back

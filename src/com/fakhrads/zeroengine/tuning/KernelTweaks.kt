@@ -8,10 +8,12 @@ package com.fakhrads.zeroengine.tuning
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemProperties
+import android.provider.Settings
 import android.util.Log
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Expert mode: kernel knobs ZeroEngine writes itself as system_app, no root. Every choice comes
@@ -40,16 +42,20 @@ import java.io.File
  * mi_thermald scenario; the hardware limits (LMH, TSENS trips) stay, nothing can lift those.
  *
  * Only safe values are ever applied at boot. If the phone restarts within BOOT_GUARD_MS of
- * applying at boot, the next boot applies nothing and turns "apply at boot" off.
+ * applying at boot, the next boot applies nothing and turns "apply at boot" off. A ZeroEngine that
+ * dies in that time is not the phone restarting: the one that takes over finishes the wait.
  */
 object KernelTweaks {
 
     private const val TAG = "ZeroEngineTweaks"
 
+    // One wait per process for the trial, whoever asks first
+    private val waiting = AtomicBoolean(false)
+
     private const val KEY_PREFIX = "kt_"
     private const val KEY_APPLY_AT_BOOT = "kt_apply_at_boot"
-    // Set while a boot's choices are on trial, see restore()
-    private const val KEY_BOOT_PENDING = "kt_boot_pending"
+    // The boot (Settings.Global.BOOT_COUNT) whose choices are on trial, see restore()
+    private const val KEY_BOOT_PENDING = "kt_boot_trial"
     // Full range was turned on; it holds only while the thermal mode is Bypass
     private const val KEY_FULL_RANGE = "kt_full_range"
     // The thermal mode Full range replaced with Bypass, put back when Full range is turned off
@@ -383,12 +389,13 @@ object KernelTweaks {
      * At boot: write the saved choices again, or forget them (a boot already reset the kernel).
      * Blocks for BOOT_GUARD_MS, so call it off the main thread: a boot that does not get that far
      * after applying leaves KEY_BOOT_PENDING behind, and the next boot gives up on the choices.
+     * A process that dies in between does not: see resumeTrial().
      */
     fun restore(context: Context) {
         val prefs = prefs(context)
         // Full range and the Bypass it needs never survive a reboot (BootReceiver drops Bypass)
         prefs.edit().remove(KEY_FULL_RANGE).remove(KEY_THERMAL_BEFORE).commit()
-        if (prefs.getBoolean(KEY_BOOT_PENDING, false)) {
+        if (prefs.contains(KEY_BOOT_PENDING)) {
             Log.w(TAG, "The last boot restarted after applying; apply at boot is off now")
             prefs.edit().putBoolean(KEY_APPLY_AT_BOOT, false).remove(KEY_BOOT_PENDING).commit()
         }
@@ -396,7 +403,7 @@ object KernelTweaks {
             forget(prefs)
             return
         }
-        prefs.edit().putBoolean(KEY_BOOT_PENDING, true).commit()
+        prefs.edit().putInt(KEY_BOOT_PENDING, bootCount(context)).commit()
         knobs().sortedBy { it.kind != Kind.GOVERNOR }.forEach { knob ->
             val value = chosen(context, knob) ?: return@forEach
             when {
@@ -406,9 +413,29 @@ object KernelTweaks {
             }
         }
         Log.i(TAG, "Restored the saved knobs")
+        waitOutTrial(prefs)
+    }
+
+    /**
+     * For a ZeroEngine that starts in the middle of a boot: a trial that restore() began in this
+     * same boot was left by a process that died, with the phone still up. It is finished here, so
+     * it is not held against the next boot.
+     */
+    fun resumeTrial(context: Context) {
+        val prefs = prefs(context)
+        if (!prefs.contains(KEY_BOOT_PENDING)) return
+        if (prefs.getInt(KEY_BOOT_PENDING, -1) != bootCount(context)) return
+        Thread { waitOutTrial(prefs) }.start()
+    }
+
+    private fun waitOutTrial(prefs: SharedPreferences) {
+        if (!waiting.compareAndSet(false, true)) return
         Thread.sleep(BOOT_GUARD_MS)
         prefs.edit().remove(KEY_BOOT_PENDING).commit()
     }
+
+    private fun bootCount(context: Context): Int =
+        Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
 
     private fun forget(prefs: SharedPreferences) {
         val editor = prefs.edit()
