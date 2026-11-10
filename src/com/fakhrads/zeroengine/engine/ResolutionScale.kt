@@ -13,8 +13,9 @@ import android.util.Log
  * A smaller render resolution for one game, restored when it leaves.
  *
  * This shrinks the whole display through the window manager, which is why it is off by default and
- * always restored: a crash while it is applied leaves every app at that size. Some games detect it
- * and some letterbox instead of upscaling.
+ * always restored. The window manager keeps a forced size across a reboot, so a mark on disk says
+ * one is applied and [repairLeaked] undoes it for an engine that died before its restore. Some
+ * games detect the smaller size and some letterbox instead of upscaling.
  */
 class ResolutionScale(context: Context) {
 
@@ -41,11 +42,15 @@ class ResolutionScale(context: Context) {
                 ((base.x * scale).toInt() / 2 * 2).coerceAtLeast(320),
                 ((base.y * scale).toInt() / 2 * 2).coerceAtLeast(320),
             )
-        val ok = runCatching { setSize(windowManager, target.x, target.y) }.getOrDefault(false)
+        // The mark is on disk before the size changes, never after: the engine can die in between
+        store().edit().putBoolean(KEY_FORCED, true).commit()
+        val ok = setSize(windowManager, target.x, target.y)
         if (ok) {
             applied = true
             current = scale
             Log.i(TAG, "Display forced to ${target.x}x${target.y} for scale $scale")
+        } else if (!applied) {
+            store().edit().remove(KEY_FORCED).apply()
         }
         return ok
     }
@@ -53,14 +58,31 @@ class ResolutionScale(context: Context) {
     fun restore() {
         val original = saved ?: return
         val windowManager = service()
-        if (windowManager != null) {
-            runCatching { setSize(windowManager, original.x, original.y) }
-                .onFailure { Log.w(TAG, "Cannot restore the display size", it) }
+        if (windowManager != null && setSize(windowManager, original.x, original.y)) {
+            store().edit().remove(KEY_FORCED).apply()
+        } else {
+            // The mark stays, so the next engine start tries again
+            Log.w(TAG, "Cannot restore the display size")
         }
         saved = null
         applied = false
         current = 1f
     }
+
+    /** Undo a forced size left by an engine that died in a game, before any game is tuned. */
+    fun repairLeaked() {
+        if (!store().getBoolean(KEY_FORCED, false)) return
+        val windowManager = service()
+        val size = windowManager?.let(::currentSize)
+        if (windowManager != null && size != null && setSize(windowManager, size.x, size.y)) {
+            store().edit().remove(KEY_FORCED).apply()
+            Log.i(TAG, "Put back the display size a game left behind")
+        } else {
+            Log.w(TAG, "Cannot put back the display size a game left behind")
+        }
+    }
+
+    private fun store() = EnginePrefs.store(app)
 
     fun isApplied(): Boolean = applied
 
@@ -95,9 +117,12 @@ class ResolutionScale(context: Context) {
                 method.invoke(windowManager, 0, width, height)
                 true
             }
+            .onFailure { Log.w(TAG, "Cannot set the display size", it) }
             .getOrDefault(false)
 
     private companion object {
         const val TAG = "ZeroEngineResolution"
+        // Set while the display runs at a size this class forced
+        const val KEY_FORCED = "resolution_forced"
     }
 }

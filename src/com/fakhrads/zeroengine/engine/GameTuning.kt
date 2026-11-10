@@ -66,6 +66,7 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
      */
     fun repairLeaked() {
         repairLeakedRate(app)
+        resolution.repairLeaked()
     }
 
     fun restore() {
