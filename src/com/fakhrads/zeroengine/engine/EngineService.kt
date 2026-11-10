@@ -244,7 +244,9 @@ class EngineService : Service() {
         registerReceiver(
             floatingReceiver,
             IntentFilter("com.fakhrads.zeroengine.action.OPEN_FLOATING"),
-            null,
+            // Exported for the launcher, but only to a sender that may start freeform itself:
+            // this process forwards the request as the system uid.
+            "com.libremobileos.permission.START_FREEFORM",
             handler,
             RECEIVER_EXPORTED,
         )
