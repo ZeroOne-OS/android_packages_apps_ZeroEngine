@@ -58,6 +58,16 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         audio.attachPreset(prefs.audioPreset(pkg))
     }
 
+    /**
+     * Put back what an engine that died in a game left applied. Its restore never ran and the
+     * snapshot it held in memory is gone, so this goes by what was written to disk. Called once
+     * when the engine starts, before the first game is tuned: tuning first would take the leaked
+     * state as the one to return to.
+     */
+    fun repairLeaked() {
+        repairLeakedRate(app)
+    }
+
     fun restore() {
         restoreRefresh()
         resolution.restore()
@@ -195,7 +205,9 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
                 .putString(KEY_SAVED_PEAK, peak?.toString())
                 .putString(KEY_SAVED_MIN, min?.toString())
                 .putString(KEY_SAVED_WROTE, wrote.toString())
-                .apply()
+                // On disk before the rate is written: a process that dies right after the write
+                // must not take the only copy of the snapshot with it
+                .commit()
         }
 
         /** Keep the persisted "what this app wrote" in step with the live one. */

@@ -207,6 +207,9 @@ class EngineService : Service() {
         floating.enableFreeform()
         session = SessionRecorder(this)
         tuning = GameTuning(this, prefs)
+        // First on the engine thread, ahead of anything that could tune a game: what an engine
+        // that died in a game left applied is put back before a new snapshot is taken of it.
+        handler.post { tuning.repairLeaked() }
         overlay = GameOverlay(windowContext, prefs, registry, tools, floating, session, tuning)
         DanmakuManager.init(windowContext)
         // A heads-up setting an earlier run suppressed and never put back
