@@ -14,7 +14,8 @@ import com.fakhrads.zeroengine.kprofiles.KProfiles
  *
  * The most specific setting wins, and the global ones are only defaults:
  *  1. Ultra Performance as the global mode: the loosest scenario for every app, game or not.
- *     It is the one setting that is meant to override everything (Full range depends on it).
+ *     It is the one setting that is meant to override everything (Full range depends on it),
+ *     and it holds while the screen is on.
  *  2. The thermal profile set for the app under Per-app thermal profiles.
  *  3. The game profile of a game (Performance, Balanced, Battery).
  *  4. The global thermal profile, when it is not Automatic: the default for everything else.
@@ -52,7 +53,9 @@ object ThermalPolicy {
             isBypass(global) ->
                 Effective(
                     ThermalScenario.modeToScenario(global, interactive),
-                    KProfiles.MODE_ULTRA_HIGH_PERFORMANCE,
+                    // No limits is for a screen that is on: with it off the CPU profile goes back
+                    // to the one the user set, as the scenario goes back to Normal
+                    if (interactive) KProfiles.MODE_ULTRA_HIGH_PERFORMANCE else kprofiles,
                     global,
                     Source.OVERRIDE
                 )

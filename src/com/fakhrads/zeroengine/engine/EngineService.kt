@@ -288,6 +288,8 @@ class EngineService : Service() {
             leaveGame()
             if (!highRateEverywhere) Touch.setSuperReport(false)
             ThermalScenario.apply(ThermalScenario.NORMAL)
+            // With no engine to follow the foreground, the CPU profile is the one the user set
+            KProfiles.setMode(prefs.kprofilesMode)
         }
         thread.quitSafely()
         session.shutdown()
