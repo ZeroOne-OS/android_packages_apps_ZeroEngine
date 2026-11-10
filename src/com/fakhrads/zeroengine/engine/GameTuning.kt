@@ -53,7 +53,7 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         if (prefs.autoBoost) freeMemory()
         val scale = prefs.resolutionScale(pkg)
         if (scale < 0.99f) resolution.apply(scale)
-        if (prefs.autoBypassCharging) bypassed = charging.setBypass(true) == null
+        if (prefs.autoBypassCharging) holdBypass()
         // The preset is per game, so it is applied on entry and dropped on exit
         audio.attachPreset(prefs.audioPreset(pkg))
     }
@@ -67,6 +67,25 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
     fun repairLeaked() {
         repairLeakedRate(app)
         resolution.repairLeaked()
+        val store = EnginePrefs.store(app)
+        if (store.getBoolean(KEY_BYPASS_HELD, false)) {
+            val error = charging.setBypass(false)
+            store.edit().remove(KEY_BYPASS_HELD).apply()
+            Log.i(TAG, "Dropped the bypass charging a game left behind: ${error ?: "ok"}")
+        }
+    }
+
+    /**
+     * Bypass charging for the game, unless it is already on. One the user switched on is theirs
+     * and stays on when the game leaves; only one this class switched on is switched off again,
+     * and a mark on disk says so for an engine that dies before it gets there.
+     */
+    private fun holdBypass() {
+        if (bypassed || charging.state().active) return
+        val store = EnginePrefs.store(app)
+        store.edit().putBoolean(KEY_BYPASS_HELD, true).commit()
+        bypassed = charging.setBypass(true) == null
+        if (!bypassed) store.edit().remove(KEY_BYPASS_HELD).apply()
     }
 
     fun restore() {
@@ -76,6 +95,7 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         if (bypassed) {
             charging.setBypass(false)
             bypassed = false
+            EnginePrefs.store(app).edit().remove(KEY_BYPASS_HELD).apply()
         }
     }
 
@@ -197,6 +217,8 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         const val KEY_SAVED_PEAK = "rate_saved_peak"
         const val KEY_SAVED_MIN = "rate_saved_min"
         const val KEY_SAVED_WROTE = "rate_saved_wrote"
+        // Set while bypass charging is on because this class switched it on for a game
+        const val KEY_BYPASS_HELD = "bypass_held"
 
         private fun rememberRate(context: Context, peak: Float?, min: Float?, wrote: Float) {
             val store = EnginePrefs.store(context)
