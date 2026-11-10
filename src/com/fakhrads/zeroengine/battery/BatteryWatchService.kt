@@ -10,8 +10,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.BatteryManager
 import android.os.Handler
@@ -27,9 +29,10 @@ import java.util.Locale
  * temperature, the current going in or out, the power it adds up to, and how fast the percentage
  * is moving.
  *
- * It runs as a foreground service of type specialUse because a notification that must stay accurate
- * after the screen goes off cannot be posted from anything else: a plain service is frozen, and a
- * posted notification stops being updated the moment the app is backgrounded.
+ * It runs as a foreground service of type specialUse because a notification whose totals must keep
+ * counting after the screen goes off cannot be posted from anything else: a plain service is frozen,
+ * and a posted notification stops being updated the moment the app is backgrounded. With the screen
+ * off the readings still go into the totals; the notification itself is posted again when it is on.
  *
  * Every number shown comes from [BatteryMonitor], so the same reading is available to the overlay
  * and the monitor screen. Nothing here estimates what the gauge does not report.
@@ -43,10 +46,20 @@ class BatteryWatchService : Service() {
     private val session = BatterySession()
     private lateinit var power: android.os.PowerManager
 
+    // The notification is left as it is while the screen is off, so it is brought up to date the
+    // moment the screen turns on instead of at the next tick
+    private val screenOn = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            main.removeCallbacks(tick)
+            main.post(tick)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         prefs = EnginePrefs(this)
         power = getSystemService(android.os.PowerManager::class.java)
+        registerReceiver(screenOn, IntentFilter(Intent.ACTION_SCREEN_ON), RECEIVER_NOT_EXPORTED)
         val manager = getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(
@@ -86,8 +99,11 @@ class BatteryWatchService : Service() {
             // The totals follow the screen state, which is what separates active from idle drain
             val interactive = power?.isInteractive ?: true
             session.update(reading, interactive, reading.learnedMah ?: reading.designMah)
-            val manager = getSystemService(NotificationManager::class.java)
-            manager?.notify(NOTIFICATION_ID, build(reading))
+            // The totals need every reading, the shade only the ones somebody can see
+            if (interactive) {
+                val manager = getSystemService(NotificationManager::class.java)
+                manager?.notify(NOTIFICATION_ID, build(reading))
+            }
             main.postDelayed(this, REFRESH_MS)
         }
     }
@@ -266,6 +282,7 @@ class BatteryWatchService : Service() {
     )
 
     override fun onDestroy() {
+        unregisterReceiver(screenOn)
         main.removeCallbacks(tick)
         super.onDestroy()
     }
