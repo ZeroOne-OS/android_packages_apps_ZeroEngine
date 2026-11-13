@@ -83,7 +83,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -566,6 +569,32 @@ fun StatusChip(icon: ImageVector, label: String, contentColor: Color) {
 
 data class HeroStat(val label: String, val value: String)
 
+/** WCAG contrast ratio of [ink] drawn over [background]. */
+private fun contrastOver(ink: Color, background: Color): Float {
+    val a = ink.compositeOver(background).luminance() + 0.05f
+    val b = background.luminance() + 0.05f
+    return maxOf(a, b) / minOf(a, b)
+}
+
+/**
+ * The far end of the hero gradient, darkened (under light text) or lightened (under dark text)
+ * until the dimmest hero text, the stat labels at 75 percent of [ink], reads on it at 4.5:1, or as
+ * well as on [start] when even [start] falls short of that. The text uses the start container's
+ * ink, and some palettes give a tertiary container far lighter than the primary one in dark mode,
+ * which washed the right side of the card out. The end keeps its hue, so the card stays a
+ * gradient; a palette whose two containers already contrast with the ink is left as it is.
+ */
+private fun readableGradientEnd(start: Color, end: Color, ink: Color): Color {
+    val dim = ink.copy(alpha = 0.75f)
+    val target = minOf(4.5f, contrastOver(dim, start))
+    val toward = if (ink.luminance() > 0.5f) Color.Black else Color.White
+    for (step in 0..20) {
+        val candidate = lerp(end, toward, step / 20f)
+        if (contrastOver(dim, candidate) >= target) return candidate
+    }
+    return start
+}
+
 /**
  * The gradient card at the top of a screen: a headline, a line under it, an optional switch,
  * stat boxes and chips. Bright while [active], muted otherwise.
@@ -586,13 +615,14 @@ fun HeroCard(
     val haptic = rememberHaptic()
     val heroTap = rememberSwitchTap(checked ?: false, optimistic = true)
     val colors = MaterialTheme.colorScheme
-    val start by animateColorAsState(
-        if (active) colors.primaryContainer else colors.surfaceContainerHighest, label = "hero_start"
-    )
-    val end by animateColorAsState(
-        if (active) colors.tertiaryContainer else colors.surfaceContainerHigh, label = "hero_end"
-    )
+    val startTarget = if (active) colors.primaryContainer else colors.surfaceContainerHighest
+    val endTarget = if (active) colors.tertiaryContainer else colors.surfaceContainerHigh
     val content = if (active) colors.onPrimaryContainer else colors.onSurfaceVariant
+    val start by animateColorAsState(startTarget, label = "hero_start")
+    val end by animateColorAsState(
+        remember(startTarget, endTarget, content) { readableGradientEnd(startTarget, endTarget, content) },
+        label = "hero_end"
+    )
 
     Card(
         modifier = modifier.fillMaxWidth(),
