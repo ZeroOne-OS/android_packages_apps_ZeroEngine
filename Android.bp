@@ -8,8 +8,9 @@ android_app {
     certificate: "platform",
     srcs: [
         "src/**/*.kt",
-        // What it takes from the ROM: platform/evo (Lineage SDK, Axion hooks) or platform/aosp
-        "platform/evo/**/*.kt",
+        // What it takes from the ROM: platform/evo (Lineage SDK, Axion hooks), platform/derp
+        // (Lineage SDK) or platform/aosp
+        "platform/derp/**/*.kt",
     ],
     resource_dirs: ["res"],
     platform_apis: true,
@@ -39,8 +40,7 @@ android_app {
         "androidx.navigation_navigation-compose",
         "kotlinx-coroutines-android",
         "kotlinx-coroutines-core",
-        // platform/evo
-        "ax_platform_hooks",
+        // platform/derp
         "org.lineageos.platform.internal",
         "pixel-power-ext-V1-java",
         "//device/xiaomi/onyx:vendor.xiaomi.hw.touchfeature-V1-java",
