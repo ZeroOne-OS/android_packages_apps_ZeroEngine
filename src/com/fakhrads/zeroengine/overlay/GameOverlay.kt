@@ -1930,8 +1930,12 @@ class GameOverlay(
                 reopen()
             },
             Tile(R.drawable.ic_overlay_boost, R.string.overlay_boost, { false }, group = ToolGroup.GAME, action = true) {
-                tuning.freeMemory()
-                reopen()
+                // A binder call per background package; on the main thread it stalled the panel,
+                // and the game's frames with it
+                worker.post {
+                    tuning.freeMemory()
+                    main.post { if (panel != null) reopen() }
+                }
             },
             Tile(R.drawable.ic_overlay_report, R.string.overlay_report_title, { false }, group = ToolGroup.GAME, action = true) {
                 closePanel()
