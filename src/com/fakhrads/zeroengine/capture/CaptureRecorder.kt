@@ -197,9 +197,18 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
                 )
                 start()
             }
+        // Kept only once the record really runs: the muxer waits for an audio track while
+        // audioEncoder is set, and a record that refused to start would never bring one
+        try {
+            record.startRecording()
+        } catch (e: RuntimeException) {
+            runCatching { encoder.stop() }
+            runCatching { encoder.release() }
+            runCatching { record.release() }
+            throw e
+        }
         audioRecord = record
         audioEncoder = encoder
-        record.startRecording()
         val worker =
             Thread {
                     val buffer = ByteArray(AUDIO_CHUNK)
@@ -291,10 +300,11 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         if (muxing) return
         val muxer = muxer ?: return
         val video = videoFormat ?: return
-        if (withAudio && audioFormat == null) return
+        // Only an audio track that is really running is waited for
+        if (audioEncoder != null && audioFormat == null) return
         runCatching {
                 videoTrack = muxer.addTrack(video)
-                if (withAudio) audioFormat?.let { audioTrack = muxer.addTrack(it) }
+                if (audioEncoder != null) audioFormat?.let { audioTrack = muxer.addTrack(it) }
                 muxer.start()
                 muxing = true
             }
