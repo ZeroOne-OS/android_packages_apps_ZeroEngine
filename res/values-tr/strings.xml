@@ -444,4 +444,15 @@
     <string name="overlay_group_game">Oyun</string>
     <string name="overlay_state_on">Açık</string>
     <string name="overlay_state_off">Kapalı</string>
+    <string name="panel_off_footer">Kapalıyken oyunlarda tutamaç, panel ve HUD olmaz.</string>
+    <string name="panel_handle_title">Tutamaç</string>
+    <string name="panel_handle_left">Sol kenar</string>
+    <string name="panel_handle_right">Sağ kenar</string>
+    <string name="panel_handle_height">Yükseklik</string>
+    <string name="panel_handle_footer">Ekranın üstünden ölçülür, dikey ve yatayda aynıdır. Tutamacı oyunda da sürükleyebilirsiniz.</string>
+    <string name="panel_hud_fps_summary">Kare hızı bir köşede</string>
+    <string name="panel_hud_monitor_summary">Saat hızları, yükler, sıcaklıklar ve güç bir köşede</string>
+    <string name="panel_music_summary">Çalan şarkı, panelde</string>
+    <string name="home_panel_summary">Tutamaç, HUD ve oynarken olanlar</string>
+    <string name="home_panel_off">Oyun paneli kapalı</string>
 </resources>

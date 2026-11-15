@@ -446,4 +446,15 @@
     <string name="overlay_group_game">Joc</string>
     <string name="overlay_state_on">Pornit</string>
     <string name="overlay_state_off">Oprit</string>
+    <string name="panel_off_footer">Când este oprit, jocurile nu au mâner, panou sau HUD.</string>
+    <string name="panel_handle_title">Mâner</string>
+    <string name="panel_handle_left">Marginea stângă</string>
+    <string name="panel_handle_right">Marginea dreaptă</string>
+    <string name="panel_handle_height">Înălțime</string>
+    <string name="panel_handle_footer">Măsurată de la partea de sus a ecranului, la fel în portret și peisaj. Poți trage mânerul și în joc.</string>
+    <string name="panel_hud_fps_summary">Rata de cadre într-un colț</string>
+    <string name="panel_hud_monitor_summary">Frecvențe, încărcări, temperaturi și putere într-un colț</string>
+    <string name="panel_music_summary">Melodia care rulează, în panou</string>
+    <string name="home_panel_summary">Mâner, HUD și ce se întâmplă cât joci</string>
+    <string name="home_panel_off">Panoul de joc este oprit</string>
 </resources>

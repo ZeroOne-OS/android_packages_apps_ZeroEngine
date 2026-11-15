@@ -444,4 +444,15 @@
     <string name="overlay_group_game">Laro</string>
     <string name="overlay_state_on">Naka-on</string>
     <string name="overlay_state_off">Naka-off</string>
+    <string name="panel_off_footer">Kapag naka-off, walang handle, panel o HUD ang mga laro.</string>
+    <string name="panel_handle_title">Handle</string>
+    <string name="panel_handle_left">Kaliwang gilid</string>
+    <string name="panel_handle_right">Kanang gilid</string>
+    <string name="panel_handle_height">Taas</string>
+    <string name="panel_handle_footer">Sinusukat mula sa itaas ng screen, pareho sa portrait at landscape. Puwede mo ring i-drag ang handle sa laro.</string>
+    <string name="panel_hud_fps_summary">Ang frame rate sa isang sulok</string>
+    <string name="panel_hud_monitor_summary">Mga clock, load, temperatura at power sa isang sulok</string>
+    <string name="panel_music_summary">Ang kantang tumutugtog, sa panel</string>
+    <string name="home_panel_summary">Handle, HUD at ang nangyayari habang naglalaro</string>
+    <string name="home_panel_off">Naka-off ang game panel</string>
 </resources>

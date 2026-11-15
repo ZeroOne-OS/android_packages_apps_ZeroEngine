@@ -444,4 +444,15 @@
     <string name="overlay_group_game">Spel</string>
     <string name="overlay_state_on">På</string>
     <string name="overlay_state_off">Av</string>
+    <string name="panel_off_footer">När den är av får spel inget handtag, ingen panel och ingen HUD.</string>
+    <string name="panel_handle_title">Handtag</string>
+    <string name="panel_handle_left">Vänster kant</string>
+    <string name="panel_handle_right">Höger kant</string>
+    <string name="panel_handle_height">Höjd</string>
+    <string name="panel_handle_footer">Mäts från skärmens överkant, likadant i stående och liggande läge. Du kan också dra handtaget i spelet.</string>
+    <string name="panel_hud_fps_summary">Bildfrekvensen i ett hörn</string>
+    <string name="panel_hud_monitor_summary">Klockfrekvenser, belastning, temperaturer och effekt i ett hörn</string>
+    <string name="panel_music_summary">Låten som spelas, i panelen</string>
+    <string name="home_panel_summary">Handtag, HUD och vad som händer medan du spelar</string>
+    <string name="home_panel_off">Spelpanelen är av</string>
 </resources>

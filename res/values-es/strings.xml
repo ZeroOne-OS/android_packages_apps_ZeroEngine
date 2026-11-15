@@ -446,4 +446,15 @@
     <string name="overlay_group_game">Juego</string>
     <string name="overlay_state_on">Activado</string>
     <string name="overlay_state_off">Desactivado</string>
+    <string name="panel_off_footer">Si está desactivado, los juegos no tienen asa, panel ni HUD.</string>
+    <string name="panel_handle_title">Asa</string>
+    <string name="panel_handle_left">Borde izquierdo</string>
+    <string name="panel_handle_right">Borde derecho</string>
+    <string name="panel_handle_height">Altura</string>
+    <string name="panel_handle_footer">Se mide desde la parte superior de la pantalla, igual en vertical y en horizontal. También puedes arrastrar el asa en el juego.</string>
+    <string name="panel_hud_fps_summary">Los FPS en una esquina</string>
+    <string name="panel_hud_monitor_summary">Frecuencias, cargas, temperaturas y consumo en una esquina</string>
+    <string name="panel_music_summary">La canción que suena, en el panel</string>
+    <string name="home_panel_summary">Asa, HUD y lo que ocurre mientras juegas</string>
+    <string name="home_panel_off">El panel de juego está desactivado</string>
 </resources>

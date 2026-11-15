@@ -1,0 +1,204 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package com.fakhrads.zeroengine.ui.screens
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.ViewQuilt
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.fakhrads.zeroengine.R
+import com.fakhrads.zeroengine.danmaku.DanmakuManager
+import com.fakhrads.zeroengine.engine.EnginePrefs
+import com.fakhrads.zeroengine.ui.Routes
+import com.fakhrads.zeroengine.ui.components.Choice
+import com.fakhrads.zeroengine.ui.components.ChoiceList
+import com.fakhrads.zeroengine.ui.components.FooterText
+import com.fakhrads.zeroengine.ui.components.NavRow
+import com.fakhrads.zeroengine.ui.components.SettingSlider
+import com.fakhrads.zeroengine.ui.components.SettingSwitch
+import com.fakhrads.zeroengine.ui.components.SettingsCard
+import com.fakhrads.zeroengine.ui.components.SubScaffold
+import com.fakhrads.zeroengine.ui.rememberPrefsVersion
+import kotlin.math.roundToInt
+
+private const val HUD_OFF = 0
+private const val HUD_FPS = 1
+private const val HUD_MONITOR = 2
+
+/**
+ * Everything that shows over a game, in one place: the panel's switch, the handle, the HUD and
+ * what ZeroEngine does by itself while a game is in front.
+ *
+ * The switch used to be one tile among eight on Home, where turning it off by accident took the
+ * handle, the panel and the HUD out of every game with nothing to say why.
+ */
+@Composable
+fun PanelScreen(onBack: () -> Unit, open: (String) -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember { EnginePrefs(context) }
+    rememberPrefsVersion()
+    val overlayOn = prefs.overlayEnabled
+    val hud =
+        when {
+            prefs.monitorHud -> HUD_MONITOR
+            prefs.fpsCounter -> HUD_FPS
+            else -> HUD_OFF
+        }
+
+    SubScaffold(title = stringResource(R.string.overlay_enable_title), onBack = onBack) {
+        item {
+            SettingsCard(title = stringResource(R.string.overlay_enable_title), icon = Icons.Default.ViewQuilt) {
+                SettingSwitch(
+                    title = stringResource(R.string.overlay_enable_title),
+                    subtitle = stringResource(R.string.overlay_enable_summary),
+                    checked = overlayOn,
+                    onCheckedChange = { prefs.overlayEnabled = it },
+                )
+                FooterText(stringResource(R.string.panel_off_footer))
+            }
+        }
+
+        item {
+            SettingsCard(title = stringResource(R.string.panel_handle_title), icon = Icons.Default.DragHandle) {
+                ChoiceList(
+                    choices =
+                        listOf(
+                            Choice(false, stringResource(R.string.panel_handle_left)),
+                            Choice(true, stringResource(R.string.panel_handle_right)),
+                        ),
+                    selected = prefs.handleRight,
+                    onSelect = { prefs.handleRight = it },
+                    enabled = overlayOn,
+                )
+                SettingSlider(
+                    title = stringResource(R.string.panel_handle_height),
+                    value = (prefs.handleY * 100).roundToInt(),
+                    min = 5,
+                    max = 95,
+                    step = 5,
+                    enabled = overlayOn,
+                    valueLabel = { "$it%" },
+                    onValueChange = { prefs.handleY = it / 100f },
+                )
+                FooterText(stringResource(R.string.panel_handle_footer))
+            }
+        }
+
+        item {
+            SettingsCard(title = stringResource(R.string.overlay_hud), icon = Icons.Default.Layers) {
+                ChoiceList(
+                    choices =
+                        listOf(
+                            Choice(HUD_OFF, stringResource(R.string.overlay_hud_off)),
+                            Choice(
+                                HUD_FPS,
+                                stringResource(R.string.overlay_fps_counter),
+                                stringResource(R.string.panel_hud_fps_summary),
+                            ),
+                            Choice(
+                                HUD_MONITOR,
+                                stringResource(R.string.overlay_monitor),
+                                stringResource(R.string.panel_hud_monitor_summary),
+                            ),
+                        ),
+                    selected = hud,
+                    onSelect = {
+                        prefs.fpsCounter = it == HUD_FPS
+                        prefs.monitorHud = it == HUD_MONITOR
+                    },
+                    enabled = overlayOn,
+                )
+                SettingSlider(
+                    title = stringResource(R.string.monitor_hud_opacity),
+                    value = prefs.monitorOpacity,
+                    min = EnginePrefs.MONITOR_ALPHA_MIN,
+                    max = 100,
+                    step = 5,
+                    enabled = overlayOn && hud == HUD_MONITOR,
+                    valueLabel = { "$it%" },
+                    onValueChange = { prefs.monitorOpacity = it },
+                )
+            }
+        }
+
+        item {
+            SettingsCard(title = stringResource(R.string.home_game_tools), icon = Icons.Default.SportsEsports) {
+                SettingSwitch(
+                    title = stringResource(R.string.overlay_dnd),
+                    subtitle = null,
+                    checked = prefs.autoDnd,
+                    onCheckedChange = { prefs.autoDnd = it },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.home_block_headsup),
+                    subtitle = null,
+                    checked = prefs.blockHeadsUp,
+                    onCheckedChange = { prefs.blockHeadsUp = it },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.overlay_lock_status_bar),
+                    subtitle = null,
+                    checked = prefs.autoLockStatusBar,
+                    onCheckedChange = { prefs.autoLockStatusBar = it },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.overlay_lock_navigation),
+                    subtitle = null,
+                    checked = prefs.autoLockNavigation,
+                    onCheckedChange = { prefs.autoLockNavigation = it },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.overlay_danmaku),
+                    subtitle = null,
+                    checked = prefs.danmakuEnabled,
+                    onCheckedChange = {
+                        // Through the manager, so the notification listener is bound or released
+                        // with it instead of staying bound all day
+                        prefs.danmakuEnabled = it
+                        DanmakuManager.get()?.syncListener()
+                    },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.home_wifi_low_latency),
+                    subtitle = null,
+                    checked = prefs.wifiLowLatency,
+                    // Only the setting: the lock itself is taken while a game is in front
+                    onCheckedChange = { prefs.wifiLowLatency = it },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.home_refresh_per_game),
+                    subtitle = null,
+                    checked = prefs.refreshRatePerGame,
+                    onCheckedChange = { prefs.refreshRatePerGame = it },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.overlay_music),
+                    subtitle = stringResource(R.string.panel_music_summary),
+                    checked = prefs.musicPlayer,
+                    onCheckedChange = { prefs.musicPlayer = it },
+                    enabled = overlayOn,
+                )
+            }
+        }
+
+        item {
+            SettingsCard(title = stringResource(R.string.floating_apps_title), icon = Icons.Default.Apps) {
+                NavRow(
+                    title = stringResource(R.string.floating_apps_title),
+                    summary = stringResource(R.string.floating_apps_summary),
+                    icon = Icons.Default.Apps,
+                    onClick = { open(Routes.FLOATING_APPS) },
+                )
+            }
+        }
+    }
+}

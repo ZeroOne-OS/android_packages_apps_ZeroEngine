@@ -5,11 +5,15 @@
 
 package com.fakhrads.zeroengine.overlay
 
+import android.app.PendingIntent
+import android.content.Intent
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.engine.EngineService
+import com.fakhrads.zeroengine.ui.MainActivity
+import com.fakhrads.zeroengine.ui.Routes
 
 /**
  * A way into the panel from outside a game, nothing more.
@@ -27,14 +31,31 @@ class HudTileService : TileService() {
         super.onStartListening()
         val tile = qsTile ?: return
         val enabled = prefs.overlayEnabled
-        tile.state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_UNAVAILABLE
+        // Inactive rather than unavailable while the panel is off: an unavailable tile cannot be
+        // tapped, and the tap is the way to the setting that turns the panel back on
+        tile.state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.label = getString(R.string.hud_tile_label)
         tile.updateTile()
     }
 
     override fun onClick() {
         super.onClick()
-        if (prefs.overlayEnabled) EngineService.openPanel(this)
+        if (prefs.overlayEnabled) {
+            EngineService.openPanel(this)
+        } else {
+            val intent =
+                Intent(this, MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_ROUTE, Routes.PANEL)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            startActivityAndCollapse(
+                PendingIntent.getActivity(
+                    this,
+                    0,
+                    intent,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+            )
+        }
         onStartListening()
     }
 }

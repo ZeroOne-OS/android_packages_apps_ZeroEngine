@@ -446,4 +446,15 @@
     <string name="overlay_group_game">Jeu</string>
     <string name="overlay_state_on">Activé</string>
     <string name="overlay_state_off">Désactivé</string>
+    <string name="panel_off_footer">Désactivé, les jeux n\'ont ni poignée, ni panneau, ni HUD.</string>
+    <string name="panel_handle_title">Poignée</string>
+    <string name="panel_handle_left">Bord gauche</string>
+    <string name="panel_handle_right">Bord droit</string>
+    <string name="panel_handle_height">Hauteur</string>
+    <string name="panel_handle_footer">Mesurée depuis le haut de l\'écran, identique en portrait et en paysage. Vous pouvez aussi faire glisser la poignée en jeu.</string>
+    <string name="panel_hud_fps_summary">La fréquence d\'images dans un coin</string>
+    <string name="panel_hud_monitor_summary">Fréquences, charges, températures et puissance dans un coin</string>
+    <string name="panel_music_summary">Le morceau en cours, dans le panneau</string>
+    <string name="home_panel_summary">Poignée, HUD et ce qui se passe pendant que vous jouez</string>
+    <string name="home_panel_off">Le panneau de jeu est désactivé</string>
 </resources>

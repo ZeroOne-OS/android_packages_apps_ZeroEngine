@@ -448,4 +448,15 @@
     <string name="overlay_group_game">Игра</string>
     <string name="overlay_state_on">Вкл.</string>
     <string name="overlay_state_off">Выкл.</string>
+    <string name="panel_off_footer">Когда выключено, в играх нет ручки, панели и HUD.</string>
+    <string name="panel_handle_title">Ручка</string>
+    <string name="panel_handle_left">Левый край</string>
+    <string name="panel_handle_right">Правый край</string>
+    <string name="panel_handle_height">Высота</string>
+    <string name="panel_handle_footer">Отсчитывается от верха экрана, одинаково в книжной и альбомной ориентации. Ручку можно перетащить и в игре.</string>
+    <string name="panel_hud_fps_summary">Частота кадров в углу</string>
+    <string name="panel_hud_monitor_summary">Частоты, нагрузка, температуры и мощность в углу</string>
+    <string name="panel_music_summary">Играющая песня, на панели</string>
+    <string name="home_panel_summary">Ручка, HUD и что происходит во время игры</string>
+    <string name="home_panel_off">Игровая панель выключена</string>
 </resources>

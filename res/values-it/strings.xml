@@ -446,4 +446,15 @@
     <string name="overlay_group_game">Gioco</string>
     <string name="overlay_state_on">Attivo</string>
     <string name="overlay_state_off">Disattivo</string>
+    <string name="panel_off_footer">Se è disattivato, i giochi non hanno maniglia, pannello né HUD.</string>
+    <string name="panel_handle_title">Maniglia</string>
+    <string name="panel_handle_left">Bordo sinistro</string>
+    <string name="panel_handle_right">Bordo destro</string>
+    <string name="panel_handle_height">Altezza</string>
+    <string name="panel_handle_footer">Misurata dall\'alto dello schermo, uguale in verticale e in orizzontale. Puoi anche trascinare la maniglia nel gioco.</string>
+    <string name="panel_hud_fps_summary">Il frame rate in un angolo</string>
+    <string name="panel_hud_monitor_summary">Frequenze, carichi, temperature e potenza in un angolo</string>
+    <string name="panel_music_summary">Il brano in riproduzione, nel pannello</string>
+    <string name="home_panel_summary">Maniglia, HUD e cosa succede mentre giochi</string>
+    <string name="home_panel_off">Il pannello di gioco è disattivato</string>
 </resources>

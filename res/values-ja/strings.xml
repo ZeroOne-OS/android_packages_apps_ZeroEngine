@@ -442,4 +442,15 @@
     <string name="overlay_group_game">ゲーム</string>
     <string name="overlay_state_on">オン</string>
     <string name="overlay_state_off">オフ</string>
+    <string name="panel_off_footer">オフにすると、ゲームでハンドル、パネル、HUD が表示されません。</string>
+    <string name="panel_handle_title">ハンドル</string>
+    <string name="panel_handle_left">左端</string>
+    <string name="panel_handle_right">右端</string>
+    <string name="panel_handle_height">高さ</string>
+    <string name="panel_handle_footer">画面上端からの位置で、縦向きと横向きで共通です。ゲーム中にハンドルをドラッグして動かすこともできます。</string>
+    <string name="panel_hud_fps_summary">フレームレートを隅に表示</string>
+    <string name="panel_hud_monitor_summary">クロック、負荷、温度、電力を隅に表示</string>
+    <string name="panel_music_summary">再生中の曲をパネルに表示</string>
+    <string name="home_panel_summary">ハンドル、HUD、プレイ中の動作</string>
+    <string name="home_panel_off">ゲームパネルはオフです</string>
 </resources>

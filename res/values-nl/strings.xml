@@ -444,4 +444,15 @@
     <string name="overlay_group_game">Game</string>
     <string name="overlay_state_on">Aan</string>
     <string name="overlay_state_off">Uit</string>
+    <string name="panel_off_footer">Staat het uit, dan krijgen games geen hendel, paneel of HUD.</string>
+    <string name="panel_handle_title">Hendel</string>
+    <string name="panel_handle_left">Linkerrand</string>
+    <string name="panel_handle_right">Rechterrand</string>
+    <string name="panel_handle_height">Hoogte</string>
+    <string name="panel_handle_footer">Gemeten vanaf de bovenkant van het scherm, gelijk in staand en liggend. Je kunt de hendel ook in een game slepen.</string>
+    <string name="panel_hud_fps_summary">De framerate in een hoek</string>
+    <string name="panel_hud_monitor_summary">Kloksnelheden, belasting, temperaturen en vermogen in een hoek</string>
+    <string name="panel_music_summary">Het nummer dat speelt, in het paneel</string>
+    <string name="home_panel_summary">Hendel, HUD en wat er gebeurt tijdens het spelen</string>
+    <string name="home_panel_off">Gamepaneel staat uit</string>
 </resources>

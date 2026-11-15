@@ -442,4 +442,15 @@
     <string name="overlay_group_game">Trò chơi</string>
     <string name="overlay_state_on">Bật</string>
     <string name="overlay_state_off">Tắt</string>
+    <string name="panel_off_footer">Khi tắt, trò chơi không có tay nắm, bảng điều khiển hay HUD.</string>
+    <string name="panel_handle_title">Tay nắm</string>
+    <string name="panel_handle_left">Cạnh trái</string>
+    <string name="panel_handle_right">Cạnh phải</string>
+    <string name="panel_handle_height">Độ cao</string>
+    <string name="panel_handle_footer">Tính từ đỉnh màn hình, giống nhau ở chế độ dọc và ngang. Bạn cũng có thể kéo tay nắm trong trò chơi.</string>
+    <string name="panel_hud_fps_summary">Tốc độ khung hình ở góc màn hình</string>
+    <string name="panel_hud_monitor_summary">Xung nhịp, mức tải, nhiệt độ và công suất ở góc màn hình</string>
+    <string name="panel_music_summary">Bài hát đang phát, trong bảng điều khiển</string>
+    <string name="home_panel_summary">Tay nắm, HUD và những gì diễn ra khi chơi</string>
+    <string name="home_panel_off">Bảng trò chơi đang tắt</string>
 </resources>

@@ -448,4 +448,15 @@
     <string name="overlay_group_game">Hra</string>
     <string name="overlay_state_on">Zapnuto</string>
     <string name="overlay_state_off">Vypnuto</string>
+    <string name="panel_off_footer">Když je vypnutý, hry nemají úchyt, panel ani HUD.</string>
+    <string name="panel_handle_title">Úchyt</string>
+    <string name="panel_handle_left">Levý okraj</string>
+    <string name="panel_handle_right">Pravý okraj</string>
+    <string name="panel_handle_height">Výška</string>
+    <string name="panel_handle_footer">Měří se od horního okraje obrazovky, na výšku i na šířku stejně. Úchyt lze přetáhnout i přímo ve hře.</string>
+    <string name="panel_hud_fps_summary">Snímková frekvence v rohu</string>
+    <string name="panel_hud_monitor_summary">Takty, zátěž, teploty a příkon v rohu</string>
+    <string name="panel_music_summary">Právě hraná skladba, v panelu</string>
+    <string name="home_panel_summary">Úchyt, HUD a co se děje při hraní</string>
+    <string name="home_panel_off">Herní panel je vypnutý</string>
 </resources>

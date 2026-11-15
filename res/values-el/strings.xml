@@ -444,4 +444,15 @@
     <string name="overlay_group_game">Παιχνίδι</string>
     <string name="overlay_state_on">Ενεργό</string>
     <string name="overlay_state_off">Ανενεργό</string>
+    <string name="panel_off_footer">Όταν είναι ανενεργό, τα παιχνίδια δεν έχουν λαβή, πάνελ ή HUD.</string>
+    <string name="panel_handle_title">Λαβή</string>
+    <string name="panel_handle_left">Αριστερό άκρο</string>
+    <string name="panel_handle_right">Δεξί άκρο</string>
+    <string name="panel_handle_height">Ύψος</string>
+    <string name="panel_handle_footer">Μετριέται από το πάνω μέρος της οθόνης, ίδιο σε κατακόρυφο και οριζόντιο προσανατολισμό. Μπορείτε επίσης να σύρετε τη λαβή μέσα στο παιχνίδι.</string>
+    <string name="panel_hud_fps_summary">Ο ρυθμός καρέ σε μια γωνία</string>
+    <string name="panel_hud_monitor_summary">Συχνότητες, φορτία, θερμοκρασίες και ισχύς σε μια γωνία</string>
+    <string name="panel_music_summary">Το τραγούδι που παίζει, στο πάνελ</string>
+    <string name="home_panel_summary">Λαβή, HUD και τι γίνεται όσο παίζετε</string>
+    <string name="home_panel_off">Το πάνελ παιχνιδιού είναι ανενεργό</string>
 </resources>

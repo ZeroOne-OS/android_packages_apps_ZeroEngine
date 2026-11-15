@@ -522,4 +522,15 @@
     <string name="overlay_group_game">Game</string>
     <string name="overlay_state_on">On</string>
     <string name="overlay_state_off">Off</string>
+    <string name="panel_off_footer">When it is off, games get no handle, no panel and no HUD.</string>
+    <string name="panel_handle_title">Handle</string>
+    <string name="panel_handle_left">Left edge</string>
+    <string name="panel_handle_right">Right edge</string>
+    <string name="panel_handle_height">Height</string>
+    <string name="panel_handle_footer">Measured from the top of the screen, the same in portrait and landscape. You can also drag the handle in a game.</string>
+    <string name="panel_hud_fps_summary">The frame rate in a corner</string>
+    <string name="panel_hud_monitor_summary">Clocks, loads, temperatures and power in a corner</string>
+    <string name="panel_music_summary">The song that is playing, in the panel</string>
+    <string name="home_panel_summary">Handle, HUD and what happens while you play</string>
+    <string name="home_panel_off">Game panel is off</string>
 </resources>

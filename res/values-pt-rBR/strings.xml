@@ -446,4 +446,15 @@
     <string name="overlay_group_game">Jogo</string>
     <string name="overlay_state_on">Ativado</string>
     <string name="overlay_state_off">Desativado</string>
+    <string name="panel_off_footer">Quando desativado, os jogos não têm alça, painel nem HUD.</string>
+    <string name="panel_handle_title">Alça</string>
+    <string name="panel_handle_left">Borda esquerda</string>
+    <string name="panel_handle_right">Borda direita</string>
+    <string name="panel_handle_height">Altura</string>
+    <string name="panel_handle_footer">Medida a partir do topo da tela, igual no modo retrato e paisagem. Também dá para arrastar a alça no jogo.</string>
+    <string name="panel_hud_fps_summary">A taxa de quadros em um canto</string>
+    <string name="panel_hud_monitor_summary">Frequências, cargas, temperaturas e consumo em um canto</string>
+    <string name="panel_music_summary">A música tocando, no painel</string>
+    <string name="home_panel_summary">Alça, HUD e o que acontece enquanto você joga</string>
+    <string name="home_panel_off">O painel de jogo está desativado</string>
 </resources>

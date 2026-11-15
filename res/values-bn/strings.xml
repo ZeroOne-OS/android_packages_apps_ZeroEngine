@@ -444,4 +444,15 @@
     <string name="overlay_group_game">গেম</string>
     <string name="overlay_state_on">চালু</string>
     <string name="overlay_state_off">বন্ধ</string>
+    <string name="panel_off_footer">বন্ধ থাকলে গেমে হ্যান্ডেল, প্যানেল বা HUD দেখা যায় না।</string>
+    <string name="panel_handle_title">হ্যান্ডেল</string>
+    <string name="panel_handle_left">বাম প্রান্ত</string>
+    <string name="panel_handle_right">ডান প্রান্ত</string>
+    <string name="panel_handle_height">উচ্চতা</string>
+    <string name="panel_handle_footer">স্ক্রিনের উপর থেকে মাপা হয়, পোর্ট্রেট ও ল্যান্ডস্কেপে একই। গেমের মধ্যেও হ্যান্ডেল টেনে সরানো যায়।</string>
+    <string name="panel_hud_fps_summary">কোণে ফ্রেম রেট</string>
+    <string name="panel_hud_monitor_summary">কোণে ক্লক, লোড, তাপমাত্রা ও পাওয়ার</string>
+    <string name="panel_music_summary">যে গান চলছে, প্যানেলে</string>
+    <string name="home_panel_summary">হ্যান্ডেল, HUD এবং খেলার সময় যা হয়</string>
+    <string name="home_panel_off">গেম প্যানেল বন্ধ</string>
 </resources>

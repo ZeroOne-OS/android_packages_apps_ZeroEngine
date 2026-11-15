@@ -442,4 +442,15 @@
     <string name="overlay_group_game">遊戲</string>
     <string name="overlay_state_on">開啟</string>
     <string name="overlay_state_off">關閉</string>
+    <string name="panel_off_footer">關閉後，遊戲中不顯示把手、面板和 HUD。</string>
+    <string name="panel_handle_title">把手</string>
+    <string name="panel_handle_left">左邊緣</string>
+    <string name="panel_handle_right">右邊緣</string>
+    <string name="panel_handle_height">高度</string>
+    <string name="panel_handle_footer">從螢幕頂端算起，直向和橫向相同。也可以在遊戲中拖曳把手。</string>
+    <string name="panel_hud_fps_summary">在角落顯示影格率</string>
+    <string name="panel_hud_monitor_summary">在角落顯示頻率、負載、溫度和功耗</string>
+    <string name="panel_music_summary">面板中顯示正在播放的歌曲</string>
+    <string name="home_panel_summary">把手、HUD 以及遊戲時的行為</string>
+    <string name="home_panel_off">遊戲面板已關閉</string>
 </resources>

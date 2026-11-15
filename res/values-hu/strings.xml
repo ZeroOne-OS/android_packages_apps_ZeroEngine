@@ -444,4 +444,15 @@
     <string name="overlay_group_game">Játék</string>
     <string name="overlay_state_on">Be</string>
     <string name="overlay_state_off">Ki</string>
+    <string name="panel_off_footer">Kikapcsolva a játékokban nincs fogantyú, panel és HUD.</string>
+    <string name="panel_handle_title">Fogantyú</string>
+    <string name="panel_handle_left">Bal szél</string>
+    <string name="panel_handle_right">Jobb szél</string>
+    <string name="panel_handle_height">Magasság</string>
+    <string name="panel_handle_footer">A képernyő tetejétől mérve, álló és fekvő módban ugyanaz. A fogantyú játék közben is húzható.</string>
+    <string name="panel_hud_fps_summary">Képkockasebesség a sarokban</string>
+    <string name="panel_hud_monitor_summary">Órajelek, terhelés, hőmérséklet és teljesítmény a sarokban</string>
+    <string name="panel_music_summary">Az éppen szóló dal, a panelen</string>
+    <string name="home_panel_summary">Fogantyú, HUD és ami játék közben történik</string>
+    <string name="home_panel_off">A játékpanel ki van kapcsolva</string>
 </resources>
