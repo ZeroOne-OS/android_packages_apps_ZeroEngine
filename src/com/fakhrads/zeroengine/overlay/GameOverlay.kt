@@ -143,6 +143,13 @@ class GameOverlay(
     private var rail: View? = null
     private var railFps: TextView? = null
     private val railTiles = mutableListOf<TileView>()
+    // The rail's full screen root, which also holds the name bubble of a long press
+    private var railRoot: FrameLayout? = null
+    private var railBubble: View? = null
+    private val hideRailBubble = Runnable {
+        railBubble?.let { railRoot?.removeView(it) }
+        railBubble = null
+    }
 
     // The panel owns the music views while it is open.
     private var musicViews: MusicViews? = null
@@ -699,6 +706,8 @@ class GameOverlay(
         val container: LinearLayout,
         val icon: ImageView,
         val label: TextView,
+        /** A circle in the quick rail: no fill while off, the primary container while on. */
+        val round: Boolean = false,
     ) {
         var shown = false
         var tappedAt = 0L
@@ -1801,6 +1810,15 @@ class GameOverlay(
 
     private fun styleTile(view: TileView, active: Boolean) {
         view.shown = active
+        if (view.round) {
+            val on = active && !view.tile.action
+            view.container.background = if (on) oval(palette.primaryContainer) else null
+            view.icon.setColorFilter(if (on) palette.onPrimaryContainer else palette.onSurface)
+            view.container.stateDescription =
+                if (view.tile.action) null
+                else context.getString(if (on) R.string.overlay_state_on else R.string.overlay_state_off)
+            return
+        }
         if (view.tile.action) {
             view.container.background =
                 surface(palette.surfaceContainerLow, TILE_RADIUS_DP).apply {
@@ -1966,6 +1984,9 @@ class GameOverlay(
     }
 
     private fun closeRail() {
+        main.removeCallbacks(hideRailBubble)
+        railBubble = null
+        railRoot = null
         rail?.let { remove(it) }
         rail = null
         railFps = null
@@ -1973,10 +1994,14 @@ class GameOverlay(
     }
 
     /**
-     * The first level of the panel: a slim column beside the handle with what a game needs in one
-     * tap. The frame rate on top switches the HUD, the profile below it switches the profile, then
-     * four tools, the pinned apps and the way to the full panel. Nothing scrolls and the game
-     * stays in sight; a tap anywhere else closes it.
+     * The first level of the panel: a slim capsule beside the handle, one row of icons with what
+     * a game needs in one tap, like the sidebar of Xiaomi's Game Turbo. From the handle inward:
+     * the frame rate (a tap switches the HUD), the profile (a tap switches it), four tools, the
+     * pinned apps and the way to the full panel. No labels: a long press names an item in a
+     * bubble. Nothing scrolls, the game stays in sight, and a tap anywhere else closes it.
+     *
+     * It was a column of big rounded tiles with captions, where a profile name wrapped in two and
+     * every tile wore a different colour.
      */
     private fun openRail() {
         val pkg = game ?: return
@@ -1985,59 +2010,92 @@ class GameOverlay(
         val item = dp(RAIL_ITEM_DP)
         val gap = dp(RAIL_GAP_DP)
         val pad = dp(RAIL_PADDING_DP)
+        val height = item + 2 * pad
+        val margin = dp(EDGE_MARGIN_DP)
+        val cutout = cutoutInsets()
+        val bounds = screen()
+        val sideMargin = dp(HANDLE_TOUCH_WIDTH) + if (right) cutout.right else cutout.left
 
         val root = FrameLayout(context).apply { setOnClickListener { closeRail() } }
-        val column =
+        railRoot = root
+
+        // The row's items in order from the handle; each with the width it takes in the row
+        val fixed = mutableListOf<Pair<View, Int>>()
+        fixed += railHud() to item
+        fixed += railProfile(pkg) to item
+        fixed += railDivider() to dp(1)
+        val tiles = toolTiles(pkg).associateBy { it.name }
+        RAIL_TOOLS.mapNotNull { tiles[it] }.forEach { fixed += railTool(it) to item }
+        val more =
+            railIcon(R.drawable.ic_overlay_apps, R.string.overlay_more) {
+                closeRail()
+                openPanelFresh()
+            }
+        // On one line whatever the screen: the pinned apps give way first in a narrow portrait
+        val room = bounds.width() - sideMargin - margin
+        val fixedWidth = 2 * pad + fixed.sumOf { it.second + gap } + item
+        var apps = pinnedApps().take(RAIL_APPS)
+        // Each app takes its width and a gap, and the first one a divider with its gap as well
+        while (apps.isNotEmpty() && fixedWidth + dp(1) + gap + apps.size * (dp(RAIL_APP_DP) + gap) > room) {
+            apps = apps.dropLast(1)
+        }
+        val entries = fixed.toMutableList()
+        if (apps.isNotEmpty()) {
+            entries += railDivider() to dp(1)
+            apps.forEach { entries += railApp(it) to dp(RAIL_APP_DP) }
+        }
+        entries += more to item
+
+        val row =
             LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
-                background = surface(palette.shaded(palette.surface, CARD_ALPHA), DOCK_RADIUS_DP)
-                clipToOutline = true
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background =
+                    surface(palette.shaded(palette.surface, RAIL_ALPHA), RAIL_RADIUS_DP).apply {
+                        setStroke(dp(1), palette.shaded(palette.onSurface, RAIL_STROKE_ALPHA))
+                    }
                 elevation = dp(CARD_ELEVATION_DP).toFloat()
                 isClickable = true
                 setPadding(pad, pad, pad, pad)
             }
-        var count = 0
-        fun addItem(view: View) {
-            column.addView(
+        // With the handle on the right the row is mirrored, so the frame rate stays next to it
+        val ordered = if (right) entries.reversed() else entries
+        ordered.forEachIndexed { index, (view, width) ->
+            val tall = if (width == dp(1)) dp(RAIL_DIVIDER_DP) else if (width == item) item else width
+            row.addView(
                 view,
-                LinearLayout.LayoutParams(item, item).apply { if (count > 0) topMargin = gap },
+                LinearLayout.LayoutParams(width, tall).apply { if (index > 0) marginStart = gap },
             )
-            count++
         }
 
-        addItem(railHud())
-        addItem(railProfile(pkg))
-        val tiles = toolTiles(pkg).associateBy { it.name }
-        RAIL_TOOLS.mapNotNull { tiles[it] }.forEach { addItem(railTool(it)) }
-        pinnedApps().take(RAIL_APPS).forEach { app -> addItem(railApp(app)) }
-        addItem(
-            railIcon(R.drawable.ic_overlay_more, R.string.overlay_more) {
-                closeRail()
-                openPanelFresh()
-            }
-        )
-
         // Centred on the handle, kept on the screen
-        val height = 2 * pad + count * item + (count - 1) * gap
-        val screenHeight = screen().height()
         val handleCenter = handleTop(prefs.handleY) + dp(HANDLE_HEIGHT) / 2
-        val margin = dp(EDGE_MARGIN_DP)
         val top =
-            (handleCenter - height / 2).coerceIn(margin, (screenHeight - height - margin).coerceAtLeast(margin))
-        val cutout = cutoutInsets()
+            (handleCenter - height / 2).coerceIn(margin, (bounds.height() - height - margin).coerceAtLeast(margin))
         root.addView(
-            column,
-            FrameLayout.LayoutParams(item + 2 * pad, WRAP_CONTENT).apply {
+            row,
+            FrameLayout.LayoutParams(WRAP_CONTENT, height).apply {
                 gravity = Gravity.TOP or side
                 topMargin = top
-                val sideMargin = dp(HANDLE_TOUCH_WIDTH) + if (right) cutout.right else cutout.left
                 if (right) rightMargin = sideMargin else leftMargin = sideMargin
             },
         )
         if (!add(root, overlayParams(MATCH_PARENT, MATCH_PARENT, touchable = true))) return
         rail = root
         refreshTileViews(railTiles)
+
+        // In from the handle's side with a fade, the items one after another along the row. Only
+        // alpha and translation, so nothing is laid out again while it plays.
+        row.alpha = 0f
+        row.translationX = dp(RAIL_SLIDE_DP).toFloat() * if (right) 1 else -1
+        row.animate().alpha(1f).translationX(0f).setDuration(RAIL_OPEN_MS).start()
+        val count = row.childCount
+        for (index in 0 until count) {
+            val child = row.getChildAt(index)
+            val step = if (right) count - 1 - index else index
+            child.alpha = 0f
+            child.animate().alpha(1f).setStartDelay(step * RAIL_STAGGER_MS).setDuration(RAIL_OPEN_MS).start()
+        }
     }
 
     private fun hudMode(): Int = prefs.hudModeFor(game)
@@ -2051,38 +2109,110 @@ class GameOverlay(
             }
         )
 
-    /** The live frame rate; a tap goes Off, FPS, Monitor, a long press opens the full panel. */
+    private fun oval(color: Int) =
+        GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(color)
+        }
+
+    /**
+     * The name of a rail item in a small pill above it, or below it with no room above, for a
+     * moment. The rail itself has no labels.
+     */
+    private fun railBubble(anchor: View, name: String) {
+        val root = railRoot ?: return
+        railBubble?.let { root.removeView(it) }
+        main.removeCallbacks(hideRailBubble)
+        val bubble =
+            text(name, 12f, palette.onSurface, bold = true).apply {
+                maxLines = 1
+                background = surface(palette.surfaceContainerHighest, PILL_RADIUS_DP)
+                setPadding(dp(10), dp(5), dp(10), dp(5))
+                elevation = dp(CARD_ELEVATION_DP).toFloat()
+            }
+        bubble.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        val at = IntArray(2)
+        val origin = IntArray(2)
+        anchor.getLocationInWindow(at)
+        root.getLocationInWindow(origin)
+        val anchorLeft = at[0] - origin[0]
+        val anchorTop = at[1] - origin[1]
+        val margin = dp(EDGE_MARGIN_DP)
+        val gapY = dp(8)
+        val above = anchorTop - gapY - bubble.measuredHeight
+        val top = if (above >= margin) above else anchorTop + anchor.height + gapY
+        val left =
+            (anchorLeft + anchor.width / 2 - bubble.measuredWidth / 2)
+                .coerceIn(margin, (root.width - bubble.measuredWidth - margin).coerceAtLeast(margin))
+        root.addView(
+            bubble,
+            FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+                gravity = Gravity.TOP or Gravity.LEFT
+                leftMargin = left
+                topMargin = top
+            },
+        )
+        railBubble = bubble
+        main.postDelayed(hideRailBubble, RAIL_BUBBLE_MS)
+    }
+
+    /** A circle that names itself on a long press. */
+    private fun View.namedOnLongPress(name: () -> String) {
+        setOnLongClickListener {
+            railBubble(this, name())
+            true
+        }
+    }
+
+    /**
+     * The live frame rate, and under it three dots for the HUD: off, FPS, monitor, the one in use
+     * filled. A tap moves the HUD on, a long press opens the full panel.
+     */
     private fun railHud(): View {
         val box =
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                background = surface(palette.surfaceContainerLow, TILE_RADIUS_DP)
             }
         val value =
-            text(if (fps > 0f) fps.roundToInt().toString() else "-", 17f, palette.onSurface, bold = true).apply {
+            text(if (fps > 0f) fps.roundToInt().toString() else DASH, 16f, palette.onSurface, bold = true, tabular = true)
+                .apply {
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                }
+        if (fps > 0f) value.setTextColor(palette.frameColor((fps / targetHz).coerceIn(0f, 1f)))
+        val dots =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
-                maxLines = 1
             }
-        val caption =
-            text(hudName(hudMode()), 9f, palette.onSurfaceVariant).apply {
-                gravity = Gravity.CENTER
-                maxLines = 1
-                autoSize(7, 9)
+        val dotViews =
+            List(3) { index ->
+                View(context).also { dot ->
+                    dots.addView(
+                        dot,
+                        LinearLayout.LayoutParams(dp(RAIL_DOT_DP), dp(RAIL_DOT_DP)).apply {
+                            if (index > 0) marginStart = dp(3)
+                        },
+                    )
+                }
             }
-        box.addView(value, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        box.addView(caption, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        fun describe() {
-            box.contentDescription =
-                context.getString(R.string.overlay_hud) + ": " + hudName(hudMode())
+        fun show(mode: Int) {
+            dotViews.forEachIndexed { index, dot ->
+                dot.background =
+                    oval(if (index == mode) palette.primary else palette.shaded(palette.onSurface, RAIL_DOT_OFF_ALPHA))
+            }
+            box.contentDescription = context.getString(R.string.overlay_hud) + ": " + hudName(mode)
         }
-        describe()
+        show(hudMode())
+        box.addView(value, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        box.addView(dots, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(4) })
         box.setOnClickListener {
             val next = (hudMode() + 1) % 3
             prefs.setHudModeFor(game, next)
             updateCounters()
-            caption.text = hudName(next)
-            describe()
+            show(next)
+            railBubble(box, hudName(next))
         }
         box.setOnLongClickListener {
             closeRail()
@@ -2093,31 +2223,48 @@ class GameOverlay(
         return box
     }
 
-    /** The game's profile by name; a tap moves to the next one and says which it is. */
-    private fun railProfile(pkg: String): View {
-        val name =
-            text(profileName(registry.profile(pkg) ?: Profile.DEFAULT), 11f, palette.onSecondaryContainer, bold = true)
-                .apply {
-                    gravity = Gravity.CENTER
-                    maxLines = 2
-                    autoSize(8, 11)
-                    background = surface(palette.secondaryContainer, TILE_RADIUS_DP)
-                    setPadding(dp(2), dp(2), dp(2), dp(2))
-                }
-        fun describe(profile: Profile) {
-            name.contentDescription = context.getString(R.string.profile_title) + ": " + profileName(profile)
+    private fun profileIcon(profile: Profile): Int =
+        when (profile) {
+            Profile.HEAVY -> R.drawable.ic_overlay_profile_heavy
+            Profile.PERFORMANCE -> R.drawable.ic_overlay_profile_performance
+            Profile.BALANCED -> R.drawable.ic_overlay_profile_balanced
+            Profile.BATTERY -> R.drawable.ic_overlay_profile_battery
         }
-        describe(registry.profile(pkg) ?: Profile.DEFAULT)
-        name.setOnClickListener {
+
+    /** The game's profile as an icon on its own accent; a tap moves to the next and names it. */
+    private fun railProfile(pkg: String): View {
+        val button =
+            LinearLayout(context).apply { gravity = Gravity.CENTER }
+        val icon = ImageView(context)
+        button.addView(icon, LinearLayout.LayoutParams(dp(RAIL_ICON_DP), dp(RAIL_ICON_DP)))
+        fun show(profile: Profile) {
+            icon.setImageResource(profileIcon(profile))
+            val (fill, tint) =
+                when (profile) {
+                    Profile.HEAVY,
+                    Profile.PERFORMANCE -> palette.primaryContainer to palette.onPrimaryContainer
+                    Profile.BALANCED -> palette.secondaryContainer to palette.onSecondaryContainer
+                    Profile.BATTERY -> palette.tertiaryContainer to palette.onTertiaryContainer
+                }
+            button.background = oval(fill)
+            icon.setColorFilter(tint)
+            button.contentDescription = context.getString(R.string.profile_title) + ": " + profileName(profile)
+        }
+        show(registry.profile(pkg) ?: Profile.DEFAULT)
+        button.setOnClickListener {
             val entries = Profile.entries
             val current = registry.profile(pkg) ?: Profile.DEFAULT
             val next = entries[(entries.indexOf(current) + 1) % entries.size]
             registry.put(pkg, next)
-            name.text = profileName(next)
-            describe(next)
+            show(next)
+            railBubble(button, profileName(next))
         }
-        return name
+        button.namedOnLongPress { profileName(registry.profile(pkg) ?: Profile.DEFAULT) }
+        return button
     }
+
+    private fun railDivider(): View =
+        View(context).apply { setBackgroundColor(palette.shaded(palette.onSurface, RAIL_DIVIDER_ALPHA)) }
 
     private fun railTool(tile: Tile): View {
         val container =
@@ -2126,9 +2273,9 @@ class GameOverlay(
                 contentDescription = context.getString(tile.name)
             }
         val icon = ImageView(context).apply { setImageResource(tile.icon) }
-        container.addView(icon, LinearLayout.LayoutParams(dp(22), dp(22)))
+        container.addView(icon, LinearLayout.LayoutParams(dp(RAIL_ICON_DP), dp(RAIL_ICON_DP)))
         // styleTile colours a label too; the rail has none on screen
-        val view = TileView(tile, container, icon, TextView(context))
+        val view = TileView(tile, container, icon, TextView(context), round = true)
         styleTile(view, tile.isActive())
         container.setOnClickListener {
             if (tile.optimistic) {
@@ -2138,37 +2285,44 @@ class GameOverlay(
             tile.onClick()
             refreshTileViews(railTiles)
         }
+        container.namedOnLongPress { context.getString(tile.name) }
         railTiles += view
         return container
     }
 
-    private fun railApp(app: String): View =
-        ImageView(context).apply {
+    private fun railApp(app: String): View {
+        val label =
+            runCatching {
+                    context.packageManager
+                        .getApplicationLabel(context.packageManager.getApplicationInfo(app, 0))
+                        .toString()
+                }
+                .getOrDefault(app)
+        return ImageView(context).apply {
             setImageDrawable(runCatching { context.packageManager.getApplicationIcon(app) }.getOrNull())
-            contentDescription =
-                runCatching {
-                        context.packageManager
-                            .getApplicationLabel(context.packageManager.getApplicationInfo(app, 0))
-                            .toString()
-                    }
-                    .getOrDefault(app)
-            background = surface(palette.surfaceContainerLow, TILE_RADIUS_DP)
-            setPadding(dp(7), dp(7), dp(7), dp(7))
+            contentDescription = label
             setOnClickListener {
                 closeRail()
                 floating.open(app)
             }
+            namedOnLongPress { label }
         }
+    }
 
-    private fun railIcon(icon: Int, name: Int, onClick: () -> Unit): View =
-        ImageView(context).apply {
-            setImageResource(icon)
-            setColorFilter(palette.onSurfaceVariant)
-            contentDescription = context.getString(name)
-            background = surface(palette.surfaceContainerHigh, TILE_RADIUS_DP)
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            setOnClickListener { onClick() }
-        }
+    private fun railIcon(icon: Int, name: Int, onClick: () -> Unit): View {
+        val button = LinearLayout(context).apply { gravity = Gravity.CENTER }
+        button.addView(
+            ImageView(context).apply {
+                setImageResource(icon)
+                setColorFilter(palette.onSurface)
+            },
+            LinearLayout.LayoutParams(dp(RAIL_ICON_DP), dp(RAIL_ICON_DP)),
+        )
+        button.contentDescription = context.getString(name)
+        button.setOnClickListener { onClick() }
+        button.namedOnLongPress { context.getString(name) }
+        return button
+    }
 
     private fun reopen() {
         closePanel()
@@ -2752,10 +2906,25 @@ class GameOverlay(
         private const val DEFAULT_REFRESH_HZ = 120f
 
         private const val HANDLE_TOUCH_WIDTH = 26
-        private const val RAIL_ITEM_DP = 48
-        private const val RAIL_GAP_DP = 6
+        // The quick rail: a 56 dp pill of 44 dp circles
+        private const val RAIL_ITEM_DP = 44
+        private const val RAIL_GAP_DP = 4
         private const val RAIL_PADDING_DP = 6
+        private const val RAIL_RADIUS_DP = 28f
+        private const val RAIL_ICON_DP = 22
+        private const val RAIL_APP_DP = 40
+        private const val RAIL_DOT_DP = 4
+        private const val RAIL_DIVIDER_DP = 24
         private const val RAIL_APPS = 3
+        // 85% surface, a 10% hairline, 12% dividers, 30% for the HUD dots not in use
+        private const val RAIL_ALPHA = 0xD9
+        private const val RAIL_STROKE_ALPHA = 0x1A
+        private const val RAIL_DIVIDER_ALPHA = 0x1F
+        private const val RAIL_DOT_OFF_ALPHA = 0x4D
+        private const val RAIL_SLIDE_DP = 12
+        private const val RAIL_OPEN_MS = 160L
+        private const val RAIL_STAGGER_MS = 15L
+        private const val RAIL_BUBBLE_MS = 1200L
         /** The rail's tools, picked from the full list by name. */
         private val RAIL_TOOLS =
             listOf(

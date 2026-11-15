@@ -28,6 +28,8 @@ class OverlayPalette private constructor(
     val primaryContainer: Int,
     val secondaryContainer: Int,
     val onSecondaryContainer: Int,
+    val tertiaryContainer: Int,
+    val onTertiaryContainer: Int,
     val surface: Int,
     val surfaceContainerLow: Int,
     val surfaceContainer: Int,
@@ -84,6 +86,9 @@ class OverlayPalette private constructor(
             val accent2 = tones(resources, "system_accent2")
             val neutral1 = tones(resources, "system_neutral1")
             val neutral2 = tones(resources, "system_neutral2")
+            // The third accent only colours the Battery profile in the quick rail; a ROM without
+            // it gets the second one there
+            val accent3 = tones(resources, "system_accent3")
             if (accent1 == null || accent2 == null || neutral1 == null || neutral2 == null) return fallback()
             return OverlayPalette(
                 primary = accent1.tone(80f),
@@ -91,6 +96,8 @@ class OverlayPalette private constructor(
                 primaryContainer = accent1.tone(30f),
                 secondaryContainer = accent2.tone(30f),
                 onSecondaryContainer = accent2.tone(90f),
+                tertiaryContainer = (accent3 ?: accent2).tone(30f),
+                onTertiaryContainer = (accent3 ?: accent2).tone(90f),
                 surface = neutral1.tone(SURFACE_TONE),
                 surfaceContainerLow = neutral1.tone(10f),
                 surfaceContainer = neutral1.tone(CONTAINER_TONE),
@@ -123,6 +130,8 @@ class OverlayPalette private constructor(
                 primaryContainer = 0xFF004D62.toInt(),
                 secondaryContainer = 0xFF354A53.toInt(),
                 onSecondaryContainer = 0xFFCFE6F2.toInt(),
+                tertiaryContainer = 0xFF484264.toInt(),
+                onTertiaryContainer = 0xFFE5DEFF.toInt(),
                 surface = 0xFF0F1417.toInt(),
                 surfaceContainerLow = 0xFF171C1F.toInt(),
                 surfaceContainer = 0xFF1B2023.toInt(),
