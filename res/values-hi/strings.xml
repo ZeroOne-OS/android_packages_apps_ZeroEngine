@@ -188,18 +188,12 @@
     <string name="app_profile_follow_global">डिफ़ॉल्ट (%s)</string>
     <string name="app_profiles_reset_all">सभी को डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="app_profiles_reset_confirm">हर ऐप की सेटिंग हटाकर सभी को डिफ़ॉल्ट पर लाएं?</string>
-    <string name="nav_home">होम</string>
     <string name="nav_games">गेम</string>
-    <string name="nav_performance">परफ़ॉर्मेंस</string>
     <string name="nav_charging">चार्जिंग</string>
-    <string name="tile_on">चालू</string>
-    <string name="tile_off">बंद</string>
     <string name="home_game_tools">खेलते समय</string>
     <string name="home_block_headsup">हेड्स-अप रोकें</string>
     <string name="home_wifi_low_latency">गेम में Wi-Fi लो लेटेंसी</string>
     <string name="home_refresh_per_game">हर गेम का रिफ़्रेश रेट</string>
-    <string name="home_shortcuts">शॉर्टकट</string>
-    <string name="home_performance_summary">कर्नेल प्रोफ़ाइल, थर्मल प्रोफ़ाइल और हर ऐप की प्रोफ़ाइल</string>
     <plurals name="home_games_count">
         <item quantity="one">%d गेम</item>
         <item quantity="other">%d गेम</item>
@@ -453,8 +447,6 @@
     <string name="panel_hud_fps_summary">कोने में फ़्रेम रेट</string>
     <string name="panel_hud_monitor_summary">कोने में क्लॉक, लोड, तापमान और पावर</string>
     <string name="panel_music_summary">चल रहा गाना, पैनल में</string>
-    <string name="home_panel_summary">हैंडल, HUD और खेलते समय क्या होता है</string>
-    <string name="home_panel_off">गेम पैनल बंद है</string>
     <string name="game_spoof_title">डिवाइस स्पूफ़</string>
     <string name="game_spoof_off">बंद: यह फ़ोन</string>
     <string name="game_spoof_soc">CPU दिखेगा %1$s</string>
@@ -468,4 +460,10 @@
     <string name="overlay_pinned">पिन किए गए</string>
     <string name="overlay_pin">%1$s को डॉक पर पिन करें</string>
     <string name="overlay_unpin">%1$s को डॉक से हटाएँ</string>
+    <string name="nav_panel">पैनल</string>
+    <string name="nav_device">डिवाइस</string>
+    <string name="expert_keep_title">यह सीमा रखें?</string>
+    <string name="expert_keep_message">न रखने पर %1$d सेकंड में पिछला मान लौट आता है, ताकि फ़ोन को बहुत धीमा करने वाली सीमा अपने-आप हट जाए।</string>
+    <string name="expert_keep">रखें</string>
+    <string name="expert_keep_undo">पहले जैसा करें</string>
 </resources>

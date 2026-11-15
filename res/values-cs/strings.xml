@@ -190,18 +190,12 @@
     <string name="app_profile_follow_global">Výchozí (%s)</string>
     <string name="app_profiles_reset_all">Obnovit vše na výchozí</string>
     <string name="app_profiles_reset_confirm">Smazat všechna nastavení aplikací, aby se řídily výchozím profilem?</string>
-    <string name="nav_home">Domů</string>
     <string name="nav_games">Hry</string>
-    <string name="nav_performance">Výkon</string>
     <string name="nav_charging">Nabíjení</string>
-    <string name="tile_on">Zap.</string>
-    <string name="tile_off">Vyp.</string>
     <string name="home_game_tools">Při hraní</string>
     <string name="home_block_headsup">Blokovat plovoucí oznámení</string>
     <string name="home_wifi_low_latency">Wi-Fi s nízkou latencí ve hře</string>
     <string name="home_refresh_per_game">Obnovovací frekvence pro každou hru</string>
-    <string name="home_shortcuts">Zkratky</string>
-    <string name="home_performance_summary">Profil jádra, teplotní profil a profily aplikací</string>
     <plurals name="home_games_count">
         <item quantity="one">%d hra</item>
         <item quantity="few">%d hry</item>
@@ -457,8 +451,6 @@
     <string name="panel_hud_fps_summary">Snímková frekvence v rohu</string>
     <string name="panel_hud_monitor_summary">Takty, zátěž, teploty a příkon v rohu</string>
     <string name="panel_music_summary">Právě hraná skladba, v panelu</string>
-    <string name="home_panel_summary">Úchyt, HUD a co se děje při hraní</string>
-    <string name="home_panel_off">Herní panel je vypnutý</string>
     <string name="game_spoof_title">Podvržení zařízení</string>
     <string name="game_spoof_off">Vyp.: tento telefon</string>
     <string name="game_spoof_soc">CPU se hlásí jako %1$s</string>
@@ -472,4 +464,10 @@
     <string name="overlay_pinned">Připnuté</string>
     <string name="overlay_pin">Připnout %1$s do doku</string>
     <string name="overlay_unpin">Odepnout %1$s z doku</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_device">Zařízení</string>
+    <string name="expert_keep_title">Ponechat tento limit?</string>
+    <string name="expert_keep_message">Pokud ho neponecháte, za %1$d s se vrátí předchozí hodnota, takže limit, který telefon příliš zpomalí, se zruší sám.</string>
+    <string name="expert_keep">Ponechat</string>
+    <string name="expert_keep_undo">Vrátit</string>
 </resources>

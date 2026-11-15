@@ -188,18 +188,12 @@
     <string name="app_profile_follow_global">Standard (%s)</string>
     <string name="app_profiles_reset_all">Alle auf Standard zurücksetzen</string>
     <string name="app_profiles_reset_confirm">Alle Einstellungen pro App entfernen, damit sie dem Standard folgen?</string>
-    <string name="nav_home">Start</string>
     <string name="nav_games">Spiele</string>
-    <string name="nav_performance">Leistung</string>
     <string name="nav_charging">Laden</string>
-    <string name="tile_on">An</string>
-    <string name="tile_off">Aus</string>
     <string name="home_game_tools">Beim Spielen</string>
     <string name="home_block_headsup">Heads-up blockieren</string>
     <string name="home_wifi_low_latency">WLAN mit niedriger Latenz im Spiel</string>
     <string name="home_refresh_per_game">Bildwiederholrate pro Spiel</string>
-    <string name="home_shortcuts">Verknüpfungen</string>
-    <string name="home_performance_summary">Kernel-Profil, Temperaturprofil und Profile pro App</string>
     <plurals name="home_games_count">
         <item quantity="one">%d Spiel</item>
         <item quantity="other">%d Spiele</item>
@@ -453,8 +447,6 @@
     <string name="panel_hud_fps_summary">Die Bildrate in einer Ecke</string>
     <string name="panel_hud_monitor_summary">Takte, Auslastung, Temperaturen und Leistung in einer Ecke</string>
     <string name="panel_music_summary">Der laufende Titel, im Panel</string>
-    <string name="home_panel_summary">Griff, HUD und was beim Spielen passiert</string>
-    <string name="home_panel_off">Spielpanel ist aus</string>
     <string name="game_spoof_title">Gerät vortäuschen</string>
     <string name="game_spoof_off">Aus: dieses Telefon</string>
     <string name="game_spoof_soc">CPU erscheint als %1$s</string>
@@ -468,4 +460,10 @@
     <string name="overlay_pinned">Angeheftet</string>
     <string name="overlay_pin">%1$s an das Dock heften</string>
     <string name="overlay_unpin">%1$s vom Dock lösen</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_device">Gerät</string>
+    <string name="expert_keep_title">Dieses Limit behalten?</string>
+    <string name="expert_keep_message">Es geht in %1$d s auf den vorherigen Wert zurück, wenn du es nicht behältst. So macht sich ein Limit, das das Telefon zu langsam macht, selbst rückgängig.</string>
+    <string name="expert_keep">Behalten</string>
+    <string name="expert_keep_undo">Rückgängig</string>
 </resources>

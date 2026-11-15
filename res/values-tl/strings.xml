@@ -188,18 +188,12 @@
     <string name="app_profile_follow_global">Default (%s)</string>
     <string name="app_profiles_reset_all">I-reset lahat sa default</string>
     <string name="app_profiles_reset_confirm">Burahin ang lahat ng setting bawat app para sundin ang default?</string>
-    <string name="nav_home">Home</string>
     <string name="nav_games">Mga Laro</string>
-    <string name="nav_performance">Performance</string>
     <string name="nav_charging">Pag-charge</string>
-    <string name="tile_on">Naka-on</string>
-    <string name="tile_off">Naka-off</string>
     <string name="home_game_tools">Habang naglalaro</string>
     <string name="home_block_headsup">I-block ang heads-up</string>
     <string name="home_wifi_low_latency">Wi-Fi low latency sa laro</string>
     <string name="home_refresh_per_game">Refresh rate bawat laro</string>
-    <string name="home_shortcuts">Mga shortcut</string>
-    <string name="home_performance_summary">Kernel profile, thermal profile at mga profile bawat app</string>
     <plurals name="home_games_count">
         <item quantity="one">%d laro</item>
         <item quantity="other">%d laro</item>
@@ -453,8 +447,6 @@
     <string name="panel_hud_fps_summary">Ang frame rate sa isang sulok</string>
     <string name="panel_hud_monitor_summary">Mga clock, load, temperatura at power sa isang sulok</string>
     <string name="panel_music_summary">Ang kantang tumutugtog, sa panel</string>
-    <string name="home_panel_summary">Handle, HUD at ang nangyayari habang naglalaro</string>
-    <string name="home_panel_off">Naka-off ang game panel</string>
     <string name="game_spoof_title">Device spoof</string>
     <string name="game_spoof_off">Off: ang phone na ito</string>
     <string name="game_spoof_soc">CPU na lalabas: %1$s</string>
@@ -468,4 +460,10 @@
     <string name="overlay_pinned">Naka-pin</string>
     <string name="overlay_pin">I-pin ang %1$s sa dock</string>
     <string name="overlay_unpin">Alisin ang %1$s sa dock</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_device">Device</string>
+    <string name="expert_keep_title">Panatilihin ang limit na ito?</string>
+    <string name="expert_keep_message">Babalik ito sa dating value sa loob ng %1$d s kung hindi mo ito pananatilihin, kaya kusang maa-undo ang limit na nagpapabagal nang sobra sa phone.</string>
+    <string name="expert_keep">Panatilihin</string>
+    <string name="expert_keep_undo">I-undo</string>
 </resources>

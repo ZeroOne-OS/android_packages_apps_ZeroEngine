@@ -188,18 +188,12 @@
     <string name="app_profile_follow_global">Standaard (%s)</string>
     <string name="app_profiles_reset_all">Alles terugzetten naar standaard</string>
     <string name="app_profiles_reset_confirm">Alle instellingen per app wissen zodat ze de standaard volgen?</string>
-    <string name="nav_home">Start</string>
     <string name="nav_games">Games</string>
-    <string name="nav_performance">Prestaties</string>
     <string name="nav_charging">Opladen</string>
-    <string name="tile_on">Aan</string>
-    <string name="tile_off">Uit</string>
     <string name="home_game_tools">Tijdens het gamen</string>
     <string name="home_block_headsup">Heads-up blokkeren</string>
     <string name="home_wifi_low_latency">Wifi met lage latentie in game</string>
     <string name="home_refresh_per_game">Vernieuwingsfrequentie per game</string>
-    <string name="home_shortcuts">Snelkoppelingen</string>
-    <string name="home_performance_summary">Kernelprofiel, temperatuurprofiel en profielen per app</string>
     <plurals name="home_games_count">
         <item quantity="one">%d game</item>
         <item quantity="other">%d games</item>
@@ -453,8 +447,6 @@
     <string name="panel_hud_fps_summary">De framerate in een hoek</string>
     <string name="panel_hud_monitor_summary">Kloksnelheden, belasting, temperaturen en vermogen in een hoek</string>
     <string name="panel_music_summary">Het nummer dat speelt, in het paneel</string>
-    <string name="home_panel_summary">Hendel, HUD en wat er gebeurt tijdens het spelen</string>
-    <string name="home_panel_off">Gamepaneel staat uit</string>
     <string name="game_spoof_title">Apparaat nabootsen</string>
     <string name="game_spoof_off">Uit: deze telefoon</string>
     <string name="game_spoof_soc">CPU getoond als %1$s</string>
@@ -468,4 +460,10 @@
     <string name="overlay_pinned">Vastgezet</string>
     <string name="overlay_pin">%1$s vastzetten in het dock</string>
     <string name="overlay_unpin">%1$s losmaken uit het dock</string>
+    <string name="nav_panel">Paneel</string>
+    <string name="nav_device">Apparaat</string>
+    <string name="expert_keep_title">Deze limiet houden?</string>
+    <string name="expert_keep_message">Over %1$d s gaat hij terug naar de vorige waarde als je hem niet houdt, zodat een limiet die de telefoon te traag maakt zichzelf ongedaan maakt.</string>
+    <string name="expert_keep">Houden</string>
+    <string name="expert_keep_undo">Ongedaan maken</string>
 </resources>

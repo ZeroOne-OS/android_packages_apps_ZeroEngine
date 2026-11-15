@@ -17,10 +17,8 @@ import android.graphics.Rect
 import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
-import android.view.WindowManager
 import android.window.WindowContainerToken
 import android.window.WindowContainerTransaction
-import kotlin.math.roundToInt
 
 /** An app open in a floating window, where it is and whether it can be seen. */
 data class FloatingTask(
@@ -39,7 +37,6 @@ data class FloatingTask(
 class FloatingWindows(private val context: Context) {
 
     private val activityManager = context.getSystemService(ActivityManager::class.java)
-    private val windowManager = context.getSystemService(WindowManager::class.java)
     // Tasks this app minimized; they are freeform tasks behind the game
     private val minimized = mutableSetOf<Int>()
 
@@ -155,30 +152,6 @@ class FloatingWindows(private val context: Context) {
             ActivityTaskManager.getService().windowOrganizerController.applyTransaction(transaction)
         } catch (e: Exception) {
             Log.e(TAG, "Cannot change the window", e)
-        }
-    }
-
-    /**
-     * A phone-shaped window on the side of the screen, moved down a little for each window
-     * already open so they do not cover each other.
-     */
-    private fun nextBounds(): Rect {
-        val screen = windowManager.currentWindowMetrics.bounds
-        val density = context.resources.displayMetrics.density
-        val margin = (16 * density).roundToInt()
-        val step = (40 * density).roundToInt() * freeformTasks().size
-        return if (screen.width() > screen.height()) {
-            val height = (screen.height() * 0.82f).roundToInt()
-            val width = (height * 0.56f).roundToInt()
-            val top = (screen.height() - height) / 2
-            val right = screen.right - margin - step
-            Rect(right - width, top, right, top + height)
-        } else {
-            val width = (screen.width() * 0.86f).roundToInt()
-            val height = (screen.height() * 0.5f).roundToInt()
-            val left = (screen.width() - width) / 2
-            val top = screen.top + (screen.height() * 0.12f).roundToInt() + step
-            Rect(left, top, left + width, top + height)
         }
     }
 

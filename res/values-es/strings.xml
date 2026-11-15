@@ -189,18 +189,12 @@
     <string name="app_profile_follow_global">Predeterminado (%s)</string>
     <string name="app_profiles_reset_all">Restablecer todo</string>
     <string name="app_profiles_reset_confirm">¿Quitar todos los ajustes por app para que sigan el predeterminado?</string>
-    <string name="nav_home">Inicio</string>
     <string name="nav_games">Juegos</string>
-    <string name="nav_performance">Rendimiento</string>
     <string name="nav_charging">Carga</string>
-    <string name="tile_on">Activado</string>
-    <string name="tile_off">Desactivado</string>
     <string name="home_game_tools">Mientras juegas</string>
     <string name="home_block_headsup">Bloquear emergentes</string>
     <string name="home_wifi_low_latency">Wi-Fi de baja latencia en juego</string>
     <string name="home_refresh_per_game">Frecuencia de refresco por juego</string>
-    <string name="home_shortcuts">Accesos directos</string>
-    <string name="home_performance_summary">Perfil del kernel, perfil térmico y perfiles por app</string>
     <plurals name="home_games_count">
         <item quantity="one">%d juego</item>
         <item quantity="many">%d juegos</item>
@@ -455,8 +449,6 @@
     <string name="panel_hud_fps_summary">Los FPS en una esquina</string>
     <string name="panel_hud_monitor_summary">Frecuencias, cargas, temperaturas y consumo en una esquina</string>
     <string name="panel_music_summary">La canción que suena, en el panel</string>
-    <string name="home_panel_summary">Asa, HUD y lo que ocurre mientras juegas</string>
-    <string name="home_panel_off">El panel de juego está desactivado</string>
     <string name="game_spoof_title">Suplantar dispositivo</string>
     <string name="game_spoof_off">No: este teléfono</string>
     <string name="game_spoof_soc">CPU mostrada como %1$s</string>
@@ -470,4 +462,10 @@
     <string name="overlay_pinned">Fijadas</string>
     <string name="overlay_pin">Fijar %1$s en el dock</string>
     <string name="overlay_unpin">Quitar %1$s del dock</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_device">Dispositivo</string>
+    <string name="expert_keep_title">¿Mantener este límite?</string>
+    <string name="expert_keep_message">Vuelve al valor anterior en %1$d s si no lo mantienes, así un límite que deja el teléfono demasiado lento se deshace solo.</string>
+    <string name="expert_keep">Mantener</string>
+    <string name="expert_keep_undo">Deshacer</string>
 </resources>

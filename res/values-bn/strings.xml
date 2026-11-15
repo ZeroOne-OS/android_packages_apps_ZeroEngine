@@ -188,18 +188,12 @@
     <string name="app_profile_follow_global">ডিফল্ট (%s)</string>
     <string name="app_profiles_reset_all">সব ডিফল্টে ফেরান</string>
     <string name="app_profiles_reset_confirm">সব অ্যাপভিত্তিক সেটিং মুছে ডিফল্ট অনুসরণ করাবেন?</string>
-    <string name="nav_home">হোম</string>
     <string name="nav_games">গেম</string>
-    <string name="nav_performance">পারফরম্যান্স</string>
     <string name="nav_charging">চার্জিং</string>
-    <string name="tile_on">চালু</string>
-    <string name="tile_off">বন্ধ</string>
     <string name="home_game_tools">খেলার সময়</string>
     <string name="home_block_headsup">হেডস-আপ ব্লক</string>
     <string name="home_wifi_low_latency">গেমে Wi-Fi লো লেটেন্সি</string>
     <string name="home_refresh_per_game">গেমভিত্তিক রিফ্রেশ রেট</string>
-    <string name="home_shortcuts">শর্টকাট</string>
-    <string name="home_performance_summary">কার্নেল প্রোফাইল, থার্মাল প্রোফাইল ও অ্যাপভিত্তিক প্রোফাইল</string>
     <plurals name="home_games_count">
         <item quantity="one">%dটি গেম</item>
         <item quantity="other">%dটি গেম</item>
@@ -453,8 +447,6 @@
     <string name="panel_hud_fps_summary">কোণে ফ্রেম রেট</string>
     <string name="panel_hud_monitor_summary">কোণে ক্লক, লোড, তাপমাত্রা ও পাওয়ার</string>
     <string name="panel_music_summary">যে গান চলছে, প্যানেলে</string>
-    <string name="home_panel_summary">হ্যান্ডেল, HUD এবং খেলার সময় যা হয়</string>
-    <string name="home_panel_off">গেম প্যানেল বন্ধ</string>
     <string name="game_spoof_title">ডিভাইস স্পুফ</string>
     <string name="game_spoof_off">বন্ধ: এই ফোন</string>
     <string name="game_spoof_soc">CPU দেখাবে %1$s</string>
@@ -468,4 +460,10 @@
     <string name="overlay_pinned">পিন করা</string>
     <string name="overlay_pin">%1$s ডকে পিন করুন</string>
     <string name="overlay_unpin">%1$s ডক থেকে আনপিন করুন</string>
+    <string name="nav_panel">প্যানেল</string>
+    <string name="nav_device">ডিভাইস</string>
+    <string name="expert_keep_title">এই সীমা রাখবেন?</string>
+    <string name="expert_keep_message">না রাখলে %1$d সেকেন্ডে আগের মানে ফিরে যাবে, তাই যে সীমা ফোনকে খুব ধীর করে সেটি নিজেই বাতিল হয়।</string>
+    <string name="expert_keep">রাখুন</string>
+    <string name="expert_keep_undo">বাতিল</string>
 </resources>

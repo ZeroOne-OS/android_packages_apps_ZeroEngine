@@ -150,10 +150,6 @@ class EnginePrefs(context: Context) {
         get() = prefs.getString(KEY_FLOATING_APPS, null)?.split(";")?.filter { it.isNotEmpty() }
         set(value) = prefs.edit().putString(KEY_FLOATING_APPS, value?.joinToString(";")).apply()
 
-    /** Whether floating apps run on a virtual display of their own, in a window ZeroEngine draws. */
-    val virtualWindows: Boolean
-        get() = prefs.getBoolean(KEY_VIRTUAL_WINDOWS, true)
-
     /** Whether the HUD offers a reply to the messages that arrived during the game. */
     var quickReply: Boolean
         get() = prefs.getBoolean(KEY_QUICK_REPLY, true)
@@ -306,7 +302,6 @@ class EnginePrefs(context: Context) {
         const val MONITOR_ALPHA_DEFAULT = 90
         const val MONITOR_ALPHA_MIN = 35
         private const val KEY_MUSIC_PLAYER = "music_player"
-        const val KEY_VIRTUAL_WINDOWS = "virtual_windows"
         const val KEY_WIFI_LOW_LATENCY = "wifi_low_latency"
         const val KEY_BATTERY_WATCH = "battery_watch"
         private const val KEY_HANDLE_RIGHT = "handle_right"

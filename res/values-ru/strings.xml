@@ -190,18 +190,12 @@
     <string name="app_profile_follow_global">По умолчанию (%s)</string>
     <string name="app_profiles_reset_all">Сбросить всё по умолчанию</string>
     <string name="app_profiles_reset_confirm">Сбросить все настройки приложений, чтобы они следовали общему профилю?</string>
-    <string name="nav_home">Главная</string>
     <string name="nav_games">Игры</string>
-    <string name="nav_performance">Производительность</string>
     <string name="nav_charging">Зарядка</string>
-    <string name="tile_on">Вкл.</string>
-    <string name="tile_off">Выкл.</string>
     <string name="home_game_tools">Во время игры</string>
     <string name="home_block_headsup">Блокировать всплывающие</string>
     <string name="home_wifi_low_latency">Низкая задержка Wi-Fi в игре</string>
     <string name="home_refresh_per_game">Частота обновления для игр</string>
-    <string name="home_shortcuts">Ярлыки</string>
-    <string name="home_performance_summary">Профиль ядра, тепловой профиль и профили приложений</string>
     <plurals name="home_games_count">
         <item quantity="one">%d игра</item>
         <item quantity="few">%d игры</item>
@@ -457,8 +451,6 @@
     <string name="panel_hud_fps_summary">Частота кадров в углу</string>
     <string name="panel_hud_monitor_summary">Частоты, нагрузка, температуры и мощность в углу</string>
     <string name="panel_music_summary">Играющая песня, на панели</string>
-    <string name="home_panel_summary">Ручка, HUD и что происходит во время игры</string>
-    <string name="home_panel_off">Игровая панель выключена</string>
     <string name="game_spoof_title">Подмена устройства</string>
     <string name="game_spoof_off">Выкл.: этот телефон</string>
     <string name="game_spoof_soc">Процессор виден как %1$s</string>
@@ -472,4 +464,10 @@
     <string name="overlay_pinned">Закреплённые</string>
     <string name="overlay_pin">Закрепить %1$s в доке</string>
     <string name="overlay_unpin">Открепить %1$s от дока</string>
+    <string name="nav_panel">Панель</string>
+    <string name="nav_device">Устройство</string>
+    <string name="expert_keep_title">Оставить это ограничение?</string>
+    <string name="expert_keep_message">Если не оставить, через %1$d с вернётся прежнее значение, так что ограничение, из-за которого телефон слишком тормозит, отменится само.</string>
+    <string name="expert_keep">Оставить</string>
+    <string name="expert_keep_undo">Отменить</string>
 </resources>

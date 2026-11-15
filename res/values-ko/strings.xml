@@ -187,18 +187,12 @@
     <string name="app_profile_follow_global">기본값 (%s)</string>
     <string name="app_profiles_reset_all">모두 기본값으로 초기화</string>
     <string name="app_profiles_reset_confirm">모든 앱별 설정을 초기화하고 기본값을 따르게 할까요?</string>
-    <string name="nav_home">홈</string>
     <string name="nav_games">게임</string>
-    <string name="nav_performance">성능</string>
     <string name="nav_charging">충전</string>
-    <string name="tile_on">켜짐</string>
-    <string name="tile_off">꺼짐</string>
     <string name="home_game_tools">게임 중</string>
     <string name="home_block_headsup">헤드업 차단</string>
     <string name="home_wifi_low_latency">게임 중 Wi-Fi 저지연</string>
     <string name="home_refresh_per_game">게임별 화면 재생률</string>
-    <string name="home_shortcuts">바로가기</string>
-    <string name="home_performance_summary">커널 프로필, 발열 프로필, 앱별 프로필</string>
     <plurals name="home_games_count">
         <item quantity="other">게임 %d개</item>
     </plurals>
@@ -451,8 +445,6 @@
     <string name="panel_hud_fps_summary">모서리에 프레임 레이트 표시</string>
     <string name="panel_hud_monitor_summary">모서리에 클럭, 부하, 온도, 전력 표시</string>
     <string name="panel_music_summary">재생 중인 노래를 패널에 표시</string>
-    <string name="home_panel_summary">핸들, HUD, 플레이 중 동작</string>
-    <string name="home_panel_off">게임 패널이 꺼져 있습니다</string>
     <string name="game_spoof_title">기기 스푸핑</string>
     <string name="game_spoof_off">끄기: 이 휴대전화</string>
     <string name="game_spoof_soc">CPU가 %1$s(으)로 표시됨</string>
@@ -466,4 +458,10 @@
     <string name="overlay_pinned">고정됨</string>
     <string name="overlay_pin">%1$s 독에 고정</string>
     <string name="overlay_unpin">%1$s 독에서 고정 해제</string>
+    <string name="nav_panel">패널</string>
+    <string name="nav_device">기기</string>
+    <string name="expert_keep_title">이 제한을 유지할까요?</string>
+    <string name="expert_keep_message">유지하지 않으면 %1$d초 후 이전 값으로 돌아가므로, 휴대전화를 너무 느리게 만드는 제한은 저절로 취소됩니다.</string>
+    <string name="expert_keep">유지</string>
+    <string name="expert_keep_undo">되돌리기</string>
 </resources>

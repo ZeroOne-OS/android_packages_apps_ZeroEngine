@@ -190,18 +190,12 @@
     <string name="app_profile_follow_global">Стандартний (%s)</string>
     <string name="app_profiles_reset_all">Скинути все до стандартного</string>
     <string name="app_profiles_reset_confirm">Скинути всі налаштування застосунків, щоб вони дотримувалися спільного профілю?</string>
-    <string name="nav_home">Головна</string>
     <string name="nav_games">Ігри</string>
-    <string name="nav_performance">Продуктивність</string>
     <string name="nav_charging">Заряджання</string>
-    <string name="tile_on">Увімк.</string>
-    <string name="tile_off">Вимк.</string>
     <string name="home_game_tools">Під час гри</string>
     <string name="home_block_headsup">Блокувати спливні</string>
     <string name="home_wifi_low_latency">Низька затримка Wi-Fi у грі</string>
     <string name="home_refresh_per_game">Частота оновлення для ігор</string>
-    <string name="home_shortcuts">Ярлики</string>
-    <string name="home_performance_summary">Профіль ядра, тепловий профіль і профілі застосунків</string>
     <plurals name="home_games_count">
         <item quantity="one">%d гра</item>
         <item quantity="few">%d гри</item>
@@ -457,8 +451,6 @@
     <string name="panel_hud_fps_summary">Частота кадрів у куті</string>
     <string name="panel_hud_monitor_summary">Частоти, навантаження, температури й потужність у куті</string>
     <string name="panel_music_summary">Пісня, що грає, на панелі</string>
-    <string name="home_panel_summary">Ручка, HUD і що відбувається під час гри</string>
-    <string name="home_panel_off">Ігрову панель вимкнено</string>
     <string name="game_spoof_title">Підміна пристрою</string>
     <string name="game_spoof_off">Вимк.: цей телефон</string>
     <string name="game_spoof_soc">Процесор видно як %1$s</string>
@@ -472,4 +464,10 @@
     <string name="overlay_pinned">Закріплені</string>
     <string name="overlay_pin">Закріпити %1$s у доку</string>
     <string name="overlay_unpin">Відкріпити %1$s від дока</string>
+    <string name="nav_panel">Панель</string>
+    <string name="nav_device">Пристрій</string>
+    <string name="expert_keep_title">Залишити це обмеження?</string>
+    <string name="expert_keep_message">Якщо не залишити, через %1$d с повернеться попереднє значення, тож обмеження, через яке телефон надто гальмує, скасується саме.</string>
+    <string name="expert_keep">Залишити</string>
+    <string name="expert_keep_undo">Скасувати</string>
 </resources>

@@ -187,18 +187,12 @@
     <string name="app_profile_follow_global">Mặc định (%s)</string>
     <string name="app_profiles_reset_all">Đặt lại tất cả về mặc định</string>
     <string name="app_profiles_reset_confirm">Xóa mọi cài đặt theo ứng dụng để chúng theo mặc định?</string>
-    <string name="nav_home">Trang chủ</string>
     <string name="nav_games">Game</string>
-    <string name="nav_performance">Hiệu năng</string>
     <string name="nav_charging">Sạc</string>
-    <string name="tile_on">Bật</string>
-    <string name="tile_off">Tắt</string>
     <string name="home_game_tools">Khi chơi</string>
     <string name="home_block_headsup">Chặn thông báo nổi</string>
     <string name="home_wifi_low_latency">Wi-Fi độ trễ thấp trong game</string>
     <string name="home_refresh_per_game">Tần số quét theo game</string>
-    <string name="home_shortcuts">Lối tắt</string>
-    <string name="home_performance_summary">Hồ sơ kernel, hồ sơ nhiệt và hồ sơ theo ứng dụng</string>
     <plurals name="home_games_count">
         <item quantity="other">%d game</item>
     </plurals>
@@ -451,8 +445,6 @@
     <string name="panel_hud_fps_summary">Tốc độ khung hình ở góc màn hình</string>
     <string name="panel_hud_monitor_summary">Xung nhịp, mức tải, nhiệt độ và công suất ở góc màn hình</string>
     <string name="panel_music_summary">Bài hát đang phát, trong bảng điều khiển</string>
-    <string name="home_panel_summary">Tay nắm, HUD và những gì diễn ra khi chơi</string>
-    <string name="home_panel_off">Bảng trò chơi đang tắt</string>
     <string name="game_spoof_title">Giả lập thiết bị</string>
     <string name="game_spoof_off">Tắt: điện thoại này</string>
     <string name="game_spoof_soc">CPU hiển thị là %1$s</string>
@@ -466,4 +458,10 @@
     <string name="overlay_pinned">Đã ghim</string>
     <string name="overlay_pin">Ghim %1$s vào thanh dock</string>
     <string name="overlay_unpin">Bỏ ghim %1$s khỏi thanh dock</string>
+    <string name="nav_panel">Bảng</string>
+    <string name="nav_device">Thiết bị</string>
+    <string name="expert_keep_title">Giữ giới hạn này?</string>
+    <string name="expert_keep_message">Sẽ quay về giá trị trước sau %1$d giây nếu bạn không giữ, nên giới hạn làm điện thoại quá chậm sẽ tự hoàn tác.</string>
+    <string name="expert_keep">Giữ</string>
+    <string name="expert_keep_undo">Hoàn tác</string>
 </resources>

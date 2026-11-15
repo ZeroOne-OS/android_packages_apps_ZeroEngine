@@ -376,6 +376,20 @@ object KernelTweaks {
     }
 
     /**
+     * Puts [knob] back to [previous], the value Expert mode had set before, or to the kernel's own
+     * value when it had set none. For the timed undo of a new CPU or GPU limit.
+     */
+    fun revert(context: Context, knob: Knob, previous: String?): Boolean {
+        if (previous != null) return set(context, knob, previous)
+        val prefs = prefs(context)
+        val original = knob.reset ?: prefs.getString(ORIG_PREFIX + knob.key, null) ?: return false
+        val ok = knob.write(original)
+        Log.i(TAG, "${knob.key} back to $original" + if (ok) "" else " failed")
+        if (ok) prefs.edit().remove(KEY_PREFIX + knob.key).apply()
+        return ok
+    }
+
+    /**
      * Gives every knob back to the kernel: neutral range, or the value it had before. Ends Full
      * range too, with the thermal mode it replaced.
      */
