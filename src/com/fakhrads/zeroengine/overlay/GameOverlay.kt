@@ -164,18 +164,9 @@ class GameOverlay(
     private var fpsCount = 0
     private var fpsNext = 0
 
-    /** The panel's frame rate target: the refresh rate the display currently runs at. */
-    private val targetHz: Float by lazy {
-        runCatching {
-                context
-                    .getSystemService(DisplayManager::class.java)
-                    ?.getDisplays()
-                    ?.firstOrNull { it.displayId == Display.DEFAULT_DISPLAY }
-                    ?.refreshRate
-            }
-            .getOrNull()
-            ?.takeIf { it > 1f } ?: DEFAULT_REFRESH_HZ
-    }
+    /** The frame rate target of the game in front, which the engine works out for each game. */
+    private val targetHz: Float
+        get() = GameMetrics.targetHz
 
     // The monitor reads sysfs and /proc off the main thread; only one read is in flight
     private val monitor by lazy { SystemMonitor(context) }
@@ -2256,7 +2247,6 @@ class GameOverlay(
         fps = value
         recordFps(value)
         GameMetrics.onFps(value)
-        GameMetrics.targetHz = targetHz
         val sampled = snapshot
         session.note(
             fps = value,

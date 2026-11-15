@@ -6,6 +6,7 @@
 package com.fakhrads.zeroengine.engine
 
 import android.app.ActivityManager
+import android.app.GameManager
 import android.content.ContentResolver
 import android.content.Context
 import android.hardware.display.DisplayManager
@@ -14,6 +15,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.Display
 import com.fakhrads.zeroengine.audio.AudioTuning
+import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.games.Profile
 import com.fakhrads.zeroengine.ui.charging.ProviderChargingControl
@@ -168,6 +170,35 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         return if (step > 0f && supports(step)) step else 0f
     }
 
+    /**
+     * The frame rate [pkg] can reach, for the frame health and the drops: the rate this class
+     * gives the panel for it (or the panel's own when it follows the system), capped by the game
+     * mode's frame rate cap. It was the display's rate when the first game opened, kept for the
+     * life of the process, so a 60 fps Battery game counted every second as a drop under 120.
+     */
+    fun frameTarget(pkg: String): Float {
+        val rate = gameRate(pkg).takeIf { it > 0f } ?: panelRate()
+        val cap =
+            if (registry.profile(pkg)?.gameMode == GameManager.GAME_MODE_BATTERY) GameModes.BATTERY_FPS.toFloat()
+            else Float.MAX_VALUE
+        return minOf(rate, cap)
+    }
+
+    /** The highest rate the panel runs at with no game holding it: the peak setting, or its top mode. */
+    private fun panelRate(): Float {
+        val top =
+            runCatching {
+                    app.getSystemService(DisplayManager::class.java)
+                        ?.getDisplay(Display.DEFAULT_DISPLAY)
+                        ?.supportedModes
+                        ?.maxOf { it.refreshRate }
+                }
+                .getOrNull()
+                ?.takeIf { it > 1f } ?: DEFAULT_PANEL_HZ
+        val peak = readRate(PEAK)?.takeIf { it > 1f } ?: return top
+        return minOf(peak, top)
+    }
+
     private fun supports(hz: Float): Boolean =
         runCatching {
                 app.getSystemService(DisplayManager::class.java)
@@ -255,6 +286,7 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         // already asks of the game, Balanced takes the middle mode of this panel.
         const val BALANCED_HZ = 90f
         const val BATTERY_HZ = 60f
+        private const val DEFAULT_PANEL_HZ = 120f
         const val MIN_RATE = "min_refresh_rate"
 
         // The snapshot, written before the game's rate replaces it and cleared once it is back

@@ -386,6 +386,7 @@ class EngineService : Service() {
         if (game != null && game == activeGame && profile != null && profile != appliedProfile) {
             appliedProfile = profile
             tuning.reapply(game)
+            GameMetrics.targetHz = tuning.frameTarget(game)
         }
         // Cheap when nothing failed: a flag
         tuning.retryBypassRelease()
@@ -422,6 +423,7 @@ class EngineService : Service() {
         main.post(noticeTick)
         tuning.apply(pkg)
         appliedProfile = registry.profile(pkg)
+        GameMetrics.targetHz = tuning.frameTarget(pkg)
         if (prefs.wifiLowLatency) WifiPowerSave.apply(this, true)
         if (prefs.sessionHistory) session.start(pkg)
         DanmakuManager.get()?.onGameEntered(pkg)

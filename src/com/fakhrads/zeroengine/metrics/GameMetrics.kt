@@ -20,7 +20,10 @@ object GameMetrics {
     val fps = FpsStats()
     val ping = PingMonitor()
 
-    /** The refresh rate the game runs at, set by the overlay so a session report can use it. */
+    /**
+     * The frame rate the game in front can reach, set by the engine from GameTuning.frameTarget
+     * when the game is entered or its profile changes; the overlay and the session report use it.
+     */
     @Volatile var targetHz: Float = 120f
 
     private var throttle: ThrottleLog? = null
