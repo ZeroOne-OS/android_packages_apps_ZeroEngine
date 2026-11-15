@@ -2267,7 +2267,6 @@ class GameOverlay(
             boardTemp = tools.boardTemperature(),
             battery = tools.battery()?.first ?: 0,
         )
-        tools.battery()?.let { (level, _) -> GameMetrics.recordBattery(level) }
         GameMetrics.noteClusterCap(
             sampled?.clusters?.mapNotNull { it.maxKhz }?.minOrNull(),
             sampled?.clusters?.mapNotNull { it.hwMaxKhz }?.minOrNull(),
