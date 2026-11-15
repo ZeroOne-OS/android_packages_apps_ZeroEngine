@@ -48,6 +48,9 @@ object Touch {
 
     private val backends = listOf<TouchBackend>(HalBackend, SysfsBackend)
 
+    /** Called on a binder thread when the touch HAL died; the engine sets its state again. */
+    @Volatile var onHalDied: (() -> Unit)? = null
+
     @Volatile private var prefs: SharedPreferences? = null
     @Volatile private var current: TouchBackend = HalBackend
 

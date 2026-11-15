@@ -312,6 +312,8 @@ class EngineService : Service() {
         }
         EnginePrefs.store(this).registerOnSharedPreferenceChangeListener(prefsListener)
         displays.registerDisplayListener(displayListener, handler)
+        // A little later than the death itself, so the HAL is back up when it is asked again
+        Touch.onHalDied = { handler.postDelayed(::onTouchHalDied, TOUCH_HAL_RESTART_MS) }
 
         handler.post {
             updateHighRateEverywhere()
@@ -337,6 +339,7 @@ class EngineService : Service() {
         contentResolver.unregisterContentObserver(highRateObserver)
         EnginePrefs.store(this).unregisterOnSharedPreferenceChangeListener(prefsListener)
         displays.unregisterDisplayListener(displayListener)
+        Touch.onHalDied = null
         // On the engine thread, so it cannot race an update that is still running
         handler.post {
             leaveGame()
@@ -646,6 +649,26 @@ class EngineService : Service() {
         }
     }
 
+    /**
+     * The touch HAL restarted and lost the game mode, the tuning, the panel orientation and the
+     * report rate it was given; a game in front ran on with plain touch until it was left. All of
+     * it is sent again.
+     */
+    private fun onTouchHalDied() {
+        Log.i(TAG, "Touch HAL restarted, setting the touch state again")
+        reportRate = null
+        rotation = -1
+        val game = activeGame
+        if (touchActive && game != null) {
+            Touch.setGameMode(true)
+            applyTouch(game)
+        } else if (highRateEverywhere) {
+            Touch.setGameMode(true)
+        }
+        if (touchActive || highRateEverywhere) updateRotation()
+        applyReportRate()
+    }
+
     /** The touch HAL sets the touch mode itself; this follows it and keeps the edges right. */
     private fun updateHighRateEverywhere() {
         val enabled = RomPlatform.highTouchPollingRate(contentResolver)
@@ -695,6 +718,7 @@ class EngineService : Service() {
         // How long a game set aside by a locked screen is kept before it is left
         private const val SUSPEND_MS = 5 * 60_000L
         private const val SLOW_READ_EVERY = 5
+        private const val TOUCH_HAL_RESTART_MS = 2_000L
         private const val TAG = "ZeroEngine"
 
         /** Broadcast the Quick Settings tile sends to raise the panel over the running game. */

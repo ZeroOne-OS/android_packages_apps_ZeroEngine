@@ -47,6 +47,8 @@ object HalBackend : TouchBackend {
         IBinder.DeathRecipient {
             Log.w(TAG, "touchfeature service died")
             service = null
+            // The restarted HAL starts from its defaults: whatever a game had set is gone
+            Touch.onHalDied?.invoke()
         }
 
     @Synchronized
