@@ -38,6 +38,17 @@ class DanmakuView @JvmOverloads constructor(
     private val items = ArrayList<Item>()
     private val pendingQueue = ArrayDeque<PendingItem>()
 
+    // The view is the root of a full screen window over the whole game. Invisible, the window
+    // keeps its size (so a message can be laid out at once) but has no surface to compose, so
+    // the window only costs anything while a message actually crosses the screen.
+    private val hideWhenIdle = Runnable {
+        if (items.isEmpty() && pendingQueue.isEmpty()) visibility = INVISIBLE
+    }
+
+    init {
+        visibility = INVISIBLE
+    }
+
     data class PendingItem(val pkg: String, val title: String, val text: String)
 
     private val pillHeight = 28f * density
@@ -97,6 +108,10 @@ class DanmakuView @JvmOverloads constructor(
 
     fun addDanmaku(pkg: String, title: String, text: String) {
         post {
+            // Visible first: a window that was never laid out has no width to place the message
+            // in yet, and only a visible one is sure to be
+            removeCallbacks(hideWhenIdle)
+            visibility = VISIBLE
             val item = PendingItem(pkg, title, text)
             if (!tryDispatch(item)) {
                 if (pendingQueue.size < 20) {
@@ -174,6 +189,7 @@ class DanmakuView @JvmOverloads constructor(
 
         if (items.isEmpty()) {
             lastFrameTime = 0L
+            post(hideWhenIdle)
             return
         }
 
@@ -212,6 +228,7 @@ class DanmakuView @JvmOverloads constructor(
             postInvalidateOnAnimation()
         } else {
             lastFrameTime = 0L
+            post(hideWhenIdle)
         }
     }
 
@@ -219,6 +236,7 @@ class DanmakuView @JvmOverloads constructor(
         items.clear()
         pendingQueue.clear()
         lastFrameTime = 0L
-        invalidate()
+        removeCallbacks(hideWhenIdle)
+        visibility = INVISIBLE
     }
 }
