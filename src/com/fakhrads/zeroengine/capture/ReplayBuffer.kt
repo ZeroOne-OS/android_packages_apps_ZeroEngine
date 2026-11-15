@@ -45,7 +45,10 @@ class ReplayBuffer(context: Context, resultCode: Int, token: Intent) {
 
     private val frames = ArrayDeque<Frame>()
     private var bytes = 0L
-    private var released = false
+    // Read by the drain and the overlay while release() sets it from any thread
+    @Volatile private var released = false
+    // Only touched on the codec thread: whether the teardown in release() already ran
+    private var tornDown = false
 
     private class Frame(
         val data: ByteArray,
@@ -61,16 +64,27 @@ class ReplayBuffer(context: Context, resultCode: Int, token: Intent) {
             onSaved(null)
             return
         }
-        handler.post {
+        val posted = handler.post {
             val path = runCatching { mux() }.getOrNull()
             onSaved(path)
         }
+        if (!posted) onSaved(null)
     }
 
+    /**
+     * Stops the capture. Callable from any thread: the teardown runs on the codec thread, after a
+     * drain or a save already queued there, because a codec released while another thread
+     * dequeues from it crashes in native code.
+     */
     fun release() {
-        if (released) return
         released = true
-        handler.removeCallbacksAndMessages(null)
+        handler.post(::teardown)
+    }
+
+    private fun teardown() {
+        if (tornDown) return
+        tornDown = true
+        handler.removeCallbacks(drain)
         runCatching { display?.release() }
         display = null
         runCatching { encoder?.stop() }
@@ -119,7 +133,8 @@ class ReplayBuffer(context: Context, resultCode: Int, token: Intent) {
                             format = codec.outputFormat
                         }
                         index >= 0 -> {
-                            val buffer = codec.getOutputBuffer(index)
+                            // A codec that went into an error state throws rather than returning null
+                            val buffer = runCatching { codec.getOutputBuffer(index) }.getOrNull()
                             if (buffer != null && info.size > 0) {
                                 buffer.position(info.offset)
                                 buffer.limit(info.offset + info.size)

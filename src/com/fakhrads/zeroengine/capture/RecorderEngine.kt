@@ -19,11 +19,14 @@ object RecorderEngine {
 
     fun isRecording(): Boolean = recorder?.isRunning() == true
 
-    /** Stops the recording and reports the finished file. */
-    fun stop(): String? {
-        val current = recorder ?: return null
+    /**
+     * Stops the recording and hands [onDone] the finished file, or null, on the recorder's own
+     * thread once the encoders are down.
+     */
+    fun stop(onDone: (String?) -> Unit) {
+        val current = recorder
         recorder = null
-        return current.finish()
+        if (current == null) onDone(null) else current.finish(onDone)
     }
 
     fun clear() {

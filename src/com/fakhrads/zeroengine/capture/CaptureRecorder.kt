@@ -56,7 +56,10 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
     private var muxing = false
 
     private val file: File
-    private var released = false
+    // Read by the drains, the audio thread and the overlay while finish() sets it from any thread
+    @Volatile private var released = false
+    // Only touched on the codec thread: whether the teardown in finish() already ran
+    private var tornDown = false
     private var startedAtUs = 0L
 
     /** Bytes written by the last [finish]; null while nothing has been recorded. */
@@ -115,7 +118,7 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
             object : MediaProjection.Callback() {
                 override fun onStop() {
                     Log.i(TAG, "Projection stopped by the system")
-                    finish()
+                    finish(null)
                 }
             },
             handler,
@@ -212,7 +215,8 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         val codec = audioEncoder ?: return
         val index = runCatching { codec.dequeueInputBuffer(10_000) }.getOrDefault(-1)
         if (index < 0) return
-        val input = codec.getInputBuffer(index) ?: return
+        // A codec that went into an error state throws here rather than returning null
+        val input = runCatching { codec.getInputBuffer(index) }.getOrNull() ?: return
         input.clear()
         input.put(data, 0, size)
         val at = SystemClock.elapsedRealtimeNanos() / 1000 - audioDelayUs()
@@ -261,7 +265,7 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
                     maybeStartMuxer()
                 }
                 index >= 0 -> {
-                    val buffer = codec.getOutputBuffer(index)
+                    val buffer = runCatching { codec.getOutputBuffer(index) }.getOrNull()
                     if (buffer != null && info.size > 0 && muxing) {
                         val track = if (isVideo) videoTrack else audioTrack
                         if (track >= 0) {
@@ -291,13 +295,32 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
             .onFailure { Log.e(TAG, "Cannot start the muxer", it) }
     }
 
-    /** Stops everything and returns the finished file, or null when nothing usable was written. */
-    fun finish(): String? {
-        if (released) return outputPath
+    /**
+     * Stops everything and hands [onDone] the finished file, or null when nothing usable was
+     * written. Callable from any thread: the teardown runs on the codec thread, after any drain
+     * already queued there, because a codec released while another thread dequeues from it
+     * crashes in native code. [onDone] runs on that thread too.
+     */
+    fun finish(onDone: ((String?) -> Unit)?) {
         released = true
-        handler.removeCallbacksAndMessages(null)
+        val posted = handler.post {
+            teardown()
+            onDone?.invoke(outputPath)
+        }
+        // The thread is already gone, so the teardown already ran
+        if (!posted) onDone?.invoke(outputPath)
+    }
 
+    private fun teardown() {
+        if (tornDown) return
+        tornDown = true
+        handler.removeCallbacks(videoDrain)
+        handler.removeCallbacks(audioDrain)
+
+        // Stopping the record returns the blocked read, so the audio thread sees released and
+        // ends; it is joined before the encoder it feeds is released under it
         runCatching { audioRecord?.stop() }
+        runCatching { audioThread?.join(AUDIO_JOIN_MS) }
         runCatching { audioRecord?.release() }
         audioRecord = null
         audioThread = null
@@ -330,11 +353,10 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         }
         outputPath = path
         thread.quitSafely()
-        return path
     }
 
     fun release() {
-        finish()
+        finish(null)
     }
 
     private companion object {
@@ -346,5 +368,6 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         const val AUDIO_BITRATE = 160_000
         const val AUDIO_CHUNK = 8192
         const val DRAIN_DELAY_MS = 20L
+        const val AUDIO_JOIN_MS = 1000L
     }
 }

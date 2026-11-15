@@ -43,8 +43,7 @@ class CaptureService : Service() {
         when (intent?.action) {
             ACTION_STOP -> {
                 ReplayEngine.detach()
-                val saved = RecorderEngine.stop()
-                Log.i(TAG, "Capture stopped, file: $saved")
+                RecorderEngine.stop { saved -> Log.i(TAG, "Capture stopped, file: $saved") }
                 stopSelf()
                 return START_NOT_STICKY
             }

@@ -1851,12 +1851,16 @@ class GameOverlay(
             Tile(R.drawable.ic_overlay_record, R.string.overlay_record, { RecorderEngine.isRecording() }, group = ToolGroup.CAPTURE) {
                 closePanel()
                 if (RecorderEngine.isRecording()) {
-                    // Stops the encoder and keeps the file; the toast names where it went
-                    val path = RecorderEngine.stop()
+                    // Stops the encoder and keeps the file; the toast says whether it was kept
+                    RecorderEngine.stop { path ->
+                        main.post {
+                            toast(
+                                if (path == null) R.string.overlay_record_failed
+                                else R.string.overlay_record_saved
+                            )
+                        }
+                    }
                     CaptureService.stop(context)
-                    toast(
-                        if (path == null) R.string.overlay_record_failed else R.string.overlay_record_saved
-                    )
                 } else {
                     CaptureActivity.record(context)
                 }
