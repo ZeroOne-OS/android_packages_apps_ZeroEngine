@@ -349,12 +349,6 @@
     <string name="overlay_music_pause">Pauzeren</string>
     <string name="overlay_back">Terug</string>
     <string name="overlay_cpu_temp">CPU-temp.</string>
-    <string name="overlay_reply_title">Antwoorden zonder de game te verlaten</string>
-    <string name="overlay_reply_hint">Schrijf een antwoord</string>
-    <string name="overlay_reply_send">Versturen</string>
-    <string name="overlay_reply_sent">Verstuurd</string>
-    <string name="overlay_reply_failed">De app weigerde het antwoord</string>
-    <string name="overlay_reply_empty">Niets om op te antwoorden</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">Game-CPU</string>
     <string name="overlay_low1">1%% low</string>
@@ -383,10 +377,7 @@
     <string name="game_refresh_system_summary">Volgt het profiel: 60 Hz bij Batterij, 90 Hz bij Gebalanceerd en Instellingen bij Prestaties</string>
     <string name="game_refresh_summary">Het scherm houdt deze frequentie vast zolang de game op de voorgrond is, en gaat terug naar het systeem als hij weggaat. Het is de frequentie van het scherm, geen limiet op wat de game zelf rendert.</string>
     <string name="game_scale_title">Renderschaal</string>
-    <string name="game_scale_summary">Verkleint het hele scherm, niet alleen de game. Sommige games tonen zwarte balken in plaats van op te schalen.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">De laatste 30 seconden bewaren</string>
-    <string name="game_replay_summary">Houdt een clip in het geheugen, zodat een mooi moment achteraf kan worden opgeslagen</string>
     <string name="audio_off">Uit</string>
     <string name="audio_bass">Bas</string>
     <string name="audio_vocal">Stem</string>

@@ -39,6 +39,12 @@ interface ChargingControl {
     /** These return null when the change was applied, otherwise why it was not. */
     fun setBypass(enabled: Boolean): String?
 
+    /**
+     * Holds the battery at its current level (never below 20%) for a game, without touching the
+     * stored mode or bypass setting; false lets go of the hold.
+     */
+    fun setGameHold(enabled: Boolean): String?
+
     fun setMode(mode: Int): String?
 
     fun setCool(enabled: Boolean): String?
@@ -75,6 +81,9 @@ class ProviderChargingControl(context: Context) : ChargingControl {
     override fun setBypass(enabled: Boolean) =
         change(METHOD_SET_BYPASS, Bundle().apply { putBoolean(KEY_ENABLED, enabled) })
 
+    override fun setGameHold(enabled: Boolean) =
+        change(METHOD_SET_GAME_HOLD, Bundle().apply { putBoolean(KEY_ENABLED, enabled) })
+
     override fun setMode(mode: Int) = change(METHOD_SET_MODE, Bundle().apply { putInt(KEY_MODE, mode) })
 
     override fun setCool(enabled: Boolean) =
@@ -109,6 +118,7 @@ class ProviderChargingControl(context: Context) : ChargingControl {
         val URI: Uri = Uri.parse("content://dev.fakhrads.bypasscharging.control")
         const val METHOD_STATE = "state"
         const val METHOD_SET_BYPASS = "set_bypass"
+        const val METHOD_SET_GAME_HOLD = "set_game_hold"
         const val METHOD_SET_MODE = "set_mode"
         const val METHOD_SET_COOL = "set_cool"
         const val METHOD_SET_LIMIT = "set_limit"

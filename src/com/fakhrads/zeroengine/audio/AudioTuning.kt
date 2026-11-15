@@ -5,8 +5,6 @@
 
 package com.fakhrads.zeroengine.audio
 
-import android.content.Context
-import android.media.AudioManager
 import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
 import android.util.Log
@@ -17,28 +15,10 @@ import android.util.Log
  * Effects on session 0 need MODIFY_AUDIO_ROUTING. A game that owns the output may reset the session,
  * so this reattaches rather than assuming it is still in place.
  */
-class AudioTuning(context: Context) {
+class AudioTuning {
 
-    private val app = context.applicationContext
     private var equalizer: Equalizer? = null
     private var bass: BassBoost? = null
-    private var attached = false
-
-    /** The band count the device's equalizer has, or 0 when it cannot be used. */
-    fun bandCount(): Int = runCatching { Equalizer(0, SESSION).numberOfBands.toInt() }.getOrDefault(0)
-
-    /** The range of the band in millibels, as [min] to [max]. */
-    fun bandRange(band: Short): Pair<Int, Int>? =
-        runCatching {
-                val probe = Equalizer(0, SESSION)
-                try {
-                    val range = probe.getBandLevelRange()
-                    range[0].toInt() to range[1].toInt()
-                } finally {
-                    probe.release()
-                }
-            }
-            .getOrNull()
 
     /**
      * Applies one of the named presets. The bands are equalized by index, not by frequency, because
@@ -81,11 +61,8 @@ class AudioTuning(context: Context) {
                     }
                 }
                 .getOrNull()
-        attached = true
         return true
     }
-
-    fun isAttached(): Boolean = attached
 
     fun detach() {
         runCatching { equalizer?.enabled = false }
@@ -94,10 +71,7 @@ class AudioTuning(context: Context) {
         runCatching { bass?.release() }
         equalizer = null
         bass = null
-        attached = false
     }
-
-    fun audioManager(): AudioManager? = app.getSystemService(AudioManager::class.java)
 
     companion object {
         private const val TAG = "ZeroEngineAudio"

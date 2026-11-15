@@ -22,11 +22,20 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Switch
 import com.fakhrads.zeroengine.R
+import com.fakhrads.zeroengine.platform.RomPlatform
 import com.fakhrads.zeroengine.touch.Backend
 import com.fakhrads.zeroengine.touch.Touch
 
 /** Measures the touch report rate while a finger moves, with game mode on or off. */
 class TouchTestActivity : Activity() {
+
+    private var gameModeSwitch: Switch? = null
+    private var superReportSwitch: Switch? = null
+    // The driver's state when the test came to the front, put back when it leaves
+    private var gameModeBefore = false
+    private var superReportBefore = false
+    private var gameModeChanged = false
+    private var superReportChanged = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,21 +46,19 @@ class TouchTestActivity : Activity() {
         root.addView(RateView(this), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
         val controls = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        controls.addView(
+        gameModeSwitch =
             Switch(this).apply {
                 text = getString(R.string.touch_test_game_mode)
                 setTextColor(Color.WHITE)
-                setOnCheckedChangeListener { _, checked -> Touch.setGameMode(checked) }
             }
-        )
+        controls.addView(gameModeSwitch)
         if (Touch.backend == Backend.HAL) {
-            controls.addView(
+            superReportSwitch =
                 Switch(this).apply {
                     text = getString(R.string.touch_test_super_report)
                     setTextColor(Color.WHITE)
-                    setOnCheckedChangeListener { _, checked -> Touch.setSuperReport(checked) }
                 }
-            )
+            controls.addView(superReportSwitch)
         }
         val margin = (24 * resources.displayMetrics.density).toInt()
         root.addView(
@@ -64,10 +71,45 @@ class TouchTestActivity : Activity() {
         setContentView(root)
     }
 
+    override fun onResume() {
+        super.onResume()
+        // The switches start from what the driver does now: with the high touch polling rate
+        // setting, or a game under ZeroEngine's own screens, game mode is already on
+        val everywhere = RomPlatform.highTouchPollingRate(contentResolver)
+        gameModeBefore = Touch.queryMode(Touch.GAME_MODE).cur?.let { it != 0 } ?: everywhere
+        superReportBefore =
+            Touch.queryMode(Touch.SUPER_REPORT).cur?.let { it != 0 } ?: (gameModeBefore || everywhere)
+        gameModeChanged = false
+        superReportChanged = false
+        gameModeSwitch?.apply {
+            setOnCheckedChangeListener(null)
+            isChecked = gameModeBefore
+            setOnCheckedChangeListener { _, checked ->
+                gameModeChanged = true
+                Touch.setGameMode(checked)
+            }
+        }
+        superReportSwitch?.apply {
+            setOnCheckedChangeListener(null)
+            isChecked = superReportBefore
+            setOnCheckedChangeListener { _, checked ->
+                superReportChanged = true
+                Touch.setSuperReport(checked)
+            }
+        }
+    }
+
+    /**
+     * Puts back what the test changed, and only that. Turning game mode off on every pause broke
+     * the high touch polling rate setting, which keeps game mode on outside games, until the next
+     * game turned it on again.
+     */
     override fun onPause() {
         super.onPause()
-        // The engine sets it again when a game comes back to the front
-        Touch.setGameMode(false)
+        if (gameModeChanged) Touch.setGameMode(gameModeBefore)
+        if (gameModeChanged || superReportChanged) Touch.setSuperReport(superReportBefore)
+        gameModeChanged = false
+        superReportChanged = false
     }
 
     private class RateView(context: Context) : View(context) {

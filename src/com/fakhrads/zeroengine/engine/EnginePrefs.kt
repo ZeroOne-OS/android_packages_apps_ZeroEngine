@@ -75,6 +75,11 @@ class EnginePrefs(context: Context) {
         get() = prefs.getString(KEY_PING_HOST, DEFAULT_PING_HOST) ?: DEFAULT_PING_HOST
         set(value) = prefs.edit().putString(KEY_PING_HOST, value.trim()).apply()
 
+    /** Whether the connection figures are measured and shown in a notification while playing. */
+    var networkNotice: Boolean
+        get() = prefs.getBoolean(KEY_NETWORK_NOTICE, true)
+        set(value) = prefs.edit().putBoolean(KEY_NETWORK_NOTICE, value).apply()
+
     var danmakuEnabled: Boolean
         get() = prefs.getBoolean(KEY_DANMAKU, true)
         set(value) = prefs.edit().putBoolean(KEY_DANMAKU, value).apply()
@@ -150,11 +155,6 @@ class EnginePrefs(context: Context) {
         get() = prefs.getString(KEY_FLOATING_APPS, null)?.split(";")?.filter { it.isNotEmpty() }
         set(value) = prefs.edit().putString(KEY_FLOATING_APPS, value?.joinToString(";")).apply()
 
-    /** Whether the HUD offers a reply to the messages that arrived during the game. */
-    var quickReply: Boolean
-        get() = prefs.getBoolean(KEY_QUICK_REPLY, true)
-        set(value) = prefs.edit().putBoolean(KEY_QUICK_REPLY, value).apply()
-
     /** Whether every session is recorded, so a report can be read afterwards. */
     var sessionHistory: Boolean
         get() = prefs.getBoolean(KEY_SESSION_HISTORY, true)
@@ -193,7 +193,7 @@ class EnginePrefs(context: Context) {
         get() = prefs.getBoolean(KEY_AUTO_BOOST, false)
         set(value) = prefs.edit().putBoolean(KEY_AUTO_BOOST, value).apply()
 
-    /** The render scale [pkg] runs at, 1.0 when the display is left alone. */
+    /** The render scale [pkg] runs at, 1.0 for full size. */
     fun resolutionScale(pkg: String): Float = prefs.getFloat(scaleKey(pkg), 1f)
 
     fun setResolutionScale(pkg: String, scale: Float) =
@@ -204,11 +204,6 @@ class EnginePrefs(context: Context) {
 
     fun setAudioPreset(pkg: String, preset: String) =
         prefs.edit().putString(presetKey(pkg), preset).apply()
-
-    /** Whether the replay buffer keeps the last half minute of play. */
-    var replayBuffer: Boolean
-        get() = prefs.getBoolean(KEY_REPLAY, false)
-        set(value) = prefs.edit().putBoolean(KEY_REPLAY, value).apply()
 
     /** Whether charging is bypassed while a game is in front. */
     var autoBypassCharging: Boolean
@@ -360,6 +355,7 @@ class EnginePrefs(context: Context) {
         const val KEY_DANMAKU = "danmaku_enabled"
         private const val KEY_HEADSUP_BEFORE = "heads_up_before"
         const val KEY_PING_HOST = "ping_host"
+        const val KEY_NETWORK_NOTICE = "network_notice"
         // A global anycast resolver: always reachable, close to everyone, and never a game server
         const val DEFAULT_PING_HOST = "1.1.1.1"
         const val KEY_BLOCK_HEADSUP = "block_headsup"
@@ -376,13 +372,11 @@ class EnginePrefs(context: Context) {
         private const val KEY_HANDLE_RIGHT = "handle_right"
         private const val KEY_HANDLE_Y = "handle_y"
         private const val KEY_FLOATING_APPS = "floating_apps"
-        const val KEY_QUICK_REPLY = "quick_reply"
         const val KEY_SESSION_HISTORY = "session_history"
         const val KEY_REFRESH_PER_GAME = "refresh_per_game"
         const val KEY_AUTO_BOOST = "auto_boost"
         const val KEY_AUTO_BYPASS = "auto_bypass_charging"
         private const val KEY_REFRESH_PREFIX = "refresh_"
-        const val KEY_REPLAY = "replay_buffer"
 
         fun refreshKey(pkg: String) = "$KEY_REFRESH_PREFIX$pkg"
         private const val KEY_ALLOW_PREFIX = "notif_allow_"
@@ -419,6 +413,12 @@ class EnginePrefs(context: Context) {
         const val PREFIX_APP_THERMAL = "thermal_app_"
 
         fun appThermalKey(pkg: String) = "$PREFIX_APP_THERMAL$pkg"
+
+        /** The game whose render scale [key] is, or null when it is another setting. */
+        fun scalePackage(key: String): String? = key.removePrefix(KEY_SCALE_PREFIX).takeIf { it != key }
+
+        /** Whether [key] is the audio preset of [pkg]. */
+        fun isAudioKey(key: String, pkg: String) = key == presetKey(pkg)
 
         /** Whether [key] is one of the per-game touch settings of [pkg]. */
         fun isTouchKey(key: String, pkg: String) =

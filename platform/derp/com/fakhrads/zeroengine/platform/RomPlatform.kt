@@ -6,7 +6,6 @@
 package com.fakhrads.zeroengine.platform
 
 import android.content.ContentResolver
-import android.content.Context
 import android.net.Uri
 import lineageos.providers.LineageSettings
 
@@ -18,7 +17,6 @@ import lineageos.providers.LineageSettings
 object RomPlatform {
     /** DerpFest spoofs through AdvancedAppSpoofUtils, not spoof_gameprops_config. */
     const val gamePropsSpoof: Boolean = false
-
 
     /** Lineage's high touch polling rate switch, which its touch HAL applies everywhere. */
     val highTouchPollingRateUri: Uri? =
@@ -32,6 +30,4 @@ object RomPlatform {
         ) == 1
 
     val gestureLockSetting: String? = null
-
-    fun toggleScreenRecord(context: Context): Boolean = false
 }

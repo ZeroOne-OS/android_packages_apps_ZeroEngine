@@ -28,7 +28,8 @@ class GameTools(private val context: Context, private val handler: Handler) {
     private val statusBar = context.getSystemService(StatusBarManager::class.java)
 
     // Do not disturb and brightness as they were before ZeroEngine changed them; null when it
-    // did not change them
+    // did not change them. Both are settings that outlive this process, so the values are also on
+    // disk, like the gesture lock's, for [repairLeaked] after an engine that died in a game.
     private var dndBefore: Int? = null
     private var brightnessModeBefore: Int? = null
 
@@ -40,22 +41,21 @@ class GameTools(private val context: Context, private val handler: Handler) {
         )
     }
 
-    /** Starts or stops SystemUI's screen recorder. */
-    fun toggleScreenRecord() {
-        if (!RomPlatform.toggleScreenRecord(context)) Log.w(TAG, "This ROM has no screen recorder hook")
-    }
-
     val dndOn: Boolean
         get() = notifications.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
 
     fun setDnd(on: Boolean) {
         if (on == dndOn) return
         if (on) {
-            dndBefore = dndBefore ?: notifications.currentInterruptionFilter
+            if (dndBefore == null) {
+                dndBefore = notifications.currentInterruptionFilter
+                remember(KEY_DND_BEFORE, dndBefore)
+            }
             notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
         } else {
             notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
             dndBefore = null
+            remember(KEY_DND_BEFORE, null)
         }
     }
 
@@ -64,6 +64,44 @@ class GameTools(private val context: Context, private val handler: Handler) {
         val before = dndBefore ?: return
         dndBefore = null
         if (dndOn) notifications.setInterruptionFilter(before)
+        remember(KEY_DND_BEFORE, null)
+    }
+
+    /**
+     * Puts back the do not disturb and brightness mode an engine that died in a game left
+     * changed. Called once when the engine starts, before a game is entered: a game still in front
+     * then turns them on again, with the right values to return to.
+     */
+    fun repairLeaked() {
+        val store = EnginePrefs.store(context)
+        if (store.contains(KEY_DND_BEFORE)) {
+            val before = store.getInt(KEY_DND_BEFORE, NotificationManager.INTERRUPTION_FILTER_ALL)
+            runCatching { if (dndOn) notifications.setInterruptionFilter(before) }
+                .onFailure { Log.w(TAG, "Cannot put do not disturb back: ${it.message}") }
+            remember(KEY_DND_BEFORE, null)
+            Log.i(TAG, "Put back the do not disturb a game left behind")
+        }
+        if (store.contains(KEY_BRIGHTNESS_BEFORE)) {
+            val before = store.getInt(KEY_BRIGHTNESS_BEFORE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+            runCatching {
+                    Settings.System.putInt(
+                        context.contentResolver,
+                        Settings.System.SCREEN_BRIGHTNESS_MODE,
+                        before,
+                    )
+                }
+                .onFailure { Log.w(TAG, "Cannot put the brightness mode back: ${it.message}") }
+            remember(KEY_BRIGHTNESS_BEFORE, null)
+            Log.i(TAG, "Put back the brightness mode a game left behind")
+        }
+    }
+
+    /** On disk before the setting changes, so a process that dies right after keeps the value. */
+    private fun remember(key: String, value: Int?) {
+        EnginePrefs.store(context)
+            .edit()
+            .apply { if (value == null) remove(key) else putInt(key, value) }
+            .commit()
     }
 
     /**
@@ -193,6 +231,7 @@ class GameTools(private val context: Context, private val handler: Handler) {
                     Settings.System.SCREEN_BRIGHTNESS_MODE,
                     Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL,
                 )
+            remember(KEY_BRIGHTNESS_BEFORE, brightnessModeBefore)
             Settings.System.putInt(
                 resolver,
                 Settings.System.SCREEN_BRIGHTNESS_MODE,
@@ -207,6 +246,7 @@ class GameTools(private val context: Context, private val handler: Handler) {
         val before = brightnessModeBefore ?: return
         brightnessModeBefore = null
         Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE, before)
+        remember(KEY_BRIGHTNESS_BEFORE, null)
     }
 
     /** Battery level in percent, and its temperature in degrees Celsius. */
@@ -225,13 +265,19 @@ class GameTools(private val context: Context, private val handler: Handler) {
         try {
             File(BOARD_TEMP).readText().trim().toInt() / 1000f
         } catch (e: Exception) {
-            Log.w(TAG, "Cannot read $BOARD_TEMP: ${e.message}")
+            // Once: a node that is missing stays missing, and this is asked every few seconds
+            if (!boardTempWarned) Log.w(TAG, "Cannot read $BOARD_TEMP: ${e.message}")
+            boardTempWarned = true
             null
         }
+
+    @Volatile private var boardTempWarned = false
 
     companion object {
         private const val TAG = "ZeroEngineTools"
         private const val KEY_GESTURE_LOCK_BEFORE = "gesture_lock_before"
+        private const val KEY_DND_BEFORE = "dnd_before"
+        private const val KEY_BRIGHTNESS_BEFORE = "brightness_mode_before"
         private const val NOT_LOCKED = -1
         private const val BOARD_TEMP = "/sys/devices/virtual/thermal/thermal_message/board_sensor_temp"
     }

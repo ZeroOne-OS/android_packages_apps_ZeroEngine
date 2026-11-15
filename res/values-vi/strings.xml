@@ -347,12 +347,6 @@
     <string name="overlay_music_pause">Tạm dừng</string>
     <string name="overlay_back">Quay lại</string>
     <string name="overlay_cpu_temp">Nhiệt CPU</string>
-    <string name="overlay_reply_title">Trả lời mà không rời game</string>
-    <string name="overlay_reply_hint">Viết trả lời</string>
-    <string name="overlay_reply_send">Gửi</string>
-    <string name="overlay_reply_sent">Đã gửi</string>
-    <string name="overlay_reply_failed">Ứng dụng đã từ chối trả lời</string>
-    <string name="overlay_reply_empty">Không có gì để trả lời</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU của game</string>
     <string name="overlay_low1">1%% low</string>
@@ -381,10 +375,7 @@
     <string name="game_refresh_system_summary">Theo hồ sơ: 60 Hz ở Pin, 90 Hz ở Cân bằng và theo Cài đặt ở Hiệu năng</string>
     <string name="game_refresh_summary">Màn hình giữ tần số này khi game ở phía trước, và quay về theo hệ thống khi rời game. Đây là tần số của màn hình, không phải giới hạn khung hình mà game tự kết xuất.</string>
     <string name="game_scale_title">Tỷ lệ kết xuất</string>
-    <string name="game_scale_summary">Thu nhỏ toàn bộ màn hình, không chỉ game. Một số game hiện viền đen thay vì phóng to.</string>
     <string name="game_audio_title">Âm thanh</string>
-    <string name="game_replay_title">Giữ 30 giây gần nhất</string>
-    <string name="game_replay_summary">Giữ một clip trong bộ nhớ để lưu được khoảnh khắc hay sau khi nó đã xảy ra</string>
     <string name="audio_off">Tắt</string>
     <string name="audio_bass">Bass</string>
     <string name="audio_vocal">Giọng hát</string>

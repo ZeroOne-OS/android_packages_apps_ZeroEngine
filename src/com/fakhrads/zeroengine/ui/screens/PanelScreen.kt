@@ -200,6 +200,31 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                     onCheckedChange = { prefs.musicPlayer = it },
                     enabled = overlayOn,
                 )
+                // Settings the engine always had, without a switch anywhere
+                SettingSwitch(
+                    title = stringResource(R.string.panel_auto_boost_title),
+                    subtitle = stringResource(R.string.panel_auto_boost_summary),
+                    checked = prefs.autoBoost,
+                    onCheckedChange = { prefs.autoBoost = it },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.panel_battery_hold_title),
+                    subtitle = stringResource(R.string.panel_battery_hold_summary),
+                    checked = prefs.autoBypassCharging,
+                    onCheckedChange = { prefs.autoBypassCharging = it },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.panel_network_notice_title),
+                    subtitle = stringResource(R.string.panel_network_notice_summary, prefs.pingHost),
+                    checked = prefs.networkNotice,
+                    onCheckedChange = { prefs.networkNotice = it },
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.panel_session_history_title),
+                    subtitle = stringResource(R.string.panel_session_history_summary),
+                    checked = prefs.sessionHistory,
+                    onCheckedChange = { prefs.sessionHistory = it },
+                )
             }
         }
 

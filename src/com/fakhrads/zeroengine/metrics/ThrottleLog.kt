@@ -19,13 +19,22 @@ class ThrottleLog(context: Context) {
     private val events = ArrayDeque<Event>()
     private var listener: PowerManager.OnThermalStatusChangedListener? = null
     private var lastCap = Long.MIN_VALUE
+    private var lastStatus = PowerManager.THERMAL_STATUS_NONE
 
     data class Event(val at: Long, val label: String)
 
     fun start() {
         if (listener != null) return
+        lastStatus = PowerManager.THERMAL_STATUS_NONE
+        // The listener is called once with the current status as soon as it is added. That call
+        // and a status going back to normal were counted as throttles, so every session reported
+        // at least one; only a change to a throttling status counts now.
         val registration =
-            PowerManager.OnThermalStatusChangedListener { status -> note(statusLabel(status)) }
+            PowerManager.OnThermalStatusChangedListener { status ->
+                val changed = status != lastStatus
+                lastStatus = status
+                if (changed && status >= PowerManager.THERMAL_STATUS_LIGHT) note(statusLabel(status))
+            }
         listener = registration
         runCatching { power?.addThermalStatusListener(registration) }
     }

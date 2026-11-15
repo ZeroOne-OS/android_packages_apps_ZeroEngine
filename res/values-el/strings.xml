@@ -349,12 +349,6 @@
     <string name="overlay_music_pause">Παύση</string>
     <string name="overlay_back">Πίσω</string>
     <string name="overlay_cpu_temp">Θερμ. CPU</string>
-    <string name="overlay_reply_title">Απάντηση χωρίς έξοδο από το παιχνίδι</string>
-    <string name="overlay_reply_hint">Γράψτε απάντηση</string>
-    <string name="overlay_reply_send">Αποστολή</string>
-    <string name="overlay_reply_sent">Στάλθηκε</string>
-    <string name="overlay_reply_failed">Η εφαρμογή απέρριψε την απάντηση</string>
-    <string name="overlay_reply_empty">Τίποτα για απάντηση</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU παιχνιδιού</string>
     <string name="overlay_low1">1%% low</string>
@@ -383,10 +377,7 @@
     <string name="game_refresh_system_summary">Ακολουθεί το προφίλ: 60 Hz στη Μπαταρία, 90 Hz στο Ισορροπημένο και οι Ρυθμίσεις στην Απόδοση</string>
     <string name="game_refresh_summary">Η οθόνη κρατά αυτόν τον ρυθμό όσο το παιχνίδι είναι στο προσκήνιο και επιστρέφει στο σύστημα όταν φύγει. Είναι ο ρυθμός της οθόνης, όχι όριο σε ό,τι αποδίδει το ίδιο το παιχνίδι.</string>
     <string name="game_scale_title">Κλίμακα απόδοσης</string>
-    <string name="game_scale_summary">Μικραίνει όλη την οθόνη, όχι μόνο το παιχνίδι. Κάποια παιχνίδια δείχνουν μαύρες λωρίδες αντί για μεγέθυνση.</string>
     <string name="game_audio_title">Ήχος</string>
-    <string name="game_replay_title">Διατήρηση των τελευταίων 30 δευτερολέπτων</string>
-    <string name="game_replay_summary">Κρατά ένα κλιπ στη μνήμη ώστε μια καλή στιγμή να μπορεί να αποθηκευτεί αφού συμβεί</string>
     <string name="audio_off">Ανενεργό</string>
     <string name="audio_bass">Μπάσα</string>
     <string name="audio_vocal">Φωνή</string>

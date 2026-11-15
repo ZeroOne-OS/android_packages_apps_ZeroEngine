@@ -353,12 +353,6 @@
     <string name="overlay_music_pause">Pozastavit</string>
     <string name="overlay_back">Zpět</string>
     <string name="overlay_cpu_temp">Teplota CPU</string>
-    <string name="overlay_reply_title">Odpovědět bez opuštění hry</string>
-    <string name="overlay_reply_hint">Napište odpověď</string>
-    <string name="overlay_reply_send">Odeslat</string>
-    <string name="overlay_reply_sent">Odesláno</string>
-    <string name="overlay_reply_failed">Aplikace odpověď odmítla</string>
-    <string name="overlay_reply_empty">Není na co odpovědět</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU hry</string>
     <string name="overlay_low1">1%% low</string>
@@ -387,10 +381,7 @@
     <string name="game_refresh_system_summary">Podle profilu: 60 Hz v Baterii, 90 Hz ve Vyváženém a hodnota z Nastavení ve Výkonu</string>
     <string name="game_refresh_summary">Displej drží tuto frekvenci, dokud je hra v popředí, a po jejím opuštění se vrátí k systému. Je to frekvence obrazovky, ne limit toho, co hra sama vykresluje.</string>
     <string name="game_scale_title">Měřítko vykreslování</string>
-    <string name="game_scale_summary">Zmenší celý displej, ne jen hru. Některé hry místo zvětšení zobrazí černé pruhy.</string>
     <string name="game_audio_title">Zvuk</string>
-    <string name="game_replay_title">Uchovávat posledních 30 sekund</string>
-    <string name="game_replay_summary">Drží klip v paměti, aby šlo skvělý okamžik uložit až po něm</string>
     <string name="audio_off">Vyp.</string>
     <string name="audio_bass">Basy</string>
     <string name="audio_vocal">Vokály</string>

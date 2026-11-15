@@ -13,7 +13,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.util.Log
 import com.fakhrads.zeroengine.R
 
@@ -22,8 +24,29 @@ import com.fakhrads.zeroengine.R
  *
  * Android refuses a projection that is not held by a foreground service of type mediaProjection, so
  * neither of them can live inside EngineService.
+ *
+ * Each of the two has a projection of its own, from a consent of its own, and is stopped on its
+ * own through [ReplayEngine] or [RecorderEngine]: one stop action for both used to end the replay
+ * buffer with every recording. The system keeps one projection at a time, so starting one of
+ * them stops the other's projection, and that one then ends as if the system had stopped it.
+ * This service follows them and leaves the foreground once neither runs, also when the system
+ * took the projection back.
  */
 class CaptureService : Service() {
+
+    private val main = Handler(Looper.getMainLooper())
+
+    // Posted by the recorder and the buffer from their codec threads when they stop
+    private val stopIfIdle = Runnable {
+        if (RecorderEngine.isRecording() || ReplayEngine.isRunning()) return@Runnable
+        Log.i(TAG, "Nothing captures any more")
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    private fun onCaptureStopped() {
+        main.post(stopIfIdle)
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -40,26 +63,12 @@ class CaptureService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_STOP -> {
-                ReplayEngine.detach()
-                val saved = RecorderEngine.stop()
-                Log.i(TAG, "Capture stopped, file: $saved")
-                stopSelf()
-                return START_NOT_STICKY
-            }
-            ACTION_SAVE_REPLAY -> {
-                ReplayEngine.save { path -> Log.i(TAG, "Clip saved: $path") }
-                return START_STICKY
-            }
-        }
-
         val token = intent?.getParcelableExtra(EXTRA_TOKEN, Intent::class.java)
         val resultCode = intent?.getIntExtra(EXTRA_RESULT_CODE, 0) ?: 0
         val mode = intent?.getStringExtra(EXTRA_MODE) ?: MODE_REPLAY
         if (token == null) {
             Log.w(TAG, "Started without a projection token")
-            stopSelf()
+            main.post(stopIfIdle)
             return START_NOT_STICKY
         }
 
@@ -83,27 +92,21 @@ class CaptureService : Service() {
             startForeground(NOTIFICATION_ID, notification)
         }
 
+        // A failed start releases itself, and its stop callback then lets the service go unless
+        // the other capture is still running
         if (recording) {
-            val recorder = CaptureRecorder(this, resultCode, token, withAudio = true)
-            if (recorder.isRunning()) {
-                RecorderEngine.attach(recorder)
-            } else {
-                recorder.release()
-                stopSelf()
-            }
+            val recorder = CaptureRecorder(this, resultCode, token, withAudio = true, ::onCaptureStopped)
+            if (recorder.isRunning()) RecorderEngine.attach(recorder) else recorder.release()
         } else {
-            val buffer = ReplayBuffer(this, resultCode, token)
-            if (buffer.isRunning()) {
-                ReplayEngine.attach(buffer)
-            } else {
-                buffer.release()
-                stopSelf()
-            }
+            val buffer = ReplayBuffer(this, resultCode, token, ::onCaptureStopped)
+            if (buffer.isRunning()) ReplayEngine.attach(buffer) else buffer.release()
         }
-        return START_STICKY
+        // A projection does not survive the process, so there is nothing to restart with
+        return START_NOT_STICKY
     }
 
     override fun onDestroy() {
+        main.removeCallbacks(stopIfIdle)
         ReplayEngine.detach()
         RecorderEngine.clear()
         super.onDestroy()
@@ -119,8 +122,6 @@ class CaptureService : Service() {
         const val MODE_REPLAY = "replay"
         const val MODE_RECORD = "record"
 
-        private const val ACTION_STOP = "com.fakhrads.zeroengine.action.CAPTURE_STOP"
-        private const val ACTION_SAVE_REPLAY = "com.fakhrads.zeroengine.action.REPLAY_SAVE"
         private const val EXTRA_TOKEN = "token"
         private const val EXTRA_RESULT_CODE = "result_code"
         private const val EXTRA_MODE = "mode"
@@ -133,20 +134,6 @@ class CaptureService : Service() {
                     putExtra(EXTRA_MODE, mode)
                 }
             context.startForegroundService(intent)
-        }
-
-        fun stop(context: Context) {
-            runCatching {
-                context.startService(Intent(context, CaptureService::class.java).setAction(ACTION_STOP))
-            }
-        }
-
-        fun requestReplaySave(context: Context) {
-            runCatching {
-                context.startService(
-                    Intent(context, CaptureService::class.java).setAction(ACTION_SAVE_REPLAY)
-                )
-            }
         }
     }
 }

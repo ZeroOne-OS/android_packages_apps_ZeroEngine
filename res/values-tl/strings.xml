@@ -349,12 +349,6 @@
     <string name="overlay_music_pause">I-pause</string>
     <string name="overlay_back">Bumalik</string>
     <string name="overlay_cpu_temp">Temp ng CPU</string>
-    <string name="overlay_reply_title">Sumagot nang hindi umaalis sa laro</string>
-    <string name="overlay_reply_hint">Sumulat ng sagot</string>
-    <string name="overlay_reply_send">Ipadala</string>
-    <string name="overlay_reply_sent">Naipadala</string>
-    <string name="overlay_reply_failed">Tinanggihan ng app ang sagot</string>
-    <string name="overlay_reply_empty">Walang sasagutin</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU ng laro</string>
     <string name="overlay_low1">1%% low</string>
@@ -383,10 +377,7 @@
     <string name="game_refresh_system_summary">Sinusunod ang profile: 60 Hz sa Baterya, 90 Hz sa Balanse, at Settings sa Performance</string>
     <string name="game_refresh_summary">Hinahawakan ng panel ang rate na ito habang nasa harap ang laro, at bumabalik sa system kapag umalis ito. Ito ang rate ng screen, hindi limitasyon sa nire-render ng laro mismo.</string>
     <string name="game_scale_title">Render scale</string>
-    <string name="game_scale_summary">Pinapaliit ang buong display, hindi lang ang laro. May mga larong nagpapakita ng itim na gilid sa halip na mag-upscale.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">Itago ang huling 30 segundo</string>
-    <string name="game_replay_summary">Nag-iimbak ng clip sa memory para ma-save ang magandang sandali pagkatapos nitong mangyari</string>
     <string name="audio_off">Naka-off</string>
     <string name="audio_bass">Bass</string>
     <string name="audio_vocal">Boses</string>

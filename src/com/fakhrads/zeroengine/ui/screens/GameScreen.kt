@@ -322,7 +322,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     valueLabel = { "$it%" },
                     onValueChange = { prefs.setResolutionScale(pkg, it / 100f) }
                 )
-                FooterText(stringResource(R.string.game_scale_summary))
+                FooterText(stringResource(R.string.game_scale_footer))
             }
         }
 
@@ -353,13 +353,6 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     },
                     selected = audioNow,
                     onSelect = { prefs.setAudioPreset(pkg, it) }
-                )
-                val replayOn = rememberPref { prefs.replayBuffer }
-                SettingSwitch(
-                    title = stringResource(R.string.game_replay_title),
-                    subtitle = stringResource(R.string.game_replay_summary),
-                    checked = replayOn,
-                    onCheckedChange = { prefs.replayBuffer = it }
                 )
             }
         }

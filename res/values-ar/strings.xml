@@ -357,12 +357,6 @@
     <string name="overlay_music_pause">إيقاف مؤقت</string>
     <string name="overlay_back">رجوع</string>
     <string name="overlay_cpu_temp">حرارة المعالج</string>
-    <string name="overlay_reply_title">الرد دون مغادرة اللعبة</string>
-    <string name="overlay_reply_hint">اكتب ردًا</string>
-    <string name="overlay_reply_send">إرسال</string>
-    <string name="overlay_reply_sent">تم الإرسال</string>
-    <string name="overlay_reply_failed">رفض التطبيق الرد</string>
-    <string name="overlay_reply_empty">لا شيء للرد عليه</string>
     <string name="overlay_ping">البنغ</string>
     <string name="overlay_game_cpu">معالج اللعبة</string>
     <string name="overlay_low1">1%% low</string>
@@ -391,10 +385,7 @@
     <string name="game_refresh_system_summary">يتبع الملف: 60 Hz في البطارية، و90 Hz في المتوازن، وقيمة الإعدادات في الأداء</string>
     <string name="game_refresh_summary">تثبّت الشاشة هذا المعدل ما دامت اللعبة في المقدمة، وتعود إلى النظام عند مغادرتها. إنه معدل الشاشة، وليس حدًا لما ترسمه اللعبة نفسها.</string>
     <string name="game_scale_title">مقياس العرض</string>
-    <string name="game_scale_summary">يصغّر الشاشة كلها، لا اللعبة فقط. تعرض بعض الألعاب أشرطة سوداء بدل التكبير.</string>
     <string name="game_audio_title">الصوت</string>
-    <string name="game_replay_title">الاحتفاظ بآخر 30 ثانية</string>
-    <string name="game_replay_summary">يحتفظ بمقطع في الذاكرة لحفظ لحظة رائعة بعد حدوثها</string>
     <string name="audio_off">متوقف</string>
     <string name="audio_bass">جهير</string>
     <string name="audio_vocal">صوتي</string>

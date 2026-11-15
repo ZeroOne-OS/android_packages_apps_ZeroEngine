@@ -6,6 +6,7 @@
 package com.fakhrads.zeroengine.engine
 
 import android.app.ActivityManager
+import android.app.GameManager
 import android.content.ContentResolver
 import android.content.Context
 import android.hardware.display.DisplayManager
@@ -14,6 +15,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.Display
 import com.fakhrads.zeroengine.audio.AudioTuning
+import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.games.Profile
 import com.fakhrads.zeroengine.ui.charging.ProviderChargingControl
@@ -30,7 +32,7 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
     private val app = context.applicationContext
     private val resolver = app.contentResolver
     private val charging by lazy { ProviderChargingControl(app) }
-    private val audio by lazy { AudioTuning(app) }
+    private val audio by lazy { AudioTuning() }
     private val registry = GameRegistry(app)
 
     private var savedPeak: Float? = null
@@ -43,18 +45,39 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
     // Whether the two above are a real snapshot: an unset setting reads as null and must go back to
     // unset, not to the rate the game left behind.
     private var savedRates = false
+    // Whether the game's battery hold is on because this class asked for it
     private var bypassed = false
-    private val resolution by lazy { ResolutionScale(app) }
+    // A release that failed and has to be asked again; KEY_BYPASS_HELD stays set meanwhile
+    @Volatile private var releasePending = false
 
     fun apply(pkg: String) {
         // A rate is per game: 0 means this game keeps whatever Settings holds, and the switch turns
         // the whole per game rate off for anyone who would rather pick it once in Settings.
         applyRefresh(gameRate(pkg))
         if (prefs.autoBoost) freeMemory()
-        val scale = prefs.resolutionScale(pkg)
-        if (scale < 0.99f) resolution.apply(scale)
         if (prefs.autoBypassCharging) holdBypass()
         // The preset is per game, so it is applied on entry and dropped on exit
+        applyAudio(pkg)
+    }
+
+    /**
+     * What a profile change while [pkg] runs moves: the refresh rate. The rest of [apply] is for
+     * entering a game; run again it detached and reattached the audio effects and killed the
+     * background apps a second time on every profile switch.
+     */
+    fun reapply(pkg: String) {
+        val hz = gameRate(pkg)
+        // A profile that follows the system gives the panel back its own rate, instead of keeping
+        // the one the previous profile set
+        if (hz > 0f) applyRefresh(hz) else restoreRefresh()
+    }
+
+    /**
+     * The audio preset of [pkg], also when it is changed while the game runs. This class is the
+     * one owner of the effects on the global output: the panel once kept a second set of its own,
+     * which restore() never saw, so a preset picked over a game stayed on every sound afterwards.
+     */
+    fun applyAudio(pkg: String) {
         audio.attachPreset(prefs.audioPreset(pkg))
     }
 
@@ -66,36 +89,60 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
      */
     fun repairLeaked() {
         repairLeakedRate(app)
-        resolution.repairLeaked()
-        val store = EnginePrefs.store(app)
-        if (store.getBoolean(KEY_BYPASS_HELD, false)) {
-            val error = charging.setBypass(false)
-            store.edit().remove(KEY_BYPASS_HELD).apply()
-            Log.i(TAG, "Dropped the bypass charging a game left behind: ${error ?: "ok"}")
+        // The render scale is per game through GameManager now and never leaks; this is a
+        // display size the old whole display scale left behind
+        ResolutionScale(app).repairLeaked()
+        if (EnginePrefs.store(app).getBoolean(KEY_BYPASS_HELD, false)) {
+            releasePending = true
+            releaseHold()
         }
     }
 
     /**
-     * Bypass charging for the game, unless it is already on. One the user switched on is theirs
-     * and stays on when the game leaves; only one this class switched on is switched off again,
-     * and a mark on disk says so for an engine that dies before it gets there.
+     * Holds the battery for the game through BypassCharging's game hold, which leaves the user's
+     * stored mode alone. set_bypass used to stand in for it, and with the stored Smart mode it
+     * went on charging to the Smart limit through the game. Only a hold this class asked for is
+     * let go again, and a mark on disk says so for an engine that dies before it gets there.
      */
     private fun holdBypass() {
-        if (bypassed || charging.state().active) return
+        if (bypassed) return
         val store = EnginePrefs.store(app)
         store.edit().putBoolean(KEY_BYPASS_HELD, true).commit()
-        bypassed = charging.setBypass(true) == null
-        if (!bypassed) store.edit().remove(KEY_BYPASS_HELD).apply()
+        bypassed = charging.setGameHold(true) == null
+        if (bypassed) {
+            releasePending = false
+        } else if (!releasePending) {
+            store.edit().remove(KEY_BYPASS_HELD).apply()
+        }
+    }
+
+    /**
+     * Lets go of the hold. One that BypassCharging refused or did not answer stays marked and is
+     * asked again by [retryBypassRelease]: forgetting it left the battery held for good.
+     */
+    private fun releaseHold() {
+        val error = charging.setGameHold(false)
+        if (error == null) {
+            releasePending = false
+            EnginePrefs.store(app).edit().remove(KEY_BYPASS_HELD).apply()
+            Log.i(TAG, "Let go of the game's battery hold")
+        } else {
+            releasePending = true
+            Log.w(TAG, "Cannot let go of the game's battery hold, will ask again: $error")
+        }
+    }
+
+    /** Asks again for a hold release that failed; the engine calls this on its events. */
+    fun retryBypassRelease() {
+        if (releasePending && !bypassed) releaseHold()
     }
 
     fun restore() {
         restoreRefresh()
-        resolution.restore()
         audio.detach()
         if (bypassed) {
-            charging.setBypass(false)
             bypassed = false
-            EnginePrefs.store(app).edit().remove(KEY_BYPASS_HELD).apply()
+            releaseHold()
         }
     }
 
@@ -121,6 +168,35 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         }
         // Only a rate this panel actually has; a device without a 90 Hz mode keeps "follow system"
         return if (step > 0f && supports(step)) step else 0f
+    }
+
+    /**
+     * The frame rate [pkg] can reach, for the frame health and the drops: the rate this class
+     * gives the panel for it (or the panel's own when it follows the system), capped by the game
+     * mode's frame rate cap. It was the display's rate when the first game opened, kept for the
+     * life of the process, so a 60 fps Battery game counted every second as a drop under 120.
+     */
+    fun frameTarget(pkg: String): Float {
+        val rate = gameRate(pkg).takeIf { it > 0f } ?: panelRate()
+        val cap =
+            if (registry.profile(pkg)?.gameMode == GameManager.GAME_MODE_BATTERY) GameModes.BATTERY_FPS.toFloat()
+            else Float.MAX_VALUE
+        return minOf(rate, cap)
+    }
+
+    /** The highest rate the panel runs at with no game holding it: the peak setting, or its top mode. */
+    private fun panelRate(): Float {
+        val top =
+            runCatching {
+                    app.getSystemService(DisplayManager::class.java)
+                        ?.getDisplay(Display.DEFAULT_DISPLAY)
+                        ?.supportedModes
+                        ?.maxOf { it.refreshRate }
+                }
+                .getOrNull()
+                ?.takeIf { it > 1f } ?: DEFAULT_PANEL_HZ
+        val peak = readRate(PEAK)?.takeIf { it > 1f } ?: return top
+        return minOf(peak, top)
     }
 
     private fun supports(hz: Float): Boolean =
@@ -210,6 +286,7 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         // already asks of the game, Balanced takes the middle mode of this panel.
         const val BALANCED_HZ = 90f
         const val BATTERY_HZ = 60f
+        private const val DEFAULT_PANEL_HZ = 120f
         const val MIN_RATE = "min_refresh_rate"
 
         // The snapshot, written before the game's rate replaces it and cleared once it is back
@@ -217,7 +294,8 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         const val KEY_SAVED_PEAK = "rate_saved_peak"
         const val KEY_SAVED_MIN = "rate_saved_min"
         const val KEY_SAVED_WROTE = "rate_saved_wrote"
-        // Set while bypass charging is on because this class switched it on for a game
+        // Set while the game's battery hold is on because this class asked for it, and until it is
+        // let go of
         const val KEY_BYPASS_HELD = "bypass_held"
 
         private fun rememberRate(context: Context, peak: Float?, min: Float?, wrote: Float) {

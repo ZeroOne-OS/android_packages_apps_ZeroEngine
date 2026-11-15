@@ -349,12 +349,6 @@
     <string name="overlay_music_pause">Pausa</string>
     <string name="overlay_back">Tillbaka</string>
     <string name="overlay_cpu_temp">CPU-temp</string>
-    <string name="overlay_reply_title">Svara utan att lämna spelet</string>
-    <string name="overlay_reply_hint">Skriv ett svar</string>
-    <string name="overlay_reply_send">Skicka</string>
-    <string name="overlay_reply_sent">Skickat</string>
-    <string name="overlay_reply_failed">Appen avvisade svaret</string>
-    <string name="overlay_reply_empty">Inget att svara på</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">Spelets CPU</string>
     <string name="overlay_low1">1%% low</string>
@@ -383,10 +377,7 @@
     <string name="game_refresh_system_summary">Följer profilen: 60 Hz på Batteri, 90 Hz på Balanserad och Inställningar på Prestanda</string>
     <string name="game_refresh_summary">Skärmen håller den här frekvensen medan spelet är i förgrunden och återgår till systemet när du lämnar det. Det är skärmens frekvens, inte en gräns för vad spelet självt renderar.</string>
     <string name="game_scale_title">Renderingsskala</string>
-    <string name="game_scale_summary">Krymper hela skärmen, inte bara spelet. Vissa spel visar svarta kanter i stället för att skala upp.</string>
     <string name="game_audio_title">Ljud</string>
-    <string name="game_replay_title">Behåll de senaste 30 sekunderna</string>
-    <string name="game_replay_summary">Håller ett klipp i minnet så att ett bra ögonblick kan sparas efteråt</string>
     <string name="audio_off">Av</string>
     <string name="audio_bass">Bas</string>
     <string name="audio_vocal">Sång</string>

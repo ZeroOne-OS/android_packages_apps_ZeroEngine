@@ -351,12 +351,6 @@
     <string name="overlay_music_pause">Pauză</string>
     <string name="overlay_back">Înapoi</string>
     <string name="overlay_cpu_temp">Temp. CPU</string>
-    <string name="overlay_reply_title">Răspunde fără să părăsești jocul</string>
-    <string name="overlay_reply_hint">Scrie un răspuns</string>
-    <string name="overlay_reply_send">Trimite</string>
-    <string name="overlay_reply_sent">Trimis</string>
-    <string name="overlay_reply_failed">Aplicația a refuzat răspunsul</string>
-    <string name="overlay_reply_empty">Nimic la care să răspunzi</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU-ul jocului</string>
     <string name="overlay_low1">1%% low</string>
@@ -385,10 +379,7 @@
     <string name="game_refresh_system_summary">Urmează profilul: 60 Hz pe Baterie, 90 Hz pe Echilibrat și valoarea din Setări pe Performanță</string>
     <string name="game_refresh_summary">Ecranul păstrează această rată cât timp jocul e în prim-plan și revine la sistem când îl părăsești. E rata ecranului, nu o limită pentru ce redă jocul însuși.</string>
     <string name="game_scale_title">Scală de randare</string>
-    <string name="game_scale_summary">Micșorează tot afișajul, nu doar jocul. Unele jocuri afișează benzi negre în loc să mărească.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">Păstrează ultimele 30 de secunde</string>
-    <string name="game_replay_summary">Ține un clip în memorie, ca un moment bun să poată fi salvat după ce s-a întâmplat</string>
     <string name="audio_off">Dezactivat</string>
     <string name="audio_bass">Bas</string>
     <string name="audio_vocal">Voce</string>

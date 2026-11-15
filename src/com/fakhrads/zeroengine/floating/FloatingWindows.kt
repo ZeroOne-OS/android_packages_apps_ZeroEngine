@@ -7,14 +7,12 @@ package com.fakhrads.zeroengine.floating
 
 import android.app.ActivityManager
 import android.app.ActivityManager.RunningTaskInfo
-import android.app.ActivityOptions
 import android.app.ActivityTaskManager
 import android.app.WindowConfiguration
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Rect
-import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 import android.window.WindowContainerToken
@@ -84,21 +82,6 @@ class FloatingWindows(private val context: Context) {
         minimized.remove(taskId)
     }
 
-    /** Moves or resizes a window; the frame calls this for every step of a drag. */
-    fun setBounds(token: WindowContainerToken, bounds: Rect) {
-        apply(WindowContainerTransaction().setBounds(token, bounds))
-    }
-
-    /** The other way to set the bounds, for when the transaction leaves the window where it was. */
-    fun resizeTask(taskId: Int, bounds: Rect) {
-        try {
-            ActivityTaskManager.getService()
-                .resizeTask(taskId, bounds, ActivityTaskManager.RESIZE_MODE_USER)
-        } catch (e: Exception) {
-            Log.e(TAG, "Cannot resize task $taskId", e)
-        }
-    }
-
     /** Turns the window into a normal full screen app, which then leaves the game. */
     fun fullscreen(taskId: Int) {
         val task = find(taskId) ?: return
@@ -121,17 +104,21 @@ class FloatingWindows(private val context: Context) {
         minimized.remove(taskId)
     }
 
-    /** The launchable apps that can go in a window, by label. */
-    fun launchableApps(): List<String> {
+    /**
+     * The launchable apps that can go in a window, as package to label, by label. A package
+     * manager call per app, so not for the main thread.
+     */
+    fun launchableApps(): List<Pair<String, String>> {
         val pm = context.packageManager
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         return pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
             .map { it.activityInfo.packageName }
             .distinct()
             .filter { it != context.packageName }
-            .map { it to pm.getApplicationLabel(pm.getApplicationInfo(it, 0)).toString().lowercase() }
-            .sortedBy { it.second }
-            .map { it.first }
+            .mapNotNull { pkg ->
+                runCatching { pkg to pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull()
+            }
+            .sortedBy { it.second.lowercase() }
     }
 
     private fun freeformTasks(): List<RunningTaskInfo> =

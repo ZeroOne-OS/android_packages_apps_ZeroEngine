@@ -349,12 +349,6 @@
     <string name="overlay_music_pause">Szünet</string>
     <string name="overlay_back">Vissza</string>
     <string name="overlay_cpu_temp">CPU hőm.</string>
-    <string name="overlay_reply_title">Válasz a játék elhagyása nélkül</string>
-    <string name="overlay_reply_hint">Írj választ</string>
-    <string name="overlay_reply_send">Küldés</string>
-    <string name="overlay_reply_sent">Elküldve</string>
-    <string name="overlay_reply_failed">Az alkalmazás elutasította a választ</string>
-    <string name="overlay_reply_empty">Nincs mire válaszolni</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">Játék CPU</string>
     <string name="overlay_low1">1%% low</string>
@@ -383,10 +377,7 @@
     <string name="game_refresh_system_summary">A profilt követi: Akkumulátoron 60 Hz, Kiegyensúlyozotton 90 Hz, Teljesítményen a Beállítások értéke</string>
     <string name="game_refresh_summary">A kijelző ezt a gyakoriságot tartja, amíg a játék előtérben van, kilépéskor visszaáll a rendszerére. Ez a képernyő gyakorisága, nem a játék által renderelt képkockák korlátja.</string>
     <string name="game_scale_title">Renderelési skála</string>
-    <string name="game_scale_summary">Az egész kijelzőt kicsinyíti, nem csak a játékot. Egyes játékok nagyítás helyett fekete sávokat mutatnak.</string>
     <string name="game_audio_title">Hang</string>
-    <string name="game_replay_title">Az utolsó 30 másodperc megtartása</string>
-    <string name="game_replay_summary">Egy klipet tart a memóriában, hogy egy jó pillanat utólag is menthető legyen</string>
     <string name="audio_off">Ki</string>
     <string name="audio_bass">Basszus</string>
     <string name="audio_vocal">Ének</string>

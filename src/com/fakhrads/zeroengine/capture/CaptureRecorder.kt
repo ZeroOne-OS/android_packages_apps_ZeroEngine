@@ -24,7 +24,6 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import android.util.Log
 import java.io.File
-import java.nio.ByteBuffer
 
 /**
  * Records the screen to a file, with the game's own audio mixed in instead of the microphone.
@@ -33,7 +32,14 @@ import java.nio.ByteBuffer
  * user allowed on the consent dialog: what the game plays is recorded, the voice around the phone is
  * not, and a game that opts out of capture stays silent.
  */
-class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private val withAudio: Boolean) {
+class CaptureRecorder(
+    context: Context,
+    resultCode: Int,
+    token: Intent,
+    private val withAudio: Boolean,
+    /** Called on the codec thread once the recording is down, however it ended. */
+    private val onStopped: () -> Unit = {},
+) {
 
     private val app = context.applicationContext
     private val thread = HandlerThread("ZeroEngineCapture").apply { start() }
@@ -56,7 +62,10 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
     private var muxing = false
 
     private val file: File
-    private var released = false
+    // Read by the drains, the audio thread and the overlay while finish() sets it from any thread
+    @Volatile private var released = false
+    // Only touched on the codec thread: whether the teardown in finish() already ran
+    private var tornDown = false
     private var startedAtUs = 0L
 
     /** Bytes written by the last [finish]; null while nothing has been recorded. */
@@ -83,9 +92,12 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         }
     }
 
-    fun isRunning(): Boolean = !released && muxing
+    // Set once the encoders and the virtual display are up. The muxer only starts when the first
+    // encoded frame brings its format, long after the constructor returned, so asking for muxing
+    // here made the service take every new recording for a failed one and drop it at once.
+    @Volatile private var started = false
 
-    fun elapsedMs(): Long = if (startedAtUs == 0L) 0 else (SystemClock.elapsedRealtime() * 1000 - startedAtUs) / 1000
+    fun isRunning(): Boolean = !released && started
 
     private fun start(width: Int, height: Int, densityDpi: Int) {
         val projection = projection ?: return
@@ -117,7 +129,7 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
             object : MediaProjection.Callback() {
                 override fun onStop() {
                     Log.i(TAG, "Projection stopped by the system")
-                    finish()
+                    finish(null)
                 }
             },
             handler,
@@ -140,6 +152,7 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         if (withAudio) runCatching { startAudio(projection) }
             .onFailure { Log.w(TAG, "Cannot capture playback audio, recording video only", it) }
         handler.post(videoDrain)
+        started = true
     }
 
     private fun startAudio(projection: MediaProjection) {
@@ -190,9 +203,18 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
                 )
                 start()
             }
+        // Kept only once the record really runs: the muxer waits for an audio track while
+        // audioEncoder is set, and a record that refused to start would never bring one
+        try {
+            record.startRecording()
+        } catch (e: RuntimeException) {
+            runCatching { encoder.stop() }
+            runCatching { encoder.release() }
+            runCatching { record.release() }
+            throw e
+        }
         audioRecord = record
         audioEncoder = encoder
-        record.startRecording()
         val worker =
             Thread {
                     val buffer = ByteArray(AUDIO_CHUNK)
@@ -214,7 +236,8 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         val codec = audioEncoder ?: return
         val index = runCatching { codec.dequeueInputBuffer(10_000) }.getOrDefault(-1)
         if (index < 0) return
-        val input = codec.getInputBuffer(index) ?: return
+        // A codec that went into an error state throws here rather than returning null
+        val input = runCatching { codec.getInputBuffer(index) }.getOrNull() ?: return
         input.clear()
         input.put(data, 0, size)
         val at = SystemClock.elapsedRealtimeNanos() / 1000 - audioDelayUs()
@@ -263,7 +286,7 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
                     maybeStartMuxer()
                 }
                 index >= 0 -> {
-                    val buffer = codec.getOutputBuffer(index)
+                    val buffer = runCatching { codec.getOutputBuffer(index) }.getOrNull()
                     if (buffer != null && info.size > 0 && muxing) {
                         val track = if (isVideo) videoTrack else audioTrack
                         if (track >= 0) {
@@ -283,23 +306,43 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         if (muxing) return
         val muxer = muxer ?: return
         val video = videoFormat ?: return
-        if (withAudio && audioFormat == null) return
+        // Only an audio track that is really running is waited for
+        if (audioEncoder != null && audioFormat == null) return
         runCatching {
                 videoTrack = muxer.addTrack(video)
-                if (withAudio) audioFormat?.let { audioTrack = muxer.addTrack(it) }
+                if (audioEncoder != null) audioFormat?.let { audioTrack = muxer.addTrack(it) }
                 muxer.start()
                 muxing = true
             }
             .onFailure { Log.e(TAG, "Cannot start the muxer", it) }
     }
 
-    /** Stops everything and returns the finished file, or null when nothing usable was written. */
-    fun finish(): String? {
-        if (released) return outputPath
+    /**
+     * Stops everything and hands [onDone] the finished file, or null when nothing usable was
+     * written. Callable from any thread: the teardown runs on the codec thread, after any drain
+     * already queued there, because a codec released while another thread dequeues from it
+     * crashes in native code. [onDone] runs on that thread too.
+     */
+    fun finish(onDone: ((String?) -> Unit)?) {
         released = true
-        handler.removeCallbacksAndMessages(null)
+        val posted = handler.post {
+            teardown()
+            onDone?.invoke(outputPath)
+        }
+        // The thread is already gone, so the teardown already ran
+        if (!posted) onDone?.invoke(outputPath)
+    }
 
+    private fun teardown() {
+        if (tornDown) return
+        tornDown = true
+        handler.removeCallbacks(videoDrain)
+        handler.removeCallbacks(audioDrain)
+
+        // Stopping the record returns the blocked read, so the audio thread sees released and
+        // ends; it is joined before the encoder it feeds is released under it
         runCatching { audioRecord?.stop() }
+        runCatching { audioThread?.join(AUDIO_JOIN_MS) }
         runCatching { audioRecord?.release() }
         audioRecord = null
         audioThread = null
@@ -332,11 +375,11 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         }
         outputPath = path
         thread.quitSafely()
-        return path
+        onStopped()
     }
 
     fun release() {
-        finish()
+        finish(null)
     }
 
     private companion object {
@@ -348,5 +391,6 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         const val AUDIO_BITRATE = 160_000
         const val AUDIO_CHUNK = 8192
         const val DRAIN_DELAY_MS = 20L
+        const val AUDIO_JOIN_MS = 1000L
     }
 }

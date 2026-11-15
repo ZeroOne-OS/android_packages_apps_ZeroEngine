@@ -347,12 +347,6 @@
     <string name="overlay_music_pause">Jeda</string>
     <string name="overlay_back">Kembali</string>
     <string name="overlay_cpu_temp">Suhu CPU</string>
-    <string name="overlay_reply_title">Balas tanpa keluar dari permainan</string>
-    <string name="overlay_reply_hint">Tulis balasan</string>
-    <string name="overlay_reply_send">Hantar</string>
-    <string name="overlay_reply_sent">Dihantar</string>
-    <string name="overlay_reply_failed">Apl menolak balasan</string>
-    <string name="overlay_reply_empty">Tiada apa untuk dibalas</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU permainan</string>
     <string name="overlay_low1">1%% low</string>
@@ -381,10 +375,7 @@
     <string name="game_refresh_system_summary">Mengikut profil: 60 Hz pada Bateri, 90 Hz pada Seimbang dan Tetapan pada Prestasi</string>
     <string name="game_refresh_summary">Panel menahan kadar ini semasa permainan di hadapan, dan kembali ke sistem apabila ia keluar. Ia kadar skrin, bukan had pada apa yang dipaparkan permainan itu sendiri.</string>
     <string name="game_scale_title">Skala pemaparan</string>
-    <string name="game_scale_summary">Mengecilkan seluruh paparan, bukan permainan sahaja. Sesetengah permainan menunjukkan jalur hitam dan bukan membesarkan.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">Simpan 30 saat terakhir</string>
-    <string name="game_replay_summary">Menyimpan klip dalam memori supaya detik menarik boleh disimpan selepas ia berlaku</string>
     <string name="audio_off">Mati</string>
     <string name="audio_bass">Bes</string>
     <string name="audio_vocal">Vokal</string>

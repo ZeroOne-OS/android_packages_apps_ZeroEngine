@@ -11,6 +11,7 @@ import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.service.notification.NotificationListenerService
 import android.util.Log
 import android.view.WindowManager
 import com.fakhrads.zeroengine.engine.EnginePrefs
@@ -51,11 +52,26 @@ class DanmakuManager private constructor(private val context: Context) {
      * bound it is the biggest thing this app does all day; the last dropbox put it above the engine
      * itself. So it is bound only while it has something to deliver, and released the moment the
      * game ends or danmaku is switched off.
+     *
+     * The binding is asked of the notification manager directly. Taking the service off
+     * enabled_notification_listeners did nothing: the notification manager keeps its own approved
+     * list and does not watch that setting, so the listener stayed bound all day.
      */
     fun syncListener() {
-        val wanted = isGameActive && prefs.danmakuEnabled
-        setListenerEnabled(wanted)
+        if (wantsNotifications()) {
+            runCatching {
+                    NotificationListenerService.requestRebind(
+                        ComponentName(context, DanmakuListenerService::class.java)
+                    )
+                }
+                .onFailure { Log.e(TAG, "Cannot bind the notification listener", it) }
+        } else {
+            DanmakuListenerService.unbind()
+        }
     }
+
+    /** Whether the listener has anything to deliver: a game in front with danmaku on. */
+    fun wantsNotifications(): Boolean = isGameActive && prefs.danmakuEnabled
 
     /**
      * Puts this service on the notification listener list, once, and never takes it off.
@@ -63,8 +79,8 @@ class DanmakuManager private constructor(private val context: Context) {
      * Whether the listener is granted access belongs to the feature, not to the moment: the list
      * survives reboots, so revoking it when a game ends would leave nothing to grant back on the
      * next launch, and the setting would be rewritten on every game. Revoking it would also blind
-     * the free form reply, which reads the active notifications through this service. Going quiet is
-     * [setListenerEnabled]'s job, and that is done by leaving the list.
+     * the panel's music card, which reads the media sessions through this service's grant. Going
+     * quiet is [syncListener]'s job, and that is done by unbinding, not by leaving the list.
      */
     private fun grantAccessOnce() {
         val comp = ComponentName(context, DanmakuListenerService::class.java)
@@ -87,23 +103,6 @@ class DanmakuManager private constructor(private val context: Context) {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Cannot grant notification listener access", e)
-        }
-    }
-
-    private fun setListenerEnabled(enabled: Boolean) {
-        val comp = ComponentName(context, DanmakuListenerService::class.java)
-        val compStr = comp.flattenToString()
-        val cr = context.contentResolver
-        try {
-            val current = Settings.Secure.getString(cr, "enabled_notification_listeners") ?: ""
-            val names = current.split(':').filter { it.isNotEmpty() }
-            val listed = names.any { it.equals(compStr, ignoreCase = true) }
-            if (listed == enabled) return
-            val updated = if (enabled) names + compStr else names.filterNot { it.equals(compStr, true) }
-            Settings.Secure.putString(cr, "enabled_notification_listeners", updated.joinToString(":"))
-            Log.i(TAG, if (enabled) "Listener bound" else "Listener released")
-        } catch (e: Exception) {
-            Log.e(TAG, "Cannot change enabled_notification_listeners", e)
         }
     }
 

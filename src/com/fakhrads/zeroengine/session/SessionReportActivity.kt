@@ -12,7 +12,6 @@ import android.graphics.Path
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView

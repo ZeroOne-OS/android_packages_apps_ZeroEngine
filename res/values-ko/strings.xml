@@ -347,12 +347,6 @@
     <string name="overlay_music_pause">일시정지</string>
     <string name="overlay_back">뒤로</string>
     <string name="overlay_cpu_temp">CPU 온도</string>
-    <string name="overlay_reply_title">게임을 나가지 않고 답장</string>
-    <string name="overlay_reply_hint">답장 입력</string>
-    <string name="overlay_reply_send">보내기</string>
-    <string name="overlay_reply_sent">보냄</string>
-    <string name="overlay_reply_failed">앱이 답장을 거부했습니다</string>
-    <string name="overlay_reply_empty">답장할 대상이 없습니다</string>
     <string name="overlay_ping">핑</string>
     <string name="overlay_game_cpu">게임 CPU</string>
     <string name="overlay_low1">1%% Low</string>
@@ -381,10 +375,7 @@
     <string name="game_refresh_system_summary">프로필을 따릅니다: 배터리 60 Hz, 균형 90 Hz, 성능은 설정 값</string>
     <string name="game_refresh_summary">게임이 앞에 있는 동안 패널이 이 재생률을 유지하고, 게임을 나가면 시스템 설정으로 돌아갑니다. 이것은 화면 재생률이며, 게임 자체가 렌더링하는 프레임을 제한하지 않습니다.</string>
     <string name="game_scale_title">렌더링 배율</string>
-    <string name="game_scale_summary">게임만이 아니라 화면 전체를 줄입니다. 일부 게임은 업스케일 대신 검은 여백을 표시합니다.</string>
     <string name="game_audio_title">오디오</string>
-    <string name="game_replay_title">최근 30초 보관</string>
-    <string name="game_replay_summary">클립을 메모리에 보관하므로 멋진 순간을 지나고 나서도 저장할 수 있습니다</string>
     <string name="audio_off">꺼짐</string>
     <string name="audio_bass">베이스</string>
     <string name="audio_vocal">보컬</string>

@@ -353,12 +353,6 @@
     <string name="overlay_music_pause">Пауза</string>
     <string name="overlay_back">Назад</string>
     <string name="overlay_cpu_temp">Темп. CPU</string>
-    <string name="overlay_reply_title">Відповісти, не виходячи з гри</string>
-    <string name="overlay_reply_hint">Напишіть відповідь</string>
-    <string name="overlay_reply_send">Надіслати</string>
-    <string name="overlay_reply_sent">Надіслано</string>
-    <string name="overlay_reply_failed">Застосунок відхилив відповідь</string>
-    <string name="overlay_reply_empty">Немає на що відповідати</string>
     <string name="overlay_ping">Пінг</string>
     <string name="overlay_game_cpu">CPU гри</string>
     <string name="overlay_low1">1%% low</string>
@@ -387,10 +381,7 @@
     <string name="game_refresh_system_summary">Дотримується профілю: 60 Гц на Батареї, 90 Гц на Збалансованому й значення з Налаштувань на Продуктивності</string>
     <string name="game_refresh_summary">Поки гра на передньому плані, панель тримає цю частоту й повертається до системної, коли гру закрито. Це частота екрана, а не обмеження того, що малює сама гра.</string>
     <string name="game_scale_title">Масштаб рендерингу</string>
-    <string name="game_scale_summary">Зменшує весь екран, а не лише гру. Деякі ігри замість масштабування показують чорні смуги.</string>
     <string name="game_audio_title">Звук</string>
-    <string name="game_replay_title">Зберігати останні 30 секунд</string>
-    <string name="game_replay_summary">Тримає кліп у пам\'яті, щоб вдалий момент можна було зберегти вже після нього</string>
     <string name="audio_off">Вимк.</string>
     <string name="audio_bass">Бас</string>
     <string name="audio_vocal">Вокал</string>

@@ -351,12 +351,6 @@
     <string name="overlay_music_pause">Pausar</string>
     <string name="overlay_back">Atrás</string>
     <string name="overlay_cpu_temp">Temp. CPU</string>
-    <string name="overlay_reply_title">Responder sin salir del juego</string>
-    <string name="overlay_reply_hint">Escribe una respuesta</string>
-    <string name="overlay_reply_send">Enviar</string>
-    <string name="overlay_reply_sent">Enviado</string>
-    <string name="overlay_reply_failed">La app rechazó la respuesta</string>
-    <string name="overlay_reply_empty">No hay nada que responder</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU del juego</string>
     <string name="overlay_low1">1%% low</string>
@@ -385,10 +379,7 @@
     <string name="game_refresh_system_summary">Sigue el perfil: 60 Hz en Batería, 90 Hz en Equilibrado y Ajustes en Rendimiento</string>
     <string name="game_refresh_summary">La pantalla mantiene esta frecuencia mientras el juego está en primer plano y vuelve a la del sistema al salir. Es la frecuencia de la pantalla, no un límite de lo que renderiza el propio juego.</string>
     <string name="game_scale_title">Escala de renderizado</string>
-    <string name="game_scale_summary">Reduce toda la pantalla, no solo el juego. Algunos juegos muestran bandas negras en lugar de escalar.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">Guardar los últimos 30 segundos</string>
-    <string name="game_replay_summary">Mantiene un clip en memoria para poder guardar un buen momento después de que ocurra</string>
     <string name="audio_off">Desactivado</string>
     <string name="audio_bass">Graves</string>
     <string name="audio_vocal">Voces</string>

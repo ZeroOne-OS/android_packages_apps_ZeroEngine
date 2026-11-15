@@ -185,8 +185,8 @@ fun FloatingAppsScreen(onBack: () -> Unit) {
     val apps by produceState<List<AppEntry>?>(null) {
         value = withContext(Dispatchers.IO) {
             val pm = context.packageManager
-            FloatingWindows(context).launchableApps().mapNotNull { pkg ->
-                appInfo(pm, pkg)?.let { AppEntry(pkg, pm.getApplicationLabel(it).toString(), it) }
+            FloatingWindows(context).launchableApps().mapNotNull { (pkg, label) ->
+                appInfo(pm, pkg)?.let { AppEntry(pkg, label, it) }
             }
         }
     }

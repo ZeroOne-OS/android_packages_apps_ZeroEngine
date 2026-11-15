@@ -18,7 +18,6 @@ import android.content.pm.ServiceInfo
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.util.Log
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs

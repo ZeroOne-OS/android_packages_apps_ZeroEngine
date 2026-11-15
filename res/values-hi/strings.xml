@@ -349,12 +349,6 @@
     <string name="overlay_music_pause">रोकें</string>
     <string name="overlay_back">वापस</string>
     <string name="overlay_cpu_temp">CPU तापमान</string>
-    <string name="overlay_reply_title">गेम छोड़े बिना जवाब दें</string>
-    <string name="overlay_reply_hint">जवाब लिखें</string>
-    <string name="overlay_reply_send">भेजें</string>
-    <string name="overlay_reply_sent">भेज दिया</string>
-    <string name="overlay_reply_failed">ऐप ने जवाब ठुकरा दिया</string>
-    <string name="overlay_reply_empty">जवाब देने के लिए कुछ नहीं</string>
     <string name="overlay_ping">पिंग</string>
     <string name="overlay_game_cpu">गेम CPU</string>
     <string name="overlay_low1">1%% low</string>
@@ -383,10 +377,7 @@
     <string name="game_refresh_system_summary">प्रोफ़ाइल के अनुसार: बैटरी पर 60 Hz, संतुलित पर 90 Hz और परफ़ॉर्मेंस पर सेटिंग वाला</string>
     <string name="game_refresh_summary">गेम सामने रहने तक पैनल यह रेट रखता है, और गेम छोड़ने पर सिस्टम पर लौट आता है। यह स्क्रीन का रेट है, गेम जो खुद रेंडर करता है उस पर सीमा नहीं।</string>
     <string name="game_scale_title">रेंडर स्केल</string>
-    <string name="game_scale_summary">सिर्फ़ गेम नहीं, पूरा डिस्प्ले छोटा करता है। कुछ गेम बड़ा करने की बजाय काली पट्टियां दिखाते हैं।</string>
     <string name="game_audio_title">ऑडियो</string>
-    <string name="game_replay_title">पिछले 30 सेकंड रखें</string>
-    <string name="game_replay_summary">मेमोरी में एक क्लिप रखता है ताकि अच्छा पल हो जाने के बाद भी सेव किया जा सके</string>
     <string name="audio_off">बंद</string>
     <string name="audio_bass">बेस</string>
     <string name="audio_vocal">वोकल</string>

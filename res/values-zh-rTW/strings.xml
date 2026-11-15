@@ -347,12 +347,6 @@
     <string name="overlay_music_pause">暫停</string>
     <string name="overlay_back">返回</string>
     <string name="overlay_cpu_temp">CPU 溫度</string>
-    <string name="overlay_reply_title">不離開遊戲即可回覆</string>
-    <string name="overlay_reply_hint">輸入回覆</string>
-    <string name="overlay_reply_send">傳送</string>
-    <string name="overlay_reply_sent">已傳送</string>
-    <string name="overlay_reply_failed">應用程式拒絕了回覆</string>
-    <string name="overlay_reply_empty">沒有可回覆的訊息</string>
     <string name="overlay_ping">延遲</string>
     <string name="overlay_game_cpu">遊戲 CPU</string>
     <string name="overlay_low1">1%% Low</string>
@@ -381,10 +375,7 @@
     <string name="game_refresh_system_summary">跟隨設定檔：省電 60 Hz，平衡 90 Hz，效能則使用設定中的值</string>
     <string name="game_refresh_summary">遊戲在前景時螢幕維持此更新頻率，離開後恢復系統設定。這是螢幕的更新頻率，並不限制遊戲本身的算繪影格速率。</string>
     <string name="game_scale_title">算繪比例</string>
-    <string name="game_scale_summary">縮小整個顯示畫面，而不只是遊戲。有些遊戲不會放大，而是顯示黑邊。</string>
     <string name="game_audio_title">音效</string>
-    <string name="game_replay_title">保留最近 30 秒</string>
-    <string name="game_replay_summary">在記憶體中保留一段片段，精彩時刻發生後也能儲存</string>
     <string name="audio_off">關閉</string>
     <string name="audio_bass">低音</string>
     <string name="audio_vocal">人聲</string>

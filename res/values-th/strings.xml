@@ -347,12 +347,6 @@
     <string name="overlay_music_pause">หยุดชั่วคราว</string>
     <string name="overlay_back">ย้อนกลับ</string>
     <string name="overlay_cpu_temp">อุณหภูมิ CPU</string>
-    <string name="overlay_reply_title">ตอบกลับโดยไม่ต้องออกจากเกม</string>
-    <string name="overlay_reply_hint">เขียนคำตอบ</string>
-    <string name="overlay_reply_send">ส่ง</string>
-    <string name="overlay_reply_sent">ส่งแล้ว</string>
-    <string name="overlay_reply_failed">แอปปฏิเสธคำตอบ</string>
-    <string name="overlay_reply_empty">ไม่มีอะไรให้ตอบกลับ</string>
     <string name="overlay_ping">ปิง</string>
     <string name="overlay_game_cpu">CPU ของเกม</string>
     <string name="overlay_low1">1%% low</string>
@@ -381,10 +375,7 @@
     <string name="game_refresh_system_summary">ตามโปรไฟล์: 60 Hz ในแบตเตอรี่ 90 Hz ในสมดุล และตามการตั้งค่าในประสิทธิภาพ</string>
     <string name="game_refresh_summary">หน้าจอคงอัตรานี้ไว้ขณะเกมอยู่ด้านหน้า และกลับไปใช้ค่าของระบบเมื่อออกจากเกม นี่คืออัตราของหน้าจอ ไม่ใช่การจำกัดเฟรมที่เกมเรนเดอร์เอง</string>
     <string name="game_scale_title">สเกลการเรนเดอร์</string>
-    <string name="game_scale_summary">ย่อทั้งหน้าจอ ไม่ใช่แค่เกม บางเกมแสดงขอบดำแทนการขยาย</string>
     <string name="game_audio_title">เสียง</string>
-    <string name="game_replay_title">เก็บ 30 วินาทีล่าสุด</string>
-    <string name="game_replay_summary">เก็บคลิปไว้ในหน่วยความจำ เพื่อบันทึกช่วงเวลาเด็ดได้หลังเกิดขึ้นแล้ว</string>
     <string name="audio_off">ปิด</string>
     <string name="audio_bass">เบส</string>
     <string name="audio_vocal">เสียงร้อง</string>

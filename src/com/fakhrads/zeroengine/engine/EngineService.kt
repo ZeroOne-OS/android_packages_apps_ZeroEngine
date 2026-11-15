@@ -22,6 +22,10 @@ import android.os.PowerManager
 import android.util.Log
 import android.view.Display
 import android.view.WindowManager
+import android.widget.Toast
+import android.window.TaskFpsCallback
+import com.fakhrads.zeroengine.R
+import com.fakhrads.zeroengine.capture.ReplayEngine
 import com.fakhrads.zeroengine.danmaku.DanmakuManager
 import com.fakhrads.zeroengine.floating.FloatingWindows
 import com.fakhrads.zeroengine.games.GameDetector
@@ -70,17 +74,33 @@ class EngineService : Service() {
     private val noticeTick =
         object : Runnable {
             override fun run() {
-                if (suspended) return
-                val pkg = activeGame ?: return
-                NetworkNotice.update(this@EngineService, gameLabel(pkg))
+                if (suspended || activeGame == null || !prefs.networkNotice) return
+                NetworkNotice.update(this@EngineService, activeLabel)
                 main.postDelayed(this, NETWORK_NOTICE_MS)
             }
         }
+
+    // The label of the game in front, looked up once when it is entered rather than on every
+    // notice refresh, which ran a package manager call on the main thread every five seconds
+    @Volatile private var activeLabel = ""
 
     private fun gameLabel(pkg: String) =
         runCatching {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
         }.getOrDefault(pkg)
+    // The game's frame rate, once a second on the engine thread. The overlay used to own this
+    // callback, so a session only recorded while the overlay was up; now the engine follows the
+    // rate for the session and hands it to the overlay to draw.
+    private lateinit var windowManager: WindowManager
+    private lateinit var overlayContext: Context
+    private var fpsTask = -1
+    private var fpsNotes = 0
+    private var fpsBattery = 0
+    private var fpsBoardTemp: Float? = null
+    private val fpsCallback =
+        object : TaskFpsCallback() {
+            override fun onFpsReported(fps: Float) = onFps(fps)
+        }
     private lateinit var tools: GameTools
     private lateinit var overlay: GameOverlay
     private lateinit var session: SessionRecorder
@@ -97,6 +117,7 @@ class EngineService : Service() {
         if (suspended) {
             leaveGame()
             applyReportRate()
+            updateFpsFeed()
         }
     }
     private var touchActive = false
@@ -118,6 +139,8 @@ class EngineService : Service() {
         object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 val pkg = intent.data?.schemeSpecificPart ?: return
+                // An update can add or drop a camera activity too
+                ThermalScenario.invalidatePackages()
                 if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return
                 when (intent.action) {
                     Intent.ACTION_PACKAGE_ADDED -> handler.post { onPackageAdded(pkg) }
@@ -126,22 +149,11 @@ class EngineService : Service() {
             }
         }
 
-    private val floatingReceiver =
+    // A charger plugged in is when a battery hold left on matters, so a failed release is asked
+    // again then too
+    private val powerReceiver =
         object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                val pkg = intent.getStringExtra("packageName") ?: return
-                if (pkg.isNotEmpty()) {
-                    val cls = intent.getStringExtra("activityName") ?: ""
-                    val lmoIntent = Intent("com.libremobileos.freeform.START_FREEFORM").apply {
-                        setPackage("com.libremobileos.freeform")
-                        putExtra("packageName", pkg)
-                        if (cls.isNotEmpty()) {
-                            putExtra("activityName", cls)
-                        }
-                    }
-                    context.sendBroadcast(lmoIntent)
-                }
-            }
+            override fun onReceive(context: Context, intent: Intent) = tuning.retryBypassRelease()
         }
 
     // The Quick Settings tile's way in. Nothing rests over a game on its own, so the panel's door
@@ -149,7 +161,11 @@ class EngineService : Service() {
     private val panelReceiver =
         object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                main.post { overlay.openPanelFromTile() }
+                main.post {
+                    if (!overlay.openPanelFromTile()) {
+                        Toast.makeText(overlayContext, R.string.hud_tile_no_game, Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
 
@@ -170,14 +186,29 @@ class EngineService : Service() {
                     // The HUD, global or the game's own, follows at once over a game
                     key != null && EnginePrefs.isHudKey(key) -> main.post { overlay.syncCounters() }
                     key == EnginePrefs.KEY_DANMAKU -> DanmakuManager.get()?.syncListener()
-                    key == EnginePrefs.KEY_OVERLAY ->
+                    key == EnginePrefs.KEY_OVERLAY -> {
                         if (!suspended) activeGame?.let(::showOverlay)
+                        updateFpsFeed()
+                    }
+                    key == EnginePrefs.KEY_SESSION_HISTORY -> updateFpsFeed()
+                    key == EnginePrefs.KEY_NETWORK_NOTICE -> syncNetworkNotice()
                     // Live, so the slider shows the change on the monitor behind it
                     // and on the main thread like every other overlay call: it rebuilds a window
                     key == EnginePrefs.KEY_MONITOR_OPACITY ->
                         main.post { overlay.syncMonitorOpacity() }
                     key != null && activeGame?.let { EnginePrefs.isTouchKey(key, it) } == true ->
                         activeGame?.let(::applyTouch)
+                    // Into the game's GameManager configuration; it takes effect the next time
+                    // the game starts
+                    key != null && EnginePrefs.scalePackage(key) != null -> {
+                        val pkg = EnginePrefs.scalePackage(key)!!
+                        val profile = registry.profile(pkg)
+                        if (profile != null) gameModes.apply(pkg, profile) else gameModes.configure(pkg)
+                    }
+                    // From the panel or the game's page: GameTuning owns the effects, and puts
+                    // them back when the game leaves
+                    key != null && activeGame?.let { EnginePrefs.isAudioKey(key, it) } == true ->
+                        activeGame?.let(tuning::applyAudio)
                 }
             }
         }
@@ -214,9 +245,13 @@ class EngineService : Service() {
         val windowContext =
             createDisplayContext(displays.getDisplay(Display.DEFAULT_DISPLAY))
                 .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
+        overlayContext = windowContext
+        windowManager = windowContext.getSystemService(WindowManager::class.java)
         tools = GameTools(windowContext, main)
-        // A lock left by a ZeroEngine that died in a game is not ours to keep
+        // A lock, DND or brightness mode left by a ZeroEngine that died in a game is not ours to
+        // keep
         tools.releaseLocks()
+        tools.repairLeaked()
         val floating = FloatingWindows(windowContext)
         floating.enableFreeform()
         session = SessionRecorder(this)
@@ -226,7 +261,7 @@ class EngineService : Service() {
         handler.post { tuning.repairLeaked() }
         // Apply at boot's trial, when the ZeroEngine that started it died before it was over
         KernelTweaks.resumeTrial(this)
-        overlay = GameOverlay(windowContext, prefs, registry, tools, floating, session, tuning)
+        overlay = GameOverlay(windowContext, prefs, registry, tools, floating, tuning)
         DanmakuManager.init(windowContext)
         // A heads-up setting an earlier run suppressed and never put back
         DanmakuManager.get()?.restoreStaleHeadsUp()
@@ -254,20 +289,18 @@ class EngineService : Service() {
             RECEIVER_NOT_EXPORTED,
         )
         registerReceiver(
-            panelReceiver,
-            IntentFilter(ACTION_OPEN_PANEL),
+            powerReceiver,
+            IntentFilter(Intent.ACTION_POWER_CONNECTED),
             null,
             handler,
             RECEIVER_NOT_EXPORTED,
         )
         registerReceiver(
-            floatingReceiver,
-            IntentFilter("com.fakhrads.zeroengine.action.OPEN_FLOATING"),
-            // Exported for the launcher, but only to a sender that may start freeform itself:
-            // this process forwards the request as the system uid.
-            "com.libremobileos.permission.START_FREEFORM",
+            panelReceiver,
+            IntentFilter(ACTION_OPEN_PANEL),
+            null,
             handler,
-            RECEIVER_EXPORTED,
+            RECEIVER_NOT_EXPORTED,
         )
         gameListObserver = registry.observe(handler) { update() }
         highRateObserver =
@@ -279,9 +312,16 @@ class EngineService : Service() {
         }
         EnginePrefs.store(this).registerOnSharedPreferenceChangeListener(prefsListener)
         displays.registerDisplayListener(displayListener, handler)
+        // A little later than the death itself, so the HAL is back up when it is asked again
+        Touch.onHalDied = { handler.postDelayed(::onTouchHalDied, TOUCH_HAL_RESTART_MS) }
 
         handler.post {
             updateHighRateEverywhere()
+            // A ZeroEngine that died in a game left the touch driver in game mode, or the report
+            // rate up. What it holds outside a game is what the high touch polling rate setting
+            // says, so both are set to that before a game can come in front.
+            Touch.setGameMode(highRateEverywhere)
+            reportRate = highRateEverywhere
             scanOnce()
             registry.games().keys.forEach(gameModes::configure)
         }
@@ -293,22 +333,26 @@ class EngineService : Service() {
         watcher.stop()
         unregisterReceiver(screenReceiver)
         unregisterReceiver(packageReceiver)
-        unregisterReceiver(floatingReceiver)
+        unregisterReceiver(powerReceiver)
         unregisterReceiver(panelReceiver)
         registry.unobserve(gameListObserver)
         contentResolver.unregisterContentObserver(highRateObserver)
         EnginePrefs.store(this).unregisterOnSharedPreferenceChangeListener(prefsListener)
         displays.unregisterDisplayListener(displayListener)
+        Touch.onHalDied = null
         // On the engine thread, so it cannot race an update that is still running
         handler.post {
             leaveGame()
+            updateFpsFeed()
             if (!highRateEverywhere) Touch.setSuperReport(false)
             ThermalScenario.apply(ThermalScenario.NORMAL)
             // With no engine to follow the foreground, the CPU profile is the one the user set
             KProfiles.setMode(prefs.kprofilesMode)
+            // After leaveGame, which hands the session its last write: shut down first, the
+            // session thread dropped that write and the game's row stayed unfinished
+            session.shutdown()
         }
         thread.quitSafely()
-        session.shutdown()
         main.post { overlay.hide() }
         super.onDestroy()
     }
@@ -369,14 +413,18 @@ class EngineService : Service() {
             activeTask = task
             showOverlay(game)
         }
+        updateFpsFeed()
         if (game != null && profile != null) gameModes.apply(game, profile)
         // The profile picks the refresh rate when the picker says "follow the system", so switching
         // it mid game has to land now rather than the next time the game is opened. Re-applying is
         // safe: the snapshot is only taken once, so this cannot lose the pre-game values.
         if (game != null && game == activeGame && profile != null && profile != appliedProfile) {
             appliedProfile = profile
-            tuning.apply(game)
+            tuning.reapply(game)
+            GameMetrics.targetHz = tuning.frameTarget(game)
         }
+        // Cheap when nothing failed: a flag
+        tuning.retryBypassRelease()
         applyReportRate()
     }
 
@@ -394,6 +442,7 @@ class EngineService : Service() {
 
     private fun enterGame(pkg: String, taskId: Int) {
         Log.i(TAG, "Game $pkg")
+        activeLabel = gameLabel(pkg)
         activeGame = pkg
         activeTask = taskId
         applyTouch(pkg)
@@ -410,6 +459,7 @@ class EngineService : Service() {
         main.post(noticeTick)
         tuning.apply(pkg)
         appliedProfile = registry.profile(pkg)
+        GameMetrics.targetHz = tuning.frameTarget(pkg)
         if (prefs.wifiLowLatency) WifiPowerSave.apply(this, true)
         if (prefs.sessionHistory) session.start(pkg)
         DanmakuManager.get()?.onGameEntered(pkg)
@@ -436,6 +486,7 @@ class EngineService : Service() {
             overlay.hide()
             tools.suspendLocks()
         }
+        updateFpsFeed()
     }
 
     /** The game set aside by [suspendGame] is in front again. */
@@ -478,6 +529,9 @@ class EngineService : Service() {
             main.post { NetworkNotice.hide(this) }
             tuning.restore()
             WifiPowerSave.apply(this, false)
+            // The replay buffer keeps the last half minute of this game; it has nothing to keep
+            // once the game is gone, and its projection would otherwise run on for good
+            ReplayEngine.detach()
         } finally {
             DanmakuManager.get()?.onGameLeft()
             main.post {
@@ -488,6 +542,71 @@ class EngineService : Service() {
                 tools.releaseLocks()
             }
         }
+    }
+
+    /** The connection notice switched on or off with a game in front. */
+    private fun syncNetworkNotice() {
+        main.removeCallbacks(noticeTick)
+        if (prefs.networkNotice && activeGame != null) {
+            GameMetrics.ping.start(prefs.pingHost)
+            if (!suspended) main.post(noticeTick)
+        } else {
+            GameMetrics.ping.stop()
+            main.post { NetworkNotice.hide(this) }
+        }
+    }
+
+    /**
+     * Follows the frame rate of the game in front while something wants it: the overlay, or the
+     * session history. With both off it costs nothing, as before; with the overlay on the handle
+     * always wanted it, so following it for the session as well adds nothing.
+     */
+    private fun updateFpsFeed() {
+        val wanted =
+            if (activeGame != null && !suspended && (prefs.overlayEnabled || prefs.sessionHistory)) {
+                activeTask
+            } else {
+                -1
+            }
+        if (wanted == fpsTask) return
+        if (fpsTask != -1) runCatching { windowManager.unregisterTaskFpsCallback(fpsCallback) }
+        fpsTask = -1
+        fpsNotes = 0
+        if (wanted == -1) return
+        try {
+            windowManager.registerTaskFpsCallback(wanted, handler::post, fpsCallback)
+            fpsTask = wanted
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Cannot follow the frame rate of task $wanted", e)
+        }
+    }
+
+    /** One frame rate report, on the engine thread. */
+    private fun onFps(value: Float) {
+        if (activeGame == null || suspended) return
+        GameMetrics.onFps(value)
+        val sampled = overlay.latestSnapshot()
+        // The battery and the board temperature move slowly; reading them every fifth second
+        // keeps a sticky broadcast and a sysfs read out of every report
+        if (fpsNotes++ % SLOW_READ_EVERY == 0) {
+            fpsBattery = tools.battery()?.first ?: fpsBattery
+            fpsBoardTemp = tools.boardTemperature()
+        }
+        session.note(
+            fps = value,
+            cpuLoad = sampled?.cpuLoad,
+            gpuLoad = sampled?.gpu?.load,
+            cpuMhz = sampled?.clusters?.mapNotNull { it.curKhz }?.maxOrNull(),
+            gpuMhz = sampled?.gpu?.curHz,
+            cpuTemp = sampled?.temps?.cpu,
+            boardTemp = fpsBoardTemp,
+            battery = sampled?.battery?.level ?: fpsBattery,
+        )
+        GameMetrics.noteClusterCap(
+            sampled?.clusters?.mapNotNull { it.maxKhz }?.minOrNull(),
+            sampled?.clusters?.mapNotNull { it.hwMaxKhz }?.minOrNull(),
+        )
+        main.post { overlay.onFps(value) }
     }
 
     private fun showOverlay(pkg: String) {
@@ -528,6 +647,26 @@ class EngineService : Service() {
             savedTuning.forEach { (mode, value) -> Touch.setTuning(mode, value) }
             savedTuning = emptyMap()
         }
+    }
+
+    /**
+     * The touch HAL restarted and lost the game mode, the tuning, the panel orientation and the
+     * report rate it was given; a game in front ran on with plain touch until it was left. All of
+     * it is sent again.
+     */
+    private fun onTouchHalDied() {
+        Log.i(TAG, "Touch HAL restarted, setting the touch state again")
+        reportRate = null
+        rotation = -1
+        val game = activeGame
+        if (touchActive && game != null) {
+            Touch.setGameMode(true)
+            applyTouch(game)
+        } else if (highRateEverywhere) {
+            Touch.setGameMode(true)
+        }
+        if (touchActive || highRateEverywhere) updateRotation()
+        applyReportRate()
     }
 
     /** The touch HAL sets the touch mode itself; this follows it and keeps the edges right. */
@@ -578,6 +717,8 @@ class EngineService : Service() {
         private const val NETWORK_NOTICE_MS = 5_000L
         // How long a game set aside by a locked screen is kept before it is left
         private const val SUSPEND_MS = 5 * 60_000L
+        private const val SLOW_READ_EVERY = 5
+        private const val TOUCH_HAL_RESTART_MS = 2_000L
         private const val TAG = "ZeroEngine"
 
         /** Broadcast the Quick Settings tile sends to raise the panel over the running game. */
