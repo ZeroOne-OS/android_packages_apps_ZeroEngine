@@ -54,8 +54,13 @@ import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.SettingsCard
 import com.fakhrads.zeroengine.ui.components.SubScaffold
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** Seconds a new CPU or GPU frequency limit waits to be kept before it is undone. */
+private const val KEEP_SECONDS = 15
+private val TIMED_KINDS = setOf(Kind.MIN_FREQ, Kind.MAX_FREQ)
 
 /** What the kernel has now and what Expert mode chose, read off the main thread. */
 private data class KnobState(val knob: Knob, val current: String?, val chosen: String?, val writable: Boolean)
@@ -76,6 +81,9 @@ fun ExpertScreen(onBack: () -> Unit) {
     var info by remember { mutableStateOf<Pair<Kind, List<String>>?>(null) }
     var confirmFullRange by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
+    // A new CPU or GPU limit waiting to be kept: the knob and what it had before
+    var keeping by remember { mutableStateOf<Pair<Knob, String?>?>(null) }
+    var keepSeconds by remember { mutableIntStateOf(KEEP_SECONDS) }
     val failed = stringResource(R.string.expert_failed)
 
     LaunchedEffect(round) {
@@ -95,11 +103,35 @@ fun ExpertScreen(onBack: () -> Unit) {
     }
 
     fun apply(knob: Knob, value: String) {
+        val previous = states.firstOrNull { it.knob.key == knob.key }?.chosen
         scope.launch {
             val ok = withContext(Dispatchers.IO) { KernelTweaks.set(context, knob, value) }
             if (!ok) Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
+            // A frequency limit can leave the phone too slow to reach this screen again: it goes
+            // back by itself unless it is kept
+            if (ok && knob.kind in TIMED_KINDS) {
+                keepSeconds = KEEP_SECONDS
+                keeping = knob to previous
+            }
             round++
         }
+    }
+
+    fun undo(knob: Knob, previous: String?) {
+        keeping = null
+        scope.launch {
+            withContext(Dispatchers.IO) { KernelTweaks.revert(context, knob, previous) }
+            round++
+        }
+    }
+
+    LaunchedEffect(keeping) {
+        val pending = keeping ?: return@LaunchedEffect
+        while (keepSeconds > 0) {
+            delay(1000)
+            keepSeconds--
+        }
+        if (keeping === pending) undo(pending.first, pending.second)
     }
 
     SubScaffold(title = stringResource(R.string.expert_title), onBack = onBack) {
@@ -272,6 +304,21 @@ fun ExpertScreen(onBack: () -> Unit) {
                 apply(knob, value)
             },
             onDismiss = { pinning = null }
+        )
+    }
+
+    keeping?.let { (knob, previous) ->
+        AlertDialog(
+            onDismissRequest = {},
+            icon = { Icon(Icons.Default.Warning, contentDescription = null) },
+            title = { Text(stringResource(R.string.expert_keep_title)) },
+            text = { Text(stringResource(R.string.expert_keep_message, keepSeconds)) },
+            confirmButton = {
+                TextButton(onClick = { keeping = null }) { Text(stringResource(R.string.expert_keep)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { undo(knob, previous) }) { Text(stringResource(R.string.expert_keep_undo)) }
+            },
         )
     }
 

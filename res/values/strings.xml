@@ -548,4 +548,8 @@
     <string name="overlay_unpin">Unpin %1$s from the dock</string>
     <string name="nav_panel">Panel</string>
     <string name="nav_device">Device</string>
+    <string name="expert_keep_title">Keep this limit?</string>
+    <string name="expert_keep_message">It goes back to the previous value in %1$d s unless you keep it, so a limit that makes the phone too slow to use undoes itself.</string>
+    <string name="expert_keep">Keep</string>
+    <string name="expert_keep_undo">Undo</string>
 </resources>

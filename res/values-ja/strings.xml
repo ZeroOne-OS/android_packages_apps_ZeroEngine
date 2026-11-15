@@ -468,4 +468,8 @@
     <string name="overlay_unpin">%1$s をドックから外す</string>
     <string name="nav_panel">パネル</string>
     <string name="nav_device">デバイス</string>
+    <string name="expert_keep_title">この制限を維持しますか？</string>
+    <string name="expert_keep_message">維持しない場合は %1$d 秒後に前の値に戻るため、端末が遅くなりすぎる制限は自動で元に戻ります。</string>
+    <string name="expert_keep">維持</string>
+    <string name="expert_keep_undo">元に戻す</string>
 </resources>

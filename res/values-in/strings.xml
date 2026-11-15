@@ -528,4 +528,8 @@
     <string name="overlay_unpin">Lepas %1$s dari dock</string>
     <string name="nav_panel">Panel</string>
     <string name="nav_device">Perangkat</string>
+    <string name="expert_keep_title">Pertahankan batas ini?</string>
+    <string name="expert_keep_message">Kembali ke nilai sebelumnya dalam %1$d detik kalau tidak dipertahankan, jadi batas yang bikin HP terlalu lambat batal sendiri.</string>
+    <string name="expert_keep">Pertahankan</string>
+    <string name="expert_keep_undo">Batalkan</string>
 </resources>

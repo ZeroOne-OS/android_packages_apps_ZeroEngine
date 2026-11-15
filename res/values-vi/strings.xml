@@ -468,4 +468,8 @@
     <string name="overlay_unpin">Bỏ ghim %1$s khỏi thanh dock</string>
     <string name="nav_panel">Bảng</string>
     <string name="nav_device">Thiết bị</string>
+    <string name="expert_keep_title">Giữ giới hạn này?</string>
+    <string name="expert_keep_message">Sẽ quay về giá trị trước sau %1$d giây nếu bạn không giữ, nên giới hạn làm điện thoại quá chậm sẽ tự hoàn tác.</string>
+    <string name="expert_keep">Giữ</string>
+    <string name="expert_keep_undo">Hoàn tác</string>
 </resources>

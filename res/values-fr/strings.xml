@@ -472,4 +472,8 @@
     <string name="overlay_unpin">Retirer %1$s du dock</string>
     <string name="nav_panel">Panneau</string>
     <string name="nav_device">Appareil</string>
+    <string name="expert_keep_title">Garder cette limite ?</string>
+    <string name="expert_keep_message">Elle revient à la valeur précédente dans %1$d s si vous ne la gardez pas : une limite qui rend le téléphone trop lent s\'annule d\'elle-même.</string>
+    <string name="expert_keep">Garder</string>
+    <string name="expert_keep_undo">Annuler</string>
 </resources>

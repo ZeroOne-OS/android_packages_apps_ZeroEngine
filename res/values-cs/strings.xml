@@ -474,4 +474,8 @@
     <string name="overlay_unpin">Odepnout %1$s z doku</string>
     <string name="nav_panel">Panel</string>
     <string name="nav_device">Zařízení</string>
+    <string name="expert_keep_title">Ponechat tento limit?</string>
+    <string name="expert_keep_message">Pokud ho neponecháte, za %1$d s se vrátí předchozí hodnota, takže limit, který telefon příliš zpomalí, se zruší sám.</string>
+    <string name="expert_keep">Ponechat</string>
+    <string name="expert_keep_undo">Vrátit</string>
 </resources>

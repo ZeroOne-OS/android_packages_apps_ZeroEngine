@@ -470,4 +470,8 @@
     <string name="overlay_unpin">Ξεκαρφίτσωμα %1$s από τη βάση</string>
     <string name="nav_panel">Πάνελ</string>
     <string name="nav_device">Συσκευή</string>
+    <string name="expert_keep_title">Διατήρηση αυτού του ορίου;</string>
+    <string name="expert_keep_message">Επιστρέφει στην προηγούμενη τιμή σε %1$d δ, εκτός αν το κρατήσετε, ώστε ένα όριο που κάνει το τηλέφωνο πολύ αργό να αναιρείται μόνο του.</string>
+    <string name="expert_keep">Διατήρηση</string>
+    <string name="expert_keep_undo">Αναίρεση</string>
 </resources>

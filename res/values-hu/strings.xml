@@ -470,4 +470,8 @@
     <string name="overlay_unpin">%1$s levétele a dokkról</string>
     <string name="nav_panel">Panel</string>
     <string name="nav_device">Eszköz</string>
+    <string name="expert_keep_title">Megtartod ezt a korlátot?</string>
+    <string name="expert_keep_message">Ha nem tartod meg, %1$d mp múlva visszaáll az előző érték, így a túl lassú telefont okozó korlát magától visszavonódik.</string>
+    <string name="expert_keep">Megtartás</string>
+    <string name="expert_keep_undo">Visszavonás</string>
 </resources>

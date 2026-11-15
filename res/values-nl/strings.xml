@@ -470,4 +470,8 @@
     <string name="overlay_unpin">%1$s losmaken uit het dock</string>
     <string name="nav_panel">Paneel</string>
     <string name="nav_device">Apparaat</string>
+    <string name="expert_keep_title">Deze limiet houden?</string>
+    <string name="expert_keep_message">Over %1$d s gaat hij terug naar de vorige waarde als je hem niet houdt, zodat een limiet die de telefoon te traag maakt zichzelf ongedaan maakt.</string>
+    <string name="expert_keep">Houden</string>
+    <string name="expert_keep_undo">Ongedaan maken</string>
 </resources>

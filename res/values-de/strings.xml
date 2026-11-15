@@ -470,4 +470,8 @@
     <string name="overlay_unpin">%1$s vom Dock lösen</string>
     <string name="nav_panel">Panel</string>
     <string name="nav_device">Gerät</string>
+    <string name="expert_keep_title">Dieses Limit behalten?</string>
+    <string name="expert_keep_message">Es geht in %1$d s auf den vorherigen Wert zurück, wenn du es nicht behältst. So macht sich ein Limit, das das Telefon zu langsam macht, selbst rückgängig.</string>
+    <string name="expert_keep">Behalten</string>
+    <string name="expert_keep_undo">Rückgängig</string>
 </resources>

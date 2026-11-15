@@ -470,4 +470,8 @@
     <string name="overlay_unpin">Lossa %1$s från dockan</string>
     <string name="nav_panel">Panel</string>
     <string name="nav_device">Enhet</string>
+    <string name="expert_keep_title">Behåll den här gränsen?</string>
+    <string name="expert_keep_message">Den går tillbaka till det tidigare värdet om %1$d s om du inte behåller den, så en gräns som gör telefonen för långsam ångrar sig själv.</string>
+    <string name="expert_keep">Behåll</string>
+    <string name="expert_keep_undo">Ångra</string>
 </resources>

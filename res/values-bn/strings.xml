@@ -470,4 +470,8 @@
     <string name="overlay_unpin">%1$s ডক থেকে আনপিন করুন</string>
     <string name="nav_panel">প্যানেল</string>
     <string name="nav_device">ডিভাইস</string>
+    <string name="expert_keep_title">এই সীমা রাখবেন?</string>
+    <string name="expert_keep_message">না রাখলে %1$d সেকেন্ডে আগের মানে ফিরে যাবে, তাই যে সীমা ফোনকে খুব ধীর করে সেটি নিজেই বাতিল হয়।</string>
+    <string name="expert_keep">রাখুন</string>
+    <string name="expert_keep_undo">বাতিল</string>
 </resources>

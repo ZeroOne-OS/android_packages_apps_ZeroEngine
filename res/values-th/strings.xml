@@ -468,4 +468,8 @@
     <string name="overlay_unpin">เลิกปักหมุด %1$s จากแท่น</string>
     <string name="nav_panel">แผง</string>
     <string name="nav_device">อุปกรณ์</string>
+    <string name="expert_keep_title">คงขีดจำกัดนี้ไว้ไหม</string>
+    <string name="expert_keep_message">จะกลับไปเป็นค่าก่อนหน้าใน %1$d วินาทีหากไม่คงไว้ ขีดจำกัดที่ทำให้โทรศัพท์ช้าเกินไปจึงยกเลิกเอง</string>
+    <string name="expert_keep">คงไว้</string>
+    <string name="expert_keep_undo">เลิกทำ</string>
 </resources>

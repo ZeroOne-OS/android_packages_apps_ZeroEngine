@@ -478,4 +478,8 @@
     <string name="overlay_unpin">إلغاء تثبيت %1$s من الشريط</string>
     <string name="nav_panel">اللوحة</string>
     <string name="nav_device">الجهاز</string>
+    <string name="expert_keep_title">الإبقاء على هذا الحد؟</string>
+    <string name="expert_keep_message">سيعود إلى القيمة السابقة خلال %1$d ث ما لم تُبقِه، فيُلغى من تلقاء نفسه أي حد يجعل الهاتف أبطأ من أن يُستخدم.</string>
+    <string name="expert_keep">إبقاء</string>
+    <string name="expert_keep_undo">تراجع</string>
 </resources>

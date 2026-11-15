@@ -470,4 +470,8 @@
     <string name="overlay_unpin">%1$s को डॉक से हटाएँ</string>
     <string name="nav_panel">पैनल</string>
     <string name="nav_device">डिवाइस</string>
+    <string name="expert_keep_title">यह सीमा रखें?</string>
+    <string name="expert_keep_message">न रखने पर %1$d सेकंड में पिछला मान लौट आता है, ताकि फ़ोन को बहुत धीमा करने वाली सीमा अपने-आप हट जाए।</string>
+    <string name="expert_keep">रखें</string>
+    <string name="expert_keep_undo">पहले जैसा करें</string>
 </resources>

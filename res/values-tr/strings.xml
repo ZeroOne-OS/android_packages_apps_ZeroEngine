@@ -470,4 +470,8 @@
     <string name="overlay_unpin">%1$s uygulamasını yuvadan kaldır</string>
     <string name="nav_panel">Panel</string>
     <string name="nav_device">Cihaz</string>
+    <string name="expert_keep_title">Bu sınır kalsın mı?</string>
+    <string name="expert_keep_message">Korumazsanız %1$d sn içinde önceki değere döner; böylece telefonu fazla yavaşlatan bir sınır kendiliğinden geri alınır.</string>
+    <string name="expert_keep">Koru</string>
+    <string name="expert_keep_undo">Geri al</string>
 </resources>

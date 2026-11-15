@@ -472,4 +472,8 @@
     <string name="overlay_unpin">Anulează fixarea %1$s din dock</string>
     <string name="nav_panel">Panou</string>
     <string name="nav_device">Dispozitiv</string>
+    <string name="expert_keep_title">Păstrezi această limită?</string>
+    <string name="expert_keep_message">Revine la valoarea anterioară în %1$d s dacă nu o păstrezi, așa că o limită care face telefonul prea lent se anulează singură.</string>
+    <string name="expert_keep">Păstrează</string>
+    <string name="expert_keep_undo">Anulează</string>
 </resources>

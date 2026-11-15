@@ -474,4 +474,8 @@
     <string name="overlay_unpin">Відкріпити %1$s від дока</string>
     <string name="nav_panel">Панель</string>
     <string name="nav_device">Пристрій</string>
+    <string name="expert_keep_title">Залишити це обмеження?</string>
+    <string name="expert_keep_message">Якщо не залишити, через %1$d с повернеться попереднє значення, тож обмеження, через яке телефон надто гальмує, скасується саме.</string>
+    <string name="expert_keep">Залишити</string>
+    <string name="expert_keep_undo">Скасувати</string>
 </resources>

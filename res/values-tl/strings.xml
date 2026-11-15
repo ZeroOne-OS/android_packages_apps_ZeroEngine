@@ -470,4 +470,8 @@
     <string name="overlay_unpin">Alisin ang %1$s sa dock</string>
     <string name="nav_panel">Panel</string>
     <string name="nav_device">Device</string>
+    <string name="expert_keep_title">Panatilihin ang limit na ito?</string>
+    <string name="expert_keep_message">Babalik ito sa dating value sa loob ng %1$d s kung hindi mo ito pananatilihin, kaya kusang maa-undo ang limit na nagpapabagal nang sobra sa phone.</string>
+    <string name="expert_keep">Panatilihin</string>
+    <string name="expert_keep_undo">I-undo</string>
 </resources>

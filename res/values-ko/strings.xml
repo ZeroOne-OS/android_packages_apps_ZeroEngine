@@ -468,4 +468,8 @@
     <string name="overlay_unpin">%1$s 독에서 고정 해제</string>
     <string name="nav_panel">패널</string>
     <string name="nav_device">기기</string>
+    <string name="expert_keep_title">이 제한을 유지할까요?</string>
+    <string name="expert_keep_message">유지하지 않으면 %1$d초 후 이전 값으로 돌아가므로, 휴대전화를 너무 느리게 만드는 제한은 저절로 취소됩니다.</string>
+    <string name="expert_keep">유지</string>
+    <string name="expert_keep_undo">되돌리기</string>
 </resources>

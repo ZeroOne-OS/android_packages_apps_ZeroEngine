@@ -468,4 +468,8 @@
     <string name="overlay_unpin">Nyahsemat %1$s daripada dok</string>
     <string name="nav_panel">Panel</string>
     <string name="nav_device">Peranti</string>
+    <string name="expert_keep_title">Kekalkan had ini?</string>
+    <string name="expert_keep_message">Ia kembali kepada nilai sebelumnya dalam %1$d s jika tidak dikekalkan, jadi had yang menjadikan telefon terlalu perlahan dibatalkan sendiri.</string>
+    <string name="expert_keep">Kekalkan</string>
+    <string name="expert_keep_undo">Buat asal</string>
 </resources>
