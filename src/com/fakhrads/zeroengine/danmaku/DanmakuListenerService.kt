@@ -14,11 +14,23 @@ import android.util.Log
 class DanmakuListenerService : NotificationListenerService() {
 
     companion object {
+        private const val TAG = "DanmakuListenerService"
+
         @Volatile private var instance: DanmakuListenerService? = null
+
+        /** Asks the notification manager to let go of the listener until it is asked to rebind. */
+        fun unbind() {
+            val service = instance ?: return
+            runCatching { service.requestUnbind() }
+                .onSuccess { Log.i(TAG, "Notification listener released") }
+                .onFailure { Log.w(TAG, "Cannot release the notification listener", it) }
+        }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         sbn ?: return
+        // Between the end of a game and the unbind landing, nothing is read out of a notification
+        if (DanmakuManager.get()?.wantsNotifications() != true) return
         if (sbn.isOngoing) return
 
         val notif = sbn.notification ?: return
@@ -90,15 +102,21 @@ class DanmakuListenerService : NotificationListenerService() {
         notification.category == Notification.CATEGORY_TRANSPORT ||
             notification.extras?.containsKey(Notification.EXTRA_MEDIA_SESSION) == true
 
+    /**
+     * The notification manager binds every approved listener at boot and whenever the process
+     * comes back, game or not. Outside a game the listener lets go again at once; the game that
+     * needs it asks for a rebind in [DanmakuManager.syncListener].
+     */
     override fun onListenerConnected() {
         super.onListenerConnected()
         instance = this
-        Log.i("DanmakuListenerService", "Notification listener connected")
+        Log.i(TAG, "Notification listener connected")
+        if (DanmakuManager.get()?.wantsNotifications() != true) unbind()
     }
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
         instance = null
-        Log.i("DanmakuListenerService", "Notification listener disconnected")
+        Log.i(TAG, "Notification listener disconnected")
     }
 }
