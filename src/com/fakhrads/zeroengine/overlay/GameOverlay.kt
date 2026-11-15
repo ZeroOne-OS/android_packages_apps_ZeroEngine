@@ -62,7 +62,6 @@ import com.fakhrads.zeroengine.capture.ReplayEngine
 import com.fakhrads.zeroengine.engine.GameTuning
 import com.fakhrads.zeroengine.metrics.GameMetrics
 import com.fakhrads.zeroengine.session.SessionReportActivity
-import com.fakhrads.zeroengine.touch.TouchRate
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.floating.FloatingTask
 import com.fakhrads.zeroengine.floating.FloatingWindows

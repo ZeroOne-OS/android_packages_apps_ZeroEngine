@@ -24,7 +24,6 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import android.util.Log
 import java.io.File
-import java.nio.ByteBuffer
 
 /**
  * Records the screen to a file, with the game's own audio mixed in instead of the microphone.

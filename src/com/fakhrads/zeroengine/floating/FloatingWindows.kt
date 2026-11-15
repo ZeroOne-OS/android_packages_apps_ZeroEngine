@@ -7,14 +7,12 @@ package com.fakhrads.zeroengine.floating
 
 import android.app.ActivityManager
 import android.app.ActivityManager.RunningTaskInfo
-import android.app.ActivityOptions
 import android.app.ActivityTaskManager
 import android.app.WindowConfiguration
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Rect
-import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 import android.window.WindowContainerToken
