@@ -466,4 +466,6 @@
     <string name="overlay_pinned">Disematkan</string>
     <string name="overlay_pin">Sematkan %1$s pada dok</string>
     <string name="overlay_unpin">Nyahsemat %1$s daripada dok</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_device">Peranti</string>
 </resources>

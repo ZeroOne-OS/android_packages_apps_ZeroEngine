@@ -468,4 +468,6 @@
     <string name="overlay_pinned">Καρφιτσωμένες</string>
     <string name="overlay_pin">Καρφίτσωμα %1$s στη βάση</string>
     <string name="overlay_unpin">Ξεκαρφίτσωμα %1$s από τη βάση</string>
+    <string name="nav_panel">Πάνελ</string>
+    <string name="nav_device">Συσκευή</string>
 </resources>

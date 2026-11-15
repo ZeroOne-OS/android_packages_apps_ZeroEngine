@@ -468,4 +468,6 @@
     <string name="overlay_pinned">Sabitlenenler</string>
     <string name="overlay_pin">%1$s uygulamasını yuvaya sabitle</string>
     <string name="overlay_unpin">%1$s uygulamasını yuvadan kaldır</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_device">Cihaz</string>
 </resources>

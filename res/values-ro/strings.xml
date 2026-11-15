@@ -470,4 +470,6 @@
     <string name="overlay_pinned">Fixate</string>
     <string name="overlay_pin">Fixează %1$s în dock</string>
     <string name="overlay_unpin">Anulează fixarea %1$s din dock</string>
+    <string name="nav_panel">Panou</string>
+    <string name="nav_device">Dispozitiv</string>
 </resources>

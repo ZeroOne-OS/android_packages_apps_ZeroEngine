@@ -466,4 +466,6 @@
     <string name="overlay_pinned">已釘選</string>
     <string name="overlay_pin">將 %1$s 釘選到 Dock</string>
     <string name="overlay_unpin">從 Dock 取消釘選 %1$s</string>
+    <string name="nav_panel">面板</string>
+    <string name="nav_device">裝置</string>
 </resources>

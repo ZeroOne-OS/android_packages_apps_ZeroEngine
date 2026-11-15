@@ -472,4 +472,6 @@
     <string name="overlay_pinned">Przypięte</string>
     <string name="overlay_pin">Przypnij %1$s do docka</string>
     <string name="overlay_unpin">Odepnij %1$s od docka</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_device">Urządzenie</string>
 </resources>

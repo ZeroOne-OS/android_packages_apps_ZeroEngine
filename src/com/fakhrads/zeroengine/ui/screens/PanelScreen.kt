@@ -19,6 +19,7 @@ import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.danmaku.DanmakuManager
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.ui.Routes
+import com.fakhrads.zeroengine.ui.TabNav
 import com.fakhrads.zeroengine.ui.components.Choice
 import com.fakhrads.zeroengine.ui.components.ChoiceList
 import com.fakhrads.zeroengine.ui.components.FooterText
@@ -26,7 +27,7 @@ import com.fakhrads.zeroengine.ui.components.NavRow
 import com.fakhrads.zeroengine.ui.components.SettingSlider
 import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.SettingsCard
-import com.fakhrads.zeroengine.ui.components.SubScaffold
+import com.fakhrads.zeroengine.ui.components.TabScaffold
 import com.fakhrads.zeroengine.ui.rememberPrefsVersion
 import kotlin.math.roundToInt
 
@@ -42,7 +43,7 @@ private const val HUD_MONITOR = 2
  * handle, the panel and the HUD out of every game with nothing to say why.
  */
 @Composable
-fun PanelScreen(onBack: () -> Unit, open: (String) -> Unit) {
+fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
     val context = LocalContext.current
     val prefs = remember { EnginePrefs(context) }
     rememberPrefsVersion()
@@ -54,7 +55,12 @@ fun PanelScreen(onBack: () -> Unit, open: (String) -> Unit) {
             else -> HUD_OFF
         }
 
-    SubScaffold(title = stringResource(R.string.overlay_enable_title), onBack = onBack) {
+    TabScaffold(
+        title = stringResource(R.string.overlay_enable_title),
+        navItems = tabs.items,
+        currentRoute = tabs.current,
+        onNavigate = tabs.navigate,
+    ) {
         item {
             SettingsCard(title = stringResource(R.string.overlay_enable_title), icon = Icons.Default.ViewQuilt) {
                 SettingSwitch(

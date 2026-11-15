@@ -468,4 +468,6 @@
     <string name="overlay_pinned">পিন করা</string>
     <string name="overlay_pin">%1$s ডকে পিন করুন</string>
     <string name="overlay_unpin">%1$s ডক থেকে আনপিন করুন</string>
+    <string name="nav_panel">প্যানেল</string>
+    <string name="nav_device">ডিভাইস</string>
 </resources>

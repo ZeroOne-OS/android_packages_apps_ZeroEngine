@@ -468,4 +468,6 @@
     <string name="overlay_pinned">Kitűzve</string>
     <string name="overlay_pin">%1$s kitűzése a dokkra</string>
     <string name="overlay_unpin">%1$s levétele a dokkról</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_device">Eszköz</string>
 </resources>

@@ -468,4 +468,6 @@
     <string name="overlay_pinned">Fästa</string>
     <string name="overlay_pin">Fäst %1$s i dockan</string>
     <string name="overlay_unpin">Lossa %1$s från dockan</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_device">Enhet</string>
 </resources>

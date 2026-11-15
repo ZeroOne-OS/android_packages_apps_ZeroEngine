@@ -466,4 +466,6 @@
     <string name="overlay_pinned">固定済み</string>
     <string name="overlay_pin">%1$s をドックに固定</string>
     <string name="overlay_unpin">%1$s をドックから外す</string>
+    <string name="nav_panel">パネル</string>
+    <string name="nav_device">デバイス</string>
 </resources>

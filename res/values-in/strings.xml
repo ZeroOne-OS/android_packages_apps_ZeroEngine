@@ -526,4 +526,6 @@
     <string name="overlay_pinned">Disematkan</string>
     <string name="overlay_pin">Sematkan %1$s ke dock</string>
     <string name="overlay_unpin">Lepas %1$s dari dock</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_device">Perangkat</string>
 </resources>

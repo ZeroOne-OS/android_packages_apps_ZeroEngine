@@ -468,4 +468,6 @@
     <string name="overlay_pinned">Naka-pin</string>
     <string name="overlay_pin">I-pin ang %1$s sa dock</string>
     <string name="overlay_unpin">Alisin ang %1$s sa dock</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_device">Device</string>
 </resources>

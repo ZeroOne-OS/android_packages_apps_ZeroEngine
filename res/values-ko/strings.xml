@@ -466,4 +466,6 @@
     <string name="overlay_pinned">고정됨</string>
     <string name="overlay_pin">%1$s 독에 고정</string>
     <string name="overlay_unpin">%1$s 독에서 고정 해제</string>
+    <string name="nav_panel">패널</string>
+    <string name="nav_device">기기</string>
 </resources>

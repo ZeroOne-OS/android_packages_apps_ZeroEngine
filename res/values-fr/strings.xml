@@ -470,4 +470,6 @@
     <string name="overlay_pinned">Épinglées</string>
     <string name="overlay_pin">Épingler %1$s au dock</string>
     <string name="overlay_unpin">Retirer %1$s du dock</string>
+    <string name="nav_panel">Panneau</string>
+    <string name="nav_device">Appareil</string>
 </resources>

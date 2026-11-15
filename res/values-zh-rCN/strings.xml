@@ -466,4 +466,6 @@
     <string name="overlay_pinned">已固定</string>
     <string name="overlay_pin">将 %1$s 固定到程序坞</string>
     <string name="overlay_unpin">从程序坞取消固定 %1$s</string>
+    <string name="nav_panel">面板</string>
+    <string name="nav_device">设备</string>
 </resources>

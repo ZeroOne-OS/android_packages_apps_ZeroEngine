@@ -7,10 +7,9 @@ package com.fakhrads.zeroengine.ui
 
 import android.net.Uri
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.ViewQuilt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,7 +30,6 @@ import com.fakhrads.zeroengine.ui.screens.FloatingAppsScreen
 import com.fakhrads.zeroengine.ui.screens.ExpertScreen
 import com.fakhrads.zeroengine.ui.screens.GameScreen
 import com.fakhrads.zeroengine.ui.screens.GamesScreen
-import com.fakhrads.zeroengine.ui.screens.HomeScreen
 import com.fakhrads.zeroengine.ui.screens.MonitorScreen
 import com.fakhrads.zeroengine.ui.screens.PanelScreen
 import com.fakhrads.zeroengine.ui.screens.PerformanceScreen
@@ -39,7 +37,6 @@ import com.fakhrads.zeroengine.ui.screens.TemperatureScreen
 import com.fakhrads.zeroengine.ui.screens.WetTouchScreen
 
 object Routes {
-    const val HOME = "home"
     const val GAMES = "games"
     const val PERFORMANCE = "performance"
     const val CHARGING = "charging"
@@ -65,14 +62,13 @@ class TabNav(val items: List<NavItem>, val current: String, val navigate: (Strin
 private fun rememberTabNav(nav: NavHostController): TabNav {
     val entry by nav.currentBackStackEntryAsState()
     val items = listOf(
-        NavItem(Routes.HOME, Icons.Default.Home, stringResource(R.string.nav_home)),
         NavItem(Routes.GAMES, Icons.Default.SportsEsports, stringResource(R.string.nav_games)),
-        NavItem(Routes.PERFORMANCE, Icons.Default.Speed, stringResource(R.string.nav_performance)),
-        NavItem(Routes.CHARGING, Icons.Default.BatteryChargingFull, stringResource(R.string.nav_charging)),
+        NavItem(Routes.PANEL, Icons.Default.ViewQuilt, stringResource(R.string.nav_panel)),
+        NavItem(Routes.PERFORMANCE, Icons.Default.Speed, stringResource(R.string.nav_device)),
     )
-    return TabNav(items, entry?.destination?.route ?: Routes.HOME) { route ->
+    return TabNav(items, entry?.destination?.route ?: Routes.GAMES) { route ->
         nav.navigate(route) {
-            popUpTo(Routes.HOME) { saveState = true }
+            popUpTo(Routes.GAMES) { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
@@ -82,17 +78,23 @@ private fun rememberTabNav(nav: NavHostController): TabNav {
 @Composable
 fun ZeroNavHost(onTouchTest: () -> Unit, initialRoute: String? = null) {
     val nav = rememberNavController()
-    // A screen asked for from outside the app (the Quick Settings tile), opened over Home once
+    // A tab asked for from outside the app (the Quick Settings tile), opened once
     LaunchedEffect(initialRoute) {
-        if (initialRoute == Routes.PANEL) nav.navigate(initialRoute) { launchSingleTop = true }
+        if (initialRoute == Routes.PANEL) {
+            nav.navigate(initialRoute) {
+                popUpTo(Routes.GAMES) { saveState = true }
+                launchSingleTop = true
+            }
+        }
     }
     val back: () -> Unit = { nav.popBackStack() }
     val open: (String) -> Unit = { nav.navigate(it) { launchSingleTop = true } }
-    NavHost(navController = nav, startDestination = Routes.HOME) {
-        composable(Routes.HOME) { HomeScreen(rememberTabNav(nav), open, onTouchTest) }
+    // Three tabs: the games, what shows over a game, and the device
+    NavHost(navController = nav, startDestination = Routes.GAMES) {
         composable(Routes.GAMES) { GamesScreen(rememberTabNav(nav), open) }
-        composable(Routes.PERFORMANCE) { PerformanceScreen(rememberTabNav(nav), open) }
-        composable(Routes.CHARGING) { ChargingScreen(rememberTabNav(nav)) }
+        composable(Routes.PANEL) { PanelScreen(open = open, tabs = rememberTabNav(nav)) }
+        composable(Routes.PERFORMANCE) { PerformanceScreen(rememberTabNav(nav), open, onTouchTest) }
+        composable(Routes.CHARGING) { ChargingScreen(back) }
         composable(Routes.GAME) { entry ->
             val pkg = entry.arguments?.getString("pkg")
             if (pkg == null) back() else GameScreen(pkg, back)
@@ -102,7 +104,6 @@ fun ZeroNavHost(onTouchTest: () -> Unit, initialRoute: String? = null) {
         composable(Routes.APP_PROFILES) { AppProfilesScreen(back) }
         composable(Routes.TEMPERATURES) { TemperatureScreen(back) }
         composable(Routes.MONITOR) { MonitorScreen(back, open) }
-        composable(Routes.PANEL) { PanelScreen(back, open) }
         composable(Routes.EXPERT) { ExpertScreen(back) }
         composable(Routes.WET_TOUCH) { WetTouchScreen(back) }
         composable(Routes.DEBUG) { DebugScreen(back) }

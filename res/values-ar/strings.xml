@@ -476,4 +476,6 @@
     <string name="overlay_pinned">المثبتة</string>
     <string name="overlay_pin">تثبيت %1$s في الشريط</string>
     <string name="overlay_unpin">إلغاء تثبيت %1$s من الشريط</string>
+    <string name="nav_panel">اللوحة</string>
+    <string name="nav_device">الجهاز</string>
 </resources>

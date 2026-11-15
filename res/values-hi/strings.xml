@@ -468,4 +468,6 @@
     <string name="overlay_pinned">पिन किए गए</string>
     <string name="overlay_pin">%1$s को डॉक पर पिन करें</string>
     <string name="overlay_unpin">%1$s को डॉक से हटाएँ</string>
+    <string name="nav_panel">पैनल</string>
+    <string name="nav_device">डिवाइस</string>
 </resources>

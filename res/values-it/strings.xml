@@ -470,4 +470,6 @@
     <string name="overlay_pinned">Fissate</string>
     <string name="overlay_pin">Fissa %1$s nel dock</string>
     <string name="overlay_unpin">Togli %1$s dal dock</string>
+    <string name="nav_panel">Pannello</string>
+    <string name="nav_device">Dispositivo</string>
 </resources>

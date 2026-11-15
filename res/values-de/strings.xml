@@ -468,4 +468,6 @@
     <string name="overlay_pinned">Angeheftet</string>
     <string name="overlay_pin">%1$s an das Dock heften</string>
     <string name="overlay_unpin">%1$s vom Dock lösen</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_device">Gerät</string>
 </resources>

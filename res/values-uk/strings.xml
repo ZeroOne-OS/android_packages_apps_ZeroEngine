@@ -472,4 +472,6 @@
     <string name="overlay_pinned">Закріплені</string>
     <string name="overlay_pin">Закріпити %1$s у доку</string>
     <string name="overlay_unpin">Відкріпити %1$s від дока</string>
+    <string name="nav_panel">Панель</string>
+    <string name="nav_device">Пристрій</string>
 </resources>

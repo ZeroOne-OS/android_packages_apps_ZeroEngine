@@ -466,4 +466,6 @@
     <string name="overlay_pinned">Đã ghim</string>
     <string name="overlay_pin">Ghim %1$s vào thanh dock</string>
     <string name="overlay_unpin">Bỏ ghim %1$s khỏi thanh dock</string>
+    <string name="nav_panel">Bảng</string>
+    <string name="nav_device">Thiết bị</string>
 </resources>

@@ -468,4 +468,6 @@
     <string name="overlay_pinned">Vastgezet</string>
     <string name="overlay_pin">%1$s vastzetten in het dock</string>
     <string name="overlay_unpin">%1$s losmaken uit het dock</string>
+    <string name="nav_panel">Paneel</string>
+    <string name="nav_device">Apparaat</string>
 </resources>

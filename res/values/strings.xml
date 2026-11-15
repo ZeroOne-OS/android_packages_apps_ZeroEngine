@@ -546,4 +546,6 @@
     <string name="overlay_pinned">Pinned</string>
     <string name="overlay_pin">Pin %1$s to the dock</string>
     <string name="overlay_unpin">Unpin %1$s from the dock</string>
+    <string name="nav_panel">Panel</string>
+    <string name="nav_device">Device</string>
 </resources>

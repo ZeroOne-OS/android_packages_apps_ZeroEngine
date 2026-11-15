@@ -10,19 +10,30 @@ import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.AutoMode
 import androidx.compose.material.icons.filled.Balance
+import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Monitor
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Rocket
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Thermostat
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.kprofiles.KProfiles
+import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.ui.KPROFILES_MODES
 import com.fakhrads.zeroengine.ui.Routes
@@ -44,20 +56,28 @@ import com.fakhrads.zeroengine.ui.components.ChoiceList
 import com.fakhrads.zeroengine.ui.components.ConfirmDialog
 import com.fakhrads.zeroengine.ui.components.FooterText
 import com.fakhrads.zeroengine.ui.components.HeroCard
+import com.fakhrads.zeroengine.ui.components.HeroStat
 import com.fakhrads.zeroengine.ui.components.NavRow
 import com.fakhrads.zeroengine.ui.components.SettingsCard
 import com.fakhrads.zeroengine.ui.components.TabScaffold
 import com.fakhrads.zeroengine.ui.isThermalBypass
 import com.fakhrads.zeroengine.ui.kprofilesLabel
 import com.fakhrads.zeroengine.ui.kprofilesSummary
+import com.fakhrads.zeroengine.ui.rememberPolled
 import com.fakhrads.zeroengine.ui.rememberPrefsVersion
 import com.fakhrads.zeroengine.ui.thermalChoice
 import com.fakhrads.zeroengine.ui.thermalLabel
 import com.fakhrads.zeroengine.ui.thermalSummary
 
-/** Kernel scheduler profile and thermal profile. */
+private const val HERO_REFRESH_MS = 3000L
+
+/**
+ * The Device tab: what the phone runs now (CPU profile, thermal mode, temperatures), the defaults
+ * for apps that are not games, and the tools that look at or tune the device. It took in Home's
+ * status card and shortcuts and the Charging tab.
+ */
 @Composable
-fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit) {
+fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { EnginePrefs(context) }
     // The engine writes the kernel nodes when these settings change
@@ -68,12 +88,43 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit) {
     val kpMode = prefs.kprofilesMode
     val thermalMode = prefs.thermalMode
     val appCount = prefs.configuredAppThermalCount()
+    val temps = rememberPolled(HERO_REFRESH_MS, Temperatures.Summary(null, null, null)) {
+        Temperatures.summary(context.applicationContext)
+    }
+    val unknown = stringResource(R.string.temp_unknown)
+    var menu by remember { mutableStateOf(false) }
 
     TabScaffold(
-        title = stringResource(R.string.nav_performance),
+        title = stringResource(R.string.nav_device),
         navItems = tabs.items,
         currentRoute = tabs.current,
-        onNavigate = tabs.navigate
+        onNavigate = tabs.navigate,
+        actions = {
+            IconButton(onClick = { open(Routes.ABOUT) }) {
+                Icon(Icons.Default.Info, contentDescription = stringResource(R.string.about_title))
+            }
+            IconButton(onClick = { menu = true }) {
+                Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.overlay_more))
+            }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.touch_test_title)) },
+                    leadingIcon = { Icon(Icons.Default.TouchApp, contentDescription = null) },
+                    onClick = {
+                        menu = false
+                        onTouchTest()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.debug_title)) },
+                    leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null) },
+                    onClick = {
+                        menu = false
+                        open(Routes.DEBUG)
+                    }
+                )
+            }
+        }
     ) {
         item {
             HeroCard(
@@ -84,6 +135,11 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit) {
                 subtitle = stringResource(R.string.hero_status_subtitle),
                 icon = Icons.Default.Speed,
                 active = kpMode != KProfiles.MODE_DISABLED,
+                stats = listOf(
+                    HeroStat(stringResource(R.string.hero_stat_battery), Temperatures.format(temps.battery, unknown)),
+                    HeroStat(stringResource(R.string.hero_stat_board), Temperatures.format(temps.board, unknown)),
+                    HeroStat(stringResource(R.string.hero_stat_cpu), Temperatures.format(temps.cpu, unknown)),
+                ),
                 chips = listOf(
                     Icons.Default.Thermostat to stringResource(thermalLabel(thermalMode)),
                     Icons.Default.Apps to if (appCount > 0) {
@@ -159,6 +215,16 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit) {
                     icon = Icons.Default.Apps,
                     onClick = { open(Routes.APP_PROFILES) }
                 )
+                FooterText(
+                    stringResource(
+                        if (thermalAvailable) R.string.thermal_mode_footer else R.string.thermal_unavailable_summary
+                    )
+                )
+            }
+        }
+
+        item {
+            SettingsCard(title = stringResource(R.string.overlay_tools), icon = Icons.Default.Monitor) {
                 NavRow(
                     title = stringResource(R.string.monitor_title),
                     summary = stringResource(R.string.monitor_summary),
@@ -172,15 +238,22 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit) {
                     onClick = { open(Routes.TEMPERATURES) }
                 )
                 NavRow(
+                    title = stringResource(R.string.nav_charging),
+                    summary = stringResource(R.string.bypass_charging_link_summary),
+                    icon = Icons.Default.BatteryChargingFull,
+                    onClick = { open(Routes.CHARGING) }
+                )
+                NavRow(
+                    title = stringResource(R.string.touch_settings_title),
+                    summary = stringResource(R.string.touch_settings_summary),
+                    icon = Icons.Default.WaterDrop,
+                    onClick = { open(Routes.WET_TOUCH) }
+                )
+                NavRow(
                     title = stringResource(R.string.expert_title),
                     summary = stringResource(R.string.expert_summary),
                     icon = Icons.Default.Science,
                     onClick = { open(Routes.EXPERT) }
-                )
-                FooterText(
-                    stringResource(
-                        if (thermalAvailable) R.string.thermal_mode_footer else R.string.thermal_unavailable_summary
-                    )
                 )
             }
         }
