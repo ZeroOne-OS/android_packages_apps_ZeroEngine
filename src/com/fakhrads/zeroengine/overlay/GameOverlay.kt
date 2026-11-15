@@ -128,6 +128,22 @@ class GameOverlay(
     private var handle: Beacon? = null
     private var handleParams: WindowManager.LayoutParams? = null
 
+    // The handle, the monitor and the panel are placed from the screen size of the moment they
+    // are added. A game that turns to landscape after its task came to the front left a handle
+    // parked low in portrait below the bottom of the landscape screen, out of reach.
+    private val displays = context.getSystemService(DisplayManager::class.java)
+    private var placedRotation = -1
+    private val displayListener =
+        object : DisplayManager.DisplayListener {
+            override fun onDisplayChanged(displayId: Int) {
+                if (displayId == Display.DEFAULT_DISPLAY) onRotationMaybeChanged()
+            }
+
+            override fun onDisplayAdded(displayId: Int) {}
+
+            override fun onDisplayRemoved(displayId: Int) {}
+        }
+
     // The panel owns the music views while it is open.
     private var musicViews: MusicViews? = null
 
@@ -256,6 +272,31 @@ class GameOverlay(
         handle?.let { remove(it) }
         handle = null
         handleParams = null
+        runCatching { displays?.unregisterDisplayListener(displayListener) }
+        placedRotation = -1
+    }
+
+    private fun currentRotation(): Int = context.display?.rotation ?: -1
+
+    /** Puts what is showing back on the screen after the game turned it. */
+    private fun onRotationMaybeChanged() {
+        val rotation = currentRotation()
+        if (rotation == placedRotation) return
+        placedRotation = rotation
+        val view = handle ?: return
+        handleParams?.let { params ->
+            params.y = handleTop(prefs.handleY)
+            runCatching { windowManager.updateViewLayout(view, params) }
+        }
+        if (monitorView != null) {
+            removeMonitor()
+            addMonitor()
+        }
+        // The panel's card and dock were measured for the old orientation
+        if (panel != null) {
+            closePanel()
+            openPanel()
+        }
     }
 
     fun hide() {
@@ -523,6 +564,8 @@ class GameOverlay(
     }
 
     private fun addHandle() {
+        // Read before the size, so a turn in between is still seen by the listener
+        val rotation = currentRotation()
         val view =
             Beacon(context).apply {
                 palette = this@GameOverlay.palette
@@ -544,6 +587,8 @@ class GameOverlay(
         if (add(view, params)) {
             handle = view
             handleParams = params
+            placedRotation = rotation
+            runCatching { displays?.registerDisplayListener(displayListener, main) }
         }
     }
 
