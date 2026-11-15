@@ -520,4 +520,7 @@
     <string name="overlay_more">Lainnya</string>
     <string name="panel_quick_rail_title">Rail cepat dulu</string>
     <string name="panel_quick_rail_summary">Ketuk handle untuk membuka rail ramping berisi frame rate, profil, empat alat, dan app yang disematkan. Tahan handle, atau ketuk Lainnya, untuk panel lengkap.</string>
+    <string name="expert_guard_title">Terapkan saat boot dimatikan</string>
+    <string name="expert_guard_message">HP restart dalam 2 menit setelah nilai kamu diterapkan saat boot, jadi ZeroEngine berhenti menuliskannya. Nilai bawaan kernel yang dipakai. Cek nilai di bawah sebelum menyalakannya lagi.</string>
+    <string name="expert_guard_ok">Mengerti</string>
 </resources>

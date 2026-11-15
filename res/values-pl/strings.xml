@@ -466,4 +466,7 @@
     <string name="overlay_more">Więcej</string>
     <string name="panel_quick_rail_title">Najpierw szybki pasek</string>
     <string name="panel_quick_rail_summary">Dotknięcie uchwytu otwiera wąski pasek z liczbą klatek, profilem, czterema narzędziami i przypiętymi aplikacjami. Przytrzymaj uchwyt lub dotknij Więcej, aby otworzyć pełny panel.</string>
+    <string name="expert_guard_title">Stosowanie przy starcie zostało wyłączone</string>
+    <string name="expert_guard_message">Telefon uruchomił się ponownie w ciągu 2 minut od zastosowania Twoich wartości przy starcie, więc ZeroEngine przestał je zapisywać. Działają wartości jądra. Sprawdź wartości poniżej, zanim włączysz to ponownie.</string>
+    <string name="expert_guard_ok">Rozumiem</string>
 </resources>

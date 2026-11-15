@@ -466,4 +466,7 @@
     <string name="overlay_more">Ще</string>
     <string name="panel_quick_rail_title">Спершу швидка панель</string>
     <string name="panel_quick_rail_summary">Дотик до ручки відкриває вузьку панель із частотою кадрів, профілем, чотирма інструментами й закріпленими застосунками. Для повної панелі утримуйте ручку або торкніться «Ще».</string>
+    <string name="expert_guard_title">Застосування під час запуску вимкнено</string>
+    <string name="expert_guard_message">Телефон перезапустився протягом 2 хвилин після застосування ваших значень під час запуску, тож ZeroEngine перестав їх записувати. Діють значення ядра. Перевірте значення нижче, перш ніж вмикати знову.</string>
+    <string name="expert_guard_ok">Зрозуміло</string>
 </resources>

@@ -464,4 +464,7 @@
     <string name="overlay_more">Mais</string>
     <string name="panel_quick_rail_title">Primeiro a barra rápida</string>
     <string name="panel_quick_rail_summary">Um toque na alça abre uma barra fina com a taxa de quadros, o perfil, quatro ferramentas e seus apps fixados. Toque e segure a alça, ou toque em Mais, para o painel completo.</string>
+    <string name="expert_guard_title">Aplicar ao iniciar foi desativado</string>
+    <string name="expert_guard_message">O telefone reiniciou menos de 2 minutos depois de aplicar seus valores ao iniciar, então o ZeroEngine parou de gravá-los. Os valores do kernel estão em uso. Confira os valores abaixo antes de ativar de novo.</string>
+    <string name="expert_guard_ok">Entendi</string>
 </resources>

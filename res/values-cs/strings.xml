@@ -466,4 +466,7 @@
     <string name="overlay_more">Více</string>
     <string name="panel_quick_rail_title">Nejdřív rychlá lišta</string>
     <string name="panel_quick_rail_summary">Klepnutí na úchyt otevře úzkou lištu se snímkovou frekvencí, profilem, čtyřmi nástroji a připnutými aplikacemi. Pro celý panel úchyt podržte nebo klepněte na Více.</string>
+    <string name="expert_guard_title">Použití při spuštění bylo vypnuto</string>
+    <string name="expert_guard_message">Telefon se restartoval do 2 minut po použití vašich hodnot při spuštění, a tak je ZeroEngine přestal zapisovat. Platí hodnoty jádra. Před opětovným zapnutím zkontrolujte hodnoty níže.</string>
+    <string name="expert_guard_ok">Rozumím</string>
 </resources>

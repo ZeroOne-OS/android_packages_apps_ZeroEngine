@@ -462,4 +462,7 @@
     <string name="overlay_more">Mer</string>
     <string name="panel_quick_rail_title">Snabbfältet först</string>
     <string name="panel_quick_rail_summary">Ett tryck på handtaget öppnar ett smalt fält med bildfrekvens, profil, fyra verktyg och dina fästa appar. Håll in handtaget eller tryck på Mer för hela panelen.</string>
+    <string name="expert_guard_title">Tillämpa vid start stängdes av</string>
+    <string name="expert_guard_message">Telefonen startade om inom 2 minuter efter att dina värden tillämpades vid start, så ZeroEngine slutade skriva dem. Kärnans egna värden används. Kontrollera värdena nedan innan du slår på det igen.</string>
+    <string name="expert_guard_ok">Uppfattat</string>
 </resources>

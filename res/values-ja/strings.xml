@@ -460,4 +460,7 @@
     <string name="overlay_more">その他</string>
     <string name="panel_quick_rail_title">クイックレールを先に表示</string>
     <string name="panel_quick_rail_summary">ハンドルをタップすると、フレームレート、プロファイル、4 つのツール、固定したアプリが並ぶ細いレールが開きます。ハンドルを長押しするか「その他」をタップすると全体のパネルが開きます。</string>
+    <string name="expert_guard_title">起動時の適用がオフになりました</string>
+    <string name="expert_guard_message">起動時に値を適用してから 2 分以内に端末が再起動したため、ZeroEngine は値の書き込みを止めました。カーネル既定の値が使われています。もう一度オンにする前に、下の値を確認してください。</string>
+    <string name="expert_guard_ok">OK</string>
 </resources>

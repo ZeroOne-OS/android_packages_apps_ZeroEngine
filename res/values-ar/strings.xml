@@ -470,4 +470,7 @@
     <string name="overlay_more">المزيد</string>
     <string name="panel_quick_rail_title">الشريط السريع أولًا</string>
     <string name="panel_quick_rail_summary">يفتح النقر على المقبض شريطًا رفيعًا فيه معدل الإطارات والملف الشخصي وأربع أدوات وتطبيقاتك المثبتة. اضغط مطولًا على المقبض أو انقر على المزيد لفتح اللوحة الكاملة.</string>
+    <string name="expert_guard_title">أُوقف التطبيق عند الإقلاع</string>
+    <string name="expert_guard_message">أُعيد تشغيل الهاتف خلال دقيقتين من تطبيق قيمك عند الإقلاع، فتوقف ZeroEngine عن كتابتها. تُستخدم قيم النواة الافتراضية. راجع القيم أدناه قبل تفعيله مجددًا.</string>
+    <string name="expert_guard_ok">حسنًا</string>
 </resources>

@@ -464,4 +464,7 @@
     <string name="overlay_more">Altro</string>
     <string name="panel_quick_rail_title">Prima la barra rapida</string>
     <string name="panel_quick_rail_summary">Un tocco sulla maniglia apre una barra sottile con frame rate, profilo, quattro strumenti e le app fissate. Tieni premuta la maniglia o tocca Altro per il pannello completo.</string>
+    <string name="expert_guard_title">L\'applicazione all\'avvio è stata disattivata</string>
+    <string name="expert_guard_message">Il telefono si è riavviato entro 2 minuti dall\'applicazione dei tuoi valori all\'avvio, quindi ZeroEngine ha smesso di scriverli. Sono in uso i valori del kernel. Controlla i valori qui sotto prima di riattivarla.</string>
+    <string name="expert_guard_ok">Ho capito</string>
 </resources>

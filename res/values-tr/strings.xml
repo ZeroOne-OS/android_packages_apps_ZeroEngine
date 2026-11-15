@@ -462,4 +462,7 @@
     <string name="overlay_more">Daha fazla</string>
     <string name="panel_quick_rail_title">Önce hızlı çubuk</string>
     <string name="panel_quick_rail_summary">Tutamaca dokunmak kare hızı, profil, dört araç ve sabitlenmiş uygulamaların olduğu ince bir çubuk açar. Tam panel için tutamaca basılı tutun veya Daha fazla\'ya dokunun.</string>
+    <string name="expert_guard_title">Açılışta uygula kapatıldı</string>
+    <string name="expert_guard_message">Telefon, değerleriniz açılışta uygulandıktan sonra 2 dakika içinde yeniden başladı; bu yüzden ZeroEngine onları yazmayı bıraktı. Çekirdeğin kendi değerleri kullanılıyor. Yeniden açmadan önce aşağıdaki değerleri kontrol edin.</string>
+    <string name="expert_guard_ok">Anladım</string>
 </resources>

@@ -462,4 +462,7 @@
     <string name="overlay_more">আরও</string>
     <string name="panel_quick_rail_title">আগে কুইক রেল</string>
     <string name="panel_quick_rail_summary">হ্যান্ডেলে ট্যাপ করলে ফ্রেম রেট, প্রোফাইল, চারটি টুল ও পিন করা অ্যাপসহ একটি সরু রেল খোলে। পুরো প্যানেলের জন্য হ্যান্ডেল ধরে রাখুন বা আরও-তে ট্যাপ করুন।</string>
+    <string name="expert_guard_title">বুটে প্রয়োগ বন্ধ করা হয়েছে</string>
+    <string name="expert_guard_message">বুটে আপনার মান প্রয়োগের ২ মিনিটের মধ্যে ফোন রিস্টার্ট হয়েছে, তাই ZeroEngine সেগুলো লেখা বন্ধ করেছে। কার্নেলের নিজস্ব মান চলছে। আবার চালু করার আগে নিচের মানগুলো দেখে নিন।</string>
+    <string name="expert_guard_ok">বুঝেছি</string>
 </resources>

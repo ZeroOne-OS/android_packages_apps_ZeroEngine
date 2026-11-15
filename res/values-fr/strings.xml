@@ -464,4 +464,7 @@
     <string name="overlay_more">Plus</string>
     <string name="panel_quick_rail_title">Barre rapide d\'abord</string>
     <string name="panel_quick_rail_summary">Un appui sur la poignée ouvre une barre fine avec la fréquence d\'images, le profil, quatre outils et vos applis épinglées. Maintenez la poignée ou appuyez sur Plus pour le panneau complet.</string>
+    <string name="expert_guard_title">L\'application au démarrage a été désactivée</string>
+    <string name="expert_guard_message">Le téléphone a redémarré moins de 2 minutes après l\'application de vos valeurs au démarrage, ZeroEngine a donc cessé de les écrire. Les valeurs du noyau sont utilisées. Vérifiez les valeurs ci-dessous avant de le réactiver.</string>
+    <string name="expert_guard_ok">Compris</string>
 </resources>

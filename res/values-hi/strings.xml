@@ -462,4 +462,7 @@
     <string name="overlay_more">और</string>
     <string name="panel_quick_rail_title">पहले क्विक रेल</string>
     <string name="panel_quick_rail_summary">हैंडल पर टैप करने से फ़्रेम रेट, प्रोफ़ाइल, चार टूल और पिन किए ऐप वाली पतली रेल खुलती है। पूरे पैनल के लिए हैंडल दबाकर रखें या और पर टैप करें।</string>
+    <string name="expert_guard_title">बूट पर लागू करना बंद किया गया</string>
+    <string name="expert_guard_message">बूट पर आपके मान लागू होने के 2 मिनट के अंदर फ़ोन रीस्टार्ट हुआ, इसलिए ZeroEngine ने उन्हें लिखना बंद कर दिया। कर्नेल के अपने मान चल रहे हैं। फिर से चालू करने से पहले नीचे के मान जाँच लें।</string>
+    <string name="expert_guard_ok">समझ गया</string>
 </resources>

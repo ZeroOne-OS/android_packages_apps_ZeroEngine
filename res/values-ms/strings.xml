@@ -460,4 +460,7 @@
     <string name="overlay_more">Lagi</string>
     <string name="panel_quick_rail_title">Rel pantas dahulu</string>
     <string name="panel_quick_rail_summary">Ketik pemegang untuk membuka rel nipis dengan kadar bingkai, profil, empat alat dan apl yang disematkan. Tahan pemegang, atau ketik Lagi, untuk panel penuh.</string>
+    <string name="expert_guard_title">Guna semasa but telah dimatikan</string>
+    <string name="expert_guard_message">Telefon dimulakan semula dalam 2 minit selepas nilai anda digunakan semasa but, jadi ZeroEngine berhenti menulisnya. Nilai kernel sendiri sedang digunakan. Semak nilai di bawah sebelum menghidupkannya semula.</string>
+    <string name="expert_guard_ok">Faham</string>
 </resources>

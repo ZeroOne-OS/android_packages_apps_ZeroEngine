@@ -462,4 +462,7 @@
     <string name="overlay_more">Higit pa</string>
     <string name="panel_quick_rail_title">Quick rail muna</string>
     <string name="panel_quick_rail_summary">Ang tap sa handle ay nagbubukas ng manipis na rail na may frame rate, profile, apat na tool at mga naka-pin na app. Pindutin nang matagal ang handle, o i-tap ang Higit pa, para sa buong panel.</string>
+    <string name="expert_guard_title">Na-off ang pag-apply sa boot</string>
+    <string name="expert_guard_message">Nag-restart ang phone sa loob ng 2 minuto matapos i-apply ang mga value mo sa boot, kaya tumigil ang ZeroEngine sa pagsulat ng mga ito. Ang mga value ng kernel ang gamit ngayon. Suriin ang mga value sa ibaba bago ito i-on ulit.</string>
+    <string name="expert_guard_ok">Sige</string>
 </resources>

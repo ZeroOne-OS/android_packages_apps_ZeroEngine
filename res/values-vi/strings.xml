@@ -460,4 +460,7 @@
     <string name="overlay_more">Thêm</string>
     <string name="panel_quick_rail_title">Ưu tiên thanh nhanh</string>
     <string name="panel_quick_rail_summary">Chạm vào tay nắm để mở một thanh hẹp có tốc độ khung hình, cấu hình, bốn công cụ và các ứng dụng đã ghim. Giữ tay nắm hoặc chạm Thêm để mở bảng đầy đủ.</string>
+    <string name="expert_guard_title">Đã tắt áp dụng khi khởi động</string>
+    <string name="expert_guard_message">Điện thoại khởi động lại trong vòng 2 phút sau khi áp dụng giá trị của bạn lúc khởi động, nên ZeroEngine đã ngừng ghi chúng. Đang dùng giá trị của kernel. Hãy kiểm tra các giá trị bên dưới trước khi bật lại.</string>
+    <string name="expert_guard_ok">Đã hiểu</string>
 </resources>

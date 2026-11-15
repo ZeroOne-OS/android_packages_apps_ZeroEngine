@@ -460,4 +460,7 @@
     <string name="overlay_more">更多</string>
     <string name="panel_quick_rail_title">先顯示快捷列</string>
     <string name="panel_quick_rail_summary">輕觸把手會開啟一個窄列，包含影格率、設定檔、四個工具和已釘選的應用程式。長按把手或輕觸「更多」可開啟完整面板。</string>
+    <string name="expert_guard_title">已關閉開機時套用</string>
+    <string name="expert_guard_message">在開機套用你的數值後 2 分鐘內手機重新啟動了，因此 ZeroEngine 已停止寫入。目前使用核心本身的數值。重新開啟前請檢查下方數值。</string>
+    <string name="expert_guard_ok">知道了</string>
 </resources>

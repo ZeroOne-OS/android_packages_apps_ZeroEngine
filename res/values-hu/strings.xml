@@ -462,4 +462,7 @@
     <string name="overlay_more">Továbbiak</string>
     <string name="panel_quick_rail_title">Először a gyorssáv</string>
     <string name="panel_quick_rail_summary">A fogantyúra koppintva keskeny sáv nyílik képkockasebességgel, profillal, négy eszközzel és a kitűzött alkalmazásokkal. A teljes panelhez tartsd lenyomva a fogantyút, vagy koppints a Továbbiak gombra.</string>
+    <string name="expert_guard_title">Az indításkori alkalmazás kikapcsolt</string>
+    <string name="expert_guard_message">A telefon az értékeid indításkori alkalmazása után 2 percen belül újraindult, ezért a ZeroEngine nem írja őket tovább. A kernel saját értékei vannak érvényben. Mielőtt újra bekapcsolod, ellenőrizd az alábbi értékeket.</string>
+    <string name="expert_guard_ok">Értem</string>
 </resources>

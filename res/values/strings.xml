@@ -540,4 +540,7 @@
     <string name="overlay_more">More</string>
     <string name="panel_quick_rail_title">Quick rail first</string>
     <string name="panel_quick_rail_summary">A tap on the handle opens a slim rail with the frame rate, profile, four tools and your pinned apps. Hold the handle, or tap More, for the full panel.</string>
+    <string name="expert_guard_title">Apply at boot was turned off</string>
+    <string name="expert_guard_message">The phone restarted within 2 minutes of applying your values at boot, so ZeroEngine stopped writing them. The kernel\'s own values are in use. Check the values below before turning it on again.</string>
+    <string name="expert_guard_ok">Got it</string>
 </resources>

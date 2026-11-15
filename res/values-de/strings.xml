@@ -462,4 +462,7 @@
     <string name="overlay_more">Mehr</string>
     <string name="panel_quick_rail_title">Zuerst die Schnellleiste</string>
     <string name="panel_quick_rail_summary">Ein Tipp auf den Griff öffnet eine schmale Leiste mit Bildrate, Profil, vier Werkzeugen und angehefteten Apps. Für das ganze Panel den Griff halten oder auf Mehr tippen.</string>
+    <string name="expert_guard_title">Beim Start anwenden wurde ausgeschaltet</string>
+    <string name="expert_guard_message">Das Telefon ist innerhalb von 2 Minuten nach dem Anwenden deiner Werte beim Start neu gestartet, daher schreibt ZeroEngine sie nicht mehr. Es gelten die Werte des Kernels. Prüfe die Werte unten, bevor du es wieder einschaltest.</string>
+    <string name="expert_guard_ok">Verstanden</string>
 </resources>

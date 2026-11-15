@@ -464,4 +464,7 @@
     <string name="overlay_more">Más</string>
     <string name="panel_quick_rail_title">Primero la barra rápida</string>
     <string name="panel_quick_rail_summary">Un toque en el asa abre una barra estrecha con los FPS, el perfil, cuatro herramientas y tus apps fijadas. Mantén pulsada el asa o toca Más para el panel completo.</string>
+    <string name="expert_guard_title">Se desactivó aplicar al iniciar</string>
+    <string name="expert_guard_message">El teléfono se reinició en menos de 2 minutos tras aplicar tus valores al iniciar, así que ZeroEngine dejó de escribirlos. Se usan los valores del kernel. Revisa los valores de abajo antes de volver a activarlo.</string>
+    <string name="expert_guard_ok">Entendido</string>
 </resources>
