@@ -455,4 +455,8 @@
     <string name="panel_music_summary">Çalan şarkı, panelde</string>
     <string name="home_panel_summary">Tutamaç, HUD ve oynarken olanlar</string>
     <string name="home_panel_off">Oyun paneli kapalı</string>
+    <string name="game_spoof_title">Cihaz taklidi</string>
+    <string name="game_spoof_off">Kapalı: bu telefon</string>
+    <string name="game_spoof_soc">CPU şöyle görünür: %1$s</string>
+    <string name="game_spoof_summary">Oyun başka bir telefon ve işlemci görür, bu da daha yüksek kare hızı seçeneklerini açabilir. Değiştirildiğinde oyun kapanır; yeniden açın. GPU adı grafik sürücüsünden gelir ve değiştirilemez.</string>
 </resources>

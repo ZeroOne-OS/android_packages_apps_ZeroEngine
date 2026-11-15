@@ -513,4 +513,8 @@
     <string name="panel_music_summary">Lagu yang sedang diputar, di panel</string>
     <string name="home_panel_summary">Handle, HUD, dan apa yang terjadi saat bermain</string>
     <string name="home_panel_off">Panel game mati</string>
+    <string name="game_spoof_title">Spoof perangkat</string>
+    <string name="game_spoof_off">Mati: HP ini</string>
+    <string name="game_spoof_soc">CPU terbaca sebagai %1$s</string>
+    <string name="game_spoof_summary">Game melihat HP dan CPU lain, yang bisa membuka opsi frame rate lebih tinggi. Game ditutup saat ini diubah; buka lagi. Nama GPU berasal dari driver grafis dan tidak bisa diubah.</string>
 </resources>

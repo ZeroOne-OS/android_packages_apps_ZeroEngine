@@ -463,4 +463,8 @@
     <string name="panel_music_summary">الأغنية المشغّلة حاليًا، في اللوحة</string>
     <string name="home_panel_summary">المقبض وHUD وما يحدث أثناء اللعب</string>
     <string name="home_panel_off">لوحة الألعاب متوقفة</string>
+    <string name="game_spoof_title">انتحال الجهاز</string>
+    <string name="game_spoof_off">إيقاف: هذا الهاتف</string>
+    <string name="game_spoof_soc">يظهر المعالج كـ %1$s</string>
+    <string name="game_spoof_summary">ترى اللعبة هاتفًا ومعالجًا آخرين، ما قد يفتح خيارات معدل إطارات أعلى. تُغلق اللعبة عند تغيير ذلك؛ افتحها مجددًا. اسم وحدة الرسومات يأتي من برنامج التشغيل ولا يمكن تغييره.</string>
 </resources>

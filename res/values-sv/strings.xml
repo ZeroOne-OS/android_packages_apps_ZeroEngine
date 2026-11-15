@@ -455,4 +455,8 @@
     <string name="panel_music_summary">Låten som spelas, i panelen</string>
     <string name="home_panel_summary">Handtag, HUD och vad som händer medan du spelar</string>
     <string name="home_panel_off">Spelpanelen är av</string>
+    <string name="game_spoof_title">Förfalska enhet</string>
+    <string name="game_spoof_off">Av: den här telefonen</string>
+    <string name="game_spoof_soc">CPU visas som %1$s</string>
+    <string name="game_spoof_summary">Spelet ser en annan telefon och processor, vilket kan låsa upp högre bildfrekvens. Spelet stängs när detta ändras; öppna det igen. GPU-namnet kommer från grafikdrivrutinen och kan inte ändras.</string>
 </resources>

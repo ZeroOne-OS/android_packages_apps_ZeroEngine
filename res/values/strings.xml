@@ -533,4 +533,8 @@
     <string name="panel_music_summary">The song that is playing, in the panel</string>
     <string name="home_panel_summary">Handle, HUD and what happens while you play</string>
     <string name="home_panel_off">Game panel is off</string>
+    <string name="game_spoof_title">Device spoof</string>
+    <string name="game_spoof_off">Off: this phone</string>
+    <string name="game_spoof_soc">CPU shown as %1$s</string>
+    <string name="game_spoof_summary">The game sees another phone and CPU, which can unlock higher frame rate options. The game closes when this changes; open it again. The GPU name comes from the graphics driver and cannot change.</string>
 </resources>

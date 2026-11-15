@@ -455,4 +455,8 @@
     <string name="panel_music_summary">Ang kantang tumutugtog, sa panel</string>
     <string name="home_panel_summary">Handle, HUD at ang nangyayari habang naglalaro</string>
     <string name="home_panel_off">Naka-off ang game panel</string>
+    <string name="game_spoof_title">Device spoof</string>
+    <string name="game_spoof_off">Off: ang phone na ito</string>
+    <string name="game_spoof_soc">CPU na lalabas: %1$s</string>
+    <string name="game_spoof_summary">Ibang phone at CPU ang makikita ng laro, na puwedeng magbukas ng mas mataas na frame rate. Magsasara ang laro kapag binago ito; buksan ulit. Galing sa graphics driver ang pangalan ng GPU at hindi ito mababago.</string>
 </resources>

@@ -457,4 +457,8 @@
     <string name="panel_music_summary">Il brano in riproduzione, nel pannello</string>
     <string name="home_panel_summary">Maniglia, HUD e cosa succede mentre giochi</string>
     <string name="home_panel_off">Il pannello di gioco è disattivato</string>
+    <string name="game_spoof_title">Simulazione dispositivo</string>
+    <string name="game_spoof_off">No: questo telefono</string>
+    <string name="game_spoof_soc">CPU mostrata come %1$s</string>
+    <string name="game_spoof_summary">Il gioco vede un altro telefono e un\'altra CPU, che possono sbloccare frame rate più alti. Il gioco si chiude quando cambi; riaprilo. Il nome della GPU viene dal driver grafico e non si può cambiare.</string>
 </resources>

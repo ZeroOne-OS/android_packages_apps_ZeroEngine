@@ -453,4 +453,8 @@
     <string name="panel_music_summary">Lagu yang sedang dimainkan, dalam panel</string>
     <string name="home_panel_summary">Pemegang, HUD dan perkara yang berlaku semasa bermain</string>
     <string name="home_panel_off">Panel permainan dimatikan</string>
+    <string name="game_spoof_title">Penyamaran peranti</string>
+    <string name="game_spoof_off">Mati: telefon ini</string>
+    <string name="game_spoof_soc">CPU dipaparkan sebagai %1$s</string>
+    <string name="game_spoof_summary">Permainan melihat telefon dan CPU lain, yang boleh membuka pilihan kadar bingkai lebih tinggi. Permainan ditutup apabila ini diubah; buka semula. Nama GPU datang daripada pemacu grafik dan tidak boleh diubah.</string>
 </resources>

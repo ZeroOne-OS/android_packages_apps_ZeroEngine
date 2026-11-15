@@ -459,4 +459,8 @@
     <string name="panel_music_summary">Odtwarzany utwór, w panelu</string>
     <string name="home_panel_summary">Uchwyt, HUD i to, co dzieje się podczas gry</string>
     <string name="home_panel_off">Panel gry jest wyłączony</string>
+    <string name="game_spoof_title">Podszywanie urządzenia</string>
+    <string name="game_spoof_off">Wył.: ten telefon</string>
+    <string name="game_spoof_soc">CPU widoczny jako %1$s</string>
+    <string name="game_spoof_summary">Gra widzi inny telefon i procesor, co może odblokować wyższą liczbę klatek. Po zmianie gra się zamyka; otwórz ją ponownie. Nazwa GPU pochodzi ze sterownika grafiki i nie da się jej zmienić.</string>
 </resources>

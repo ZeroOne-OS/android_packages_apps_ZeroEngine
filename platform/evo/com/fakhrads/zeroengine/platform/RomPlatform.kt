@@ -16,6 +16,8 @@ import lineageos.providers.LineageSettings
  * hooks. platform/aosp has the same object for a ROM without them; Android.bp picks one.
  */
 object RomPlatform {
+    /** GamePropsSpoofService reads Settings.Secure spoof_gameprops_config (EvoX, Axion spoof). */
+    const val gamePropsSpoof: Boolean = true
 
     /** Lineage's high touch polling rate switch, which its touch HAL applies everywhere. */
     val highTouchPollingRateUri: Uri? =

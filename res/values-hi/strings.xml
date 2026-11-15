@@ -455,4 +455,8 @@
     <string name="panel_music_summary">चल रहा गाना, पैनल में</string>
     <string name="home_panel_summary">हैंडल, HUD और खेलते समय क्या होता है</string>
     <string name="home_panel_off">गेम पैनल बंद है</string>
+    <string name="game_spoof_title">डिवाइस स्पूफ़</string>
+    <string name="game_spoof_off">बंद: यह फ़ोन</string>
+    <string name="game_spoof_soc">CPU दिखेगा %1$s</string>
+    <string name="game_spoof_summary">गेम दूसरा फ़ोन और CPU देखता है, जिससे ज़्यादा फ़्रेम रेट के विकल्प खुल सकते हैं। बदलने पर गेम बंद होता है; फिर से खोलें। GPU का नाम ग्राफ़िक्स ड्राइवर से आता है और बदल नहीं सकता।</string>
 </resources>

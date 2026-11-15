@@ -453,4 +453,8 @@
     <string name="panel_music_summary">เพลงที่กำลังเล่น ในแผง</string>
     <string name="home_panel_summary">แฮนเดิล HUD และสิ่งที่เกิดขึ้นขณะเล่น</string>
     <string name="home_panel_off">แผงเกมปิดอยู่</string>
+    <string name="game_spoof_title">ปลอมอุปกรณ์</string>
+    <string name="game_spoof_off">ปิด: โทรศัพท์เครื่องนี้</string>
+    <string name="game_spoof_soc">CPU แสดงเป็น %1$s</string>
+    <string name="game_spoof_summary">เกมจะเห็นเป็นโทรศัพท์และ CPU รุ่นอื่น ซึ่งอาจปลดล็อกตัวเลือกอัตราเฟรมที่สูงขึ้น เกมจะปิดเมื่อเปลี่ยนค่านี้ ให้เปิดใหม่ ชื่อ GPU มาจากไดรเวอร์กราฟิกและเปลี่ยนไม่ได้</string>
 </resources>

@@ -453,4 +453,8 @@
     <string name="panel_music_summary">面板中显示正在播放的歌曲</string>
     <string name="home_panel_summary">手柄、HUD 以及游戏时的行为</string>
     <string name="home_panel_off">游戏面板已关闭</string>
+    <string name="game_spoof_title">机型伪装</string>
+    <string name="game_spoof_off">关闭：本机</string>
+    <string name="game_spoof_soc">CPU 显示为 %1$s</string>
+    <string name="game_spoof_summary">游戏会识别为其他手机和 CPU，可能解锁更高的帧率选项。更改后游戏会关闭，请重新打开。GPU 名称来自图形驱动，无法更改。</string>
 </resources>

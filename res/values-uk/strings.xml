@@ -459,4 +459,8 @@
     <string name="panel_music_summary">Пісня, що грає, на панелі</string>
     <string name="home_panel_summary">Ручка, HUD і що відбувається під час гри</string>
     <string name="home_panel_off">Ігрову панель вимкнено</string>
+    <string name="game_spoof_title">Підміна пристрою</string>
+    <string name="game_spoof_off">Вимк.: цей телефон</string>
+    <string name="game_spoof_soc">Процесор видно як %1$s</string>
+    <string name="game_spoof_summary">Гра бачить інший телефон і процесор, що може відкрити налаштування з вищою частотою кадрів. Після зміни гра закривається; відкрийте її знову. Назва GPU береться з графічного драйвера і не змінюється.</string>
 </resources>
