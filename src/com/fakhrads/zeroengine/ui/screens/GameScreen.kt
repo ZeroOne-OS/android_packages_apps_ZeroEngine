@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -177,6 +178,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                                 stringResource(profileSummary(it))
                             },
                             icon = when (it) {
+                                Profile.HEAVY -> Icons.Default.Whatshot
                                 Profile.PERFORMANCE -> Icons.Default.Rocket
                                 Profile.BALANCED -> Icons.Default.Balance
                                 Profile.BATTERY -> Icons.Default.BatterySaver

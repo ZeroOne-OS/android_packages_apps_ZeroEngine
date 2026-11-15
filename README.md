@@ -7,8 +7,11 @@ NotGameTurbo.
   added once, new installs too: apps that declare themselves as games, use Play Games Services or
   ship a Unity, Unreal, Godot or Cocos library. A removed game stays removed.
 - **Profiles per game**:
-  - *Performance*: Xiaomi's game thermal profile (mi_thermald scenario 19). The device's thermal
-    break daemon lifts its limits while the screen is touched.
+  - *Heavy*: Xiaomi's scenario for the heaviest games (mi_thermald scenario 20, yuanshen): CPU
+    and GPU run free until the phone body reaches 48 °C.
+  - *Performance*: Xiaomi's game thermal profile (mi_thermald scenario 18, tgame): the CPU runs
+    free up to a 43.5 °C body. The device's thermal break daemon lifts its limits while the
+    screen is touched.
   - *Balanced*: the everyday thermal profile (scenario 0), with its own touch boost.
   - *Battery saver*: the everyday profile and the frame rate capped at 60 fps.
 

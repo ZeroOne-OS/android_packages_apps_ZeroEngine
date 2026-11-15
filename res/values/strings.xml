@@ -100,7 +100,7 @@
     <string name="profile_performance">Performance</string>
     <string name="profile_balanced">Balanced</string>
     <string name="profile_battery">Battery saver</string>
-    <string name="profile_performance_summary">Game thermal profile, with higher clocks while you touch the screen. Runs warmest.</string>
+    <string name="profile_performance_summary">Xiaomi\'s game thermal profile: the CPU runs free until the phone body reaches 43.5 °C, with higher clocks while you touch the screen.</string>
     <string name="profile_balanced_summary">Everyday thermal profile, the one other apps use. Cooler, still smooth for lighter games.</string>
     <string name="profile_battery_summary">Everyday thermal profile and the frame rate capped at %1$d fps. Coolest, lasts longest.</string>
     <string name="touch_category_title">Touch</string>
@@ -544,4 +544,7 @@
     <string name="expert_keep_message">It goes back to the previous value in %1$d s unless you keep it, so a limit that makes the phone too slow to use undoes itself.</string>
     <string name="expert_keep">Keep</string>
     <string name="expert_keep_undo">Undo</string>
+    <string name="profile_heavy">Heavy</string>
+    <string name="profile_heavy_summary">Xiaomi\'s profile for the heaviest games: CPU and GPU run free until the phone body reaches 48 °C. Runs warmest, and charging while playing is slower.</string>
+    <string name="overlay_profile_heavy">Heavy</string>
 </resources>

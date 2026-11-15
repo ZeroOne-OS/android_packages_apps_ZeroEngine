@@ -69,7 +69,7 @@
     <string name="profile_performance">Performanță</string>
     <string name="profile_balanced">Echilibrat</string>
     <string name="profile_battery">Economisire baterie</string>
-    <string name="profile_performance_summary">Profil termic de joc, cu tact mai mare cât atingi ecranul. Se încălzește cel mai tare.</string>
+    <string name="profile_performance_summary">Profilul termic de joc Xiaomi: CPU fără limite până când carcasa ajunge la 43,5 °C, cu frecvențe mai mari cât atingi ecranul.</string>
     <string name="profile_balanced_summary">Profilul termic zilnic, cel folosit de celelalte aplicații. Mai rece, încă fluid în jocurile ușoare.</string>
     <string name="profile_battery_summary">Profilul termic zilnic și rata de cadre limitată la %1$d fps. Cel mai rece, durează cel mai mult.</string>
     <string name="touch_category_title">Atingere</string>
@@ -468,4 +468,7 @@
     <string name="expert_keep_message">Revine la valoarea anterioară în %1$d s dacă nu o păstrezi, așa că o limită care face telefonul prea lent se anulează singură.</string>
     <string name="expert_keep">Păstrează</string>
     <string name="expert_keep_undo">Anulează</string>
+    <string name="profile_heavy">Intens</string>
+    <string name="profile_heavy_summary">Profilul Xiaomi pentru cele mai grele jocuri: CPU și GPU fără limite până când carcasa ajunge la 48 °C. Se încălzește cel mai tare, iar încărcarea în timpul jocului e mai lentă.</string>
+    <string name="overlay_profile_heavy">Intens</string>
 </resources>

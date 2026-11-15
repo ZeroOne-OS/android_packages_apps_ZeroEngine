@@ -69,7 +69,7 @@
     <string name="profile_performance">الأداء</string>
     <string name="profile_balanced">متوازن</string>
     <string name="profile_battery">توفير البطارية</string>
-    <string name="profile_performance_summary">ملف حرارة للألعاب، بترددات أعلى أثناء لمس الشاشة. الأكثر سخونة.</string>
+    <string name="profile_performance_summary">ملف Xiaomi الحراري للألعاب: المعالج بلا قيود حتى تبلغ حرارة الهيكل 43.5 °م، مع ترددات أعلى أثناء لمس الشاشة.</string>
     <string name="profile_balanced_summary">ملف الحرارة اليومي الذي تستخدمه التطبيقات الأخرى. أبرد، ولا يزال سلسًا في الألعاب الخفيفة.</string>
     <string name="profile_battery_summary">ملف الحرارة اليومي مع تقييد معدل الإطارات عند %1$d fps. الأبرد والأطول عمرًا.</string>
     <string name="touch_category_title">اللمس</string>
@@ -474,4 +474,7 @@
     <string name="expert_keep_message">سيعود إلى القيمة السابقة خلال %1$d ث ما لم تُبقِه، فيُلغى من تلقاء نفسه أي حد يجعل الهاتف أبطأ من أن يُستخدم.</string>
     <string name="expert_keep">إبقاء</string>
     <string name="expert_keep_undo">تراجع</string>
+    <string name="profile_heavy">ثقيل</string>
+    <string name="profile_heavy_summary">ملف Xiaomi لأثقل الألعاب: المعالج ووحدة الرسومات بلا قيود حتى تبلغ حرارة الهيكل 48 °م. الأكثر سخونة، والشحن أثناء اللعب أبطأ.</string>
+    <string name="overlay_profile_heavy">ثقيل</string>
 </resources>

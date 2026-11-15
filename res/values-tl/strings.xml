@@ -69,7 +69,7 @@
     <string name="profile_performance">Performance</string>
     <string name="profile_balanced">Balanse</string>
     <string name="profile_battery">Pantipid ng baterya</string>
-    <string name="profile_performance_summary">Thermal profile para sa laro, na may mas mataas na clock habang hinahawakan mo ang screen. Pinakamainit.</string>
+    <string name="profile_performance_summary">Thermal profile ng Xiaomi para sa laro: walang limit ang CPU hanggang umabot sa 43.5 °C ang katawan ng phone, na may mas mataas na clock habang hinahawakan ang screen.</string>
     <string name="profile_balanced_summary">Pang-araw-araw na thermal profile, ang ginagamit ng ibang app. Mas malamig, makinis pa rin sa magagaang laro.</string>
     <string name="profile_battery_summary">Pang-araw-araw na thermal profile at nililimitahan ang frame rate sa %1$d fps. Pinakamalamig, pinakamatagal.</string>
     <string name="touch_category_title">Touch</string>
@@ -466,4 +466,7 @@
     <string name="expert_keep_message">Babalik ito sa dating value sa loob ng %1$d s kung hindi mo ito pananatilihin, kaya kusang maa-undo ang limit na nagpapabagal nang sobra sa phone.</string>
     <string name="expert_keep">Panatilihin</string>
     <string name="expert_keep_undo">I-undo</string>
+    <string name="profile_heavy">Mabigat</string>
+    <string name="profile_heavy_summary">Profile ng Xiaomi para sa pinakamabibigat na laro: walang limit ang CPU at GPU hanggang umabot sa 48 °C ang katawan ng phone. Pinakamainit, at mas mabagal ang pag-charge habang naglalaro.</string>
+    <string name="overlay_profile_heavy">Mabigat</string>
 </resources>

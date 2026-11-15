@@ -69,7 +69,7 @@
     <string name="profile_performance">パフォーマンス</string>
     <string name="profile_balanced">バランス</string>
     <string name="profile_battery">バッテリーセーバー</string>
-    <string name="profile_performance_summary">ゲーム用の温度プロファイル。画面に触れている間はクロックを上げます。最も熱くなります。</string>
+    <string name="profile_performance_summary">Xiaomi のゲーム用サーマルプロファイル: 本体が 43.5 °C になるまで CPU を制限せず、画面に触れている間はクロックを上げます。</string>
     <string name="profile_balanced_summary">ほかのアプリと同じ日常用の温度プロファイル。より涼しく、軽いゲームなら十分滑らかです。</string>
     <string name="profile_battery_summary">日常用の温度プロファイルに加え、フレームレートを %1$d fps に制限します。最も涼しく、最も長持ちします。</string>
     <string name="touch_category_title">タッチ</string>
@@ -464,4 +464,7 @@
     <string name="expert_keep_message">維持しない場合は %1$d 秒後に前の値に戻るため、端末が遅くなりすぎる制限は自動で元に戻ります。</string>
     <string name="expert_keep">維持</string>
     <string name="expert_keep_undo">元に戻す</string>
+    <string name="profile_heavy">高負荷</string>
+    <string name="profile_heavy_summary">最も重いゲーム向けの Xiaomi プロファイル: 本体が 48 °C になるまで CPU と GPU を制限しません。最も発熱し、プレイ中の充電は遅くなります。</string>
+    <string name="overlay_profile_heavy">高負荷</string>
 </resources>

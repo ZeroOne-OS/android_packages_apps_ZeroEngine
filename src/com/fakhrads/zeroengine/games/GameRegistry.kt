@@ -12,8 +12,15 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.provider.Settings
 
-/** What a game runs with; [gameMode] is the GameManager mode stored in the game list. */
-enum class Profile(val gameMode: Int) {
+/**
+ * What a game runs with. [gameMode] is the GameManager mode the game is given; [listCode] is the
+ * number stored for it in the game list, the GameManager mode itself except for [HEAVY], which
+ * shares Performance's GameManager mode and needs a number of its own there. The framework only
+ * checks that the number is digits.
+ */
+enum class Profile(val gameMode: Int, val listCode: Int = gameMode) {
+    /** Xiaomi's scenario for the heaviest games: CPU and GPU free up to a 48 °C body. */
+    HEAVY(GameManager.GAME_MODE_PERFORMANCE, listCode = 5),
     PERFORMANCE(GameManager.GAME_MODE_PERFORMANCE),
     BALANCED(GameManager.GAME_MODE_STANDARD),
     BATTERY(GameManager.GAME_MODE_BATTERY);
@@ -22,7 +29,7 @@ enum class Profile(val gameMode: Int) {
         /** New games start here; the framework adds installed games with this mode too. */
         val DEFAULT = BALANCED
 
-        fun fromGameMode(mode: Int) = entries.firstOrNull { it.gameMode == mode } ?: DEFAULT
+        fun fromListCode(code: Int) = entries.firstOrNull { it.listCode == code } ?: DEFAULT
     }
 }
 
@@ -37,7 +44,7 @@ class GameRegistry(context: Context) {
 
     fun games(): Map<String, Profile> =
         parse(Settings.System.getString(resolver, KEY_GAME_LIST)).mapValues { (_, mode) ->
-            Profile.fromGameMode(mode)
+            Profile.fromListCode(mode)
         }
 
     fun isGame(pkg: String) = pkg in games()
@@ -49,8 +56,8 @@ class GameRegistry(context: Context) {
     /** Adds [pkg] as a game, or changes its profile. */
     fun put(pkg: String, profile: Profile) {
         val list = parse(Settings.System.getString(resolver, KEY_GAME_LIST)).toMutableMap()
-        if (list[pkg] == profile.gameMode) return
-        list[pkg] = profile.gameMode
+        if (list[pkg] == profile.listCode) return
+        list[pkg] = profile.listCode
         write(KEY_GAME_LIST, list.entries.joinToString(";") { "${it.key}=${it.value}" })
         val denied = denied()
         if (pkg in denied) write(KEY_DENIED_LIST, (denied - pkg).joinToString(";"))

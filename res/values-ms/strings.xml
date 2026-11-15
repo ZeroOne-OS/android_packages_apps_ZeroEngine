@@ -69,7 +69,7 @@
     <string name="profile_performance">Prestasi</string>
     <string name="profile_balanced">Seimbang</string>
     <string name="profile_battery">Penjimat bateri</string>
-    <string name="profile_performance_summary">Profil haba permainan, dengan jam lebih tinggi semasa anda menyentuh skrin. Paling panas.</string>
+    <string name="profile_performance_summary">Profil terma permainan Xiaomi: CPU bebas sehingga badan telefon mencapai 43.5 °C, dengan jam lebih tinggi semasa skrin disentuh.</string>
     <string name="profile_balanced_summary">Profil haba harian, yang digunakan apl lain. Lebih sejuk, masih lancar untuk permainan ringan.</string>
     <string name="profile_battery_summary">Profil haba harian dan kadar bingkai dihadkan pada %1$d fps. Paling sejuk, paling tahan lama.</string>
     <string name="touch_category_title">Sentuhan</string>
@@ -464,4 +464,7 @@
     <string name="expert_keep_message">Ia kembali kepada nilai sebelumnya dalam %1$d s jika tidak dikekalkan, jadi had yang menjadikan telefon terlalu perlahan dibatalkan sendiri.</string>
     <string name="expert_keep">Kekalkan</string>
     <string name="expert_keep_undo">Buat asal</string>
+    <string name="profile_heavy">Berat</string>
+    <string name="profile_heavy_summary">Profil Xiaomi untuk permainan paling berat: CPU dan GPU bebas sehingga badan telefon mencapai 48 °C. Paling panas, dan mengecas sambil bermain lebih perlahan.</string>
+    <string name="overlay_profile_heavy">Berat</string>
 </resources>

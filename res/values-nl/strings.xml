@@ -69,7 +69,7 @@
     <string name="profile_performance">Prestaties</string>
     <string name="profile_balanced">Gebalanceerd</string>
     <string name="profile_battery">Batterijbesparing</string>
-    <string name="profile_performance_summary">Gametemperatuurprofiel, met hogere kloksnelheden zolang je het scherm aanraakt. Wordt het warmst.</string>
+    <string name="profile_performance_summary">Thermisch gameprofiel van Xiaomi: de CPU is onbeperkt tot de behuizing 43,5 °C bereikt, met hogere kloksnelheden terwijl je het scherm aanraakt.</string>
     <string name="profile_balanced_summary">Dagelijks temperatuurprofiel, zoals andere apps. Koeler, nog steeds vloeiend bij lichtere games.</string>
     <string name="profile_battery_summary">Dagelijks temperatuurprofiel en de framerate begrensd op %1$d fps. Het koelst, gaat het langst mee.</string>
     <string name="touch_category_title">Aanraking</string>
@@ -466,4 +466,7 @@
     <string name="expert_keep_message">Over %1$d s gaat hij terug naar de vorige waarde als je hem niet houdt, zodat een limiet die de telefoon te traag maakt zichzelf ongedaan maakt.</string>
     <string name="expert_keep">Houden</string>
     <string name="expert_keep_undo">Ongedaan maken</string>
+    <string name="profile_heavy">Zwaar</string>
+    <string name="profile_heavy_summary">Xiaomi-profiel voor de zwaarste games: CPU en GPU onbeperkt tot de behuizing 48 °C bereikt. Wordt het warmst en opladen tijdens het spelen is trager.</string>
+    <string name="overlay_profile_heavy">Zwaar</string>
 </resources>

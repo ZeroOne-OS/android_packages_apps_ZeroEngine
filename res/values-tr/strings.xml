@@ -69,7 +69,7 @@
     <string name="profile_performance">Performans</string>
     <string name="profile_balanced">Dengeli</string>
     <string name="profile_battery">Pil tasarrufu</string>
-    <string name="profile_performance_summary">Oyun sıcaklık profili, ekrana dokunurken daha yüksek saat hızlarıyla. En sıcak çalışan.</string>
+    <string name="profile_performance_summary">Xiaomi\'nin oyun ısı profili: Gövde 43,5 °C\'ye ulaşana kadar CPU serbest, ekrana dokunurken saat hızı daha yüksek.</string>
     <string name="profile_balanced_summary">Diğer uygulamaların kullandığı günlük sıcaklık profili. Daha serin, hafif oyunlar için yine akıcı.</string>
     <string name="profile_battery_summary">Günlük sıcaklık profili ve %1$d fps ile sınırlı kare hızı. En serin, en uzun dayanan.</string>
     <string name="touch_category_title">Dokunma</string>
@@ -466,4 +466,7 @@
     <string name="expert_keep_message">Korumazsanız %1$d sn içinde önceki değere döner; böylece telefonu fazla yavaşlatan bir sınır kendiliğinden geri alınır.</string>
     <string name="expert_keep">Koru</string>
     <string name="expert_keep_undo">Geri al</string>
+    <string name="profile_heavy">Ağır</string>
+    <string name="profile_heavy_summary">Xiaomi\'nin en ağır oyunlar için profili: Gövde 48 °C\'ye ulaşana kadar CPU ve GPU serbest. En çok ısınan budur ve oynarken şarj daha yavaştır.</string>
+    <string name="overlay_profile_heavy">Ağır</string>
 </resources>

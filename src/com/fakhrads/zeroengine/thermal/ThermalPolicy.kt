@@ -79,6 +79,13 @@ object ThermalPolicy {
 
     private fun forProfile(profile: Profile): Effective =
         when (profile) {
+            Profile.HEAVY ->
+                Effective(
+                    ThermalScenario.HEAVY_GAME,
+                    KProfiles.MODE_HIGH_PERFORMANCE,
+                    ThermalScenario.MODE_PERFORMANCE,
+                    Source.GAME
+                )
             Profile.PERFORMANCE ->
                 Effective(
                     ThermalScenario.GAME,

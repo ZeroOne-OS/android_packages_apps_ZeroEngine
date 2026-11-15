@@ -69,7 +69,7 @@
     <string name="profile_performance">Výkon</string>
     <string name="profile_balanced">Vyvážený</string>
     <string name="profile_battery">Spořič baterie</string>
-    <string name="profile_performance_summary">Herní teplotní profil s vyšším taktem, když se dotýkáte obrazovky. Hřeje nejvíc.</string>
+    <string name="profile_performance_summary">Herní teplotní profil Xiaomi: CPU bez omezení, dokud tělo telefonu nedosáhne 43,5 °C, s vyššími takty při dotyku obrazovky.</string>
     <string name="profile_balanced_summary">Každodenní teplotní profil, stejný jako u ostatních aplikací. Chladnější, u lehčích her stále plynulý.</string>
     <string name="profile_battery_summary">Každodenní teplotní profil a snímková frekvence omezená na %1$d fps. Nejchladnější, vydrží nejdéle.</string>
     <string name="touch_category_title">Dotyk</string>
@@ -470,4 +470,7 @@
     <string name="expert_keep_message">Pokud ho neponecháte, za %1$d s se vrátí předchozí hodnota, takže limit, který telefon příliš zpomalí, se zruší sám.</string>
     <string name="expert_keep">Ponechat</string>
     <string name="expert_keep_undo">Vrátit</string>
+    <string name="profile_heavy">Náročné</string>
+    <string name="profile_heavy_summary">Profil Xiaomi pro nejnáročnější hry: CPU a GPU bez omezení, dokud tělo telefonu nedosáhne 48 °C. Nejteplejší a nabíjení při hraní je pomalejší.</string>
+    <string name="overlay_profile_heavy">Náročné</string>
 </resources>

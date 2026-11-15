@@ -69,7 +69,7 @@
     <string name="profile_performance">效能</string>
     <string name="profile_balanced">平衡</string>
     <string name="profile_battery">省電</string>
-    <string name="profile_performance_summary">遊戲溫控設定檔，觸碰螢幕時提高頻率。發熱最高。</string>
+    <string name="profile_performance_summary">小米遊戲溫控設定檔：機身溫度到 43.5 °C 前 CPU 不限制，觸控螢幕時時脈更高。</string>
     <string name="profile_balanced_summary">與其他應用程式相同的日常溫控設定檔。較涼爽，輕度遊戲依然流暢。</string>
     <string name="profile_battery_summary">日常溫控設定檔，並將影格速率限制在 %1$d fps。最涼爽，續航最久。</string>
     <string name="touch_category_title">觸控</string>
@@ -464,4 +464,7 @@
     <string name="expert_keep_message">如果不保留，%1$d 秒後會恢復為先前的值，因此讓手機過慢的限制會自動復原。</string>
     <string name="expert_keep">保留</string>
     <string name="expert_keep_undo">復原</string>
+    <string name="profile_heavy">重載</string>
+    <string name="profile_heavy_summary">小米為最重的遊戲準備的設定檔：機身溫度到 48 °C 前 CPU 和 GPU 不限制。發熱最高，邊玩邊充時充電較慢。</string>
+    <string name="overlay_profile_heavy">重載</string>
 </resources>
