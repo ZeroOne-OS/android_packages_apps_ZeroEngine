@@ -129,6 +129,13 @@ class EngineService : Service() {
             }
         }
 
+    // A charger plugged in is when a battery hold left on matters, so a failed release is asked
+    // again then too
+    private val powerReceiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) = tuning.retryBypassRelease()
+        }
+
     // The Quick Settings tile's way in. Nothing rests over a game on its own, so the panel's door
     // from outside a game is this broadcast.
     private val panelReceiver =
@@ -245,6 +252,13 @@ class EngineService : Service() {
             RECEIVER_NOT_EXPORTED,
         )
         registerReceiver(
+            powerReceiver,
+            IntentFilter(Intent.ACTION_POWER_CONNECTED),
+            null,
+            handler,
+            RECEIVER_NOT_EXPORTED,
+        )
+        registerReceiver(
             panelReceiver,
             IntentFilter(ACTION_OPEN_PANEL),
             null,
@@ -280,6 +294,7 @@ class EngineService : Service() {
         watcher.stop()
         unregisterReceiver(screenReceiver)
         unregisterReceiver(packageReceiver)
+        unregisterReceiver(powerReceiver)
         unregisterReceiver(panelReceiver)
         registry.unobserve(gameListObserver)
         contentResolver.unregisterContentObserver(highRateObserver)
@@ -365,6 +380,8 @@ class EngineService : Service() {
             appliedProfile = profile
             tuning.reapply(game)
         }
+        // Cheap when nothing failed: a flag
+        tuning.retryBypassRelease()
         applyReportRate()
     }
 

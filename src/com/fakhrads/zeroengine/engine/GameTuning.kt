@@ -43,7 +43,10 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
     // Whether the two above are a real snapshot: an unset setting reads as null and must go back to
     // unset, not to the rate the game left behind.
     private var savedRates = false
+    // Whether the game's battery hold is on because this class asked for it
     private var bypassed = false
+    // A release that failed and has to be asked again; KEY_BYPASS_HELD stays set meanwhile
+    @Volatile private var releasePending = false
     private val resolution by lazy { ResolutionScale(app) }
 
     fun apply(pkg: String) {
@@ -90,25 +93,49 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
     fun repairLeaked() {
         repairLeakedRate(app)
         resolution.repairLeaked()
-        val store = EnginePrefs.store(app)
-        if (store.getBoolean(KEY_BYPASS_HELD, false)) {
-            val error = charging.setBypass(false)
-            store.edit().remove(KEY_BYPASS_HELD).apply()
-            Log.i(TAG, "Dropped the bypass charging a game left behind: ${error ?: "ok"}")
+        if (EnginePrefs.store(app).getBoolean(KEY_BYPASS_HELD, false)) {
+            releasePending = true
+            releaseHold()
         }
     }
 
     /**
-     * Bypass charging for the game, unless it is already on. One the user switched on is theirs
-     * and stays on when the game leaves; only one this class switched on is switched off again,
-     * and a mark on disk says so for an engine that dies before it gets there.
+     * Holds the battery for the game through BypassCharging's game hold, which leaves the user's
+     * stored mode alone. set_bypass used to stand in for it, and with the stored Smart mode it
+     * went on charging to the Smart limit through the game. Only a hold this class asked for is
+     * let go again, and a mark on disk says so for an engine that dies before it gets there.
      */
     private fun holdBypass() {
-        if (bypassed || charging.state().active) return
+        if (bypassed) return
         val store = EnginePrefs.store(app)
         store.edit().putBoolean(KEY_BYPASS_HELD, true).commit()
-        bypassed = charging.setBypass(true) == null
-        if (!bypassed) store.edit().remove(KEY_BYPASS_HELD).apply()
+        bypassed = charging.setGameHold(true) == null
+        if (bypassed) {
+            releasePending = false
+        } else if (!releasePending) {
+            store.edit().remove(KEY_BYPASS_HELD).apply()
+        }
+    }
+
+    /**
+     * Lets go of the hold. One that BypassCharging refused or did not answer stays marked and is
+     * asked again by [retryBypassRelease]: forgetting it left the battery held for good.
+     */
+    private fun releaseHold() {
+        val error = charging.setGameHold(false)
+        if (error == null) {
+            releasePending = false
+            EnginePrefs.store(app).edit().remove(KEY_BYPASS_HELD).apply()
+            Log.i(TAG, "Let go of the game's battery hold")
+        } else {
+            releasePending = true
+            Log.w(TAG, "Cannot let go of the game's battery hold, will ask again: $error")
+        }
+    }
+
+    /** Asks again for a hold release that failed; the engine calls this on its events. */
+    fun retryBypassRelease() {
+        if (releasePending && !bypassed) releaseHold()
     }
 
     fun restore() {
@@ -116,9 +143,8 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         resolution.restore()
         audio.detach()
         if (bypassed) {
-            charging.setBypass(false)
             bypassed = false
-            EnginePrefs.store(app).edit().remove(KEY_BYPASS_HELD).apply()
+            releaseHold()
         }
     }
 
@@ -240,7 +266,8 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         const val KEY_SAVED_PEAK = "rate_saved_peak"
         const val KEY_SAVED_MIN = "rate_saved_min"
         const val KEY_SAVED_WROTE = "rate_saved_wrote"
-        // Set while bypass charging is on because this class switched it on for a game
+        // Set while the game's battery hold is on because this class asked for it, and until it is
+        // let go of
         const val KEY_BYPASS_HELD = "bypass_held"
 
         private fun rememberRate(context: Context, peak: Float?, min: Float?, wrote: Float) {
