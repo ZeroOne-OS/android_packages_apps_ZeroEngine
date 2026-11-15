@@ -141,7 +141,7 @@
     <string name="overlay_touch">タッチモード</string>
     <string name="overlay_floating">フローティングアプリ</string>
     <string name="overlay_all_apps">すべてのアプリ</string>
-    <string name="overlay_all_apps_hint">アプリをタップするとウィンドウで開きます。長押しでパネルに固定、または固定を解除します。</string>
+    <string name="overlay_all_apps_hint">アプリをタップすると、ゲームの上のウィンドウで開きます。ピンを付けるとパネル横のドックに残ります。</string>
     <string name="overlay_pin_hint">「すべてのアプリ」を開き、アプリを長押しするとここに固定できます。</string>
     <string name="overlay_windows">開いているウィンドウ</string>
     <string name="overlay_minimize">最小化</string>
@@ -463,4 +463,7 @@
     <string name="expert_guard_title">起動時の適用がオフになりました</string>
     <string name="expert_guard_message">起動時に値を適用してから 2 分以内に端末が再起動したため、ZeroEngine は値の書き込みを止めました。カーネル既定の値が使われています。もう一度オンにする前に、下の値を確認してください。</string>
     <string name="expert_guard_ok">OK</string>
+    <string name="overlay_pinned">固定済み</string>
+    <string name="overlay_pin">%1$s をドックに固定</string>
+    <string name="overlay_unpin">%1$s をドックから外す</string>
 </resources>

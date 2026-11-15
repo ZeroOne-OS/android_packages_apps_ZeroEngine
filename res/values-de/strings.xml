@@ -141,7 +141,7 @@
     <string name="overlay_touch">Touch-Modus</string>
     <string name="overlay_floating">Schwebende Apps</string>
     <string name="overlay_all_apps">Alle Apps</string>
-    <string name="overlay_all_apps_hint">Tippe auf eine App, um sie in einem Fenster zu öffnen. Lange drücken zum Anheften oder Lösen am Panel.</string>
+    <string name="overlay_all_apps_hint">Tippe auf eine App, um sie in einem Fenster über dem Spiel zu öffnen. Die Nadel behält sie im Dock neben dem Panel.</string>
     <string name="overlay_pin_hint">Öffne Alle Apps und drücke lange auf eine App, um sie hier anzuheften.</string>
     <string name="overlay_windows">Offene Fenster</string>
     <string name="overlay_minimize">Minimieren</string>
@@ -465,4 +465,7 @@
     <string name="expert_guard_title">Beim Start anwenden wurde ausgeschaltet</string>
     <string name="expert_guard_message">Das Telefon ist innerhalb von 2 Minuten nach dem Anwenden deiner Werte beim Start neu gestartet, daher schreibt ZeroEngine sie nicht mehr. Es gelten die Werte des Kernels. Prüfe die Werte unten, bevor du es wieder einschaltest.</string>
     <string name="expert_guard_ok">Verstanden</string>
+    <string name="overlay_pinned">Angeheftet</string>
+    <string name="overlay_pin">%1$s an das Dock heften</string>
+    <string name="overlay_unpin">%1$s vom Dock lösen</string>
 </resources>

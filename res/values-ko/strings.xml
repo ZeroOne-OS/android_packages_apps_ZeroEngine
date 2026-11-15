@@ -141,7 +141,7 @@
     <string name="overlay_touch">터치 모드</string>
     <string name="overlay_floating">플로팅 앱</string>
     <string name="overlay_all_apps">모든 앱</string>
-    <string name="overlay_all_apps_hint">앱을 탭하면 창으로 열립니다. 길게 누르면 패널에 고정하거나 고정을 해제합니다.</string>
+    <string name="overlay_all_apps_hint">앱을 탭하면 게임 위 창에서 열립니다. 핀을 누르면 패널 옆 독에 남습니다.</string>
     <string name="overlay_pin_hint">모든 앱을 열고 앱을 길게 누르면 여기에 고정할 수 있습니다.</string>
     <string name="overlay_windows">열린 창</string>
     <string name="overlay_minimize">최소화</string>
@@ -463,4 +463,7 @@
     <string name="expert_guard_title">부팅 시 적용이 꺼졌습니다</string>
     <string name="expert_guard_message">부팅 시 값을 적용한 뒤 2분 안에 휴대전화가 다시 시작되어 ZeroEngine이 값 쓰기를 멈췄습니다. 커널 기본값이 사용 중입니다. 다시 켜기 전에 아래 값을 확인하세요.</string>
     <string name="expert_guard_ok">확인</string>
+    <string name="overlay_pinned">고정됨</string>
+    <string name="overlay_pin">%1$s 독에 고정</string>
+    <string name="overlay_unpin">%1$s 독에서 고정 해제</string>
 </resources>

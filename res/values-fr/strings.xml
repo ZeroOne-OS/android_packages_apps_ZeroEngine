@@ -141,7 +141,7 @@
     <string name="overlay_touch">Mode tactile</string>
     <string name="overlay_floating">Applis flottantes</string>
     <string name="overlay_all_apps">Toutes les applis</string>
-    <string name="overlay_all_apps_hint">Touchez une appli pour l\'ouvrir dans une fenêtre. Appuyez longuement pour l\'épingler au panneau ou la détacher.</string>
+    <string name="overlay_all_apps_hint">Appuyez sur une appli pour l\'ouvrir dans une fenêtre au-dessus du jeu. L\'épingle la garde dans le dock à côté du panneau.</string>
     <string name="overlay_pin_hint">Ouvrez Toutes les applis et appuyez longuement sur une appli pour l\'épingler ici.</string>
     <string name="overlay_windows">Fenêtres ouvertes</string>
     <string name="overlay_minimize">Réduire</string>
@@ -467,4 +467,7 @@
     <string name="expert_guard_title">L\'application au démarrage a été désactivée</string>
     <string name="expert_guard_message">Le téléphone a redémarré moins de 2 minutes après l\'application de vos valeurs au démarrage, ZeroEngine a donc cessé de les écrire. Les valeurs du noyau sont utilisées. Vérifiez les valeurs ci-dessous avant de le réactiver.</string>
     <string name="expert_guard_ok">Compris</string>
+    <string name="overlay_pinned">Épinglées</string>
+    <string name="overlay_pin">Épingler %1$s au dock</string>
+    <string name="overlay_unpin">Retirer %1$s du dock</string>
 </resources>

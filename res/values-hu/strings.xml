@@ -141,7 +141,7 @@
     <string name="overlay_touch">Érintési mód</string>
     <string name="overlay_floating">Lebegő alkalmazások</string>
     <string name="overlay_all_apps">Összes alkalmazás</string>
-    <string name="overlay_all_apps_hint">Koppints egy alkalmazásra, hogy ablakban nyíljon meg. Nyomd hosszan a panelre tűzéshez vagy levételhez.</string>
+    <string name="overlay_all_apps_hint">Koppints egy alkalmazásra, hogy ablakban nyíljon meg a játék fölött. A tű a panel melletti dokkon tartja.</string>
     <string name="overlay_pin_hint">Nyisd meg az Összes alkalmazást, és nyomj hosszan egy alkalmazásra, hogy ide tűzd.</string>
     <string name="overlay_windows">Megnyitott ablakok</string>
     <string name="overlay_minimize">Kis méret</string>
@@ -465,4 +465,7 @@
     <string name="expert_guard_title">Az indításkori alkalmazás kikapcsolt</string>
     <string name="expert_guard_message">A telefon az értékeid indításkori alkalmazása után 2 percen belül újraindult, ezért a ZeroEngine nem írja őket tovább. A kernel saját értékei vannak érvényben. Mielőtt újra bekapcsolod, ellenőrizd az alábbi értékeket.</string>
     <string name="expert_guard_ok">Értem</string>
+    <string name="overlay_pinned">Kitűzve</string>
+    <string name="overlay_pin">%1$s kitűzése a dokkra</string>
+    <string name="overlay_unpin">%1$s levétele a dokkról</string>
 </resources>

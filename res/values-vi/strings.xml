@@ -141,7 +141,7 @@
     <string name="overlay_touch">Chế độ cảm ứng</string>
     <string name="overlay_floating">Ứng dụng nổi</string>
     <string name="overlay_all_apps">Tất cả ứng dụng</string>
-    <string name="overlay_all_apps_hint">Nhấn một ứng dụng để mở trong cửa sổ. Nhấn giữ để ghim vào bảng hoặc bỏ ghim.</string>
+    <string name="overlay_all_apps_hint">Chạm vào ứng dụng để mở trong cửa sổ trên trò chơi. Ghim giữ ứng dụng ở thanh dock cạnh bảng.</string>
     <string name="overlay_pin_hint">Mở Tất cả ứng dụng và nhấn giữ một ứng dụng để ghim vào đây.</string>
     <string name="overlay_windows">Cửa sổ đang mở</string>
     <string name="overlay_minimize">Thu nhỏ</string>
@@ -463,4 +463,7 @@
     <string name="expert_guard_title">Đã tắt áp dụng khi khởi động</string>
     <string name="expert_guard_message">Điện thoại khởi động lại trong vòng 2 phút sau khi áp dụng giá trị của bạn lúc khởi động, nên ZeroEngine đã ngừng ghi chúng. Đang dùng giá trị của kernel. Hãy kiểm tra các giá trị bên dưới trước khi bật lại.</string>
     <string name="expert_guard_ok">Đã hiểu</string>
+    <string name="overlay_pinned">Đã ghim</string>
+    <string name="overlay_pin">Ghim %1$s vào thanh dock</string>
+    <string name="overlay_unpin">Bỏ ghim %1$s khỏi thanh dock</string>
 </resources>

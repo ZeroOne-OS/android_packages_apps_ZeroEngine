@@ -141,7 +141,7 @@
     <string name="overlay_touch">Modo táctil</string>
     <string name="overlay_floating">Apps flotantes</string>
     <string name="overlay_all_apps">Todas las apps</string>
-    <string name="overlay_all_apps_hint">Toca una app para abrirla en una ventana. Mantén pulsado para fijarla en el panel o quitarla.</string>
+    <string name="overlay_all_apps_hint">Toca una app para abrirla en una ventana sobre el juego. La chincheta la deja en el dock junto al panel.</string>
     <string name="overlay_pin_hint">Abre Todas las apps y mantén pulsada una app para fijarla aquí.</string>
     <string name="overlay_windows">Ventanas abiertas</string>
     <string name="overlay_minimize">Minimizar</string>
@@ -467,4 +467,7 @@
     <string name="expert_guard_title">Se desactivó aplicar al iniciar</string>
     <string name="expert_guard_message">El teléfono se reinició en menos de 2 minutos tras aplicar tus valores al iniciar, así que ZeroEngine dejó de escribirlos. Se usan los valores del kernel. Revisa los valores de abajo antes de volver a activarlo.</string>
     <string name="expert_guard_ok">Entendido</string>
+    <string name="overlay_pinned">Fijadas</string>
+    <string name="overlay_pin">Fijar %1$s en el dock</string>
+    <string name="overlay_unpin">Quitar %1$s del dock</string>
 </resources>

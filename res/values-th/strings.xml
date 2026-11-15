@@ -141,7 +141,7 @@
     <string name="overlay_touch">โหมดการสัมผัส</string>
     <string name="overlay_floating">แอปลอย</string>
     <string name="overlay_all_apps">แอปทั้งหมด</string>
-    <string name="overlay_all_apps_hint">แตะแอปเพื่อเปิดในหน้าต่าง แตะค้างเพื่อปักหมุดหรือเลิกปักหมุดในแผง</string>
+    <string name="overlay_all_apps_hint">แตะแอปเพื่อเปิดในหน้าต่างเหนือเกม หมุดจะเก็บแอปไว้ที่แท่นข้างแผง</string>
     <string name="overlay_pin_hint">เปิดแอปทั้งหมดแล้วแตะค้างที่แอปเพื่อปักหมุดไว้ที่นี่</string>
     <string name="overlay_windows">หน้าต่างที่เปิดอยู่</string>
     <string name="overlay_minimize">ย่อ</string>
@@ -463,4 +463,7 @@
     <string name="expert_guard_title">ปิดการใช้ตอนบูตแล้ว</string>
     <string name="expert_guard_message">โทรศัพท์รีสตาร์ทภายใน 2 นาทีหลังใช้ค่าของคุณตอนบูต ZeroEngine จึงหยุดเขียนค่าเหล่านั้น ตอนนี้ใช้ค่าของเคอร์เนลอยู่ ตรวจสอบค่าด้านล่างก่อนเปิดอีกครั้ง</string>
     <string name="expert_guard_ok">เข้าใจแล้ว</string>
+    <string name="overlay_pinned">ปักหมุดแล้ว</string>
+    <string name="overlay_pin">ปักหมุด %1$s ไว้ที่แท่น</string>
+    <string name="overlay_unpin">เลิกปักหมุด %1$s จากแท่น</string>
 </resources>

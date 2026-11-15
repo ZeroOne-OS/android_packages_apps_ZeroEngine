@@ -141,7 +141,7 @@
     <string name="overlay_touch">وضع اللمس</string>
     <string name="overlay_floating">التطبيقات العائمة</string>
     <string name="overlay_all_apps">كل التطبيقات</string>
-    <string name="overlay_all_apps_hint">انقر على تطبيق لفتحه في نافذة. اضغط مطولًا لتثبيته على اللوحة أو إلغاء تثبيته.</string>
+    <string name="overlay_all_apps_hint">انقر على تطبيق لفتحه في نافذة فوق اللعبة. الدبوس يبقيه في الشريط بجانب اللوحة.</string>
     <string name="overlay_pin_hint">افتح كل التطبيقات واضغط مطولًا على تطبيق لتثبيته هنا.</string>
     <string name="overlay_windows">النوافذ المفتوحة</string>
     <string name="overlay_minimize">تصغير</string>
@@ -473,4 +473,7 @@
     <string name="expert_guard_title">أُوقف التطبيق عند الإقلاع</string>
     <string name="expert_guard_message">أُعيد تشغيل الهاتف خلال دقيقتين من تطبيق قيمك عند الإقلاع، فتوقف ZeroEngine عن كتابتها. تُستخدم قيم النواة الافتراضية. راجع القيم أدناه قبل تفعيله مجددًا.</string>
     <string name="expert_guard_ok">حسنًا</string>
+    <string name="overlay_pinned">المثبتة</string>
+    <string name="overlay_pin">تثبيت %1$s في الشريط</string>
+    <string name="overlay_unpin">إلغاء تثبيت %1$s من الشريط</string>
 </resources>

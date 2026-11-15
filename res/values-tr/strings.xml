@@ -141,7 +141,7 @@
     <string name="overlay_touch">Dokunma modu</string>
     <string name="overlay_floating">Yüzen uygulamalar</string>
     <string name="overlay_all_apps">Tüm uygulamalar</string>
-    <string name="overlay_all_apps_hint">Bir uygulamayı pencerede açmak için dokunun. Panele sabitlemek veya sabitlemeyi kaldırmak için uzun basın.</string>
+    <string name="overlay_all_apps_hint">Oyunun üzerindeki bir pencerede açmak için uygulamaya dokunun. Raptiye onu panelin yanındaki yuvada tutar.</string>
     <string name="overlay_pin_hint">Buraya sabitlemek için Tüm uygulamalar\'ı açıp bir uygulamaya uzun basın.</string>
     <string name="overlay_windows">Açık pencereler</string>
     <string name="overlay_minimize">Küçült</string>
@@ -465,4 +465,7 @@
     <string name="expert_guard_title">Açılışta uygula kapatıldı</string>
     <string name="expert_guard_message">Telefon, değerleriniz açılışta uygulandıktan sonra 2 dakika içinde yeniden başladı; bu yüzden ZeroEngine onları yazmayı bıraktı. Çekirdeğin kendi değerleri kullanılıyor. Yeniden açmadan önce aşağıdaki değerleri kontrol edin.</string>
     <string name="expert_guard_ok">Anladım</string>
+    <string name="overlay_pinned">Sabitlenenler</string>
+    <string name="overlay_pin">%1$s uygulamasını yuvaya sabitle</string>
+    <string name="overlay_unpin">%1$s uygulamasını yuvadan kaldır</string>
 </resources>

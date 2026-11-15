@@ -141,7 +141,7 @@
     <string name="overlay_touch">Режим касаний</string>
     <string name="overlay_floating">Плавающие приложения</string>
     <string name="overlay_all_apps">Все приложения</string>
-    <string name="overlay_all_apps_hint">Нажмите на приложение, чтобы открыть его в окне. Долгое нажатие закрепляет его на панели или открепляет.</string>
+    <string name="overlay_all_apps_hint">Нажмите на приложение, чтобы открыть его в окне поверх игры. Булавка оставляет его в доке рядом с панелью.</string>
     <string name="overlay_pin_hint">Откройте «Все приложения» и долго нажмите на приложение, чтобы закрепить его здесь.</string>
     <string name="overlay_windows">Открытые окна</string>
     <string name="overlay_minimize">Свернуть</string>
@@ -469,4 +469,7 @@
     <string name="expert_guard_title">Применение при загрузке выключено</string>
     <string name="expert_guard_message">Телефон перезагрузился в течение 2 минут после применения ваших значений при загрузке, поэтому ZeroEngine перестал их записывать. Используются значения ядра. Проверьте значения ниже, прежде чем включать снова.</string>
     <string name="expert_guard_ok">Понятно</string>
+    <string name="overlay_pinned">Закреплённые</string>
+    <string name="overlay_pin">Закрепить %1$s в доке</string>
+    <string name="overlay_unpin">Открепить %1$s от дока</string>
 </resources>

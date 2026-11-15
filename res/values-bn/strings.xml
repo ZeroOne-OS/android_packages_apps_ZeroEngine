@@ -141,7 +141,7 @@
     <string name="overlay_touch">টাচ মোড</string>
     <string name="overlay_floating">ফ্লোটিং অ্যাপ</string>
     <string name="overlay_all_apps">সব অ্যাপ</string>
-    <string name="overlay_all_apps_hint">উইন্ডোতে খুলতে একটি অ্যাপে ট্যাপ করুন। প্যানেলে পিন বা আনপিন করতে চেপে ধরুন।</string>
+    <string name="overlay_all_apps_hint">গেমের উপর একটি উইন্ডোতে খুলতে অ্যাপে ট্যাপ করুন। পিন সেটিকে প্যানেলের পাশের ডকে রাখে।</string>
     <string name="overlay_pin_hint">সব অ্যাপ খুলে কোনো অ্যাপ চেপে ধরে এখানে পিন করুন।</string>
     <string name="overlay_windows">খোলা উইন্ডো</string>
     <string name="overlay_minimize">ছোট করুন</string>
@@ -465,4 +465,7 @@
     <string name="expert_guard_title">বুটে প্রয়োগ বন্ধ করা হয়েছে</string>
     <string name="expert_guard_message">বুটে আপনার মান প্রয়োগের ২ মিনিটের মধ্যে ফোন রিস্টার্ট হয়েছে, তাই ZeroEngine সেগুলো লেখা বন্ধ করেছে। কার্নেলের নিজস্ব মান চলছে। আবার চালু করার আগে নিচের মানগুলো দেখে নিন।</string>
     <string name="expert_guard_ok">বুঝেছি</string>
+    <string name="overlay_pinned">পিন করা</string>
+    <string name="overlay_pin">%1$s ডকে পিন করুন</string>
+    <string name="overlay_unpin">%1$s ডক থেকে আনপিন করুন</string>
 </resources>

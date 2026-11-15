@@ -141,7 +141,7 @@
     <string name="overlay_touch">Touch mode</string>
     <string name="overlay_floating">Mga floating app</string>
     <string name="overlay_all_apps">Lahat ng app</string>
-    <string name="overlay_all_apps_hint">I-tap ang app para buksan ito sa window. Pindutin nang matagal para i-pin o i-unpin sa panel.</string>
+    <string name="overlay_all_apps_hint">I-tap ang app para buksan ito sa window sa ibabaw ng laro. Pinapanatili ito ng pin sa dock sa tabi ng panel.</string>
     <string name="overlay_pin_hint">Buksan ang Lahat ng app at pindutin nang matagal ang isang app para i-pin ito rito.</string>
     <string name="overlay_windows">Mga bukas na window</string>
     <string name="overlay_minimize">I-minimize</string>
@@ -465,4 +465,7 @@
     <string name="expert_guard_title">Na-off ang pag-apply sa boot</string>
     <string name="expert_guard_message">Nag-restart ang phone sa loob ng 2 minuto matapos i-apply ang mga value mo sa boot, kaya tumigil ang ZeroEngine sa pagsulat ng mga ito. Ang mga value ng kernel ang gamit ngayon. Suriin ang mga value sa ibaba bago ito i-on ulit.</string>
     <string name="expert_guard_ok">Sige</string>
+    <string name="overlay_pinned">Naka-pin</string>
+    <string name="overlay_pin">I-pin ang %1$s sa dock</string>
+    <string name="overlay_unpin">Alisin ang %1$s sa dock</string>
 </resources>

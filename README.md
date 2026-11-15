@@ -29,10 +29,10 @@ NotGameTurbo.
 - **System monitor**: every core's clock and load, each cluster's allowed range, GPU clock and
   load, DDR clock, RAM and swap, battery voltage, current and power, and the main temperatures,
   live with a load graph. Over games it is a small readout in the corner.
-- **Floating apps**: pinned apps (WhatsApp, Instagram, Telegram and so on) open in a freeform
-  window that stays above the game. Open windows can be minimized behind the game, shown again,
-  made full screen or closed from the panel. The device declares the freeform feature so the
-  window manager's caption (move, resize) is there from the first boot.
+- **Floating apps**: pinned apps (WhatsApp, Instagram, Telegram and so on) sit on a dock beside
+  the panel and in the quick rail; a tap opens one in an LMOFreeform window over the game, which
+  stays the front app. The app picker lists the pinned apps first, then every app, and the pin on
+  each tile puts it on the dock or takes it off.
 - **Polling rate test** and a debug view of the touch modes.
 
 Build it in the tree: include `zeroengine.mk` from the device makefile and `BoardConfig.mk` from

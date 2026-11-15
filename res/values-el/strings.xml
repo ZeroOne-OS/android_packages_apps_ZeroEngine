@@ -141,7 +141,7 @@
     <string name="overlay_touch">Λειτουργία αφής</string>
     <string name="overlay_floating">Αιωρούμενες εφαρμογές</string>
     <string name="overlay_all_apps">Όλες οι εφαρμογές</string>
-    <string name="overlay_all_apps_hint">Πατήστε μια εφαρμογή για να ανοίξει σε παράθυρο. Πατήστε παρατεταμένα για να την καρφιτσώσετε ή να την ξεκαρφιτσώσετε από το πάνελ.</string>
+    <string name="overlay_all_apps_hint">Πατήστε μια εφαρμογή για να ανοίξει σε παράθυρο πάνω από το παιχνίδι. Η πινέζα την κρατά στη βάση δίπλα στο πάνελ.</string>
     <string name="overlay_pin_hint">Ανοίξτε Όλες οι εφαρμογές και πατήστε παρατεταμένα μια εφαρμογή για να την καρφιτσώσετε εδώ.</string>
     <string name="overlay_windows">Ανοιχτά παράθυρα</string>
     <string name="overlay_minimize">Ελαχιστοποίηση</string>
@@ -465,4 +465,7 @@
     <string name="expert_guard_title">Η εφαρμογή κατά την εκκίνηση απενεργοποιήθηκε</string>
     <string name="expert_guard_message">Το τηλέφωνο επανεκκινήθηκε μέσα σε 2 λεπτά από την εφαρμογή των τιμών σας κατά την εκκίνηση, οπότε το ZeroEngine σταμάτησε να τις γράφει. Ισχύουν οι τιμές του πυρήνα. Ελέγξτε τις τιμές παρακάτω πριν το ενεργοποιήσετε ξανά.</string>
     <string name="expert_guard_ok">Εντάξει</string>
+    <string name="overlay_pinned">Καρφιτσωμένες</string>
+    <string name="overlay_pin">Καρφίτσωμα %1$s στη βάση</string>
+    <string name="overlay_unpin">Ξεκαρφίτσωμα %1$s από τη βάση</string>
 </resources>

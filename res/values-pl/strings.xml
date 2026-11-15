@@ -141,7 +141,7 @@
     <string name="overlay_touch">Tryb dotyku</string>
     <string name="overlay_floating">Aplikacje pływające</string>
     <string name="overlay_all_apps">Wszystkie aplikacje</string>
-    <string name="overlay_all_apps_hint">Dotknij aplikacji, aby otworzyć ją w oknie. Przytrzymaj, aby przypiąć ją do panelu lub odpiąć.</string>
+    <string name="overlay_all_apps_hint">Dotknij aplikacji, aby otworzyć ją w oknie nad grą. Pinezka zostawia ją w docku obok panelu.</string>
     <string name="overlay_pin_hint">Otwórz Wszystkie aplikacje i przytrzymaj aplikację, aby przypiąć ją tutaj.</string>
     <string name="overlay_windows">Otwarte okna</string>
     <string name="overlay_minimize">Minimalizuj</string>
@@ -469,4 +469,7 @@
     <string name="expert_guard_title">Stosowanie przy starcie zostało wyłączone</string>
     <string name="expert_guard_message">Telefon uruchomił się ponownie w ciągu 2 minut od zastosowania Twoich wartości przy starcie, więc ZeroEngine przestał je zapisywać. Działają wartości jądra. Sprawdź wartości poniżej, zanim włączysz to ponownie.</string>
     <string name="expert_guard_ok">Rozumiem</string>
+    <string name="overlay_pinned">Przypięte</string>
+    <string name="overlay_pin">Przypnij %1$s do docka</string>
+    <string name="overlay_unpin">Odepnij %1$s od docka</string>
 </resources>

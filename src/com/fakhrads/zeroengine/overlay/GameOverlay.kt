@@ -803,6 +803,8 @@ class GameOverlay(
         private lateinit var status: LinearLayout
         private lateinit var content: LinearLayout
         private lateinit var controlsScroll: ScrollView
+        // The live readouts' column in two panes; the app picker takes its room
+        private var statusPane: View? = null
         private lateinit var root: FrameLayout
         private var dockView: View? = null
         private var twoPane = false
@@ -851,10 +853,10 @@ class GameOverlay(
             if (twoPane) {
                 controlsScroll.addView(content, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
                 val body = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-                body.addView(
-                    scroller().apply { addView(status, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) },
-                    LinearLayout.LayoutParams(dp(STATUS_PANE_DP), WRAP_CONTENT),
-                )
+                val statusScroll =
+                    scroller().apply { addView(status, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }
+                statusPane = statusScroll
+                body.addView(statusScroll, LinearLayout.LayoutParams(dp(STATUS_PANE_DP), WRAP_CONTENT))
                 body.addView(
                     controlsScroll,
                     LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(12) },
@@ -1573,7 +1575,14 @@ class GameOverlay(
         }
 
         /** Replaces the controls with every app that can open in a window. */
+        /**
+         * The app picker, over the whole card: the pinned apps first, then every app by name. A
+         * tap opens the app in a window over the game; the pin on each tile puts it on the dock or
+         * takes it off, where a long press nobody could see used to be the only way.
+         */
         private fun showAllApps() {
+            // In two panes the readouts give their column to the grid
+            statusPane?.visibility = View.GONE
             content.removeAllViews()
             controlsScroll.post { controlsScroll.scrollTo(0, 0) }
             val bar = row()
@@ -1602,18 +1611,78 @@ class GameOverlay(
             content.addView(bar)
             content.addView(
                 text(context.getString(R.string.overlay_all_apps_hint), 11f, palette.onSurfaceVariant)
-                    .apply { setPadding(0, dp(6), 0, dp(8)) }
+                    .apply { setPadding(0, dp(6), 0, dp(4)) }
             )
-            val perRow = if (twoPane) APPS_PER_ROW_WIDE else APPS_PER_ROW
-            val pinned = pinnedApps().toSet()
-            var line: LinearLayout? = null
-            floating.launchableApps().forEachIndexed { index, app ->
-                if (index % perRow == 0) {
-                    line = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-                    content.addView(line)
-                }
-                line?.addView(appTile(app, showLabel = true, pinned = app in pinned))
+            // As many tiles as the card holds, now that the grid has its full width
+            val usable = cardWidth() - dp(28)
+            val perRow = (usable / dp(APP_TILE_WIDTH + 6)).coerceAtLeast(APPS_PER_ROW_WIDE)
+            val pinned = pinnedApps()
+            if (pinned.isNotEmpty()) {
+                caption(R.string.overlay_pinned)
+                appGrid(pinned, perRow, pinned.toSet())
             }
+            caption(R.string.overlay_all_apps)
+            appGrid(floating.launchableApps(), perRow, pinned.toSet())
+        }
+
+        private fun appGrid(apps: List<String>, perRow: Int, pinned: Set<String>) {
+            apps.chunked(perRow).forEach { line ->
+                val lineRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+                line.forEach { app -> lineRow.addView(pickerTile(app, app in pinned)) }
+                content.addView(lineRow)
+            }
+        }
+
+        private fun pickerTile(app: String, pinned: Boolean): View {
+            val name = label(app)
+            val tile =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    setPadding(dp(2), dp(6), dp(2), dp(6))
+                    contentDescription = name
+                    setOnClickListener {
+                        closePanel()
+                        floating.open(app)
+                    }
+                }
+            val iconBox = FrameLayout(context)
+            iconBox.addView(
+                ImageView(context).apply {
+                    setImageDrawable(runCatching { pm.getApplicationIcon(app) }.getOrNull())
+                },
+                FrameLayout.LayoutParams(dp(38), dp(38)).apply { gravity = Gravity.CENTER },
+            )
+            val pin =
+                ImageView(context).apply {
+                    setImageResource(if (pinned) R.drawable.ic_overlay_pin else R.drawable.ic_overlay_pin_off)
+                    setColorFilter(if (pinned) palette.onPrimaryContainer else palette.onSurfaceVariant)
+                    background =
+                        surface(if (pinned) palette.primaryContainer else palette.surfaceContainerHigh, 10f)
+                    setPadding(dp(3), dp(3), dp(3), dp(3))
+                    contentDescription =
+                        context.getString(if (pinned) R.string.overlay_unpin else R.string.overlay_pin, name)
+                    setOnClickListener {
+                        togglePin(app)
+                        addDock()
+                        showAllApps()
+                    }
+                }
+            iconBox.addView(
+                pin,
+                FrameLayout.LayoutParams(dp(20), dp(20)).apply { gravity = Gravity.TOP or Gravity.END },
+            )
+            tile.addView(iconBox, LinearLayout.LayoutParams(dp(APP_TILE_WIDTH - 4), dp(44)))
+            tile.addView(
+                text(name, 10f, palette.onSurfaceVariant).apply {
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    gravity = Gravity.CENTER
+                },
+                LinearLayout.LayoutParams(dp(APP_TILE_WIDTH - 4), WRAP_CONTENT).apply { topMargin = dp(4) },
+            )
+            tile.layoutParams = LinearLayout.LayoutParams(dp(APP_TILE_WIDTH + 6), WRAP_CONTENT)
+            return tile
         }
 
         /**
@@ -1688,50 +1757,6 @@ class GameOverlay(
                     true
                 }
             }
-
-        private fun appTile(app: String, showLabel: Boolean, pinned: Boolean = false): View {
-            val tile =
-                LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER_HORIZONTAL
-                    background =
-                        surface(
-                            if (pinned) palette.surfaceContainerHigh else palette.surfaceContainerLow,
-                            14f,
-                        )
-                    setPadding(dp(4), dp(6), dp(4), dp(6))
-                    setOnClickListener {
-                        closePanel()
-                        floating.open(app)
-                    }
-                    setOnLongClickListener {
-                        togglePin(app)
-                        showAllApps()
-                        addDock()
-                        true
-                    }
-                }
-            tile.addView(
-                ImageView(context).apply {
-                    setImageDrawable(runCatching { pm.getApplicationIcon(app) }.getOrNull())
-                },
-                LinearLayout.LayoutParams(dp(34), dp(34)),
-            )
-            if (showLabel) {
-                tile.addView(
-                    text(label(app), 10f, palette.onSurfaceVariant).apply {
-                        maxLines = 1
-                        ellipsize = TextUtils.TruncateAt.END
-                        gravity = Gravity.CENTER
-                    },
-                    LinearLayout.LayoutParams(dp(APP_TILE_WIDTH - 8), WRAP_CONTENT).apply {
-                        topMargin = dp(4)
-                    },
-                )
-            }
-            tile.layoutParams = LinearLayout.LayoutParams(dp(APP_TILE_WIDTH), WRAP_CONTENT)
-            return tile
-        }
 
         private fun smallButton(icon: Int, name: Int, onClick: () -> Unit) =
             ImageView(context).apply {
@@ -2815,7 +2840,6 @@ class GameOverlay(
         private const val PANEL_WIDTH_FRACTION = 0.78f
 
         private const val APP_TILE_WIDTH = 54
-        private const val APPS_PER_ROW = 5
         private const val APPS_PER_ROW_WIDE = 4
         private const val TOOLS_PER_ROW = 3
         private const val TOOLS_PER_ROW_WIDE = 3
