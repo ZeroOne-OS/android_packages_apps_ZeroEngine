@@ -455,4 +455,8 @@
     <string name="panel_music_summary">Der laufende Titel, im Panel</string>
     <string name="home_panel_summary">Griff, HUD und was beim Spielen passiert</string>
     <string name="home_panel_off">Spielpanel ist aus</string>
+    <string name="game_spoof_title">Gerät vortäuschen</string>
+    <string name="game_spoof_off">Aus: dieses Telefon</string>
+    <string name="game_spoof_soc">CPU erscheint als %1$s</string>
+    <string name="game_spoof_summary">Das Spiel sieht ein anderes Telefon und eine andere CPU, was höhere Bildraten freischalten kann. Bei einer Änderung wird das Spiel geschlossen; öffne es erneut. Der GPU-Name kommt vom Grafiktreiber und lässt sich nicht ändern.</string>
 </resources>

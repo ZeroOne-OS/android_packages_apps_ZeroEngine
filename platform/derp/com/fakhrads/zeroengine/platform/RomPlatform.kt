@@ -16,6 +16,9 @@ import lineageos.providers.LineageSettings
  * as platform/evo and platform/aosp; Android.bp picks one.
  */
 object RomPlatform {
+    /** DerpFest spoofs through AdvancedAppSpoofUtils, not spoof_gameprops_config. */
+    const val gamePropsSpoof: Boolean = false
+
 
     /** Lineage's high touch polling rate switch, which its touch HAL applies everywhere. */
     val highTouchPollingRateUri: Uri? =

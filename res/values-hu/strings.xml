@@ -455,4 +455,8 @@
     <string name="panel_music_summary">Az éppen szóló dal, a panelen</string>
     <string name="home_panel_summary">Fogantyú, HUD és ami játék közben történik</string>
     <string name="home_panel_off">A játékpanel ki van kapcsolva</string>
+    <string name="game_spoof_title">Eszköz álcázása</string>
+    <string name="game_spoof_off">Ki: ez a telefon</string>
+    <string name="game_spoof_soc">CPU így látszik: %1$s</string>
+    <string name="game_spoof_summary">A játék másik telefont és CPU-t lát, ami magasabb képkockasebességet oldhat fel. Módosításkor a játék bezárul; nyisd meg újra. A GPU neve a grafikus illesztőtől jön, nem módosítható.</string>
 </resources>

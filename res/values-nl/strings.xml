@@ -455,4 +455,8 @@
     <string name="panel_music_summary">Het nummer dat speelt, in het paneel</string>
     <string name="home_panel_summary">Hendel, HUD en wat er gebeurt tijdens het spelen</string>
     <string name="home_panel_off">Gamepaneel staat uit</string>
+    <string name="game_spoof_title">Apparaat nabootsen</string>
+    <string name="game_spoof_off">Uit: deze telefoon</string>
+    <string name="game_spoof_soc">CPU getoond als %1$s</string>
+    <string name="game_spoof_summary">De game ziet een andere telefoon en CPU, wat hogere framerates kan ontgrendelen. De game sluit bij een wijziging; open hem opnieuw. De GPU-naam komt van het grafische stuurprogramma en kan niet veranderen.</string>
 </resources>

@@ -453,4 +453,8 @@
     <string name="panel_music_summary">재생 중인 노래를 패널에 표시</string>
     <string name="home_panel_summary">핸들, HUD, 플레이 중 동작</string>
     <string name="home_panel_off">게임 패널이 꺼져 있습니다</string>
+    <string name="game_spoof_title">기기 스푸핑</string>
+    <string name="game_spoof_off">끄기: 이 휴대전화</string>
+    <string name="game_spoof_soc">CPU가 %1$s(으)로 표시됨</string>
+    <string name="game_spoof_summary">게임에 다른 휴대전화와 CPU로 보여 더 높은 프레임 레이트 옵션이 열릴 수 있습니다. 변경하면 게임이 닫히니 다시 여세요. GPU 이름은 그래픽 드라이버에서 오므로 바꿀 수 없습니다.</string>
 </resources>

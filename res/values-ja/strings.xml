@@ -453,4 +453,8 @@
     <string name="panel_music_summary">再生中の曲をパネルに表示</string>
     <string name="home_panel_summary">ハンドル、HUD、プレイ中の動作</string>
     <string name="home_panel_off">ゲームパネルはオフです</string>
+    <string name="game_spoof_title">デバイス偽装</string>
+    <string name="game_spoof_off">オフ: この端末</string>
+    <string name="game_spoof_soc">CPU を %1$s として表示</string>
+    <string name="game_spoof_summary">ゲームから別の端末と CPU に見えるため、より高いフレームレートの設定が解放されることがあります。変更するとゲームは終了するので、もう一度開いてください。GPU 名はグラフィックドライバーから取得されるため変更できません。</string>
 </resources>

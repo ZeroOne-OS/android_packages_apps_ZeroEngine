@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Rocket
 import androidx.compose.material.icons.filled.SportsEsports
@@ -52,6 +53,8 @@ import com.fakhrads.zeroengine.touch.Touch
 import com.fakhrads.zeroengine.ui.appLabel
 import com.fakhrads.zeroengine.ui.kprofilesLabel
 import com.fakhrads.zeroengine.ui.thermalLabel
+import com.fakhrads.zeroengine.games.GameSpoof
+import com.fakhrads.zeroengine.platform.RomPlatform
 import com.fakhrads.zeroengine.ui.components.Choice
 import com.fakhrads.zeroengine.ui.components.ChoiceList
 import com.fakhrads.zeroengine.ui.components.ConfirmDialog
@@ -234,6 +237,25 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     onValueChange = { prefs.setResolutionScale(pkg, it / 100f) }
                 )
                 FooterText(stringResource(R.string.game_scale_summary))
+            }
+        }
+
+        if (RomPlatform.gamePropsSpoof) item {
+            var spoof by remember(pkg) { mutableStateOf(GameSpoof.deviceFor(context, pkg)?.id ?: "") }
+            SettingsCard(title = stringResource(R.string.game_spoof_title), icon = Icons.Default.PhoneAndroid) {
+                ChoiceList(
+                    choices =
+                        listOf(Choice("", stringResource(R.string.game_spoof_off))) +
+                            GameSpoof.DEVICES.map { device ->
+                                Choice(device.id, device.name, stringResource(R.string.game_spoof_soc, device.soc))
+                            },
+                    selected = spoof,
+                    onSelect = { id ->
+                        spoof = id
+                        GameSpoof.setDevice(context, pkg, GameSpoof.DEVICES.firstOrNull { it.id == id })
+                    }
+                )
+                FooterText(stringResource(R.string.game_spoof_summary))
             }
         }
 

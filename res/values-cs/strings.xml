@@ -459,4 +459,8 @@
     <string name="panel_music_summary">Právě hraná skladba, v panelu</string>
     <string name="home_panel_summary">Úchyt, HUD a co se děje při hraní</string>
     <string name="home_panel_off">Herní panel je vypnutý</string>
+    <string name="game_spoof_title">Podvržení zařízení</string>
+    <string name="game_spoof_off">Vyp.: tento telefon</string>
+    <string name="game_spoof_soc">CPU se hlásí jako %1$s</string>
+    <string name="game_spoof_summary">Hra vidí jiný telefon a CPU, což může odemknout vyšší snímkovou frekvenci. Při změně se hra zavře; otevřete ji znovu. Název GPU pochází z grafického ovladače a změnit nejde.</string>
 </resources>

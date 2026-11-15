@@ -455,4 +455,8 @@
     <string name="panel_music_summary">Το τραγούδι που παίζει, στο πάνελ</string>
     <string name="home_panel_summary">Λαβή, HUD και τι γίνεται όσο παίζετε</string>
     <string name="home_panel_off">Το πάνελ παιχνιδιού είναι ανενεργό</string>
+    <string name="game_spoof_title">Παραποίηση συσκευής</string>
+    <string name="game_spoof_off">Ανενεργό: αυτό το τηλέφωνο</string>
+    <string name="game_spoof_soc">Η CPU εμφανίζεται ως %1$s</string>
+    <string name="game_spoof_summary">Το παιχνίδι βλέπει άλλο τηλέφωνο και CPU, κάτι που μπορεί να ξεκλειδώσει υψηλότερους ρυθμούς καρέ. Με την αλλαγή το παιχνίδι κλείνει· ανοίξτε το ξανά. Το όνομα της GPU έρχεται από το πρόγραμμα οδήγησης γραφικών και δεν αλλάζει.</string>
 </resources>

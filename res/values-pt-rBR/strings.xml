@@ -457,4 +457,8 @@
     <string name="panel_music_summary">A música tocando, no painel</string>
     <string name="home_panel_summary">Alça, HUD e o que acontece enquanto você joga</string>
     <string name="home_panel_off">O painel de jogo está desativado</string>
+    <string name="game_spoof_title">Simular dispositivo</string>
+    <string name="game_spoof_off">Desat.: este telefone</string>
+    <string name="game_spoof_soc">CPU mostrada como %1$s</string>
+    <string name="game_spoof_summary">O jogo vê outro telefone e outra CPU, o que pode liberar opções de mais FPS. O jogo fecha quando isso muda; abra de novo. O nome da GPU vem do driver gráfico e não pode mudar.</string>
 </resources>

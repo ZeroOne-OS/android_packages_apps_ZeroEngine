@@ -457,4 +457,8 @@
     <string name="panel_music_summary">La canción que suena, en el panel</string>
     <string name="home_panel_summary">Asa, HUD y lo que ocurre mientras juegas</string>
     <string name="home_panel_off">El panel de juego está desactivado</string>
+    <string name="game_spoof_title">Suplantar dispositivo</string>
+    <string name="game_spoof_off">No: este teléfono</string>
+    <string name="game_spoof_soc">CPU mostrada como %1$s</string>
+    <string name="game_spoof_summary">El juego ve otro teléfono y otra CPU, lo que puede desbloquear opciones de más FPS. El juego se cierra al cambiarlo; vuelve a abrirlo. El nombre de la GPU viene del controlador gráfico y no se puede cambiar.</string>
 </resources>

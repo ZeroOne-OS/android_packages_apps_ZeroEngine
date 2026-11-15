@@ -14,6 +14,8 @@ import android.net.Uri
  * nothing. The same object as platform/evo; Android.bp picks one.
  */
 object RomPlatform {
+    /** No per-game Build spoofing in the framework of this ROM. */
+    const val gamePropsSpoof: Boolean = false
 
     val highTouchPollingRateUri: Uri? = null
 

@@ -453,4 +453,8 @@
     <string name="panel_music_summary">Bài hát đang phát, trong bảng điều khiển</string>
     <string name="home_panel_summary">Tay nắm, HUD và những gì diễn ra khi chơi</string>
     <string name="home_panel_off">Bảng trò chơi đang tắt</string>
+    <string name="game_spoof_title">Giả lập thiết bị</string>
+    <string name="game_spoof_off">Tắt: điện thoại này</string>
+    <string name="game_spoof_soc">CPU hiển thị là %1$s</string>
+    <string name="game_spoof_summary">Trò chơi thấy điện thoại và CPU khác, có thể mở khóa tùy chọn tốc độ khung hình cao hơn. Trò chơi sẽ đóng khi thay đổi; hãy mở lại. Tên GPU lấy từ trình điều khiển đồ họa và không thể đổi.</string>
 </resources>
