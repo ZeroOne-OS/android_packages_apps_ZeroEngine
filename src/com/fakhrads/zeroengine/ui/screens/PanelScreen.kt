@@ -90,6 +90,13 @@ fun PanelScreen(onBack: () -> Unit, open: (String) -> Unit) {
                     onValueChange = { prefs.handleY = it / 100f },
                 )
                 FooterText(stringResource(R.string.panel_handle_footer))
+                SettingSwitch(
+                    title = stringResource(R.string.panel_quick_rail_title),
+                    subtitle = stringResource(R.string.panel_quick_rail_summary),
+                    checked = prefs.quickRail,
+                    onCheckedChange = { prefs.quickRail = it },
+                    enabled = overlayOn,
+                )
             }
         }
 

@@ -457,4 +457,7 @@
     <string name="game_spoof_off">关闭：本机</string>
     <string name="game_spoof_soc">CPU 显示为 %1$s</string>
     <string name="game_spoof_summary">游戏会识别为其他手机和 CPU，可能解锁更高的帧率选项。更改后游戏会关闭，请重新打开。GPU 名称来自图形驱动，无法更改。</string>
+    <string name="overlay_more">更多</string>
+    <string name="panel_quick_rail_title">先显示快捷栏</string>
+    <string name="panel_quick_rail_summary">轻触手柄会打开一个窄栏，包含帧率、配置、四个工具和已固定的应用。长按手柄或轻触“更多”可打开完整面板。</string>
 </resources>

@@ -457,4 +457,7 @@
     <string name="game_spoof_off">Tắt: điện thoại này</string>
     <string name="game_spoof_soc">CPU hiển thị là %1$s</string>
     <string name="game_spoof_summary">Trò chơi thấy điện thoại và CPU khác, có thể mở khóa tùy chọn tốc độ khung hình cao hơn. Trò chơi sẽ đóng khi thay đổi; hãy mở lại. Tên GPU lấy từ trình điều khiển đồ họa và không thể đổi.</string>
+    <string name="overlay_more">Thêm</string>
+    <string name="panel_quick_rail_title">Ưu tiên thanh nhanh</string>
+    <string name="panel_quick_rail_summary">Chạm vào tay nắm để mở một thanh hẹp có tốc độ khung hình, cấu hình, bốn công cụ và các ứng dụng đã ghim. Giữ tay nắm hoặc chạm Thêm để mở bảng đầy đủ.</string>
 </resources>

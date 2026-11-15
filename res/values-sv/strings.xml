@@ -459,4 +459,7 @@
     <string name="game_spoof_off">Av: den här telefonen</string>
     <string name="game_spoof_soc">CPU visas som %1$s</string>
     <string name="game_spoof_summary">Spelet ser en annan telefon och processor, vilket kan låsa upp högre bildfrekvens. Spelet stängs när detta ändras; öppna det igen. GPU-namnet kommer från grafikdrivrutinen och kan inte ändras.</string>
+    <string name="overlay_more">Mer</string>
+    <string name="panel_quick_rail_title">Snabbfältet först</string>
+    <string name="panel_quick_rail_summary">Ett tryck på handtaget öppnar ett smalt fält med bildfrekvens, profil, fyra verktyg och dina fästa appar. Håll in handtaget eller tryck på Mer för hela panelen.</string>
 </resources>

@@ -463,4 +463,7 @@
     <string name="game_spoof_off">Wył.: ten telefon</string>
     <string name="game_spoof_soc">CPU widoczny jako %1$s</string>
     <string name="game_spoof_summary">Gra widzi inny telefon i procesor, co może odblokować wyższą liczbę klatek. Po zmianie gra się zamyka; otwórz ją ponownie. Nazwa GPU pochodzi ze sterownika grafiki i nie da się jej zmienić.</string>
+    <string name="overlay_more">Więcej</string>
+    <string name="panel_quick_rail_title">Najpierw szybki pasek</string>
+    <string name="panel_quick_rail_summary">Dotknięcie uchwytu otwiera wąski pasek z liczbą klatek, profilem, czterema narzędziami i przypiętymi aplikacjami. Przytrzymaj uchwyt lub dotknij Więcej, aby otworzyć pełny panel.</string>
 </resources>

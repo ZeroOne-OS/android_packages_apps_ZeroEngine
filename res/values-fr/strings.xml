@@ -461,4 +461,7 @@
     <string name="game_spoof_off">Désactivé : ce téléphone</string>
     <string name="game_spoof_soc">Processeur affiché : %1$s</string>
     <string name="game_spoof_summary">Le jeu voit un autre téléphone et un autre processeur, ce qui peut débloquer des fréquences d\'images plus élevées. Le jeu se ferme lors d\'un changement ; rouvrez-le. Le nom du GPU vient du pilote graphique et ne peut pas changer.</string>
+    <string name="overlay_more">Plus</string>
+    <string name="panel_quick_rail_title">Barre rapide d\'abord</string>
+    <string name="panel_quick_rail_summary">Un appui sur la poignée ouvre une barre fine avec la fréquence d\'images, le profil, quatre outils et vos applis épinglées. Maintenez la poignée ou appuyez sur Plus pour le panneau complet.</string>
 </resources>

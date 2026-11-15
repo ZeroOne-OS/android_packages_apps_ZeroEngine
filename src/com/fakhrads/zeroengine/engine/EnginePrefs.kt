@@ -132,6 +132,11 @@ class EnginePrefs(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_MUSIC_PLAYER, value).apply()
 
     /** The edge handle: on the right edge, and its center as a share of the screen height. */
+    /** A tap on the handle opens the quick rail first; off, it opens the full panel at once. */
+    var quickRail: Boolean
+        get() = prefs.getBoolean(KEY_QUICK_RAIL, true)
+        set(value) = prefs.edit().putBoolean(KEY_QUICK_RAIL, value).apply()
+
     var handleRight: Boolean
         get() = prefs.getBoolean(KEY_HANDLE_RIGHT, false)
         set(value) = prefs.edit().putBoolean(KEY_HANDLE_RIGHT, value).apply()
@@ -295,6 +300,7 @@ class EnginePrefs(context: Context) {
         const val KEY_BLOCK_HEADSUP = "block_headsup"
         const val KEY_FPS_COUNTER = "fps_counter"
         const val KEY_MONITOR_HUD = "monitor_hud"
+        const val KEY_QUICK_RAIL = "quick_rail"
         const val KEY_MONITOR_OPACITY = "monitor_opacity"
         // 90% is what the monitor used before it was adjustable
         const val MONITOR_ALPHA_DEFAULT = 90

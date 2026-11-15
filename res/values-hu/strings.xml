@@ -459,4 +459,7 @@
     <string name="game_spoof_off">Ki: ez a telefon</string>
     <string name="game_spoof_soc">CPU így látszik: %1$s</string>
     <string name="game_spoof_summary">A játék másik telefont és CPU-t lát, ami magasabb képkockasebességet oldhat fel. Módosításkor a játék bezárul; nyisd meg újra. A GPU neve a grafikus illesztőtől jön, nem módosítható.</string>
+    <string name="overlay_more">Továbbiak</string>
+    <string name="panel_quick_rail_title">Először a gyorssáv</string>
+    <string name="panel_quick_rail_summary">A fogantyúra koppintva keskeny sáv nyílik képkockasebességgel, profillal, négy eszközzel és a kitűzött alkalmazásokkal. A teljes panelhez tartsd lenyomva a fogantyút, vagy koppints a Továbbiak gombra.</string>
 </resources>

@@ -457,4 +457,7 @@
     <string name="game_spoof_off">關閉：本機</string>
     <string name="game_spoof_soc">CPU 顯示為 %1$s</string>
     <string name="game_spoof_summary">遊戲會辨識為其他手機和 CPU，可能解鎖更高的影格率選項。變更後遊戲會關閉，請重新開啟。GPU 名稱來自圖形驅動程式，無法變更。</string>
+    <string name="overlay_more">更多</string>
+    <string name="panel_quick_rail_title">先顯示快捷列</string>
+    <string name="panel_quick_rail_summary">輕觸把手會開啟一個窄列，包含影格率、設定檔、四個工具和已釘選的應用程式。長按把手或輕觸「更多」可開啟完整面板。</string>
 </resources>

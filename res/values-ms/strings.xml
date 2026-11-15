@@ -457,4 +457,7 @@
     <string name="game_spoof_off">Mati: telefon ini</string>
     <string name="game_spoof_soc">CPU dipaparkan sebagai %1$s</string>
     <string name="game_spoof_summary">Permainan melihat telefon dan CPU lain, yang boleh membuka pilihan kadar bingkai lebih tinggi. Permainan ditutup apabila ini diubah; buka semula. Nama GPU datang daripada pemacu grafik dan tidak boleh diubah.</string>
+    <string name="overlay_more">Lagi</string>
+    <string name="panel_quick_rail_title">Rel pantas dahulu</string>
+    <string name="panel_quick_rail_summary">Ketik pemegang untuk membuka rel nipis dengan kadar bingkai, profil, empat alat dan apl yang disematkan. Tahan pemegang, atau ketik Lagi, untuk panel penuh.</string>
 </resources>

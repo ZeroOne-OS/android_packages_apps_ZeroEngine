@@ -463,4 +463,7 @@
     <string name="game_spoof_off">Vyp.: tento telefon</string>
     <string name="game_spoof_soc">CPU se hlásí jako %1$s</string>
     <string name="game_spoof_summary">Hra vidí jiný telefon a CPU, což může odemknout vyšší snímkovou frekvenci. Při změně se hra zavře; otevřete ji znovu. Název GPU pochází z grafického ovladače a změnit nejde.</string>
+    <string name="overlay_more">Více</string>
+    <string name="panel_quick_rail_title">Nejdřív rychlá lišta</string>
+    <string name="panel_quick_rail_summary">Klepnutí na úchyt otevře úzkou lištu se snímkovou frekvencí, profilem, čtyřmi nástroji a připnutými aplikacemi. Pro celý panel úchyt podržte nebo klepněte na Více.</string>
 </resources>

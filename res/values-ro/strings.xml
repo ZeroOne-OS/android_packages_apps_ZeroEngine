@@ -461,4 +461,7 @@
     <string name="game_spoof_off">Oprit: acest telefon</string>
     <string name="game_spoof_soc">CPU afișat ca %1$s</string>
     <string name="game_spoof_summary">Jocul vede alt telefon și alt procesor, ceea ce poate debloca rate de cadre mai mari. Jocul se închide la schimbare; deschide-l din nou. Numele GPU vine de la driverul grafic și nu se poate schimba.</string>
+    <string name="overlay_more">Mai multe</string>
+    <string name="panel_quick_rail_title">Întâi bara rapidă</string>
+    <string name="panel_quick_rail_summary">O atingere pe mâner deschide o bară îngustă cu rata de cadre, profilul, patru instrumente și aplicațiile fixate. Ține apăsat mânerul sau atinge Mai multe pentru panoul complet.</string>
 </resources>

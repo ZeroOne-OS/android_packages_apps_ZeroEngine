@@ -459,4 +459,7 @@
     <string name="game_spoof_off">বন্ধ: এই ফোন</string>
     <string name="game_spoof_soc">CPU দেখাবে %1$s</string>
     <string name="game_spoof_summary">গেম অন্য ফোন ও CPU দেখে, এতে বেশি ফ্রেম রেটের অপশন খুলতে পারে। এটি বদলালে গেম বন্ধ হয়; আবার খুলুন। GPU-এর নাম গ্রাফিক্স ড্রাইভার থেকে আসে, বদলানো যায় না।</string>
+    <string name="overlay_more">আরও</string>
+    <string name="panel_quick_rail_title">আগে কুইক রেল</string>
+    <string name="panel_quick_rail_summary">হ্যান্ডেলে ট্যাপ করলে ফ্রেম রেট, প্রোফাইল, চারটি টুল ও পিন করা অ্যাপসহ একটি সরু রেল খোলে। পুরো প্যানেলের জন্য হ্যান্ডেল ধরে রাখুন বা আরও-তে ট্যাপ করুন।</string>
 </resources>

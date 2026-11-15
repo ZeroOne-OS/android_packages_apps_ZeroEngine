@@ -457,4 +457,7 @@
     <string name="game_spoof_off">끄기: 이 휴대전화</string>
     <string name="game_spoof_soc">CPU가 %1$s(으)로 표시됨</string>
     <string name="game_spoof_summary">게임에 다른 휴대전화와 CPU로 보여 더 높은 프레임 레이트 옵션이 열릴 수 있습니다. 변경하면 게임이 닫히니 다시 여세요. GPU 이름은 그래픽 드라이버에서 오므로 바꿀 수 없습니다.</string>
+    <string name="overlay_more">더보기</string>
+    <string name="panel_quick_rail_title">빠른 레일 먼저</string>
+    <string name="panel_quick_rail_summary">핸들을 탭하면 프레임 레이트, 프로필, 도구 4개, 고정한 앱이 있는 얇은 레일이 열립니다. 전체 패널은 핸들을 길게 누르거나 더보기를 탭하세요.</string>
 </resources>
