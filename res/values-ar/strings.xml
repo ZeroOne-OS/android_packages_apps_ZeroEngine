@@ -357,12 +357,6 @@
     <string name="overlay_music_pause">إيقاف مؤقت</string>
     <string name="overlay_back">رجوع</string>
     <string name="overlay_cpu_temp">حرارة المعالج</string>
-    <string name="overlay_reply_title">الرد دون مغادرة اللعبة</string>
-    <string name="overlay_reply_hint">اكتب ردًا</string>
-    <string name="overlay_reply_send">إرسال</string>
-    <string name="overlay_reply_sent">تم الإرسال</string>
-    <string name="overlay_reply_failed">رفض التطبيق الرد</string>
-    <string name="overlay_reply_empty">لا شيء للرد عليه</string>
     <string name="overlay_ping">البنغ</string>
     <string name="overlay_game_cpu">معالج اللعبة</string>
     <string name="overlay_low1">1%% low</string>

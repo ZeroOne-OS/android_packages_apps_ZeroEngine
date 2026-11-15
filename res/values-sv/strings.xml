@@ -349,12 +349,6 @@
     <string name="overlay_music_pause">Pausa</string>
     <string name="overlay_back">Tillbaka</string>
     <string name="overlay_cpu_temp">CPU-temp</string>
-    <string name="overlay_reply_title">Svara utan att lämna spelet</string>
-    <string name="overlay_reply_hint">Skriv ett svar</string>
-    <string name="overlay_reply_send">Skicka</string>
-    <string name="overlay_reply_sent">Skickat</string>
-    <string name="overlay_reply_failed">Appen avvisade svaret</string>
-    <string name="overlay_reply_empty">Inget att svara på</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">Spelets CPU</string>
     <string name="overlay_low1">1%% low</string>

@@ -338,13 +338,6 @@
     <string name="overlay_music_pause">Jeda</string>
     <string name="overlay_back">Kembali</string>
     <string name="overlay_cpu_temp">Suhu CPU</string>
-    <string name="overlay_reply_title">Balas tanpa keluar game</string>
-    <string name="overlay_reply_from">%1$s · %2$s</string>
-    <string name="overlay_reply_hint">Tulis balasan</string>
-    <string name="overlay_reply_send">Kirim</string>
-    <string name="overlay_reply_sent">Terkirim</string>
-    <string name="overlay_reply_failed">App-nya nolak balasannya</string>
-    <string name="overlay_reply_empty">Nggak ada yang bisa dibalas</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU game</string>
     <string name="overlay_low1">1%% low</string>

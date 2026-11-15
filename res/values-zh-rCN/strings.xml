@@ -347,12 +347,6 @@
     <string name="overlay_music_pause">暂停</string>
     <string name="overlay_back">返回</string>
     <string name="overlay_cpu_temp">CPU 温度</string>
-    <string name="overlay_reply_title">无需离开游戏即可回复</string>
-    <string name="overlay_reply_hint">输入回复</string>
-    <string name="overlay_reply_send">发送</string>
-    <string name="overlay_reply_sent">已发送</string>
-    <string name="overlay_reply_failed">应用拒绝了回复</string>
-    <string name="overlay_reply_empty">没有可回复的消息</string>
     <string name="overlay_ping">延迟</string>
     <string name="overlay_game_cpu">游戏 CPU</string>
     <string name="overlay_low1">1%% Low</string>

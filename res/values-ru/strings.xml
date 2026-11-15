@@ -353,12 +353,6 @@
     <string name="overlay_music_pause">Пауза</string>
     <string name="overlay_back">Назад</string>
     <string name="overlay_cpu_temp">Темп. CPU</string>
-    <string name="overlay_reply_title">Ответить, не выходя из игры</string>
-    <string name="overlay_reply_hint">Напишите ответ</string>
-    <string name="overlay_reply_send">Отправить</string>
-    <string name="overlay_reply_sent">Отправлено</string>
-    <string name="overlay_reply_failed">Приложение отклонило ответ</string>
-    <string name="overlay_reply_empty">Не на что отвечать</string>
     <string name="overlay_ping">Пинг</string>
     <string name="overlay_game_cpu">CPU игры</string>
     <string name="overlay_low1">1%% low</string>

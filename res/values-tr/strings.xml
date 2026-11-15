@@ -349,12 +349,6 @@
     <string name="overlay_music_pause">Duraklat</string>
     <string name="overlay_back">Geri</string>
     <string name="overlay_cpu_temp">CPU sıcaklığı</string>
-    <string name="overlay_reply_title">Oyundan çıkmadan yanıtla</string>
-    <string name="overlay_reply_hint">Bir yanıt yazın</string>
-    <string name="overlay_reply_send">Gönder</string>
-    <string name="overlay_reply_sent">Gönderildi</string>
-    <string name="overlay_reply_failed">Uygulama yanıtı reddetti</string>
-    <string name="overlay_reply_empty">Yanıtlanacak bir şey yok</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">Oyun CPU\'su</string>
     <string name="overlay_low1">%%1 low</string>

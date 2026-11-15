@@ -347,12 +347,6 @@
     <string name="overlay_music_pause">Jeda</string>
     <string name="overlay_back">Kembali</string>
     <string name="overlay_cpu_temp">Suhu CPU</string>
-    <string name="overlay_reply_title">Balas tanpa keluar dari permainan</string>
-    <string name="overlay_reply_hint">Tulis balasan</string>
-    <string name="overlay_reply_send">Hantar</string>
-    <string name="overlay_reply_sent">Dihantar</string>
-    <string name="overlay_reply_failed">Apl menolak balasan</string>
-    <string name="overlay_reply_empty">Tiada apa untuk dibalas</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU permainan</string>
     <string name="overlay_low1">1%% low</string>

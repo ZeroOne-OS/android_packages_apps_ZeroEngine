@@ -349,12 +349,6 @@
     <string name="overlay_music_pause">বিরতি</string>
     <string name="overlay_back">পেছনে</string>
     <string name="overlay_cpu_temp">CPU তাপমাত্রা</string>
-    <string name="overlay_reply_title">গেম না ছেড়েই উত্তর দিন</string>
-    <string name="overlay_reply_hint">উত্তর লিখুন</string>
-    <string name="overlay_reply_send">পাঠান</string>
-    <string name="overlay_reply_sent">পাঠানো হয়েছে</string>
-    <string name="overlay_reply_failed">অ্যাপ উত্তর প্রত্যাখ্যান করেছে</string>
-    <string name="overlay_reply_empty">উত্তর দেওয়ার কিছু নেই</string>
     <string name="overlay_ping">পিং</string>
     <string name="overlay_game_cpu">গেম CPU</string>
     <string name="overlay_low1">1%% low</string>

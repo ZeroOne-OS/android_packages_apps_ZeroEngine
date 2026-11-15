@@ -347,12 +347,6 @@
     <string name="overlay_music_pause">Tạm dừng</string>
     <string name="overlay_back">Quay lại</string>
     <string name="overlay_cpu_temp">Nhiệt CPU</string>
-    <string name="overlay_reply_title">Trả lời mà không rời game</string>
-    <string name="overlay_reply_hint">Viết trả lời</string>
-    <string name="overlay_reply_send">Gửi</string>
-    <string name="overlay_reply_sent">Đã gửi</string>
-    <string name="overlay_reply_failed">Ứng dụng đã từ chối trả lời</string>
-    <string name="overlay_reply_empty">Không có gì để trả lời</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU của game</string>
     <string name="overlay_low1">1%% low</string>

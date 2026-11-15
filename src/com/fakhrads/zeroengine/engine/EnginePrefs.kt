@@ -150,11 +150,6 @@ class EnginePrefs(context: Context) {
         get() = prefs.getString(KEY_FLOATING_APPS, null)?.split(";")?.filter { it.isNotEmpty() }
         set(value) = prefs.edit().putString(KEY_FLOATING_APPS, value?.joinToString(";")).apply()
 
-    /** Whether the HUD offers a reply to the messages that arrived during the game. */
-    var quickReply: Boolean
-        get() = prefs.getBoolean(KEY_QUICK_REPLY, true)
-        set(value) = prefs.edit().putBoolean(KEY_QUICK_REPLY, value).apply()
-
     /** Whether every session is recorded, so a report can be read afterwards. */
     var sessionHistory: Boolean
         get() = prefs.getBoolean(KEY_SESSION_HISTORY, true)
@@ -376,7 +371,6 @@ class EnginePrefs(context: Context) {
         private const val KEY_HANDLE_RIGHT = "handle_right"
         private const val KEY_HANDLE_Y = "handle_y"
         private const val KEY_FLOATING_APPS = "floating_apps"
-        const val KEY_QUICK_REPLY = "quick_reply"
         const val KEY_SESSION_HISTORY = "session_history"
         const val KEY_REFRESH_PER_GAME = "refresh_per_game"
         const val KEY_AUTO_BOOST = "auto_boost"

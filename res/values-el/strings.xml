@@ -349,12 +349,6 @@
     <string name="overlay_music_pause">Παύση</string>
     <string name="overlay_back">Πίσω</string>
     <string name="overlay_cpu_temp">Θερμ. CPU</string>
-    <string name="overlay_reply_title">Απάντηση χωρίς έξοδο από το παιχνίδι</string>
-    <string name="overlay_reply_hint">Γράψτε απάντηση</string>
-    <string name="overlay_reply_send">Αποστολή</string>
-    <string name="overlay_reply_sent">Στάλθηκε</string>
-    <string name="overlay_reply_failed">Η εφαρμογή απέρριψε την απάντηση</string>
-    <string name="overlay_reply_empty">Τίποτα για απάντηση</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU παιχνιδιού</string>
     <string name="overlay_low1">1%% low</string>

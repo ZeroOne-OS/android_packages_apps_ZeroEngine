@@ -351,12 +351,6 @@
     <string name="overlay_music_pause">Pauză</string>
     <string name="overlay_back">Înapoi</string>
     <string name="overlay_cpu_temp">Temp. CPU</string>
-    <string name="overlay_reply_title">Răspunde fără să părăsești jocul</string>
-    <string name="overlay_reply_hint">Scrie un răspuns</string>
-    <string name="overlay_reply_send">Trimite</string>
-    <string name="overlay_reply_sent">Trimis</string>
-    <string name="overlay_reply_failed">Aplicația a refuzat răspunsul</string>
-    <string name="overlay_reply_empty">Nimic la care să răspunzi</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU-ul jocului</string>
     <string name="overlay_low1">1%% low</string>

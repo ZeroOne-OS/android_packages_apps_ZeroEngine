@@ -347,12 +347,6 @@
     <string name="overlay_music_pause">一時停止</string>
     <string name="overlay_back">戻る</string>
     <string name="overlay_cpu_temp">CPU 温度</string>
-    <string name="overlay_reply_title">ゲームを離れずに返信</string>
-    <string name="overlay_reply_hint">返信を入力</string>
-    <string name="overlay_reply_send">送信</string>
-    <string name="overlay_reply_sent">送信しました</string>
-    <string name="overlay_reply_failed">アプリが返信を拒否しました</string>
-    <string name="overlay_reply_empty">返信する相手がいません</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">ゲームの CPU</string>
     <string name="overlay_low1">1%% Low</string>

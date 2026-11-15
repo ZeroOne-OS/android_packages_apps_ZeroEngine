@@ -349,12 +349,6 @@
     <string name="overlay_music_pause">I-pause</string>
     <string name="overlay_back">Bumalik</string>
     <string name="overlay_cpu_temp">Temp ng CPU</string>
-    <string name="overlay_reply_title">Sumagot nang hindi umaalis sa laro</string>
-    <string name="overlay_reply_hint">Sumulat ng sagot</string>
-    <string name="overlay_reply_send">Ipadala</string>
-    <string name="overlay_reply_sent">Naipadala</string>
-    <string name="overlay_reply_failed">Tinanggihan ng app ang sagot</string>
-    <string name="overlay_reply_empty">Walang sasagutin</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU ng laro</string>
     <string name="overlay_low1">1%% low</string>

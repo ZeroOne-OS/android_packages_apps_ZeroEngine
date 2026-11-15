@@ -349,12 +349,6 @@
     <string name="overlay_music_pause">रोकें</string>
     <string name="overlay_back">वापस</string>
     <string name="overlay_cpu_temp">CPU तापमान</string>
-    <string name="overlay_reply_title">गेम छोड़े बिना जवाब दें</string>
-    <string name="overlay_reply_hint">जवाब लिखें</string>
-    <string name="overlay_reply_send">भेजें</string>
-    <string name="overlay_reply_sent">भेज दिया</string>
-    <string name="overlay_reply_failed">ऐप ने जवाब ठुकरा दिया</string>
-    <string name="overlay_reply_empty">जवाब देने के लिए कुछ नहीं</string>
     <string name="overlay_ping">पिंग</string>
     <string name="overlay_game_cpu">गेम CPU</string>
     <string name="overlay_low1">1%% low</string>

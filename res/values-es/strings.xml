@@ -351,12 +351,6 @@
     <string name="overlay_music_pause">Pausar</string>
     <string name="overlay_back">Atrás</string>
     <string name="overlay_cpu_temp">Temp. CPU</string>
-    <string name="overlay_reply_title">Responder sin salir del juego</string>
-    <string name="overlay_reply_hint">Escribe una respuesta</string>
-    <string name="overlay_reply_send">Enviar</string>
-    <string name="overlay_reply_sent">Enviado</string>
-    <string name="overlay_reply_failed">La app rechazó la respuesta</string>
-    <string name="overlay_reply_empty">No hay nada que responder</string>
     <string name="overlay_ping">Ping</string>
     <string name="overlay_game_cpu">CPU del juego</string>
     <string name="overlay_low1">1%% low</string>
