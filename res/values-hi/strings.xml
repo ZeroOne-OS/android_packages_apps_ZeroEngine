@@ -469,4 +469,17 @@
     <string name="profile_heavy">भारी</string>
     <string name="profile_heavy_summary">सबसे भारी गेम के लिए Xiaomi की प्रोफ़ाइल: फ़ोन की बॉडी 48 °C तक पहुँचने तक CPU और GPU बिना सीमा के। सबसे गर्म, और खेलते समय चार्जिंग धीमी।</string>
     <string name="overlay_profile_heavy">भारी</string>
+    <string name="game_profile_use_auto">ग्लोबल थर्मल प्रोफ़ाइल को स्वचालित करें</string>
+    <string name="game_advanced_title">उन्नत</string>
+    <string name="game_adv_scenario_title">थर्मल परिदृश्य</string>
+    <string name="game_adv_follow_profile">प्रोफ़ाइल का पालन करें</string>
+    <string name="game_adv_follow_global">पैनल टैब का पालन करें</string>
+    <string name="scen_normal_summary">रोज़ का कर्व: बॉडी 25 °C से CPU सीमा</string>
+    <string name="scen_tgame_title">गेम</string>
+    <string name="scen_tgame_summary">बॉडी 43.5 °C तक CPU मुक्त, GPU लेवल 3 पर</string>
+    <string name="scen_mgame_title">गेम, सख़्त</string>
+    <string name="scen_mgame_summary">बॉडी 36 °C से CPU सीमा, GPU लेवल 3 पर</string>
+    <string name="scen_heavy_summary">बॉडी 48 °C तक CPU और GPU मुक्त</string>
+    <string name="game_adv_cpu_title">CPU प्रोफ़ाइल</string>
+    <string name="game_adv_footer">यहाँ का हर विकल्प सिर्फ़ इस गेम के लिए है और उसकी प्रोफ़ाइल से ऊपर है। प्रति-ऐप थर्मल प्रोफ़ाइल और No limits फिर भी पहले आते हैं; यहाँ सेट न करने पर HUD और परेशान न करें पैनल टैब का पालन करते हैं।</string>
 </resources>

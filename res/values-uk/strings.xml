@@ -473,4 +473,17 @@
     <string name="profile_heavy">Важкий</string>
     <string name="profile_heavy_summary">Профіль Xiaomi для найважчих ігор: CPU і GPU без обмежень, доки корпус не нагріється до 48 °C. Гріється найбільше, а заряджання під час гри повільніше.</string>
     <string name="overlay_profile_heavy">Важкий</string>
+    <string name="game_profile_use_auto">Зробити загальний тепловий профіль автоматичним</string>
+    <string name="game_advanced_title">Додатково</string>
+    <string name="game_adv_scenario_title">Тепловий сценарій</string>
+    <string name="game_adv_follow_profile">За профілем</string>
+    <string name="game_adv_follow_global">Як у вкладці «Панель»</string>
+    <string name="scen_normal_summary">Повсякденна крива: обмеження CPU з 25 °C корпусу</string>
+    <string name="scen_tgame_title">Гра</string>
+    <string name="scen_tgame_summary">CPU без обмежень до 43,5 °C корпусу, GPU на рівні 3</string>
+    <string name="scen_mgame_title">Гра, суворий</string>
+    <string name="scen_mgame_summary">Обмеження CPU з 36 °C корпусу, GPU на рівні 3</string>
+    <string name="scen_heavy_summary">CPU і GPU без обмежень до 48 °C корпусу</string>
+    <string name="game_adv_cpu_title">Профіль CPU</string>
+    <string name="game_adv_footer">Кожен вибір тут лише для цієї гри й важливіший за її профіль. Тепловий профіль застосунку та No limits однаково йдуть першими; HUD і «Не турбувати» слідують вкладці «Панель», якщо їх не задано тут.</string>
 </resources>

@@ -467,4 +467,17 @@
     <string name="profile_heavy">고부하</string>
     <string name="profile_heavy_summary">가장 무거운 게임용 Xiaomi 프로필: 본체가 48 °C가 될 때까지 CPU와 GPU를 제한하지 않습니다. 가장 뜨겁고, 게임 중 충전이 느려집니다.</string>
     <string name="overlay_profile_heavy">고부하</string>
+    <string name="game_profile_use_auto">전체 발열 프로필을 자동으로 설정</string>
+    <string name="game_advanced_title">고급</string>
+    <string name="game_adv_scenario_title">발열 시나리오</string>
+    <string name="game_adv_follow_profile">프로필 따르기</string>
+    <string name="game_adv_follow_global">패널 탭 따르기</string>
+    <string name="scen_normal_summary">일상 곡선: 본체 25 °C부터 CPU 제한</string>
+    <string name="scen_tgame_title">게임</string>
+    <string name="scen_tgame_summary">본체 43.5 °C까지 CPU 제한 없음, GPU 레벨 3 유지</string>
+    <string name="scen_mgame_title">게임, 엄격</string>
+    <string name="scen_mgame_summary">본체 36 °C부터 CPU 제한, GPU 레벨 3 유지</string>
+    <string name="scen_heavy_summary">본체 48 °C까지 CPU와 GPU 제한 없음</string>
+    <string name="game_adv_cpu_title">CPU 프로필</string>
+    <string name="game_adv_footer">여기서 고른 항목은 이 게임에만 적용되며 프로필보다 우선합니다. 앱별 발열 프로필과 No limits는 여전히 먼저 적용되고, HUD와 방해 금지는 여기서 정하지 않으면 패널 탭을 따릅니다.</string>
 </resources>

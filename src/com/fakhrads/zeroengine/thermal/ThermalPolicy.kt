@@ -5,6 +5,7 @@
 
 package com.fakhrads.zeroengine.thermal
 
+import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.games.Profile
 import com.fakhrads.zeroengine.kprofiles.KProfiles
 
@@ -17,7 +18,8 @@ import com.fakhrads.zeroengine.kprofiles.KProfiles
  *     It is the one setting that is meant to override everything (Full range depends on it),
  *     and it holds while the screen is on.
  *  2. The thermal profile set for the app under Per-app thermal profiles.
- *  3. The game profile of a game (Performance, Balanced, Battery).
+ *  3. The game profile of a game (Heavy, Performance, Balanced, Battery), with the scenario and
+ *     CPU profile the game's advanced settings choose instead of the profile's.
  *  4. The global thermal profile, when it is not Automatic: the default for everything else.
  *  5. Automatic: the scenario the app's category calls for, and the global CPU profile.
  *
@@ -47,7 +49,9 @@ object ThermalPolicy {
         profile: Profile?,
         kprofiles: String,
         autoScenario: Int,
-        interactive: Boolean
+        interactive: Boolean,
+        gameScenario: Int = EnginePrefs.FOLLOW,
+        gameKprofiles: String? = null,
     ): Effective =
         when {
             isBypass(global) ->
@@ -66,7 +70,7 @@ object ThermalPolicy {
                     app,
                     Source.APP
                 )
-            profile != null -> forProfile(profile)
+            profile != null -> withGameSettings(forProfile(profile), gameScenario, gameKprofiles)
             global != ThermalScenario.MODE_AUTO ->
                 Effective(
                     ThermalScenario.modeToScenario(global, interactive),
@@ -76,6 +80,20 @@ object ThermalPolicy {
                 )
             else -> Effective(autoScenario, kprofiles, ThermalScenario.MODE_AUTO, Source.AUTO)
         }
+
+    /** A game's own scenario and CPU profile, where its advanced settings choose them. */
+    private fun withGameSettings(base: Effective, scenario: Int, kprofiles: String?): Effective {
+        var out = base
+        if (scenario != EnginePrefs.FOLLOW) {
+            out = out.copy(
+                scenario = scenario,
+                mode = if (scenario == ThermalScenario.NORMAL) ThermalScenario.MODE_NORMAL
+                else ThermalScenario.MODE_PERFORMANCE,
+            )
+        }
+        if (kprofiles != null) out = out.copy(kprofiles = kprofiles)
+        return out
+    }
 
     private fun forProfile(profile: Profile): Effective =
         when (profile) {
