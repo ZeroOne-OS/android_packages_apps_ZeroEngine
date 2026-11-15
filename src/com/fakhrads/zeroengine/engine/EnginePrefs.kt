@@ -75,6 +75,11 @@ class EnginePrefs(context: Context) {
         get() = prefs.getString(KEY_PING_HOST, DEFAULT_PING_HOST) ?: DEFAULT_PING_HOST
         set(value) = prefs.edit().putString(KEY_PING_HOST, value.trim()).apply()
 
+    /** Whether the connection figures are measured and shown in a notification while playing. */
+    var networkNotice: Boolean
+        get() = prefs.getBoolean(KEY_NETWORK_NOTICE, true)
+        set(value) = prefs.edit().putBoolean(KEY_NETWORK_NOTICE, value).apply()
+
     var danmakuEnabled: Boolean
         get() = prefs.getBoolean(KEY_DANMAKU, true)
         set(value) = prefs.edit().putBoolean(KEY_DANMAKU, value).apply()
@@ -350,6 +355,7 @@ class EnginePrefs(context: Context) {
         const val KEY_DANMAKU = "danmaku_enabled"
         private const val KEY_HEADSUP_BEFORE = "heads_up_before"
         const val KEY_PING_HOST = "ping_host"
+        const val KEY_NETWORK_NOTICE = "network_notice"
         // A global anycast resolver: always reachable, close to everyone, and never a game server
         const val DEFAULT_PING_HOST = "1.1.1.1"
         const val KEY_BLOCK_HEADSUP = "block_headsup"

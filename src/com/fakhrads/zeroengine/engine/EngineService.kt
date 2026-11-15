@@ -72,7 +72,7 @@ class EngineService : Service() {
     private val noticeTick =
         object : Runnable {
             override fun run() {
-                if (suspended || activeGame == null) return
+                if (suspended || activeGame == null || !prefs.networkNotice) return
                 NetworkNotice.update(this@EngineService, activeLabel)
                 main.postDelayed(this, NETWORK_NOTICE_MS)
             }
@@ -184,6 +184,7 @@ class EngineService : Service() {
                         updateFpsFeed()
                     }
                     key == EnginePrefs.KEY_SESSION_HISTORY -> updateFpsFeed()
+                    key == EnginePrefs.KEY_NETWORK_NOTICE -> syncNetworkNotice()
                     // Live, so the slider shows the change on the monitor behind it
                     // and on the main thread like every other overlay call: it rebuilds a window
                     key == EnginePrefs.KEY_MONITOR_OPACITY ->
@@ -529,6 +530,18 @@ class EngineService : Service() {
                 tools.restoreBrightness()
                 tools.releaseLocks()
             }
+        }
+    }
+
+    /** The connection notice switched on or off with a game in front. */
+    private fun syncNetworkNotice() {
+        main.removeCallbacks(noticeTick)
+        if (prefs.networkNotice && activeGame != null) {
+            GameMetrics.ping.start(prefs.pingHost)
+            if (!suspended) main.post(noticeTick)
+        } else {
+            GameMetrics.ping.stop()
+            main.post { NetworkNotice.hide(this) }
         }
     }
 

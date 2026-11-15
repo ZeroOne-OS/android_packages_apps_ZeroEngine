@@ -516,6 +516,14 @@
     <string name="panel_hud_fps_summary">The frame rate in a corner</string>
     <string name="panel_hud_monitor_summary">Clocks, loads, temperatures and power in a corner</string>
     <string name="panel_music_summary">The song that is playing, in the panel</string>
+    <string name="panel_auto_boost_title">Free memory when a game starts</string>
+    <string name="panel_auto_boost_summary">Closes the apps in the background as the game opens</string>
+    <string name="panel_battery_hold_title">Hold the battery while playing</string>
+    <string name="panel_battery_hold_summary">With a charger in, the battery stays at its level and the phone runs from the charger, so charging does not heat it. Needs BypassCharging.</string>
+    <string name="panel_network_notice_title">Connection notice</string>
+    <string name="panel_network_notice_summary">Ping, jitter and loss to %1$s in a silent notification while playing</string>
+    <string name="panel_session_history_title">Record sessions</string>
+    <string name="panel_session_history_summary">Keeps the frame rate, temperatures and battery of every game for the session report</string>
     <string name="game_spoof_title">Device spoof</string>
     <string name="game_spoof_off">Off: this phone</string>
     <string name="game_spoof_soc">CPU shown as %1$s</string>

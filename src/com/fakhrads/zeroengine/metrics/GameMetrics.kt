@@ -35,7 +35,9 @@ object GameMetrics {
         throttle = ThrottleLog(app).also { it.start() }
         // A host this app dials itself. The game's own socket is out of reach: reading the tables
         // that would name it is a neverallow for every app domain, system_app included.
-        ping.start(prefs(context).pingHost)
+        // Only for the connection notice, so nothing is dialled while it is switched off
+        val prefs = prefs(context)
+        if (prefs.networkNotice) ping.start(prefs.pingHost)
     }
 
     fun end() {

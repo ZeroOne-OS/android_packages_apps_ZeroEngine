@@ -496,6 +496,14 @@
     <string name="panel_hud_fps_summary">Frame rate di pojok layar</string>
     <string name="panel_hud_monitor_summary">Clock, beban, suhu, dan daya di pojok layar</string>
     <string name="panel_music_summary">Lagu yang sedang diputar, di panel</string>
+    <string name="panel_auto_boost_title">Bebasin memori pas game dibuka</string>
+    <string name="panel_auto_boost_summary">Nutup app di latar belakang waktu game dibuka</string>
+    <string name="panel_battery_hold_title">Tahan baterai saat main</string>
+    <string name="panel_battery_hold_summary">Kalau charger terpasang, baterai tetap di levelnya dan HP jalan langsung dari charger, jadi ngecas nggak bikin panas. Butuh BypassCharging.</string>
+    <string name="panel_network_notice_title">Notifikasi koneksi</string>
+    <string name="panel_network_notice_summary">Ping, jitter, dan loss ke %1$s di notifikasi senyap selama main</string>
+    <string name="panel_session_history_title">Rekam sesi</string>
+    <string name="panel_session_history_summary">Nyimpen frame rate, suhu, dan baterai tiap game buat laporan sesi</string>
     <string name="game_spoof_title">Spoof perangkat</string>
     <string name="game_spoof_off">Mati: HP ini</string>
     <string name="game_spoof_soc">CPU terbaca sebagai %1$s</string>
