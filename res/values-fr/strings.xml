@@ -381,8 +381,6 @@
     <string name="game_scale_title">Échelle de rendu</string>
     <string name="game_scale_summary">Réduit tout l\'affichage, pas seulement le jeu. Certains jeux affichent des bandes noires au lieu d\'agrandir.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">Garder les 30 dernières secondes</string>
-    <string name="game_replay_summary">Garde un clip en mémoire pour enregistrer un bon moment après coup</string>
     <string name="audio_off">Désactivé</string>
     <string name="audio_bass">Basses</string>
     <string name="audio_vocal">Voix</string>

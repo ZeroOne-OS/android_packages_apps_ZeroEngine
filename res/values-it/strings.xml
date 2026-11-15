@@ -381,8 +381,6 @@
     <string name="game_scale_title">Scala di rendering</string>
     <string name="game_scale_summary">Riduce l\'intero display, non solo il gioco. Alcuni giochi mostrano bande nere invece di ingrandire.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">Tieni gli ultimi 30 secondi</string>
-    <string name="game_replay_summary">Tiene una clip in memoria così un bel momento può essere salvato dopo che è successo</string>
     <string name="audio_off">Disattivato</string>
     <string name="audio_bass">Bassi</string>
     <string name="audio_vocal">Voce</string>

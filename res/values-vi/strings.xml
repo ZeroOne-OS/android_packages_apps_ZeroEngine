@@ -377,8 +377,6 @@
     <string name="game_scale_title">Tỷ lệ kết xuất</string>
     <string name="game_scale_summary">Thu nhỏ toàn bộ màn hình, không chỉ game. Một số game hiện viền đen thay vì phóng to.</string>
     <string name="game_audio_title">Âm thanh</string>
-    <string name="game_replay_title">Giữ 30 giây gần nhất</string>
-    <string name="game_replay_summary">Giữ một clip trong bộ nhớ để lưu được khoảnh khắc hay sau khi nó đã xảy ra</string>
     <string name="audio_off">Tắt</string>
     <string name="audio_bass">Bass</string>
     <string name="audio_vocal">Giọng hát</string>

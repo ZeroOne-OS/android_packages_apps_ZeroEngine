@@ -383,8 +383,6 @@
     <string name="game_scale_title">Skala renderowania</string>
     <string name="game_scale_summary">Zmniejsza cały obraz, nie tylko grę. Niektóre gry zamiast skalować pokazują czarne pasy.</string>
     <string name="game_audio_title">Dźwięk</string>
-    <string name="game_replay_title">Zachowuj ostatnie 30 sekund</string>
-    <string name="game_replay_summary">Trzyma klip w pamięci, aby dobry moment można było zapisać już po fakcie</string>
     <string name="audio_off">Wył.</string>
     <string name="audio_bass">Bas</string>
     <string name="audio_vocal">Wokal</string>

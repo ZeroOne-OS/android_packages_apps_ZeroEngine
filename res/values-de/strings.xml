@@ -379,8 +379,6 @@
     <string name="game_scale_title">Render-Skalierung</string>
     <string name="game_scale_summary">Verkleinert die gesamte Anzeige, nicht nur das Spiel. Manche Spiele zeigen schwarze Balken statt hochzuskalieren.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">Letzte 30 Sekunden behalten</string>
-    <string name="game_replay_summary">Hält einen Clip im Speicher, damit ein guter Moment nachträglich gespeichert werden kann</string>
     <string name="audio_off">Aus</string>
     <string name="audio_bass">Bass</string>
     <string name="audio_vocal">Stimme</string>

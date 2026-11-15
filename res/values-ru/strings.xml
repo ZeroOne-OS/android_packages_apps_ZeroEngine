@@ -383,8 +383,6 @@
     <string name="game_scale_title">Масштаб рендеринга</string>
     <string name="game_scale_summary">Уменьшает весь экран, а не только игру. Некоторые игры вместо масштабирования показывают чёрные полосы.</string>
     <string name="game_audio_title">Звук</string>
-    <string name="game_replay_title">Хранить последние 30 секунд</string>
-    <string name="game_replay_summary">Держит клип в памяти, чтобы удачный момент можно было сохранить уже после него</string>
     <string name="audio_off">Выкл.</string>
     <string name="audio_bass">Бас</string>
     <string name="audio_vocal">Вокал</string>

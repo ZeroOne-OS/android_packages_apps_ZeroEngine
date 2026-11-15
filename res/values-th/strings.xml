@@ -377,8 +377,6 @@
     <string name="game_scale_title">สเกลการเรนเดอร์</string>
     <string name="game_scale_summary">ย่อทั้งหน้าจอ ไม่ใช่แค่เกม บางเกมแสดงขอบดำแทนการขยาย</string>
     <string name="game_audio_title">เสียง</string>
-    <string name="game_replay_title">เก็บ 30 วินาทีล่าสุด</string>
-    <string name="game_replay_summary">เก็บคลิปไว้ในหน่วยความจำ เพื่อบันทึกช่วงเวลาเด็ดได้หลังเกิดขึ้นแล้ว</string>
     <string name="audio_off">ปิด</string>
     <string name="audio_bass">เบส</string>
     <string name="audio_vocal">เสียงร้อง</string>

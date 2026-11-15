@@ -379,8 +379,6 @@
     <string name="game_scale_title">Renderelési skála</string>
     <string name="game_scale_summary">Az egész kijelzőt kicsinyíti, nem csak a játékot. Egyes játékok nagyítás helyett fekete sávokat mutatnak.</string>
     <string name="game_audio_title">Hang</string>
-    <string name="game_replay_title">Az utolsó 30 másodperc megtartása</string>
-    <string name="game_replay_summary">Egy klipet tart a memóriában, hogy egy jó pillanat utólag is menthető legyen</string>
     <string name="audio_off">Ki</string>
     <string name="audio_bass">Basszus</string>
     <string name="audio_vocal">Ének</string>

@@ -379,8 +379,6 @@
     <string name="game_scale_title">Renderschaal</string>
     <string name="game_scale_summary">Verkleint het hele scherm, niet alleen de game. Sommige games tonen zwarte balken in plaats van op te schalen.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">De laatste 30 seconden bewaren</string>
-    <string name="game_replay_summary">Houdt een clip in het geheugen, zodat een mooi moment achteraf kan worden opgeslagen</string>
     <string name="audio_off">Uit</string>
     <string name="audio_bass">Bas</string>
     <string name="audio_vocal">Stem</string>

@@ -377,8 +377,6 @@
     <string name="game_scale_title">描画スケール</string>
     <string name="game_scale_summary">ゲームだけでなく画面全体を縮小します。ゲームによってはアップスケールせず黒帯が出ます。</string>
     <string name="game_audio_title">オーディオ</string>
-    <string name="game_replay_title">直近 30 秒を保持</string>
-    <string name="game_replay_summary">クリップをメモリに保持するので、良い場面をあとから保存できます</string>
     <string name="audio_off">オフ</string>
     <string name="audio_bass">低音</string>
     <string name="audio_vocal">ボーカル</string>

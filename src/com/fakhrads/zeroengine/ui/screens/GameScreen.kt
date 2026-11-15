@@ -354,13 +354,6 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     selected = audioNow,
                     onSelect = { prefs.setAudioPreset(pkg, it) }
                 )
-                val replayOn = rememberPref { prefs.replayBuffer }
-                SettingSwitch(
-                    title = stringResource(R.string.game_replay_title),
-                    subtitle = stringResource(R.string.game_replay_summary),
-                    checked = replayOn,
-                    onCheckedChange = { prefs.replayBuffer = it }
-                )
             }
         }
 

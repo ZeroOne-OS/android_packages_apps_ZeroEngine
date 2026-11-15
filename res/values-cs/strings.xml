@@ -383,8 +383,6 @@
     <string name="game_scale_title">Měřítko vykreslování</string>
     <string name="game_scale_summary">Zmenší celý displej, ne jen hru. Některé hry místo zvětšení zobrazí černé pruhy.</string>
     <string name="game_audio_title">Zvuk</string>
-    <string name="game_replay_title">Uchovávat posledních 30 sekund</string>
-    <string name="game_replay_summary">Drží klip v paměti, aby šlo skvělý okamžik uložit až po něm</string>
     <string name="audio_off">Vyp.</string>
     <string name="audio_bass">Basy</string>
     <string name="audio_vocal">Vokály</string>

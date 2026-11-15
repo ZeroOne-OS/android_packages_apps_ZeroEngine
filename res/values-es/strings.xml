@@ -381,8 +381,6 @@
     <string name="game_scale_title">Escala de renderizado</string>
     <string name="game_scale_summary">Reduce toda la pantalla, no solo el juego. Algunos juegos muestran bandas negras en lugar de escalar.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">Guardar los últimos 30 segundos</string>
-    <string name="game_replay_summary">Mantiene un clip en memoria para poder guardar un buen momento después de que ocurra</string>
     <string name="audio_off">Desactivado</string>
     <string name="audio_bass">Graves</string>
     <string name="audio_vocal">Voces</string>

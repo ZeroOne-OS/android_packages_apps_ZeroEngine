@@ -377,8 +377,6 @@
     <string name="game_scale_title">Skala pemaparan</string>
     <string name="game_scale_summary">Mengecilkan seluruh paparan, bukan permainan sahaja. Sesetengah permainan menunjukkan jalur hitam dan bukan membesarkan.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">Simpan 30 saat terakhir</string>
-    <string name="game_replay_summary">Menyimpan klip dalam memori supaya detik menarik boleh disimpan selepas ia berlaku</string>
     <string name="audio_off">Mati</string>
     <string name="audio_bass">Bes</string>
     <string name="audio_vocal">Vokal</string>

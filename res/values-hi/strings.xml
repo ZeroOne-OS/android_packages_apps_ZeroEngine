@@ -379,8 +379,6 @@
     <string name="game_scale_title">रेंडर स्केल</string>
     <string name="game_scale_summary">सिर्फ़ गेम नहीं, पूरा डिस्प्ले छोटा करता है। कुछ गेम बड़ा करने की बजाय काली पट्टियां दिखाते हैं।</string>
     <string name="game_audio_title">ऑडियो</string>
-    <string name="game_replay_title">पिछले 30 सेकंड रखें</string>
-    <string name="game_replay_summary">मेमोरी में एक क्लिप रखता है ताकि अच्छा पल हो जाने के बाद भी सेव किया जा सके</string>
     <string name="audio_off">बंद</string>
     <string name="audio_bass">बेस</string>
     <string name="audio_vocal">वोकल</string>

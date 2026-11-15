@@ -453,8 +453,6 @@
     <string name="game_scale_title">Render scale</string>
     <string name="game_scale_summary">Shrinks the whole display, not just the game. Some games letterbox instead of upscaling.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">Keep the last 30 seconds</string>
-    <string name="game_replay_summary">Holds a clip in memory so a good moment can be saved after it happened</string>
     <string name="audio_off">Off</string>
     <string name="audio_bass">Bass</string>
     <string name="audio_vocal">Vocal</string>

@@ -379,8 +379,6 @@
     <string name="game_scale_title">Render scale</string>
     <string name="game_scale_summary">Pinapaliit ang buong display, hindi lang ang laro. May mga larong nagpapakita ng itim na gilid sa halip na mag-upscale.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">Itago ang huling 30 segundo</string>
-    <string name="game_replay_summary">Nag-iimbak ng clip sa memory para ma-save ang magandang sandali pagkatapos nitong mangyari</string>
     <string name="audio_off">Naka-off</string>
     <string name="audio_bass">Bass</string>
     <string name="audio_vocal">Boses</string>

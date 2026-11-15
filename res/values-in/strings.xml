@@ -368,8 +368,6 @@
     <string name="game_scale_title">Skala render</string>
     <string name="game_scale_summary">Ngecilin seluruh layar, bukan cuma game-nya. Sebagian game milih letterbox daripada di-upscale.</string>
     <string name="game_audio_title">Audio</string>
-    <string name="game_replay_title">Simpan 30 detik terakhir</string>
-    <string name="game_replay_summary">Nyimpen klip di memori biar momen bagusnya bisa disimpan belakangan</string>
     <string name="audio_off">Mati</string>
     <string name="audio_bass">Bass</string>
     <string name="audio_vocal">Vokal</string>

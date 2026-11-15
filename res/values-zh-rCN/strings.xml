@@ -377,8 +377,6 @@
     <string name="game_scale_title">渲染比例</string>
     <string name="game_scale_summary">缩小整个显示，而不只是游戏。有些游戏不会放大，而是显示黑边。</string>
     <string name="game_audio_title">音效</string>
-    <string name="game_replay_title">保留最近 30 秒</string>
-    <string name="game_replay_summary">在内存中保留一段片段，精彩时刻发生后也能保存</string>
     <string name="audio_off">关</string>
     <string name="audio_bass">低音</string>
     <string name="audio_vocal">人声</string>

@@ -200,11 +200,6 @@ class EnginePrefs(context: Context) {
     fun setAudioPreset(pkg: String, preset: String) =
         prefs.edit().putString(presetKey(pkg), preset).apply()
 
-    /** Whether the replay buffer keeps the last half minute of play. */
-    var replayBuffer: Boolean
-        get() = prefs.getBoolean(KEY_REPLAY, false)
-        set(value) = prefs.edit().putBoolean(KEY_REPLAY, value).apply()
-
     /** Whether charging is bypassed while a game is in front. */
     var autoBypassCharging: Boolean
         get() = prefs.getBoolean(KEY_AUTO_BYPASS, false)
@@ -376,7 +371,6 @@ class EnginePrefs(context: Context) {
         const val KEY_AUTO_BOOST = "auto_boost"
         const val KEY_AUTO_BYPASS = "auto_bypass_charging"
         private const val KEY_REFRESH_PREFIX = "refresh_"
-        const val KEY_REPLAY = "replay_buffer"
 
         fun refreshKey(pkg: String) = "$KEY_REFRESH_PREFIX$pkg"
         private const val KEY_ALLOW_PREFIX = "notif_allow_"

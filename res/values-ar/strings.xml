@@ -387,8 +387,6 @@
     <string name="game_scale_title">مقياس العرض</string>
     <string name="game_scale_summary">يصغّر الشاشة كلها، لا اللعبة فقط. تعرض بعض الألعاب أشرطة سوداء بدل التكبير.</string>
     <string name="game_audio_title">الصوت</string>
-    <string name="game_replay_title">الاحتفاظ بآخر 30 ثانية</string>
-    <string name="game_replay_summary">يحتفظ بمقطع في الذاكرة لحفظ لحظة رائعة بعد حدوثها</string>
     <string name="audio_off">متوقف</string>
     <string name="audio_bass">جهير</string>
     <string name="audio_vocal">صوتي</string>
