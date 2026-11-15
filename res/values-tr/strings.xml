@@ -437,4 +437,11 @@
     <string name="battery_watch_line_screen_off">Ekran kapalı: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Derin uyku: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Uyanık: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Kapalı</string>
+    <string name="overlay_group_capture">Kayıt</string>
+    <string name="overlay_group_focus">Odak</string>
+    <string name="overlay_group_game">Oyun</string>
+    <string name="overlay_state_on">Açık</string>
+    <string name="overlay_state_off">Kapalı</string>
 </resources>

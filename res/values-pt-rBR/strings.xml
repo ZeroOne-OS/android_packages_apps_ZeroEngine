@@ -439,4 +439,11 @@
     <string name="battery_watch_line_screen_off">Tela desligada: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Sono profundo: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Acordado: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Desat.</string>
+    <string name="overlay_group_capture">Captura</string>
+    <string name="overlay_group_focus">Foco</string>
+    <string name="overlay_group_game">Jogo</string>
+    <string name="overlay_state_on">Ativado</string>
+    <string name="overlay_state_off">Desativado</string>
 </resources>

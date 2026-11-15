@@ -435,4 +435,11 @@
     <string name="battery_watch_line_screen_off">息屏：%1$s • %2$s</string>
     <string name="battery_watch_line_sleep">深度睡眠：%1$s • %2$s</string>
     <string name="battery_watch_line_awake">唤醒：%1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">关闭</string>
+    <string name="overlay_group_capture">录制</string>
+    <string name="overlay_group_focus">专注</string>
+    <string name="overlay_group_game">游戏</string>
+    <string name="overlay_state_on">开启</string>
+    <string name="overlay_state_off">关闭</string>
 </resources>

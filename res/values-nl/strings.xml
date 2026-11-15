@@ -437,4 +437,11 @@
     <string name="battery_watch_line_screen_off">Scherm uit: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Diepe slaap: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Wakker: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Uit</string>
+    <string name="overlay_group_capture">Opname</string>
+    <string name="overlay_group_focus">Focus</string>
+    <string name="overlay_group_game">Game</string>
+    <string name="overlay_state_on">Aan</string>
+    <string name="overlay_state_off">Uit</string>
 </resources>

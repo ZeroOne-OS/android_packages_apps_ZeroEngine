@@ -437,4 +437,11 @@
     <string name="battery_watch_line_screen_off">Skärm av: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Djupsömn: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Vaken: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Av</string>
+    <string name="overlay_group_capture">Inspelning</string>
+    <string name="overlay_group_focus">Fokus</string>
+    <string name="overlay_group_game">Spel</string>
+    <string name="overlay_state_on">På</string>
+    <string name="overlay_state_off">Av</string>
 </resources>

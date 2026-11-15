@@ -435,4 +435,11 @@
     <string name="battery_watch_line_screen_off">화면 꺼짐: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">딥 슬립: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">깨어 있음: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">끄기</string>
+    <string name="overlay_group_capture">캡처</string>
+    <string name="overlay_group_focus">집중</string>
+    <string name="overlay_group_game">게임</string>
+    <string name="overlay_state_on">켜짐</string>
+    <string name="overlay_state_off">꺼짐</string>
 </resources>

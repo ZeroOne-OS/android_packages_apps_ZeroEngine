@@ -441,4 +441,11 @@
     <string name="battery_watch_line_screen_off">Ekran wył.: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Głęboki sen: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Wybudzony: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Wył.</string>
+    <string name="overlay_group_capture">Nagrywanie</string>
+    <string name="overlay_group_focus">Skupienie</string>
+    <string name="overlay_group_game">Gra</string>
+    <string name="overlay_state_on">Włączone</string>
+    <string name="overlay_state_off">Wyłączone</string>
 </resources>

@@ -439,4 +439,11 @@
     <string name="battery_watch_line_screen_off">Ecran oprit: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Somn profund: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Treaz: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Oprit</string>
+    <string name="overlay_group_capture">Captură</string>
+    <string name="overlay_group_focus">Concentrare</string>
+    <string name="overlay_group_game">Joc</string>
+    <string name="overlay_state_on">Pornit</string>
+    <string name="overlay_state_off">Oprit</string>
 </resources>

@@ -439,4 +439,11 @@
     <string name="battery_watch_line_screen_off">Écran éteint : %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Veille profonde : %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Éveillé : %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Désactivé</string>
+    <string name="overlay_group_capture">Capture</string>
+    <string name="overlay_group_focus">Concentration</string>
+    <string name="overlay_group_game">Jeu</string>
+    <string name="overlay_state_on">Activé</string>
+    <string name="overlay_state_off">Désactivé</string>
 </resources>

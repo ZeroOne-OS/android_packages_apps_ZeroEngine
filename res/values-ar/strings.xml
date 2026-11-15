@@ -445,4 +445,11 @@
     <string name="battery_watch_line_screen_off">الشاشة مطفأة: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">السكون العميق: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">مستيقظ: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">إيقاف</string>
+    <string name="overlay_group_capture">التسجيل</string>
+    <string name="overlay_group_focus">التركيز</string>
+    <string name="overlay_group_game">اللعبة</string>
+    <string name="overlay_state_on">مفعّل</string>
+    <string name="overlay_state_off">متوقف</string>
 </resources>

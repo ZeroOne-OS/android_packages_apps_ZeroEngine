@@ -435,4 +435,11 @@
     <string name="battery_watch_line_screen_off">Màn hình tắt: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Ngủ sâu: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Thức: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Tắt</string>
+    <string name="overlay_group_capture">Ghi</string>
+    <string name="overlay_group_focus">Tập trung</string>
+    <string name="overlay_group_game">Trò chơi</string>
+    <string name="overlay_state_on">Bật</string>
+    <string name="overlay_state_off">Tắt</string>
 </resources>

@@ -435,4 +435,11 @@
     <string name="battery_watch_line_screen_off">Skrin mati: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Tidur nyenyak: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Berjaga: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Mati</string>
+    <string name="overlay_group_capture">Rakam</string>
+    <string name="overlay_group_focus">Fokus</string>
+    <string name="overlay_group_game">Permainan</string>
+    <string name="overlay_state_on">Hidup</string>
+    <string name="overlay_state_off">Mati</string>
 </resources>

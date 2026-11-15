@@ -437,4 +437,11 @@
     <string name="battery_watch_line_screen_off">স্ক্রিন বন্ধ: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">গভীর ঘুম: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">জাগ্রত: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">বন্ধ</string>
+    <string name="overlay_group_capture">ক্যাপচার</string>
+    <string name="overlay_group_focus">ফোকাস</string>
+    <string name="overlay_group_game">গেম</string>
+    <string name="overlay_state_on">চালু</string>
+    <string name="overlay_state_off">বন্ধ</string>
 </resources>

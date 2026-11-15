@@ -514,4 +514,12 @@
     <string name="battery_watch_line_screen_off">Screen off: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Deep sleep: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Awake: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Off</string>
+    <string name="overlay_hud_fps" translatable="false">FPS</string>
+    <string name="overlay_group_capture">Capture</string>
+    <string name="overlay_group_focus">Focus</string>
+    <string name="overlay_group_game">Game</string>
+    <string name="overlay_state_on">On</string>
+    <string name="overlay_state_off">Off</string>
 </resources>

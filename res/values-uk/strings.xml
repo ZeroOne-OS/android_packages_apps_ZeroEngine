@@ -441,4 +441,11 @@
     <string name="battery_watch_line_screen_off">Екран вимк.: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Глибокий сон: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Без сну: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Вимк.</string>
+    <string name="overlay_group_capture">Запис</string>
+    <string name="overlay_group_focus">Фокус</string>
+    <string name="overlay_group_game">Гра</string>
+    <string name="overlay_state_on">Увімк.</string>
+    <string name="overlay_state_off">Вимк.</string>
 </resources>

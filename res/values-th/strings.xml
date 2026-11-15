@@ -435,4 +435,11 @@
     <string name="battery_watch_line_screen_off">จอปิด: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">หลับลึก: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">ตื่น: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">ปิด</string>
+    <string name="overlay_group_capture">บันทึก</string>
+    <string name="overlay_group_focus">โฟกัส</string>
+    <string name="overlay_group_game">เกม</string>
+    <string name="overlay_state_on">เปิด</string>
+    <string name="overlay_state_off">ปิด</string>
 </resources>

@@ -437,4 +437,11 @@
     <string name="battery_watch_line_screen_off">Οθόνη κλειστή: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Βαθύς ύπνος: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Σε εγρήγορση: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Ανενεργό</string>
+    <string name="overlay_group_capture">Καταγραφή</string>
+    <string name="overlay_group_focus">Εστίαση</string>
+    <string name="overlay_group_game">Παιχνίδι</string>
+    <string name="overlay_state_on">Ενεργό</string>
+    <string name="overlay_state_off">Ανενεργό</string>
 </resources>

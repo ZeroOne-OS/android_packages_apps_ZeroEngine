@@ -495,4 +495,11 @@
     <string name="charging_hero_charging_title">Mengisi %1$.1f W</string>
     <string name="charging_hero_charging_detail">%1$.2f V · %2$.2f A</string>
     <string name="charging_footer">Bypass otomatis mati setelah reboot. Selama menahan, baterai tidak diisi dan charger tetap menyuplai HP dengan daya input penuh; Setelan &gt; Baterai &gt; Kontrol pengisian daya tidak dipakai.\n\nBatas daya tetap aktif setelah reboot. Yang dibatasi adalah daya yang masuk ke baterai, jadi daya dari charger sedikit lebih besar. Proteksi panas tetap bisa memperlambat pengisian lebih jauh.\n\nPengisian dingin menurunkan arus bertahap mulai 40 °C (10 A, lalu 7 A di 41 °C, 4,5 A di 42 °C dan 2,5 A mulai 43 °C) dan melepas batasnya lagi saat baterai mendingin.</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Mati</string>
+    <string name="overlay_group_capture">Rekam</string>
+    <string name="overlay_group_focus">Fokus</string>
+    <string name="overlay_group_game">Game</string>
+    <string name="overlay_state_on">Aktif</string>
+    <string name="overlay_state_off">Nonaktif</string>
 </resources>

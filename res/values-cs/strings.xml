@@ -441,4 +441,11 @@
     <string name="battery_watch_line_screen_off">Obrazovka vyp.: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Hluboký spánek: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Probuzeno: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Vyp.</string>
+    <string name="overlay_group_capture">Záznam</string>
+    <string name="overlay_group_focus">Soustředění</string>
+    <string name="overlay_group_game">Hra</string>
+    <string name="overlay_state_on">Zapnuto</string>
+    <string name="overlay_state_off">Vypnuto</string>
 </resources>

@@ -437,4 +437,11 @@
     <string name="battery_watch_line_screen_off">Bildschirm aus: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Tiefschlaf: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Wach: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Aus</string>
+    <string name="overlay_group_capture">Aufnahme</string>
+    <string name="overlay_group_focus">Fokus</string>
+    <string name="overlay_group_game">Spiel</string>
+    <string name="overlay_state_on">An</string>
+    <string name="overlay_state_off">Aus</string>
 </resources>

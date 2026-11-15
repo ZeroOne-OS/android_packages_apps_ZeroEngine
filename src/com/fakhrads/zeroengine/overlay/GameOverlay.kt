@@ -334,12 +334,6 @@ class GameOverlay(
 
 
 
-    private fun nextAudioPreset(current: String): String {
-        val presets = EnginePrefs.AUDIO_PRESETS
-        val index = presets.indexOf(current)
-        return presets[(index + 1) % presets.size]
-    }
-
     private fun toast(res: Int) {
         runCatching { Toast.makeText(context, res, Toast.LENGTH_SHORT).show() }
     }
@@ -835,6 +829,8 @@ class GameOverlay(
             val loads = buildLoads()
             val power = buildPower()
             addProfiles()
+            addHud()
+            addAudio()
             addMusic()
             addTools()
             addOpenWindows()
@@ -1174,44 +1170,12 @@ class GameOverlay(
             // In two panes the control stands at the top of its column, its names are the title
             if (!twoPane) section(R.string.profile_title)
             val current = registry.profile(pkg) ?: Profile.DEFAULT
-            val bar =
-                LinearLayout(context).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    background = surface(palette.surfaceContainerLow, PILL_RADIUS_DP)
-                    setPadding(dp(4), dp(4), dp(4), dp(4))
+            content.addView(
+                segmented(Profile.entries.map(::profileName), Profile.entries.indexOf(current)) { index ->
+                    registry.put(pkg, Profile.entries[index])
+                    reopen()
                 }
-            Profile.entries.forEach { profile ->
-                val selected = profile == current
-                val chip =
-                    text(
-                            profileName(profile),
-                            12.5f,
-                            if (selected) palette.onSecondaryContainer else palette.onSurfaceVariant,
-                            bold = selected,
-                        )
-                        .apply {
-                            gravity = Gravity.CENTER
-                            maxLines = 1
-                            ellipsize = TextUtils.TruncateAt.END
-                            // "Performance" does not fit a third of the panel at 12.5sp
-                            autoSize(9, 12)
-                            if (selected) {
-                                background = surface(palette.secondaryContainer, PILL_RADIUS_DP)
-                            }
-                            setPadding(dp(4), dp(9), dp(4), dp(9))
-                            setOnClickListener {
-                                registry.put(pkg, profile)
-                                reopen()
-                            }
-                        }
-                bar.addView(
-                    chip,
-                    LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
-                        if (profile != Profile.entries.last()) marginEnd = dp(4)
-                    },
-                )
-            }
-            content.addView(bar)
+            )
             if (current == Profile.BATTERY) {
                 content.addView(
                     text(
@@ -1222,6 +1186,107 @@ class GameOverlay(
                         .apply { setPadding(dp(2), dp(8), 0, 0) }
                 )
             }
+        }
+
+        /**
+         * The readout over the game, as one choice with its state in sight: off, the frame rate
+         * counter or the system monitor. They were two look-alike tiles in the tool grid that
+         * switched each other off without saying so, and the HUD was easy to lose among them.
+         */
+        private fun addHud() {
+            caption(R.string.overlay_hud)
+            val selected =
+                when {
+                    prefs.monitorHud -> 2
+                    prefs.fpsCounter -> 1
+                    else -> 0
+                }
+            content.addView(
+                segmented(
+                    listOf(
+                        context.getString(R.string.overlay_hud_off),
+                        context.getString(R.string.overlay_hud_fps),
+                        context.getString(R.string.overlay_monitor),
+                    ),
+                    selected,
+                ) { index ->
+                    prefs.fpsCounter = index == 1
+                    prefs.monitorHud = index == 2
+                    updateCounters()
+                    reopen()
+                }
+            )
+        }
+
+        /** The game's audio preset by name, instead of a tile that only said whether one was on. */
+        private fun addAudio() {
+            caption(R.string.overlay_audio)
+            val presets = EnginePrefs.AUDIO_PRESETS
+            val current = presets.indexOf(prefs.audioPreset(pkg)).coerceAtLeast(0)
+            content.addView(
+                segmented(presets.map { context.getString(audioName(it)) }, current) { index ->
+                    val preset = presets[index]
+                    prefs.setAudioPreset(pkg, preset)
+                    audio.attachPreset(preset)
+                    reopen()
+                }
+            )
+        }
+
+        private fun audioName(preset: String): Int =
+            when (preset) {
+                EnginePrefs.AUDIO_BASS -> R.string.audio_bass
+                EnginePrefs.AUDIO_VOCAL -> R.string.audio_vocal
+                EnginePrefs.AUDIO_FLAT -> R.string.audio_flat
+                else -> R.string.audio_off
+            }
+
+        /** A row of choices in a pill, the chosen one filled: the panel's segmented button. */
+        private fun segmented(labels: List<String>, selected: Int, onSelect: (Int) -> Unit): LinearLayout {
+            val bar =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    background = surface(palette.surfaceContainerLow, PILL_RADIUS_DP)
+                    setPadding(dp(4), dp(4), dp(4), dp(4))
+                }
+            labels.forEachIndexed { index, name ->
+                val chosen = index == selected
+                val chip =
+                    text(
+                            name,
+                            12.5f,
+                            if (chosen) palette.onSecondaryContainer else palette.onSurfaceVariant,
+                            bold = chosen,
+                        )
+                        .apply {
+                            gravity = Gravity.CENTER
+                            maxLines = 1
+                            ellipsize = TextUtils.TruncateAt.END
+                            // "Performance" does not fit a third of the panel at 12.5sp
+                            autoSize(9, 12)
+                            if (chosen) background = surface(palette.secondaryContainer, PILL_RADIUS_DP)
+                            setPadding(dp(4), dp(9), dp(4), dp(9))
+                            isSelected = chosen
+                            contentDescription = name
+                            setOnClickListener { if (!chosen) onSelect(index) }
+                        }
+                bar.addView(
+                    chip,
+                    LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
+                        if (index != labels.lastIndex) marginEnd = dp(4)
+                    },
+                )
+            }
+            return bar
+        }
+
+        /** The small name over a segmented control: lighter than a section title. */
+        private fun caption(title: Int) {
+            content.addView(
+                text(context.getString(title), 11.5f, palette.onSurfaceVariant, bold = true).apply {
+                    setPadding(dp(2), dp(12), 0, dp(6))
+                }
+            )
         }
 
         /**
@@ -1350,11 +1415,24 @@ class GameOverlay(
             }
 
         private fun addTools() {
-            section(R.string.overlay_tools)
+            val all = toolTiles()
+            listOf(
+                    R.string.overlay_group_capture to ToolGroup.CAPTURE,
+                    R.string.overlay_group_focus to ToolGroup.FOCUS,
+                    R.string.overlay_group_game to ToolGroup.GAME,
+                )
+                .forEach { (title, group) ->
+                    val tiles = all.filter { it.group == group }
+                    if (tiles.isNotEmpty()) toolGrid(title, tiles)
+                }
+        }
+
+        private fun toolGrid(title: Int, tiles: List<Tile>) {
+            section(title)
             val perRow = if (twoPane) TOOLS_PER_ROW_WIDE else TOOLS_PER_ROW
             val gap = dp(if (twoPane) 5 else 7)
-            toolTiles().chunked(perRow).forEach { line ->
-                val lineRow = row().apply { setPadding(0, gap, 0, 0) }
+            tiles.chunked(perRow).forEachIndexed { lineIndex, line ->
+                val lineRow = row().apply { if (lineIndex > 0) setPadding(0, gap, 0, 0) }
                 line.forEach { tile -> tool(lineRow, tile, gap) }
                 // Empty cells keep the last tile as wide as the others
                 repeat(perRow - line.size) {
@@ -1379,16 +1457,17 @@ class GameOverlay(
         }
 
         /**
-         * The tools, the ones used most in a game first: capture, the two readouts, then Do not
-         * disturb and the replay pair, and the settings and locks last.
+         * The tools, in three groups: capture, staying focused, and the game itself. One-shot
+         * actions (screenshot, save clip, free memory, report) are drawn apart from the switches,
+         * which fill when they are on. The HUD and the audio preset are segmented controls above.
          */
         private fun toolTiles(): List<Tile> =
             listOf(
-                Tile(R.drawable.ic_overlay_screenshot, R.string.overlay_screenshot, { false }) {
+                Tile(R.drawable.ic_overlay_screenshot, R.string.overlay_screenshot, { false }, group = ToolGroup.CAPTURE, action = true) {
                     closePanel()
                     main.postDelayed({ tools.takeScreenshot() }, SCREENSHOT_DELAY_MS)
                 },
-                Tile(R.drawable.ic_overlay_record, R.string.overlay_record, { RecorderEngine.isRecording() }) {
+                Tile(R.drawable.ic_overlay_record, R.string.overlay_record, { RecorderEngine.isRecording() }, group = ToolGroup.CAPTURE) {
                     closePanel()
                     if (RecorderEngine.isRecording()) {
                         // Stops the encoder and keeps the file; the toast names where it went
@@ -1401,21 +1480,7 @@ class GameOverlay(
                         CaptureActivity.record(context)
                     }
                 },
-                Tile(R.drawable.ic_overlay_fps, R.string.overlay_fps_counter, { prefs.fpsCounter }) {
-                    prefs.fpsCounter = !prefs.fpsCounter
-                    // One readout at a time: the monitor shows the frame rate too
-                    if (prefs.fpsCounter) prefs.monitorHud = false
-                    updateCounters()
-                },
-                Tile(R.drawable.ic_overlay_monitor, R.string.overlay_monitor, { prefs.monitorHud }) {
-                    prefs.monitorHud = !prefs.monitorHud
-                    if (prefs.monitorHud) prefs.fpsCounter = false
-                    updateCounters()
-                },
-                Tile(R.drawable.ic_overlay_dnd, R.string.overlay_dnd, { tools.dndOn }, optimistic = true) {
-                    tools.setDnd(!tools.dndOn)
-                },
-                Tile(R.drawable.ic_overlay_replay, R.string.overlay_replay, { prefs.replayBuffer }) {
+                Tile(R.drawable.ic_overlay_replay, R.string.overlay_replay, { prefs.replayBuffer }, group = ToolGroup.CAPTURE) {
                     prefs.replayBuffer = !prefs.replayBuffer
                     if (prefs.replayBuffer) {
                         CaptureActivity.replay(context)
@@ -1424,7 +1489,7 @@ class GameOverlay(
                         CaptureService.stop(context)
                     }
                 },
-                Tile(R.drawable.ic_overlay_clip, R.string.overlay_replay_save, { false }) {
+                Tile(R.drawable.ic_overlay_clip, R.string.overlay_replay_save, { false }, group = ToolGroup.CAPTURE, action = true) {
                     closePanel()
                     ReplayEngine.save { path ->
                         main.post {
@@ -1435,50 +1500,15 @@ class GameOverlay(
                         }
                     }
                 },
-                Tile(R.drawable.ic_overlay_report, R.string.overlay_report_title, { false }) {
-                    closePanel()
-                    runCatching {
-                        context.startActivity(
-                            Intent(context, SessionReportActivity::class.java)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                    }
-                },
-                Tile(R.drawable.ic_overlay_touch, R.string.overlay_touch, { prefs.touchGameMode(pkg) }) {
-                    prefs.setTouchGameMode(pkg, !prefs.touchGameMode(pkg))
-                },
-                Tile(
-                    R.drawable.ic_overlay_audio,
-                    R.string.overlay_audio,
-                    { prefs.audioPreset(pkg) != EnginePrefs.AUDIO_OFF },
-                ) {
-                    val next = nextAudioPreset(prefs.audioPreset(pkg))
-                    prefs.setAudioPreset(pkg, next)
-                    audio.attachPreset(next)
-                },
-                Tile(
-                    R.drawable.ic_overlay_brightness,
-                    R.string.overlay_brightness,
-                    { tools.brightnessLocked },
-                    optimistic = true,
-                ) {
-                    tools.setBrightnessLocked(!tools.brightnessLocked)
-                },
-                Tile(R.drawable.ic_overlay_boost, R.string.overlay_boost, { false }) {
-                    tuning.freeMemory()
-                    reopen()
-                },
-                Tile(android.R.drawable.ic_media_play, R.string.overlay_music, { prefs.musicPlayer }) {
-                    prefs.musicPlayer = !prefs.musicPlayer
-                    if (prefs.musicPlayer) startMedia() else stopMedia()
-                    // The player card appears or goes, which only a rebuild lays out
-                    reopen()
+                Tile(R.drawable.ic_overlay_dnd, R.string.overlay_dnd, { tools.dndOn }, optimistic = true, group = ToolGroup.FOCUS) {
+                    tools.setDnd(!tools.dndOn)
                 },
                 Tile(
                     R.drawable.ic_overlay_danmaku,
                     R.string.overlay_danmaku,
                     { prefs.danmakuEnabled },
                     optimistic = true,
+                    group = ToolGroup.FOCUS,
                 ) {
                     val newState = !prefs.danmakuEnabled
                     com.fakhrads.zeroengine.danmaku.DanmakuManager.get()?.setDanmakuEnabled(newState)
@@ -1488,6 +1518,7 @@ class GameOverlay(
                     R.string.overlay_lock_status_bar,
                     { tools.statusBarLocked },
                     optimistic = true,
+                    group = ToolGroup.FOCUS,
                 ) {
                     tools.setStatusBarLocked(!tools.statusBarLocked)
                 },
@@ -1496,8 +1527,40 @@ class GameOverlay(
                     R.string.overlay_lock_navigation,
                     { tools.navigationLocked },
                     optimistic = true,
+                    group = ToolGroup.FOCUS,
                 ) {
                     tools.setNavigationLocked(!tools.navigationLocked)
+                },
+                Tile(R.drawable.ic_overlay_touch, R.string.overlay_touch, { prefs.touchGameMode(pkg) }, group = ToolGroup.GAME) {
+                    prefs.setTouchGameMode(pkg, !prefs.touchGameMode(pkg))
+                },
+                Tile(
+                    R.drawable.ic_overlay_brightness,
+                    R.string.overlay_brightness,
+                    { tools.brightnessLocked },
+                    optimistic = true,
+                    group = ToolGroup.GAME,
+                ) {
+                    tools.setBrightnessLocked(!tools.brightnessLocked)
+                },
+                Tile(R.drawable.ic_overlay_play, R.string.overlay_music, { prefs.musicPlayer }, group = ToolGroup.GAME) {
+                    prefs.musicPlayer = !prefs.musicPlayer
+                    if (prefs.musicPlayer) startMedia() else stopMedia()
+                    // The player card appears or goes, which only a rebuild lays out
+                    reopen()
+                },
+                Tile(R.drawable.ic_overlay_boost, R.string.overlay_boost, { false }, group = ToolGroup.GAME, action = true) {
+                    tuning.freeMemory()
+                    reopen()
+                },
+                Tile(R.drawable.ic_overlay_report, R.string.overlay_report_title, { false }, group = ToolGroup.GAME, action = true) {
+                    closePanel()
+                    runCatching {
+                        context.startActivity(
+                            Intent(context, SessionReportActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
                 },
             )
 
@@ -1523,6 +1586,7 @@ class GameOverlay(
                     setPadding(0, dp(6), 0, 0)
                 }
             container.addView(label, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            container.contentDescription = context.getString(tile.name)
             val view = TileView(tile, container, icon, label)
             styleTile(view, tile.isActive())
             container.setOnClickListener {
@@ -1815,16 +1879,37 @@ class GameOverlay(
         val name: Int,
         val isActive: () -> Boolean,
         val optimistic: Boolean = false,
+        val group: ToolGroup = ToolGroup.GAME,
+        /** A one-shot action: never "on", drawn with an outline instead of a fill. */
+        val action: Boolean = false,
         val onClick: () -> Unit,
     )
 
+    private enum class ToolGroup {
+        CAPTURE,
+        FOCUS,
+        GAME,
+    }
+
     private fun styleTile(view: TileView, active: Boolean) {
         view.shown = active
+        if (view.tile.action) {
+            view.container.background =
+                surface(palette.surfaceContainerLow, TILE_RADIUS_DP).apply {
+                    setStroke(dp(1), palette.outlineVariant)
+                }
+            view.icon.setColorFilter(palette.primary)
+            view.label.setTextColor(palette.onSurfaceVariant)
+            view.container.stateDescription = null
+            return
+        }
         view.container.background =
             surface(if (active) palette.primaryContainer else palette.surfaceContainerLow, TILE_RADIUS_DP)
         val tint = if (active) palette.onPrimaryContainer else palette.onSurfaceVariant
         view.icon.setColorFilter(tint)
         view.label.setTextColor(tint)
+        view.container.stateDescription =
+            context.getString(if (active) R.string.overlay_state_on else R.string.overlay_state_off)
     }
 
     /** Redraws the tiles from their settings; one a tap just flipped keeps what the tap showed. */
