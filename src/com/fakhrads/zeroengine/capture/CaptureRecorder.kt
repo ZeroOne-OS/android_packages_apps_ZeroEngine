@@ -86,7 +86,12 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         }
     }
 
-    fun isRunning(): Boolean = !released && muxing
+    // Set once the encoders and the virtual display are up. The muxer only starts when the first
+    // encoded frame brings its format, long after the constructor returned, so asking for muxing
+    // here made the service take every new recording for a failed one and drop it at once.
+    @Volatile private var started = false
+
+    fun isRunning(): Boolean = !released && started
 
     private fun start(width: Int, height: Int, densityDpi: Int) {
         val projection = projection ?: return
@@ -141,6 +146,7 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         if (withAudio) runCatching { startAudio(projection) }
             .onFailure { Log.w(TAG, "Cannot capture playback audio, recording video only", it) }
         handler.post(videoDrain)
+        started = true
     }
 
     private fun startAudio(projection: MediaProjection) {
