@@ -33,7 +33,14 @@ import java.nio.ByteBuffer
  * user allowed on the consent dialog: what the game plays is recorded, the voice around the phone is
  * not, and a game that opts out of capture stays silent.
  */
-class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private val withAudio: Boolean) {
+class CaptureRecorder(
+    context: Context,
+    resultCode: Int,
+    token: Intent,
+    private val withAudio: Boolean,
+    /** Called on the codec thread once the recording is down, however it ended. */
+    private val onStopped: () -> Unit = {},
+) {
 
     private val app = context.applicationContext
     private val thread = HandlerThread("ZeroEngineCapture").apply { start() }
@@ -369,6 +376,7 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
         }
         outputPath = path
         thread.quitSafely()
+        onStopped()
     }
 
     fun release() {

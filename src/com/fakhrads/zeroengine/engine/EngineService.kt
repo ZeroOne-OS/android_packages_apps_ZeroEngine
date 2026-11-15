@@ -22,6 +22,7 @@ import android.os.PowerManager
 import android.util.Log
 import android.view.Display
 import android.view.WindowManager
+import com.fakhrads.zeroengine.capture.ReplayEngine
 import com.fakhrads.zeroengine.danmaku.DanmakuManager
 import com.fakhrads.zeroengine.floating.FloatingWindows
 import com.fakhrads.zeroengine.games.GameDetector
@@ -454,6 +455,9 @@ class EngineService : Service() {
             main.post { NetworkNotice.hide(this) }
             tuning.restore()
             WifiPowerSave.apply(this, false)
+            // The replay buffer keeps the last half minute of this game; it has nothing to keep
+            // once the game is gone, and its projection would otherwise run on for good
+            ReplayEngine.detach()
         } finally {
             DanmakuManager.get()?.onGameLeft()
             main.post {

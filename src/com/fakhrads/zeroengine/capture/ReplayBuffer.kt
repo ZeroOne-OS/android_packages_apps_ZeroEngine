@@ -30,7 +30,13 @@ import java.io.File
  * This needs a MediaProjection consent token from [ReplayActivity], and while it runs the app must
  * hold a foreground service of type mediaProjection, which [ReplayService] does.
  */
-class ReplayBuffer(context: Context, resultCode: Int, token: Intent) {
+class ReplayBuffer(
+    context: Context,
+    resultCode: Int,
+    token: Intent,
+    /** Called on the codec thread once the buffer is down, however it ended. */
+    private val onStopped: () -> Unit = {},
+) {
 
     private val app = context.applicationContext
     private val thread = HandlerThread("ZeroEngineReplay").apply { start() }
@@ -95,6 +101,7 @@ class ReplayBuffer(context: Context, resultCode: Int, token: Intent) {
             bytes = 0
         }
         thread.quitSafely()
+        onStopped()
     }
 
     private val projectionCallback =

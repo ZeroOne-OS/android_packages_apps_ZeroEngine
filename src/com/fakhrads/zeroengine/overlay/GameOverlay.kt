@@ -57,7 +57,6 @@ import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.danmaku.DanmakuListenerService
 import android.content.Intent
 import com.fakhrads.zeroengine.capture.CaptureActivity
-import com.fakhrads.zeroengine.capture.CaptureService
 import com.fakhrads.zeroengine.capture.RecorderEngine
 import com.fakhrads.zeroengine.capture.ReplayEngine
 import com.fakhrads.zeroengine.engine.GameTuning
@@ -1860,19 +1859,15 @@ class GameOverlay(
                             )
                         }
                     }
-                    CaptureService.stop(context)
                 } else {
                     CaptureActivity.record(context)
                 }
             },
-            Tile(R.drawable.ic_overlay_replay, R.string.overlay_replay, { prefs.replayBuffer }, group = ToolGroup.CAPTURE) {
-                prefs.replayBuffer = !prefs.replayBuffer
-                if (prefs.replayBuffer) {
-                    CaptureActivity.replay(context)
-                } else {
-                    ReplayEngine.detach()
-                    CaptureService.stop(context)
-                }
+            // The buffer's own state, not a setting: a consent that was refused, or a projection
+            // the system took back, leaves the tile off instead of claiming a buffer that is not
+            // there. Stopping it leaves a recording alone.
+            Tile(R.drawable.ic_overlay_replay, R.string.overlay_replay, { ReplayEngine.isRunning() }, group = ToolGroup.CAPTURE) {
+                if (ReplayEngine.isRunning()) ReplayEngine.detach() else CaptureActivity.replay(context)
             },
             Tile(R.drawable.ic_overlay_clip, R.string.overlay_replay_save, { false }, group = ToolGroup.CAPTURE, action = true) {
                 closePanel()
