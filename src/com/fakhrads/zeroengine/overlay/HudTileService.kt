@@ -6,6 +6,7 @@
 package com.fakhrads.zeroengine.overlay
 
 import android.app.PendingIntent
+import android.app.StatusBarManager
 import android.content.Intent
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -41,6 +42,9 @@ class HudTileService : TileService() {
     override fun onClick() {
         super.onClick()
         if (prefs.overlayEnabled) {
+            // The panel opens over the game, under the shade; the shade goes first so the panel
+            // is not hidden behind it. The engine says so when no game is in front.
+            runCatching { getSystemService(StatusBarManager::class.java)?.collapsePanels() }
             EngineService.openPanel(this)
         } else {
             val intent =

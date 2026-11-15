@@ -22,7 +22,9 @@ import android.os.PowerManager
 import android.util.Log
 import android.view.Display
 import android.view.WindowManager
+import android.widget.Toast
 import android.window.TaskFpsCallback
+import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.capture.ReplayEngine
 import com.fakhrads.zeroengine.danmaku.DanmakuManager
 import com.fakhrads.zeroengine.floating.FloatingWindows
@@ -90,6 +92,7 @@ class EngineService : Service() {
     // callback, so a session only recorded while the overlay was up; now the engine follows the
     // rate for the session and hands it to the overlay to draw.
     private lateinit var windowManager: WindowManager
+    private lateinit var overlayContext: Context
     private var fpsTask = -1
     private var fpsNotes = 0
     private var fpsBattery = 0
@@ -158,7 +161,11 @@ class EngineService : Service() {
     private val panelReceiver =
         object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                main.post { overlay.openPanelFromTile() }
+                main.post {
+                    if (!overlay.openPanelFromTile()) {
+                        Toast.makeText(overlayContext, R.string.hud_tile_no_game, Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
 
@@ -238,6 +245,7 @@ class EngineService : Service() {
         val windowContext =
             createDisplayContext(displays.getDisplay(Display.DEFAULT_DISPLAY))
                 .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
+        overlayContext = windowContext
         windowManager = windowContext.getSystemService(WindowManager::class.java)
         tools = GameTools(windowContext, main)
         // A lock, DND or brightness mode left by a ZeroEngine that died in a game is not ours to

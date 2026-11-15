@@ -331,6 +331,7 @@
     <string name="overlay_cpu">CPU</string>
     <string name="overlay_gpu">GPU</string>
     <string name="hud_tile_label">Panel game</string>
+    <string name="hud_tile_no_game">Panel game kebuka di atas game. Buka game-nya dulu.</string>
     <string name="overlay_music">Pemutar musik</string>
     <string name="overlay_music_previous">Lagu sebelumnya</string>
     <string name="overlay_music_next">Lagu berikutnya</string>

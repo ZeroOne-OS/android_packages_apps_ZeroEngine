@@ -416,6 +416,7 @@
     <string name="overlay_cpu">CPU</string>
     <string name="overlay_gpu">GPU</string>
     <string name="hud_tile_label">Game panel</string>
+    <string name="hud_tile_no_game">The game panel opens over a game. Start one first.</string>
     <string name="overlay_music">Music player</string>
     <string name="overlay_music_previous">Previous track</string>
     <string name="overlay_music_next">Next track</string>
