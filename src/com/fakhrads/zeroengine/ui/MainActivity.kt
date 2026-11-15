@@ -47,9 +47,10 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.surface
                 ) {
-                    ZeroNavHost(onTouchTest = {
-                        startActivity(Intent(this, TouchTestActivity::class.java))
-                    })
+                    ZeroNavHost(
+                        onTouchTest = { startActivity(Intent(this, TouchTestActivity::class.java)) },
+                        initialRoute = intent?.getStringExtra(EXTRA_ROUTE),
+                    )
                     touchError?.let { TouchErrorDialog(it) }
                 }
             }
@@ -130,5 +131,10 @@ class MainActivity : ComponentActivity() {
             },
             shape = MaterialTheme.shapes.extraLarge
         )
+    }
+
+    companion object {
+        /** A route of [Routes] to open over Home, for ways in from outside the app. */
+        const val EXTRA_ROUTE = "com.fakhrads.zeroengine.extra.ROUTE"
     }
 }

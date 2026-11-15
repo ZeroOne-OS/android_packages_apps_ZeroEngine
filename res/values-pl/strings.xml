@@ -441,4 +441,22 @@
     <string name="battery_watch_line_screen_off">Ekran wył.: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Głęboki sen: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Wybudzony: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Wył.</string>
+    <string name="overlay_group_capture">Nagrywanie</string>
+    <string name="overlay_group_focus">Skupienie</string>
+    <string name="overlay_group_game">Gra</string>
+    <string name="overlay_state_on">Włączone</string>
+    <string name="overlay_state_off">Wyłączone</string>
+    <string name="panel_off_footer">Gdy jest wyłączony, gry nie mają uchwytu, panelu ani HUD.</string>
+    <string name="panel_handle_title">Uchwyt</string>
+    <string name="panel_handle_left">Lewa krawędź</string>
+    <string name="panel_handle_right">Prawa krawędź</string>
+    <string name="panel_handle_height">Wysokość</string>
+    <string name="panel_handle_footer">Mierzona od góry ekranu, taka sama w pionie i w poziomie. Uchwyt można też przeciągnąć w grze.</string>
+    <string name="panel_hud_fps_summary">Liczba klatek w rogu</string>
+    <string name="panel_hud_monitor_summary">Taktowanie, obciążenie, temperatury i moc w rogu</string>
+    <string name="panel_music_summary">Odtwarzany utwór, w panelu</string>
+    <string name="home_panel_summary">Uchwyt, HUD i to, co dzieje się podczas gry</string>
+    <string name="home_panel_off">Panel gry jest wyłączony</string>
 </resources>

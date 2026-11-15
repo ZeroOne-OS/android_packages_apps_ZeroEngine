@@ -435,4 +435,22 @@
     <string name="battery_watch_line_screen_off">화면 꺼짐: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">딥 슬립: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">깨어 있음: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">끄기</string>
+    <string name="overlay_group_capture">캡처</string>
+    <string name="overlay_group_focus">집중</string>
+    <string name="overlay_group_game">게임</string>
+    <string name="overlay_state_on">켜짐</string>
+    <string name="overlay_state_off">꺼짐</string>
+    <string name="panel_off_footer">꺼져 있으면 게임에 핸들, 패널, HUD가 표시되지 않습니다.</string>
+    <string name="panel_handle_title">핸들</string>
+    <string name="panel_handle_left">왼쪽 가장자리</string>
+    <string name="panel_handle_right">오른쪽 가장자리</string>
+    <string name="panel_handle_height">높이</string>
+    <string name="panel_handle_footer">화면 위쪽부터 잰 위치로, 세로와 가로 모드에서 같습니다. 게임 중에 핸들을 드래그해 옮길 수도 있습니다.</string>
+    <string name="panel_hud_fps_summary">모서리에 프레임 레이트 표시</string>
+    <string name="panel_hud_monitor_summary">모서리에 클럭, 부하, 온도, 전력 표시</string>
+    <string name="panel_music_summary">재생 중인 노래를 패널에 표시</string>
+    <string name="home_panel_summary">핸들, HUD, 플레이 중 동작</string>
+    <string name="home_panel_off">게임 패널이 꺼져 있습니다</string>
 </resources>

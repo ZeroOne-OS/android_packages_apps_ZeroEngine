@@ -441,4 +441,22 @@
     <string name="battery_watch_line_screen_off">Екран вимк.: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Глибокий сон: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Без сну: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Вимк.</string>
+    <string name="overlay_group_capture">Запис</string>
+    <string name="overlay_group_focus">Фокус</string>
+    <string name="overlay_group_game">Гра</string>
+    <string name="overlay_state_on">Увімк.</string>
+    <string name="overlay_state_off">Вимк.</string>
+    <string name="panel_off_footer">Коли вимкнено, в іграх немає ручки, панелі та HUD.</string>
+    <string name="panel_handle_title">Ручка</string>
+    <string name="panel_handle_left">Лівий край</string>
+    <string name="panel_handle_right">Правий край</string>
+    <string name="panel_handle_height">Висота</string>
+    <string name="panel_handle_footer">Вимірюється від верху екрана, однаково в книжковій і альбомній орієнтації. Ручку можна перетягнути й у грі.</string>
+    <string name="panel_hud_fps_summary">Частота кадрів у куті</string>
+    <string name="panel_hud_monitor_summary">Частоти, навантаження, температури й потужність у куті</string>
+    <string name="panel_music_summary">Пісня, що грає, на панелі</string>
+    <string name="home_panel_summary">Ручка, HUD і що відбувається під час гри</string>
+    <string name="home_panel_off">Ігрову панель вимкнено</string>
 </resources>

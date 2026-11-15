@@ -437,4 +437,22 @@
     <string name="battery_watch_line_screen_off">स्क्रीन बंद: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">गहरी नींद: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">जागा हुआ: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">बंद</string>
+    <string name="overlay_group_capture">कैप्चर</string>
+    <string name="overlay_group_focus">फ़ोकस</string>
+    <string name="overlay_group_game">गेम</string>
+    <string name="overlay_state_on">चालू</string>
+    <string name="overlay_state_off">बंद</string>
+    <string name="panel_off_footer">बंद होने पर गेम में हैंडल, पैनल या HUD नहीं दिखता।</string>
+    <string name="panel_handle_title">हैंडल</string>
+    <string name="panel_handle_left">बायाँ किनारा</string>
+    <string name="panel_handle_right">दायाँ किनारा</string>
+    <string name="panel_handle_height">ऊँचाई</string>
+    <string name="panel_handle_footer">स्क्रीन के ऊपर से मापी जाती है, पोर्ट्रेट और लैंडस्केप में एक जैसी। गेम में भी हैंडल को खींचकर हिलाया जा सकता है।</string>
+    <string name="panel_hud_fps_summary">कोने में फ़्रेम रेट</string>
+    <string name="panel_hud_monitor_summary">कोने में क्लॉक, लोड, तापमान और पावर</string>
+    <string name="panel_music_summary">चल रहा गाना, पैनल में</string>
+    <string name="home_panel_summary">हैंडल, HUD और खेलते समय क्या होता है</string>
+    <string name="home_panel_off">गेम पैनल बंद है</string>
 </resources>

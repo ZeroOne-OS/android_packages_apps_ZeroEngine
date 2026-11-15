@@ -437,4 +437,22 @@
     <string name="battery_watch_line_screen_off">Bildschirm aus: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Tiefschlaf: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Wach: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">Aus</string>
+    <string name="overlay_group_capture">Aufnahme</string>
+    <string name="overlay_group_focus">Fokus</string>
+    <string name="overlay_group_game">Spiel</string>
+    <string name="overlay_state_on">An</string>
+    <string name="overlay_state_off">Aus</string>
+    <string name="panel_off_footer">Ist es aus, bekommen Spiele keinen Griff, kein Panel und kein HUD.</string>
+    <string name="panel_handle_title">Griff</string>
+    <string name="panel_handle_left">Linker Rand</string>
+    <string name="panel_handle_right">Rechter Rand</string>
+    <string name="panel_handle_height">Höhe</string>
+    <string name="panel_handle_footer">Gemessen vom oberen Bildschirmrand, im Hoch- und Querformat gleich. Im Spiel lässt sich der Griff auch ziehen.</string>
+    <string name="panel_hud_fps_summary">Die Bildrate in einer Ecke</string>
+    <string name="panel_hud_monitor_summary">Takte, Auslastung, Temperaturen und Leistung in einer Ecke</string>
+    <string name="panel_music_summary">Der laufende Titel, im Panel</string>
+    <string name="home_panel_summary">Griff, HUD und was beim Spielen passiert</string>
+    <string name="home_panel_off">Spielpanel ist aus</string>
 </resources>

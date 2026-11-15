@@ -435,4 +435,22 @@
     <string name="battery_watch_line_screen_off">จอปิด: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">หลับลึก: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">ตื่น: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">ปิด</string>
+    <string name="overlay_group_capture">บันทึก</string>
+    <string name="overlay_group_focus">โฟกัส</string>
+    <string name="overlay_group_game">เกม</string>
+    <string name="overlay_state_on">เปิด</string>
+    <string name="overlay_state_off">ปิด</string>
+    <string name="panel_off_footer">เมื่อปิด เกมจะไม่มีแฮนเดิล แผง หรือ HUD</string>
+    <string name="panel_handle_title">แฮนเดิล</string>
+    <string name="panel_handle_left">ขอบซ้าย</string>
+    <string name="panel_handle_right">ขอบขวา</string>
+    <string name="panel_handle_height">ความสูง</string>
+    <string name="panel_handle_footer">วัดจากด้านบนของหน้าจอ เท่ากันทั้งแนวตั้งและแนวนอน ลากแฮนเดิลในเกมได้เช่นกัน</string>
+    <string name="panel_hud_fps_summary">อัตราเฟรมที่มุมจอ</string>
+    <string name="panel_hud_monitor_summary">สัญญาณนาฬิกา โหลด อุณหภูมิ และพลังงานที่มุมจอ</string>
+    <string name="panel_music_summary">เพลงที่กำลังเล่น ในแผง</string>
+    <string name="home_panel_summary">แฮนเดิล HUD และสิ่งที่เกิดขึ้นขณะเล่น</string>
+    <string name="home_panel_off">แผงเกมปิดอยู่</string>
 </resources>

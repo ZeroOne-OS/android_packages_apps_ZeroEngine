@@ -435,4 +435,22 @@
     <string name="battery_watch_line_screen_off">息屏：%1$s • %2$s</string>
     <string name="battery_watch_line_sleep">深度睡眠：%1$s • %2$s</string>
     <string name="battery_watch_line_awake">唤醒：%1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">关闭</string>
+    <string name="overlay_group_capture">录制</string>
+    <string name="overlay_group_focus">专注</string>
+    <string name="overlay_group_game">游戏</string>
+    <string name="overlay_state_on">开启</string>
+    <string name="overlay_state_off">关闭</string>
+    <string name="panel_off_footer">关闭后，游戏中不显示手柄、面板和 HUD。</string>
+    <string name="panel_handle_title">手柄</string>
+    <string name="panel_handle_left">左边缘</string>
+    <string name="panel_handle_right">右边缘</string>
+    <string name="panel_handle_height">高度</string>
+    <string name="panel_handle_footer">从屏幕顶部算起，竖屏和横屏相同。也可以在游戏中拖动手柄。</string>
+    <string name="panel_hud_fps_summary">在角落显示帧率</string>
+    <string name="panel_hud_monitor_summary">在角落显示频率、负载、温度和功耗</string>
+    <string name="panel_music_summary">面板中显示正在播放的歌曲</string>
+    <string name="home_panel_summary">手柄、HUD 以及游戏时的行为</string>
+    <string name="home_panel_off">游戏面板已关闭</string>
 </resources>

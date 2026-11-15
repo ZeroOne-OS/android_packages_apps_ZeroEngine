@@ -445,4 +445,22 @@
     <string name="battery_watch_line_screen_off">الشاشة مطفأة: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">السكون العميق: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">مستيقظ: %1$s • %2$s</string>
+    <string name="overlay_hud">HUD</string>
+    <string name="overlay_hud_off">إيقاف</string>
+    <string name="overlay_group_capture">التسجيل</string>
+    <string name="overlay_group_focus">التركيز</string>
+    <string name="overlay_group_game">اللعبة</string>
+    <string name="overlay_state_on">مفعّل</string>
+    <string name="overlay_state_off">متوقف</string>
+    <string name="panel_off_footer">عند إيقافها، لا يظهر في الألعاب مقبض ولا لوحة ولا HUD.</string>
+    <string name="panel_handle_title">المقبض</string>
+    <string name="panel_handle_left">الحافة اليسرى</string>
+    <string name="panel_handle_right">الحافة اليمنى</string>
+    <string name="panel_handle_height">الارتفاع</string>
+    <string name="panel_handle_footer">يُقاس من أعلى الشاشة، وهو نفسه في الوضعين الرأسي والأفقي. يمكنك أيضًا سحب المقبض داخل اللعبة.</string>
+    <string name="panel_hud_fps_summary">معدل الإطارات في الزاوية</string>
+    <string name="panel_hud_monitor_summary">الترددات والأحمال ودرجات الحرارة والطاقة في الزاوية</string>
+    <string name="panel_music_summary">الأغنية المشغّلة حاليًا، في اللوحة</string>
+    <string name="home_panel_summary">المقبض وHUD وما يحدث أثناء اللعب</string>
+    <string name="home_panel_off">لوحة الألعاب متوقفة</string>
 </resources>

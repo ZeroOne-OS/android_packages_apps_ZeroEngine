@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
@@ -32,6 +33,7 @@ import com.fakhrads.zeroengine.ui.screens.GameScreen
 import com.fakhrads.zeroengine.ui.screens.GamesScreen
 import com.fakhrads.zeroengine.ui.screens.HomeScreen
 import com.fakhrads.zeroengine.ui.screens.MonitorScreen
+import com.fakhrads.zeroengine.ui.screens.PanelScreen
 import com.fakhrads.zeroengine.ui.screens.PerformanceScreen
 import com.fakhrads.zeroengine.ui.screens.TemperatureScreen
 import com.fakhrads.zeroengine.ui.screens.WetTouchScreen
@@ -47,6 +49,7 @@ object Routes {
     const val APP_PROFILES = "app_profiles"
     const val TEMPERATURES = "temperatures"
     const val MONITOR = "monitor"
+    const val PANEL = "panel"
     const val EXPERT = "expert"
     const val WET_TOUCH = "wet_touch"
     const val DEBUG = "debug"
@@ -77,8 +80,12 @@ private fun rememberTabNav(nav: NavHostController): TabNav {
 }
 
 @Composable
-fun ZeroNavHost(onTouchTest: () -> Unit) {
+fun ZeroNavHost(onTouchTest: () -> Unit, initialRoute: String? = null) {
     val nav = rememberNavController()
+    // A screen asked for from outside the app (the Quick Settings tile), opened over Home once
+    LaunchedEffect(initialRoute) {
+        if (initialRoute == Routes.PANEL) nav.navigate(initialRoute) { launchSingleTop = true }
+    }
     val back: () -> Unit = { nav.popBackStack() }
     val open: (String) -> Unit = { nav.navigate(it) { launchSingleTop = true } }
     NavHost(navController = nav, startDestination = Routes.HOME) {
@@ -95,6 +102,7 @@ fun ZeroNavHost(onTouchTest: () -> Unit) {
         composable(Routes.APP_PROFILES) { AppProfilesScreen(back) }
         composable(Routes.TEMPERATURES) { TemperatureScreen(back) }
         composable(Routes.MONITOR) { MonitorScreen(back, open) }
+        composable(Routes.PANEL) { PanelScreen(back, open) }
         composable(Routes.EXPERT) { ExpertScreen(back) }
         composable(Routes.WET_TOUCH) { WetTouchScreen(back) }
         composable(Routes.DEBUG) { DebugScreen(back) }

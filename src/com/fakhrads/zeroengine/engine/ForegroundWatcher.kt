@@ -14,6 +14,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.RemoteException
 import android.util.Log
+import android.view.Display
 
 /** The app in the foreground and its task. */
 data class Foreground(val pkg: String, val taskId: Int)
@@ -82,7 +83,10 @@ class ForegroundWatcher(
             }
         val task =
             tasks.firstOrNull {
-                it.isVisible() &&
+                // A floating app runs full screen on a virtual display of its own (LMOFreeform);
+                // taken as the front task, it ended the game under the window opened over it
+                it.displayId == Display.DEFAULT_DISPLAY &&
+                    it.isVisible() &&
                     it.configuration.windowConfiguration.windowingMode !in FLOATING_MODES
             } ?: return null
         val pkg = task.topActivity?.packageName ?: task.baseActivity?.packageName ?: return null

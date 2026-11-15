@@ -10,13 +10,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Thermostat
@@ -24,13 +21,12 @@ import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.ViewQuilt
 import androidx.compose.material.icons.filled.WaterDrop
-import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,18 +37,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
-import com.fakhrads.zeroengine.danmaku.DanmakuManager
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.ui.Routes
 import com.fakhrads.zeroengine.ui.TabNav
-import com.fakhrads.zeroengine.ui.components.FeatureTileGrid
-import com.fakhrads.zeroengine.ui.components.FeatureTileItem
 import com.fakhrads.zeroengine.ui.components.HeroCard
 import com.fakhrads.zeroengine.ui.components.HeroStat
 import com.fakhrads.zeroengine.ui.components.NavRow
+import com.fakhrads.zeroengine.ui.components.StatusChip
 import com.fakhrads.zeroengine.ui.components.SettingsCard
 import com.fakhrads.zeroengine.ui.components.TabScaffold
 import com.fakhrads.zeroengine.ui.kprofilesLabel
@@ -76,13 +70,6 @@ fun HomeScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> Unit) {
     val thermalMode = prefs.thermalMode
     val kprofilesMode = prefs.kprofilesMode
     val overlayOn = prefs.overlayEnabled
-    val dndOn = prefs.autoDnd
-    val lockStatusBarOn = prefs.autoLockStatusBar
-    val lockNavigationOn = prefs.autoLockNavigation
-    val danmakuOn = prefs.danmakuEnabled
-    val blockHeadsUpOn = prefs.blockHeadsUp
-    val wifiLowLatencyOn = prefs.wifiLowLatency
-    val refreshPerGameOn = prefs.refreshRatePerGame
     val gamesVersion = rememberGamesVersion(registry)
     val gameCount = remember(gamesVersion) { registry.games().size }
     val temps = rememberPolled(HERO_REFRESH_MS, Temperatures.Summary(null, null, null)) {
@@ -145,37 +132,21 @@ fun HomeScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> Unit) {
         }
 
         item {
-            FeatureTileGrid(
-                title = stringResource(R.string.home_game_tools),
-                onLabel = stringResource(R.string.tile_on),
-                offLabel = stringResource(R.string.tile_off),
-                tiles = listOf(
-                    FeatureTileItem(Icons.Default.ViewQuilt, stringResource(R.string.overlay_enable_title),
-                        overlayOn) { prefs.overlayEnabled = it },
-                    FeatureTileItem(Icons.Default.DoNotDisturbOn, stringResource(R.string.overlay_dnd),
-                        dndOn) { prefs.autoDnd = it },
-                    FeatureTileItem(Icons.Default.Lock, stringResource(R.string.overlay_lock_status_bar),
-                        lockStatusBarOn) { prefs.autoLockStatusBar = it },
-                    FeatureTileItem(Icons.Default.Lock, stringResource(R.string.overlay_lock_navigation),
-                        lockNavigationOn) { prefs.autoLockNavigation = it },
-                    FeatureTileItem(Icons.Default.Chat, stringResource(R.string.overlay_danmaku),
-                        danmakuOn) {
-                        // Through the manager, so the notification listener is bound or released
-                        // with it instead of staying bound all day
-                        prefs.danmakuEnabled = it
-                        DanmakuManager.get()?.syncListener()
-                    },
-                    FeatureTileItem(Icons.Default.NotificationsOff, stringResource(R.string.home_block_headsup),
-                        blockHeadsUpOn) { prefs.blockHeadsUp = it },
-                    FeatureTileItem(Icons.Default.Wifi, stringResource(R.string.home_wifi_low_latency),
-                        wifiLowLatencyOn) {
-                        // Only the setting: the lock itself is taken while a game is in front
-                        prefs.wifiLowLatency = it
-                    },
-                    FeatureTileItem(Icons.Default.Speed, stringResource(R.string.home_refresh_per_game),
-                        refreshPerGameOn) { prefs.refreshRatePerGame = it },
+            SettingsCard(title = stringResource(R.string.overlay_enable_title), icon = Icons.Default.ViewQuilt) {
+                if (!overlayOn) {
+                    StatusChip(
+                        icon = Icons.Default.Info,
+                        label = stringResource(R.string.home_panel_off),
+                        contentColor = MaterialTheme.colorScheme.error,
+                    )
+                }
+                NavRow(
+                    title = stringResource(R.string.overlay_enable_title),
+                    summary = stringResource(R.string.home_panel_summary),
+                    icon = Icons.Default.ViewQuilt,
+                    onClick = { open(Routes.PANEL) }
                 )
-            )
+            }
         }
 
         item {
