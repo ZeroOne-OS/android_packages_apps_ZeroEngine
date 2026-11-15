@@ -106,17 +106,21 @@ class FloatingWindows(private val context: Context) {
         minimized.remove(taskId)
     }
 
-    /** The launchable apps that can go in a window, by label. */
-    fun launchableApps(): List<String> {
+    /**
+     * The launchable apps that can go in a window, as package to label, by label. A package
+     * manager call per app, so not for the main thread.
+     */
+    fun launchableApps(): List<Pair<String, String>> {
         val pm = context.packageManager
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         return pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
             .map { it.activityInfo.packageName }
             .distinct()
             .filter { it != context.packageName }
-            .map { it to pm.getApplicationLabel(pm.getApplicationInfo(it, 0)).toString().lowercase() }
-            .sortedBy { it.second }
-            .map { it.first }
+            .mapNotNull { pkg ->
+                runCatching { pkg to pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull()
+            }
+            .sortedBy { it.second.lowercase() }
     }
 
     private fun freeformTasks(): List<RunningTaskInfo> =

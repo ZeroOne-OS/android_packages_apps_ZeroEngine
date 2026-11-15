@@ -19,6 +19,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.hardware.display.DisplayManager
 import android.media.MediaMetadata
@@ -767,9 +768,14 @@ class GameOverlay(
     }
 
 
+    /** An app in the picker, with its label and icon looked up off the main thread. */
+    private class PickerApp(val pkg: String, val label: String, val icon: Drawable?)
+
     private inner class PanelBuilder(private val pkg: String) {
 
         private val pm = context.packageManager
+        // The picker's latest request for the app list; an older answer is dropped
+        private var appsRequest = 0
 
         // Header, hero and loads are the status side; profile, music, tools and windows are the
         // controls. Two panes when the display is wide enough, one column otherwise.
@@ -1589,22 +1595,36 @@ class GameOverlay(
             val pinned = pinnedApps()
             if (pinned.isNotEmpty()) {
                 caption(R.string.overlay_pinned)
-                appGrid(pinned, perRow, pinned.toSet())
+                appGrid(pinned.map { PickerApp(it, label(it), icon(it)) }, perRow, pinned.toSet())
             }
             caption(R.string.overlay_all_apps)
-            appGrid(floating.launchableApps(), perRow, pinned.toSet())
+            // Every launchable app's label and icon is a package manager call each, a few hundred
+            // milliseconds on the main thread over a game; they are looked up on the worker and the
+            // grid is added when they are in, unless the picker was left or built again meanwhile
+            val request = ++appsRequest
+            val shown = content
+            worker.post {
+                val apps = floating.launchableApps().map { (app, name) -> PickerApp(app, name, icon(app)) }
+                main.post {
+                    if (request != appsRequest || !shown.isAttachedToWindow) return@post
+                    appGrid(apps, perRow, pinned.toSet())
+                }
+            }
         }
 
-        private fun appGrid(apps: List<String>, perRow: Int, pinned: Set<String>) {
+        private fun appGrid(apps: List<PickerApp>, perRow: Int, pinned: Set<String>) {
             apps.chunked(perRow).forEach { line ->
                 val lineRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-                line.forEach { app -> lineRow.addView(pickerTile(app, app in pinned)) }
+                line.forEach { app -> lineRow.addView(pickerTile(app, app.pkg in pinned)) }
                 content.addView(lineRow)
             }
         }
 
-        private fun pickerTile(app: String, pinned: Boolean): View {
-            val name = label(app)
+        private fun icon(app: String): Drawable? = runCatching { pm.getApplicationIcon(app) }.getOrNull()
+
+        private fun pickerTile(entry: PickerApp, pinned: Boolean): View {
+            val app = entry.pkg
+            val name = entry.label
             val tile =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
@@ -1619,7 +1639,7 @@ class GameOverlay(
             val iconBox = FrameLayout(context)
             iconBox.addView(
                 ImageView(context).apply {
-                    setImageDrawable(runCatching { pm.getApplicationIcon(app) }.getOrNull())
+                    setImageDrawable(entry.icon)
                 },
                 FrameLayout.LayoutParams(dp(38), dp(38)).apply { gravity = Gravity.CENTER },
             )

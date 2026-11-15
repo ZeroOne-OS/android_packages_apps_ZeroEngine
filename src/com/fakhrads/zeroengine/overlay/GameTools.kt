@@ -265,9 +265,13 @@ class GameTools(private val context: Context, private val handler: Handler) {
         try {
             File(BOARD_TEMP).readText().trim().toInt() / 1000f
         } catch (e: Exception) {
-            Log.w(TAG, "Cannot read $BOARD_TEMP: ${e.message}")
+            // Once: a node that is missing stays missing, and this is asked every few seconds
+            if (!boardTempWarned) Log.w(TAG, "Cannot read $BOARD_TEMP: ${e.message}")
+            boardTempWarned = true
             null
         }
+
+    @Volatile private var boardTempWarned = false
 
     companion object {
         private const val TAG = "ZeroEngineTools"

@@ -72,6 +72,9 @@ fun MonitorScreen(onBack: () -> Unit, open: (String) -> Unit) {
     rememberPrefsVersion()
     val monitor = remember { SystemMonitor(context) }
     val snapshot = rememberPolled<SystemMonitor.Snapshot?>(REFRESH_MS, null) { monitor.sample() }
+    // Off the main thread like the monitor: it reads a sticky broadcast and the gauge's nodes, and
+    // read in composition it ran on every recomposition
+    val gauge = rememberPolled<BatteryMonitor.Reading?>(REFRESH_MS, null) { BatteryMonitor.read(context) }
     val cpuHistory = remember { mutableStateListOf<Float?>() }
     val gpuHistory = remember { mutableStateListOf<Float?>() }
     LaunchedEffect(snapshot) {
@@ -245,8 +248,7 @@ fun MonitorScreen(onBack: () -> Unit, open: (String) -> Unit) {
 
                 // The gauge's own view of the pack: learned capacity against design, and whether
                 // it is still taking current
-                val gauge = BatteryMonitor.read(context)
-                gauge.healthPercent?.let { health ->
+                gauge?.healthPercent?.let { health ->
                     ValueRow(
                         stringResource(R.string.monitor_battery_health),
                         stringResource(
@@ -257,13 +259,13 @@ fun MonitorScreen(onBack: () -> Unit, open: (String) -> Unit) {
                         )
                     )
                 }
-                gauge.percentPerHour?.let {
+                gauge?.percentPerHour?.let {
                     ValueRow(
                         stringResource(R.string.monitor_battery_rate),
                         String.format(Locale.getDefault(), "%+.1f %%/h", it)
                     )
                 }
-                gauge.cycleCount?.let { ValueRow(stringResource(R.string.monitor_battery_cycles), "$it") }
+                gauge?.cycleCount?.let { ValueRow(stringResource(R.string.monitor_battery_cycles), "$it") }
 
                 val watchOn = rememberPref { EnginePrefs(context).batteryWatch }
                 SettingSwitch(

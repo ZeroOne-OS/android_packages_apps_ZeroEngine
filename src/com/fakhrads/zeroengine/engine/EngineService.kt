@@ -72,12 +72,15 @@ class EngineService : Service() {
     private val noticeTick =
         object : Runnable {
             override fun run() {
-                if (suspended) return
-                val pkg = activeGame ?: return
-                NetworkNotice.update(this@EngineService, gameLabel(pkg))
+                if (suspended || activeGame == null) return
+                NetworkNotice.update(this@EngineService, activeLabel)
                 main.postDelayed(this, NETWORK_NOTICE_MS)
             }
         }
+
+    // The label of the game in front, looked up once when it is entered rather than on every
+    // notice refresh, which ran a package manager call on the main thread every five seconds
+    @Volatile private var activeLabel = ""
 
     private fun gameLabel(pkg: String) =
         runCatching {
@@ -427,6 +430,7 @@ class EngineService : Service() {
 
     private fun enterGame(pkg: String, taskId: Int) {
         Log.i(TAG, "Game $pkg")
+        activeLabel = gameLabel(pkg)
         activeGame = pkg
         activeTask = taskId
         applyTouch(pkg)
