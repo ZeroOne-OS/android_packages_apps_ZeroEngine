@@ -87,6 +87,7 @@ fun isThermalBypass(mode: String) =
 
 fun profileName(profile: Profile) =
     when (profile) {
+        Profile.HEAVY -> R.string.profile_heavy
         Profile.PERFORMANCE -> R.string.profile_performance
         Profile.BALANCED -> R.string.profile_balanced
         Profile.BATTERY -> R.string.profile_battery
@@ -95,6 +96,7 @@ fun profileName(profile: Profile) =
 /** The summary of [profile]; the battery one takes [GameModes.BATTERY_FPS]. */
 fun profileSummary(profile: Profile) =
     when (profile) {
+        Profile.HEAVY -> R.string.profile_heavy_summary
         Profile.PERFORMANCE -> R.string.profile_performance_summary
         Profile.BALANCED -> R.string.profile_balanced_summary
         Profile.BATTERY -> R.string.profile_battery_summary

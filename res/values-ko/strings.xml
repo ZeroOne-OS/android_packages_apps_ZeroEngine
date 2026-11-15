@@ -69,7 +69,7 @@
     <string name="profile_performance">성능</string>
     <string name="profile_balanced">균형</string>
     <string name="profile_battery">배터리 절약</string>
-    <string name="profile_performance_summary">게임용 발열 프로필로, 화면을 터치하는 동안 클럭을 높입니다. 가장 뜨겁습니다.</string>
+    <string name="profile_performance_summary">Xiaomi 게임 발열 프로필: 본체가 43.5 °C가 될 때까지 CPU를 제한하지 않으며, 화면을 터치하는 동안 클럭이 높아집니다.</string>
     <string name="profile_balanced_summary">다른 앱이 쓰는 일상용 발열 프로필입니다. 더 시원하고 가벼운 게임에서는 충분히 부드럽습니다.</string>
     <string name="profile_battery_summary">일상용 발열 프로필에 프레임 속도를 %1$d fps로 제한합니다. 가장 시원하고 오래갑니다.</string>
     <string name="touch_category_title">터치</string>
@@ -464,4 +464,7 @@
     <string name="expert_keep_message">유지하지 않으면 %1$d초 후 이전 값으로 돌아가므로, 휴대전화를 너무 느리게 만드는 제한은 저절로 취소됩니다.</string>
     <string name="expert_keep">유지</string>
     <string name="expert_keep_undo">되돌리기</string>
+    <string name="profile_heavy">고부하</string>
+    <string name="profile_heavy_summary">가장 무거운 게임용 Xiaomi 프로필: 본체가 48 °C가 될 때까지 CPU와 GPU를 제한하지 않습니다. 가장 뜨겁고, 게임 중 충전이 느려집니다.</string>
+    <string name="overlay_profile_heavy">고부하</string>
 </resources>

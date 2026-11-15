@@ -69,7 +69,7 @@
     <string name="profile_performance">পারফরম্যান্স</string>
     <string name="profile_balanced">ভারসাম্যপূর্ণ</string>
     <string name="profile_battery">ব্যাটারি সেভার</string>
-    <string name="profile_performance_summary">গেম থার্মাল প্রোফাইল, স্ক্রিন ছোঁয়ার সময় বেশি ক্লক সহ। সবচেয়ে গরম।</string>
+    <string name="profile_performance_summary">Xiaomi-র গেম থার্মাল প্রোফাইল: ফোনের বডি 43.5 °C না হওয়া পর্যন্ত CPU মুক্ত, স্ক্রিন ছুঁলে ক্লক বেশি।</string>
     <string name="profile_balanced_summary">দৈনন্দিন থার্মাল প্রোফাইল, যা অন্য অ্যাপ ব্যবহার করে। ঠান্ডা, হালকা গেমে তবুও মসৃণ।</string>
     <string name="profile_battery_summary">দৈনন্দিন থার্মাল প্রোফাইল এবং ফ্রেম রেট %1$d fps-এ সীমিত। সবচেয়ে ঠান্ডা, সবচেয়ে বেশি টেকে।</string>
     <string name="touch_category_title">টাচ</string>
@@ -466,4 +466,7 @@
     <string name="expert_keep_message">না রাখলে %1$d সেকেন্ডে আগের মানে ফিরে যাবে, তাই যে সীমা ফোনকে খুব ধীর করে সেটি নিজেই বাতিল হয়।</string>
     <string name="expert_keep">রাখুন</string>
     <string name="expert_keep_undo">বাতিল</string>
+    <string name="profile_heavy">ভারী</string>
+    <string name="profile_heavy_summary">সবচেয়ে ভারী গেমের জন্য Xiaomi-র প্রোফাইল: ফোনের বডি 48 °C না হওয়া পর্যন্ত CPU ও GPU মুক্ত। সবচেয়ে গরম, আর খেলার সময় চার্জিং ধীর।</string>
+    <string name="overlay_profile_heavy">ভারী</string>
 </resources>

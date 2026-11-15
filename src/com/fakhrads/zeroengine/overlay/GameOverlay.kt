@@ -1955,6 +1955,7 @@ class GameOverlay(
     private fun profileName(profile: Profile): String =
         context.getString(
             when (profile) {
+                Profile.HEAVY -> R.string.overlay_profile_heavy
                 Profile.PERFORMANCE -> R.string.overlay_profile_performance
                 Profile.BALANCED -> R.string.overlay_profile_balanced
                 Profile.BATTERY -> R.string.overlay_profile_battery

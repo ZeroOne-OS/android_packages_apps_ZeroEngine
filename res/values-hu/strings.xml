@@ -69,7 +69,7 @@
     <string name="profile_performance">Teljesítmény</string>
     <string name="profile_balanced">Kiegyensúlyozott</string>
     <string name="profile_battery">Akkumulátorkímélő</string>
-    <string name="profile_performance_summary">Játék hőprofil, magasabb órajellel, amíg a képernyőt érinted. Ez melegszik a legjobban.</string>
+    <string name="profile_performance_summary">A Xiaomi játékos hőprofilja: a CPU szabadon fut, amíg a ház el nem éri a 43,5 °C-ot, a képernyő érintésekor magasabb órajellel.</string>
     <string name="profile_balanced_summary">Napi hőprofil, amit a többi alkalmazás is használ. Hűvösebb, könnyebb játékokban mégis gördülékeny.</string>
     <string name="profile_battery_summary">Napi hőprofil, a képkockasebesség %1$d fps-re korlátozva. A leghűvösebb, a legtovább bírja.</string>
     <string name="touch_category_title">Érintés</string>
@@ -466,4 +466,7 @@
     <string name="expert_keep_message">Ha nem tartod meg, %1$d mp múlva visszaáll az előző érték, így a túl lassú telefont okozó korlát magától visszavonódik.</string>
     <string name="expert_keep">Megtartás</string>
     <string name="expert_keep_undo">Visszavonás</string>
+    <string name="profile_heavy">Nehéz</string>
+    <string name="profile_heavy_summary">A Xiaomi profilja a legnehezebb játékokhoz: a CPU és a GPU szabadon fut, amíg a ház el nem éri a 48 °C-ot. Ez melegszik a legjobban, és játék közben lassabb a töltés.</string>
+    <string name="overlay_profile_heavy">Nehéz</string>
 </resources>

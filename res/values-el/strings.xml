@@ -69,7 +69,7 @@
     <string name="profile_performance">Απόδοση</string>
     <string name="profile_balanced">Ισορροπημένο</string>
     <string name="profile_battery">Εξοικονόμηση μπαταρίας</string>
-    <string name="profile_performance_summary">Θερμικό προφίλ παιχνιδιού, με υψηλότερα ρολόγια όσο αγγίζετε την οθόνη. Ζεσταίνεται περισσότερο.</string>
+    <string name="profile_performance_summary">Το θερμικό προφίλ παιχνιδιών της Xiaomi: η CPU χωρίς όρια μέχρι το σώμα να φτάσει τους 43,5 °C, με υψηλότερες συχνότητες όταν αγγίζετε την οθόνη.</string>
     <string name="profile_balanced_summary">Καθημερινό θερμικό προφίλ, αυτό που χρησιμοποιούν οι άλλες εφαρμογές. Πιο δροσερό, ακόμη ομαλό σε ελαφριά παιχνίδια.</string>
     <string name="profile_battery_summary">Καθημερινό θερμικό προφίλ και ρυθμός καρέ περιορισμένος στα %1$d fps. Το πιο δροσερό, διαρκεί περισσότερο.</string>
     <string name="touch_category_title">Αφή</string>
@@ -466,4 +466,7 @@
     <string name="expert_keep_message">Επιστρέφει στην προηγούμενη τιμή σε %1$d δ, εκτός αν το κρατήσετε, ώστε ένα όριο που κάνει το τηλέφωνο πολύ αργό να αναιρείται μόνο του.</string>
     <string name="expert_keep">Διατήρηση</string>
     <string name="expert_keep_undo">Αναίρεση</string>
+    <string name="profile_heavy">Βαρύ</string>
+    <string name="profile_heavy_summary">Το προφίλ της Xiaomi για τα πιο βαριά παιχνίδια: CPU και GPU χωρίς όρια μέχρι το σώμα να φτάσει τους 48 °C. Ζεσταίνεται περισσότερο και η φόρτιση όσο παίζετε είναι πιο αργή.</string>
+    <string name="overlay_profile_heavy">Βαρύ</string>
 </resources>

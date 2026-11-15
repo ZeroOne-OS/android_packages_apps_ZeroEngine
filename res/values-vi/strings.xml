@@ -69,7 +69,7 @@
     <string name="profile_performance">Hiệu năng</string>
     <string name="profile_balanced">Cân bằng</string>
     <string name="profile_battery">Tiết kiệm pin</string>
-    <string name="profile_performance_summary">Hồ sơ nhiệt cho game, xung nhịp cao hơn khi bạn chạm màn hình. Nóng nhất.</string>
+    <string name="profile_performance_summary">Cấu hình nhiệt cho game của Xiaomi: CPU không giới hạn cho đến khi thân máy đạt 43,5 °C, xung nhịp cao hơn khi chạm màn hình.</string>
     <string name="profile_balanced_summary">Hồ sơ nhiệt hằng ngày, giống các ứng dụng khác. Mát hơn, vẫn mượt với game nhẹ.</string>
     <string name="profile_battery_summary">Hồ sơ nhiệt hằng ngày và giới hạn tốc độ khung hình ở %1$d fps. Mát nhất, bền nhất.</string>
     <string name="touch_category_title">Cảm ứng</string>
@@ -464,4 +464,7 @@
     <string name="expert_keep_message">Sẽ quay về giá trị trước sau %1$d giây nếu bạn không giữ, nên giới hạn làm điện thoại quá chậm sẽ tự hoàn tác.</string>
     <string name="expert_keep">Giữ</string>
     <string name="expert_keep_undo">Hoàn tác</string>
+    <string name="profile_heavy">Nặng</string>
+    <string name="profile_heavy_summary">Cấu hình Xiaomi cho game nặng nhất: CPU và GPU không giới hạn cho đến khi thân máy đạt 48 °C. Nóng nhất và sạc khi chơi chậm hơn.</string>
+    <string name="overlay_profile_heavy">Nặng</string>
 </resources>

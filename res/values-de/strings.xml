@@ -69,7 +69,7 @@
     <string name="profile_performance">Leistung</string>
     <string name="profile_balanced">Ausgewogen</string>
     <string name="profile_battery">Energiesparen</string>
-    <string name="profile_performance_summary">Spiel-Temperaturprofil mit höherem Takt, solange du den Bildschirm berührst. Wird am wärmsten.</string>
+    <string name="profile_performance_summary">Xiaomis Spiel-Thermalprofil: Die CPU läuft frei, bis das Gehäuse 43,5 °C erreicht, mit höheren Takten bei Berührung des Bildschirms.</string>
     <string name="profile_balanced_summary">Alltags-Temperaturprofil, wie bei anderen Apps. Kühler, bei leichteren Spielen trotzdem flüssig.</string>
     <string name="profile_battery_summary">Alltags-Temperaturprofil und Bildrate auf %1$d fps begrenzt. Am kühlsten, hält am längsten.</string>
     <string name="touch_category_title">Touch</string>
@@ -466,4 +466,7 @@
     <string name="expert_keep_message">Es geht in %1$d s auf den vorherigen Wert zurück, wenn du es nicht behältst. So macht sich ein Limit, das das Telefon zu langsam macht, selbst rückgängig.</string>
     <string name="expert_keep">Behalten</string>
     <string name="expert_keep_undo">Rückgängig</string>
+    <string name="profile_heavy">Schwer</string>
+    <string name="profile_heavy_summary">Xiaomis Profil für die anspruchsvollsten Spiele: CPU und GPU laufen frei, bis das Gehäuse 48 °C erreicht. Wird am wärmsten, und Laden beim Spielen ist langsamer.</string>
+    <string name="overlay_profile_heavy">Schwer</string>
 </resources>

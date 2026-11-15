@@ -91,7 +91,7 @@
     <string name="profile_performance">Performa</string>
     <string name="profile_balanced">Seimbang</string>
     <string name="profile_battery">Hemat baterai</string>
-    <string name="profile_performance_summary">Profil termal game, dengan clock lebih tinggi saat layar disentuh. Paling hangat.</string>
+    <string name="profile_performance_summary">Profil termal game Xiaomi: CPU bebas sampai bodi HP 43,5 °C, dengan clock lebih tinggi saat layar disentuh.</string>
     <string name="profile_balanced_summary">Profil termal harian, yang dipakai aplikasi lain. Lebih dingin, tetap mulus untuk game ringan.</string>
     <string name="profile_battery_summary">Profil termal harian dan frame rate dibatasi %1$d fps. Paling dingin, paling awet.</string>
     <string name="touch_category_title">Sentuhan</string>
@@ -524,4 +524,7 @@
     <string name="expert_keep_message">Kembali ke nilai sebelumnya dalam %1$d detik kalau tidak dipertahankan, jadi batas yang bikin HP terlalu lambat batal sendiri.</string>
     <string name="expert_keep">Pertahankan</string>
     <string name="expert_keep_undo">Batalkan</string>
+    <string name="profile_heavy">Berat</string>
+    <string name="profile_heavy_summary">Profil Xiaomi untuk game paling berat: CPU dan GPU bebas sampai bodi HP 48 °C. Paling hangat, dan ngecas sambil main lebih lambat.</string>
+    <string name="overlay_profile_heavy">Berat</string>
 </resources>

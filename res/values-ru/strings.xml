@@ -69,7 +69,7 @@
     <string name="profile_performance">Производительность</string>
     <string name="profile_balanced">Сбалансированный</string>
     <string name="profile_battery">Экономия батареи</string>
-    <string name="profile_performance_summary">Игровой тепловой профиль с повышенными частотами при касании экрана. Самый горячий.</string>
+    <string name="profile_performance_summary">Игровой тепловой профиль Xiaomi: CPU без ограничений, пока корпус не нагреется до 43,5 °C, с повышенными частотами при касании экрана.</string>
     <string name="profile_balanced_summary">Повседневный тепловой профиль, как у остальных приложений. Холоднее, но плавно в лёгких играх.</string>
     <string name="profile_battery_summary">Повседневный тепловой профиль и ограничение частоты кадров до %1$d fps. Самый холодный и долгий.</string>
     <string name="touch_category_title">Касания</string>
@@ -470,4 +470,7 @@
     <string name="expert_keep_message">Если не оставить, через %1$d с вернётся прежнее значение, так что ограничение, из-за которого телефон слишком тормозит, отменится само.</string>
     <string name="expert_keep">Оставить</string>
     <string name="expert_keep_undo">Отменить</string>
+    <string name="profile_heavy">Тяжёлый</string>
+    <string name="profile_heavy_summary">Профиль Xiaomi для самых тяжёлых игр: CPU и GPU без ограничений, пока корпус не нагреется до 48 °C. Греется сильнее всего, зарядка во время игры медленнее.</string>
+    <string name="overlay_profile_heavy">Тяжёлый</string>
 </resources>

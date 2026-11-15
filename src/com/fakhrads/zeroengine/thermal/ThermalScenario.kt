@@ -33,7 +33,12 @@ object ThermalScenario {
     const val NAVIGATION = 10
     const val VIDEO = 11
     const val CAMERA = 15
-    const val GAME = 19
+    // tgame: Xiaomi's game scenario that lets the CPU run free up to a 43.5 °C body. mgame (19),
+    // used before, caps gold and prime from 36 °C, which a game reaches in minutes; both keep
+    // the GPU at cooling level 3.
+    const val GAME = 18
+    // yuanshen: the scenario Xiaomi keeps for the heaviest games, CPU and GPU free up to 48 °C
+    const val HEAVY_GAME = 20
 
     /** Values of [com.fakhrads.zeroengine.engine.EnginePrefs.thermalMode]. */
     const val MODE_AUTO = "auto"

@@ -69,7 +69,7 @@
     <string name="profile_performance">Prestazioni</string>
     <string name="profile_balanced">Bilanciato</string>
     <string name="profile_battery">Risparmio batteria</string>
-    <string name="profile_performance_summary">Profilo termico di gioco, con clock più alti mentre tocchi lo schermo. Il più caldo.</string>
+    <string name="profile_performance_summary">Profilo termico di gioco Xiaomi: la CPU è libera finché il corpo non arriva a 43,5 °C, con frequenze più alte mentre tocchi lo schermo.</string>
     <string name="profile_balanced_summary">Profilo termico quotidiano, quello delle altre app. Più fresco, ancora fluido nei giochi leggeri.</string>
     <string name="profile_battery_summary">Profilo termico quotidiano e frame rate limitato a %1$d fps. Il più fresco, dura di più.</string>
     <string name="touch_category_title">Tocco</string>
@@ -468,4 +468,7 @@
     <string name="expert_keep_message">Torna al valore precedente tra %1$d s se non lo mantieni, così un limite che rende il telefono troppo lento si annulla da solo.</string>
     <string name="expert_keep">Mantieni</string>
     <string name="expert_keep_undo">Annulla</string>
+    <string name="profile_heavy">Pesante</string>
+    <string name="profile_heavy_summary">Profilo Xiaomi per i giochi più pesanti: CPU e GPU senza limiti finché il corpo non arriva a 48 °C. Scalda di più e la ricarica mentre giochi è più lenta.</string>
+    <string name="overlay_profile_heavy">Pesante</string>
 </resources>

@@ -69,7 +69,7 @@
     <string name="profile_performance">ประสิทธิภาพ</string>
     <string name="profile_balanced">สมดุล</string>
     <string name="profile_battery">ประหยัดแบตเตอรี่</string>
-    <string name="profile_performance_summary">โปรไฟล์ความร้อนสำหรับเกม เพิ่มสัญญาณนาฬิกาขณะแตะหน้าจอ ร้อนที่สุด</string>
+    <string name="profile_performance_summary">โปรไฟล์ความร้อนสำหรับเกมของ Xiaomi: CPU ไม่ถูกจำกัดจนตัวเครื่องถึง 43.5 °C และเพิ่มสัญญาณนาฬิกาขณะแตะหน้าจอ</string>
     <string name="profile_balanced_summary">โปรไฟล์ความร้อนประจำวันแบบเดียวกับแอปอื่น เย็นกว่า ยังลื่นไหลกับเกมเบาๆ</string>
     <string name="profile_battery_summary">โปรไฟล์ความร้อนประจำวัน และจำกัดเฟรมเรตไว้ที่ %1$d fps เย็นที่สุด อยู่ได้นานที่สุด</string>
     <string name="touch_category_title">การสัมผัส</string>
@@ -464,4 +464,7 @@
     <string name="expert_keep_message">จะกลับไปเป็นค่าก่อนหน้าใน %1$d วินาทีหากไม่คงไว้ ขีดจำกัดที่ทำให้โทรศัพท์ช้าเกินไปจึงยกเลิกเอง</string>
     <string name="expert_keep">คงไว้</string>
     <string name="expert_keep_undo">เลิกทำ</string>
+    <string name="profile_heavy">หนัก</string>
+    <string name="profile_heavy_summary">โปรไฟล์ของ Xiaomi สำหรับเกมที่หนักที่สุด: CPU และ GPU ไม่ถูกจำกัดจนตัวเครื่องถึง 48 °C ร้อนที่สุด และชาร์จระหว่างเล่นช้าลง</string>
+    <string name="overlay_profile_heavy">หนัก</string>
 </resources>

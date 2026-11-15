@@ -69,7 +69,7 @@
     <string name="profile_performance">Prestanda</string>
     <string name="profile_balanced">Balanserad</string>
     <string name="profile_battery">Batterisparläge</string>
-    <string name="profile_performance_summary">Spelets värmeprofil, med högre klockor medan du rör skärmen. Blir varmast.</string>
+    <string name="profile_performance_summary">Xiaomis termiska spelprofil: CPU:n går fritt tills höljet når 43,5 °C, med högre klockfrekvens medan du rör vid skärmen.</string>
     <string name="profile_balanced_summary">Vardaglig värmeprofil, samma som andra appar. Svalare, fortfarande smidig i lättare spel.</string>
     <string name="profile_battery_summary">Vardaglig värmeprofil och bildfrekvensen begränsad till %1$d fps. Svalast, räcker längst.</string>
     <string name="touch_category_title">Pekskärm</string>
@@ -466,4 +466,7 @@
     <string name="expert_keep_message">Den går tillbaka till det tidigare värdet om %1$d s om du inte behåller den, så en gräns som gör telefonen för långsam ångrar sig själv.</string>
     <string name="expert_keep">Behåll</string>
     <string name="expert_keep_undo">Ångra</string>
+    <string name="profile_heavy">Tung</string>
+    <string name="profile_heavy_summary">Xiaomis profil för de tyngsta spelen: CPU och GPU går fritt tills höljet når 48 °C. Blir varmast, och laddning medan du spelar går långsammare.</string>
+    <string name="overlay_profile_heavy">Tung</string>
 </resources>
