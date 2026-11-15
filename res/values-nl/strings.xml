@@ -75,9 +75,9 @@
     <string name="touch_category_title">Aanraking</string>
     <string name="touch_game_mode_title">Aanraakgamemodus</string>
     <string name="touch_game_mode_summary">Snellere aanraakrapportage en de afstemming hieronder</string>
-    <string name="expert_mode_title">Expertmodus</string>
-    <string name="expert_mode_summary">Een ingebouwde voorinstelling gebruiken in plaats van handmatige waarden</string>
-    <string name="expert_preset_title">Expertvoorinstelling</string>
+    <string name="expert_mode_title">Aanraakvoorinstelling</string>
+    <string name="expert_mode_summary">Een ingebouwde aanraakafstemming gebruiken in plaats van de handmatige waarden hieronder</string>
+    <string name="expert_preset_title">Voorinstelling</string>
     <string name="tune_up_threshold">Loslaatdrempel</string>
     <string name="tune_tolerance">Trillingstolerantie</string>
     <string name="tune_aim_sensitivity">Richtgevoeligheid</string>

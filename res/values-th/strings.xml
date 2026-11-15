@@ -75,9 +75,9 @@
     <string name="touch_category_title">การสัมผัส</string>
     <string name="touch_game_mode_title">โหมดเกมการสัมผัส</string>
     <string name="touch_game_mode_summary">รายงานการสัมผัสเร็วขึ้น และการปรับแต่งด้านล่าง</string>
-    <string name="expert_mode_title">โหมดผู้เชี่ยวชาญ</string>
-    <string name="expert_mode_summary">ใช้ค่าที่ตั้งไว้ในตัวแทนค่าที่กำหนดเอง</string>
-    <string name="expert_preset_title">ค่าที่ตั้งไว้สำหรับผู้เชี่ยวชาญ</string>
+    <string name="expert_mode_title">พรีเซ็ตการสัมผัส</string>
+    <string name="expert_mode_summary">ใช้การปรับการสัมผัสในตัวแทนค่าที่ตั้งเองด้านล่าง</string>
+    <string name="expert_preset_title">พรีเซ็ต</string>
     <string name="tune_up_threshold">เกณฑ์การยกนิ้ว</string>
     <string name="tune_tolerance">ค่าความทนการสั่น</string>
     <string name="tune_aim_sensitivity">ความไวการเล็ง</string>

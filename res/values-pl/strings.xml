@@ -75,9 +75,9 @@
     <string name="touch_category_title">Dotyk</string>
     <string name="touch_game_mode_title">Tryb gry dotyku</string>
     <string name="touch_game_mode_summary">Szybsze raportowanie dotyku i strojenie poniżej</string>
-    <string name="expert_mode_title">Tryb eksperta</string>
-    <string name="expert_mode_summary">Użyj wbudowanego ustawienia zamiast wartości ręcznych</string>
-    <string name="expert_preset_title">Ustawienie eksperta</string>
+    <string name="expert_mode_title">Ustawienie dotyku</string>
+    <string name="expert_mode_summary">Użyj wbudowanego strojenia dotyku zamiast ręcznych wartości poniżej</string>
+    <string name="expert_preset_title">Ustawienie</string>
     <string name="tune_up_threshold">Próg puszczenia</string>
     <string name="tune_tolerance">Tolerancja drgań</string>
     <string name="tune_aim_sensitivity">Czułość celowania</string>

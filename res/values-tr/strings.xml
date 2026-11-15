@@ -75,9 +75,9 @@
     <string name="touch_category_title">Dokunma</string>
     <string name="touch_game_mode_title">Dokunmatik oyun modu</string>
     <string name="touch_game_mode_summary">Daha hızlı dokunma raporlaması ve aşağıdaki ayarlar</string>
-    <string name="expert_mode_title">Uzman modu</string>
-    <string name="expert_mode_summary">Elle girilen değerler yerine yerleşik bir ayar ön ayarı kullan</string>
-    <string name="expert_preset_title">Uzman ön ayarı</string>
+    <string name="expert_mode_title">Dokunma ön ayarı</string>
+    <string name="expert_mode_summary">Aşağıdaki el ile değerler yerine yerleşik dokunma ayarını kullan</string>
+    <string name="expert_preset_title">Ön ayar</string>
     <string name="tune_up_threshold">Dokunma bırakma eşiği</string>
     <string name="tune_tolerance">Titreme toleransı</string>
     <string name="tune_aim_sensitivity">Nişan hassasiyeti</string>

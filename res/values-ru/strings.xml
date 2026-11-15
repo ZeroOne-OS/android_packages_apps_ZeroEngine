@@ -75,9 +75,9 @@
     <string name="touch_category_title">Касания</string>
     <string name="touch_game_mode_title">Игровой режим касаний</string>
     <string name="touch_game_mode_summary">Более быстрая отправка касаний и настройки ниже</string>
-    <string name="expert_mode_title">Экспертный режим</string>
-    <string name="expert_mode_summary">Использовать встроенный пресет вместо ручных значений</string>
-    <string name="expert_preset_title">Экспертный пресет</string>
+    <string name="expert_mode_title">Пресет касаний</string>
+    <string name="expert_mode_summary">Встроенная настройка касаний вместо ручных значений ниже</string>
+    <string name="expert_preset_title">Пресет</string>
     <string name="tune_up_threshold">Порог отпускания</string>
     <string name="tune_tolerance">Допуск дрожания</string>
     <string name="tune_aim_sensitivity">Чувствительность прицеливания</string>

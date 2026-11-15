@@ -75,9 +75,9 @@
     <string name="touch_category_title">Érintés</string>
     <string name="touch_game_mode_title">Érintéses játékmód</string>
     <string name="touch_game_mode_summary">Gyorsabb érintésjelentés és az alábbi hangolás</string>
-    <string name="expert_mode_title">Szakértői mód</string>
-    <string name="expert_mode_summary">Beépített hangolási előbeállítás használata a kézi értékek helyett</string>
-    <string name="expert_preset_title">Szakértői előbeállítás</string>
+    <string name="expert_mode_title">Érintési előbeállítás</string>
+    <string name="expert_mode_summary">Beépített érintéshangolás az alábbi kézi értékek helyett</string>
+    <string name="expert_preset_title">Előbeállítás</string>
     <string name="tune_up_threshold">Felengedési küszöb</string>
     <string name="tune_tolerance">Remegéstűrés</string>
     <string name="tune_aim_sensitivity">Célzási érzékenység</string>

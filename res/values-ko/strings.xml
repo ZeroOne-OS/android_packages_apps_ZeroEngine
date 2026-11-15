@@ -75,9 +75,9 @@
     <string name="touch_category_title">터치</string>
     <string name="touch_game_mode_title">터치 게임 모드</string>
     <string name="touch_game_mode_summary">더 빠른 터치 보고와 아래 조정</string>
-    <string name="expert_mode_title">전문가 모드</string>
-    <string name="expert_mode_summary">수동 값 대신 내장 조정 프리셋을 사용합니다</string>
-    <string name="expert_preset_title">전문가 프리셋</string>
+    <string name="expert_mode_title">터치 프리셋</string>
+    <string name="expert_mode_summary">아래 수동 값 대신 내장 터치 튜닝 사용</string>
+    <string name="expert_preset_title">프리셋</string>
     <string name="tune_up_threshold">터치 해제 임계값</string>
     <string name="tune_tolerance">떨림 허용 범위</string>
     <string name="tune_aim_sensitivity">조준 감도</string>

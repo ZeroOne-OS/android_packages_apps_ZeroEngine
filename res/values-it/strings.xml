@@ -75,9 +75,9 @@
     <string name="touch_category_title">Tocco</string>
     <string name="touch_game_mode_title">Modalità gioco del tocco</string>
     <string name="touch_game_mode_summary">Rilevamento del tocco più rapido e le regolazioni qui sotto</string>
-    <string name="expert_mode_title">Modalità esperto</string>
-    <string name="expert_mode_summary">Usa un preset integrato al posto dei valori manuali</string>
-    <string name="expert_preset_title">Preset esperto</string>
+    <string name="expert_mode_title">Preset tocco</string>
+    <string name="expert_mode_summary">Usa una taratura del tocco integrata invece dei valori manuali qui sotto</string>
+    <string name="expert_preset_title">Preset</string>
     <string name="tune_up_threshold">Soglia di rilascio</string>
     <string name="tune_tolerance">Tolleranza al tremolio</string>
     <string name="tune_aim_sensitivity">Sensibilità della mira</string>

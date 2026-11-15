@@ -75,9 +75,9 @@
     <string name="touch_category_title">Touch</string>
     <string name="touch_game_mode_title">Touch-Spielmodus</string>
     <string name="touch_game_mode_summary">Schnellere Touch-Meldung und die Abstimmung unten</string>
-    <string name="expert_mode_title">Expertenmodus</string>
-    <string name="expert_mode_summary">Eine integrierte Voreinstellung statt der manuellen Werte verwenden</string>
-    <string name="expert_preset_title">Experten-Voreinstellung</string>
+    <string name="expert_mode_title">Touch-Voreinstellung</string>
+    <string name="expert_mode_summary">Eine eingebaute Touch-Abstimmung statt der manuellen Werte unten verwenden</string>
+    <string name="expert_preset_title">Voreinstellung</string>
     <string name="tune_up_threshold">Loslass-Schwelle</string>
     <string name="tune_tolerance">Zittertoleranz</string>
     <string name="tune_aim_sensitivity">Zielempfindlichkeit</string>

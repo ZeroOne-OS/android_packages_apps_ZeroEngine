@@ -75,9 +75,9 @@
     <string name="touch_category_title">টাচ</string>
     <string name="touch_game_mode_title">টাচ গেম মোড</string>
     <string name="touch_game_mode_summary">দ্রুত টাচ রিপোর্টিং এবং নিচের টিউনিং</string>
-    <string name="expert_mode_title">এক্সপার্ট মোড</string>
-    <string name="expert_mode_summary">ম্যানুয়াল মানের বদলে বিল্ট-ইন টিউনিং প্রিসেট ব্যবহার করুন</string>
-    <string name="expert_preset_title">এক্সপার্ট প্রিসেট</string>
+    <string name="expert_mode_title">টাচ প্রিসেট</string>
+    <string name="expert_mode_summary">নিচের ম্যানুয়াল মানের বদলে বিল্ট-ইন টাচ টিউনিং ব্যবহার করুন</string>
+    <string name="expert_preset_title">প্রিসেট</string>
     <string name="tune_up_threshold">আঙুল তোলার সীমা</string>
     <string name="tune_tolerance">কাঁপুনি সহনশীলতা</string>
     <string name="tune_aim_sensitivity">নিশানা সংবেদনশীলতা</string>

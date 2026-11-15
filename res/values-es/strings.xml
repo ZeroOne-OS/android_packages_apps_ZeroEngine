@@ -75,9 +75,9 @@
     <string name="touch_category_title">Táctil</string>
     <string name="touch_game_mode_title">Modo de juego táctil</string>
     <string name="touch_game_mode_summary">Respuesta táctil más rápida y los ajustes de abajo</string>
-    <string name="expert_mode_title">Modo experto</string>
-    <string name="expert_mode_summary">Usa un preajuste integrado en lugar de los valores manuales</string>
-    <string name="expert_preset_title">Preajuste experto</string>
+    <string name="expert_mode_title">Ajuste táctil predefinido</string>
+    <string name="expert_mode_summary">Usa un ajuste táctil integrado en lugar de los valores manuales de abajo</string>
+    <string name="expert_preset_title">Ajuste</string>
     <string name="tune_up_threshold">Umbral al levantar</string>
     <string name="tune_tolerance">Tolerancia a temblores</string>
     <string name="tune_aim_sensitivity">Sensibilidad de apuntado</string>

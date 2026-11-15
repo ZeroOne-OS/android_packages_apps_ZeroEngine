@@ -75,9 +75,9 @@
     <string name="touch_category_title">觸控</string>
     <string name="touch_game_mode_title">觸控遊戲模式</string>
     <string name="touch_game_mode_summary">更快的觸控回報，以及下方的調校</string>
-    <string name="expert_mode_title">專家模式</string>
-    <string name="expert_mode_summary">使用內建調校預設，而非手動數值</string>
-    <string name="expert_preset_title">專家預設</string>
+    <string name="expert_mode_title">觸控預設</string>
+    <string name="expert_mode_summary">使用內建觸控調校，而非下方的手動數值</string>
+    <string name="expert_preset_title">預設</string>
     <string name="tune_up_threshold">放開門檻</string>
     <string name="tune_tolerance">抖動容許值</string>
     <string name="tune_aim_sensitivity">瞄準靈敏度</string>

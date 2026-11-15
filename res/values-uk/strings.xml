@@ -75,9 +75,9 @@
     <string name="touch_category_title">Дотик</string>
     <string name="touch_game_mode_title">Ігровий режим дотику</string>
     <string name="touch_game_mode_summary">Швидше передавання дотиків і налаштування нижче</string>
-    <string name="expert_mode_title">Експертний режим</string>
-    <string name="expert_mode_summary">Використовувати вбудований пресет замість ручних значень</string>
-    <string name="expert_preset_title">Експертний пресет</string>
+    <string name="expert_mode_title">Пресет дотиків</string>
+    <string name="expert_mode_summary">Вбудоване налаштування дотиків замість ручних значень нижче</string>
+    <string name="expert_preset_title">Пресет</string>
     <string name="tune_up_threshold">Поріг відпускання</string>
     <string name="tune_tolerance">Допуск тремтіння</string>
     <string name="tune_aim_sensitivity">Чутливість прицілювання</string>

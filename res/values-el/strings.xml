@@ -75,9 +75,9 @@
     <string name="touch_category_title">Αφή</string>
     <string name="touch_game_mode_title">Λειτουργία παιχνιδιού αφής</string>
     <string name="touch_game_mode_summary">Ταχύτερη αναφορά αφής και οι ρυθμίσεις παρακάτω</string>
-    <string name="expert_mode_title">Λειτουργία ειδικού</string>
-    <string name="expert_mode_summary">Χρήση ενσωματωμένης προρρύθμισης αντί για χειροκίνητες τιμές</string>
-    <string name="expert_preset_title">Προρρύθμιση ειδικού</string>
+    <string name="expert_mode_title">Προεπιλογή αφής</string>
+    <string name="expert_mode_summary">Χρήση ενσωματωμένης ρύθμισης αφής αντί για τις χειροκίνητες τιμές παρακάτω</string>
+    <string name="expert_preset_title">Προεπιλογή</string>
     <string name="tune_up_threshold">Όριο ανύψωσης δαχτύλου</string>
     <string name="tune_tolerance">Ανοχή τρεμουλιάσματος</string>
     <string name="tune_aim_sensitivity">Ευαισθησία σκόπευσης</string>

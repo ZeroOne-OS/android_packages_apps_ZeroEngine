@@ -97,9 +97,9 @@
     <string name="touch_category_title">Sentuhan</string>
     <string name="touch_game_mode_title">Mode game sentuh</string>
     <string name="touch_game_mode_summary">Laporan sentuhan lebih cepat dan tuning di bawah</string>
-    <string name="expert_mode_title">Mode ahli</string>
-    <string name="expert_mode_summary">Pakai preset tuning bawaan, bukan nilai manual</string>
-    <string name="expert_preset_title">Preset ahli</string>
+    <string name="expert_mode_title">Preset sentuh</string>
+    <string name="expert_mode_summary">Pakai tuning sentuh bawaan, bukan nilai manual di bawah</string>
+    <string name="expert_preset_title">Preset</string>
     <string name="tune_up_threshold">Ambang angkat sentuhan</string>
     <string name="tune_tolerance">Toleransi getaran</string>
     <string name="tune_aim_sensitivity">Sensitivitas bidik</string>

@@ -75,9 +75,9 @@
     <string name="touch_category_title">Toque</string>
     <string name="touch_game_mode_title">Modo de jogo do toque</string>
     <string name="touch_game_mode_summary">Relato de toque mais rápido e os ajustes abaixo</string>
-    <string name="expert_mode_title">Modo especialista</string>
-    <string name="expert_mode_summary">Usar uma predefinição integrada em vez dos valores manuais</string>
-    <string name="expert_preset_title">Predefinição especialista</string>
+    <string name="expert_mode_title">Predefinição de toque</string>
+    <string name="expert_mode_summary">Usar um ajuste de toque integrado em vez dos valores manuais abaixo</string>
+    <string name="expert_preset_title">Predefinição</string>
     <string name="tune_up_threshold">Limite ao soltar</string>
     <string name="tune_tolerance">Tolerância a tremores</string>
     <string name="tune_aim_sensitivity">Sensibilidade da mira</string>

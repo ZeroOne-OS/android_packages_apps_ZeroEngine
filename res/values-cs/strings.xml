@@ -75,9 +75,9 @@
     <string name="touch_category_title">Dotyk</string>
     <string name="touch_game_mode_title">Herní režim dotyku</string>
     <string name="touch_game_mode_summary">Rychlejší hlášení dotyku a ladění níže</string>
-    <string name="expert_mode_title">Režim expert</string>
-    <string name="expert_mode_summary">Použít vestavěnou předvolbu místo ručních hodnot</string>
-    <string name="expert_preset_title">Předvolba expert</string>
+    <string name="expert_mode_title">Předvolba dotyku</string>
+    <string name="expert_mode_summary">Místo ručních hodnot níže použít vestavěné ladění dotyku</string>
+    <string name="expert_preset_title">Předvolba</string>
     <string name="tune_up_threshold">Práh zvednutí</string>
     <string name="tune_tolerance">Tolerance chvění</string>
     <string name="tune_aim_sensitivity">Citlivost míření</string>

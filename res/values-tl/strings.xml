@@ -75,9 +75,9 @@
     <string name="touch_category_title">Touch</string>
     <string name="touch_game_mode_title">Touch game mode</string>
     <string name="touch_game_mode_summary">Mas mabilis na pag-uulat ng touch at ang pag-tune sa ibaba</string>
-    <string name="expert_mode_title">Expert mode</string>
-    <string name="expert_mode_summary">Gumamit ng built-in na tuning preset sa halip na manwal na halaga</string>
-    <string name="expert_preset_title">Expert preset</string>
+    <string name="expert_mode_title">Touch preset</string>
+    <string name="expert_mode_summary">Gamitin ang built-in na touch tuning sa halip na ang mga manual na value sa ibaba</string>
+    <string name="expert_preset_title">Preset</string>
     <string name="tune_up_threshold">Threshold sa pag-angat</string>
     <string name="tune_tolerance">Tolerance sa panginginig</string>
     <string name="tune_aim_sensitivity">Sensitivity sa pag-asinta</string>

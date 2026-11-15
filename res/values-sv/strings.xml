@@ -75,9 +75,9 @@
     <string name="touch_category_title">Pekskärm</string>
     <string name="touch_game_mode_title">Spelläge för pekskärm</string>
     <string name="touch_game_mode_summary">Snabbare pekrapportering och finjusteringen nedan</string>
-    <string name="expert_mode_title">Expertläge</string>
-    <string name="expert_mode_summary">Använd en inbyggd förinställning i stället för manuella värden</string>
-    <string name="expert_preset_title">Expertförinställning</string>
+    <string name="expert_mode_title">Pekförinställning</string>
+    <string name="expert_mode_summary">Använd en inbyggd pekjustering i stället för de manuella värdena nedan</string>
+    <string name="expert_preset_title">Förinställning</string>
     <string name="tune_up_threshold">Tröskel vid släpp</string>
     <string name="tune_tolerance">Darrtolerans</string>
     <string name="tune_aim_sensitivity">Siktkänslighet</string>

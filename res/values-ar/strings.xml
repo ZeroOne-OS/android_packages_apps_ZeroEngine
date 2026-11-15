@@ -75,9 +75,9 @@
     <string name="touch_category_title">اللمس</string>
     <string name="touch_game_mode_title">وضع اللعب للمس</string>
     <string name="touch_game_mode_summary">إبلاغ أسرع عن اللمس والضبط أدناه</string>
-    <string name="expert_mode_title">وضع الخبير</string>
-    <string name="expert_mode_summary">استخدام إعداد ضبط مدمج بدل القيم اليدوية</string>
-    <string name="expert_preset_title">إعداد الخبير</string>
+    <string name="expert_mode_title">إعداد اللمس المسبق</string>
+    <string name="expert_mode_summary">استخدم ضبط لمس مدمجًا بدل القيم اليدوية أدناه</string>
+    <string name="expert_preset_title">الإعداد المسبق</string>
     <string name="tune_up_threshold">عتبة رفع الإصبع</string>
     <string name="tune_tolerance">تحمّل الاهتزاز</string>
     <string name="tune_aim_sensitivity">حساسية التصويب</string>
