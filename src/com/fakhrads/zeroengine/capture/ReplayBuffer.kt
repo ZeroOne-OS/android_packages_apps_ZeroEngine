@@ -56,8 +56,15 @@ class ReplayBuffer(
     // Only touched on the codec thread: whether the teardown in release() already ran
     private var tornDown = false
 
+    // Arrays of frames that fell out of the window, handed to new frames of about their size.
+    // At the panel rate a frame a few milliseconds long was a fresh array, which kept the
+    // collector busy under the game for nothing. Only the codec thread touches it.
+    private val spare = ArrayDeque<ByteArray>()
+
+    /** An encoded frame: the first [size] bytes of [data], which may be longer. */
     private class Frame(
         val data: ByteArray,
+        val size: Int,
         val presentationTimeUs: Long,
         val keyFrame: Boolean,
     )
@@ -98,6 +105,7 @@ class ReplayBuffer(
         runCatching { projection?.stop() }
         synchronized(frames) {
             frames.clear()
+            spare.clear()
             bytes = 0
         }
         thread.quitSafely()
@@ -142,13 +150,16 @@ class ReplayBuffer(
                         index >= 0 -> {
                             // A codec that went into an error state throws rather than returning null
                             val buffer = runCatching { codec.getOutputBuffer(index) }.getOrNull()
-                            if (buffer != null && info.size > 0) {
+                            // The codec config is in the output format already; kept as a frame it
+                            // went into the clip as a sample of its own
+                            val config = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
+                            if (buffer != null && info.size > 0 && !config) {
                                 buffer.position(info.offset)
                                 buffer.limit(info.offset + info.size)
-                                val data = ByteArray(info.size)
-                                buffer.get(data)
+                                val data = obtain(info.size)
+                                buffer.get(data, 0, info.size)
                                 val key = info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0
-                                append(Frame(data, info.presentationTimeUs, key))
+                                append(Frame(data, info.size, info.presentationTimeUs, key))
                             }
                             runCatching { codec.releaseOutputBuffer(index, false) }
                         }
@@ -203,25 +214,43 @@ class ReplayBuffer(
         }
     }
 
+    /** A spare array that holds [size] without wasting more than its size again, or a new one. */
+    private fun obtain(size: Int): ByteArray {
+        val iterator = spare.iterator()
+        while (iterator.hasNext()) {
+            val candidate = iterator.next()
+            if (candidate.size >= size && candidate.size <= size * 2) {
+                iterator.remove()
+                return candidate
+            }
+        }
+        return ByteArray(size)
+    }
+
+    private fun drop(frame: Frame) {
+        bytes -= frame.data.size
+        spare.addLast(frame.data)
+        while (spare.size > MAX_SPARE) spare.removeFirst()
+    }
+
     /**
      * Drops what fell out of the window, but never past the last key frame in it: a window that
-     * starts mid frame cannot be muxed.
+     * starts mid frame cannot be muxed. So whole groups of pictures go at once, and only while the
+     * next key frame still starts at or before the window's edge.
+     *
+     * The time loop used to compare against the newest frame and stopped after dropping a single
+     * frame, so the window only grew until the byte cap cut it, mid group.
      */
     private fun trim() {
         val newest = frames.lastOrNull()?.presentationTimeUs ?: return
         val oldest = newest - WINDOW_US
-        while (frames.size > 1) {
-            val head = frames.first()
-            if (head.presentationTimeUs >= oldest) break
-            val next = frames[frames.size - 1]
-            frames.removeFirst()
-            bytes -= head.data.size
-            if (next.presentationTimeUs == newest) break
+        while (frames.first().presentationTimeUs < oldest) {
+            var next = 1
+            while (next < frames.size && !frames[next].keyFrame) next++
+            if (next >= frames.size || frames[next].presentationTimeUs > oldest) break
+            repeat(next) { drop(frames.removeFirst()) }
         }
-        while (bytes > MAX_BYTES && frames.size > 1) {
-            val head = frames.removeFirst()
-            bytes -= head.data.size
-        }
+        while (bytes > MAX_BYTES && frames.size > 1) drop(frames.removeFirst())
     }
 
     private fun mux(): String? {
@@ -241,14 +270,16 @@ class ReplayBuffer(
                 muxer.start()
                 val info = MediaCodec.BufferInfo()
                 var written = 0
+                // One buffer for the whole clip, as large as its largest frame
+                val buffer = java.nio.ByteBuffer.allocateDirect(snapshot.maxOf { it.size })
                 for (index in start until snapshot.size) {
                     val frame = snapshot[index]
-                    val buffer = java.nio.ByteBuffer.allocateDirect(frame.data.size)
-                    buffer.put(frame.data)
-                    buffer.position(0)
+                    buffer.clear()
+                    buffer.put(frame.data, 0, frame.size)
+                    buffer.flip()
                     info.set(
                         0,
-                        frame.data.size,
+                        frame.size,
                         frame.presentationTimeUs,
                         if (frame.keyFrame) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0,
                     )
@@ -275,6 +306,9 @@ class ReplayBuffer(
         const val WINDOW_SECONDS = 30
         const val WINDOW_US = WINDOW_SECONDS * 1_000_000L
         const val MAX_BYTES = 96L * 1024 * 1024
+        // About one group of pictures at the panel rate: the trim drops a whole group at once,
+        // and the next second of frames takes the arrays back
+        const val MAX_SPARE = 160
         const val DRAIN_DELAY_MS = 20L
     }
 }
