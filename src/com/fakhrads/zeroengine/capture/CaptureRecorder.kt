@@ -85,8 +85,6 @@ class CaptureRecorder(context: Context, resultCode: Int, token: Intent, private 
 
     fun isRunning(): Boolean = !released && muxing
 
-    fun elapsedMs(): Long = if (startedAtUs == 0L) 0 else (SystemClock.elapsedRealtime() * 1000 - startedAtUs) / 1000
-
     private fun start(width: Int, height: Int, densityDpi: Int) {
         val projection = projection ?: return
         muxer = MediaMuxer(file.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)

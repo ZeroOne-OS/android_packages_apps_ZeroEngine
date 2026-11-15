@@ -5,8 +5,6 @@
 
 package com.fakhrads.zeroengine.capture
 
-import android.content.Context
-
 /**
  * The one running [ReplayBuffer], so the overlay can ask for a clip without holding a service
  * connection of its own.
@@ -34,16 +32,5 @@ object ReplayEngine {
             return
         }
         current.save(onSaved)
-    }
-
-    fun saveBlocking(context: Context, timeoutMs: Long = 4000L): String? {
-        val latch = java.util.concurrent.CountDownLatch(1)
-        var path: String? = null
-        save { result ->
-            path = result
-            latch.countDown()
-        }
-        latch.await(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
-        return path
     }
 }

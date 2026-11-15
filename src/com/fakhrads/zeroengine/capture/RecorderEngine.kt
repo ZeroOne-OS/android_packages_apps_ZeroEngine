@@ -19,8 +19,6 @@ object RecorderEngine {
 
     fun isRecording(): Boolean = recorder?.isRunning() == true
 
-    fun elapsedMs(): Long = recorder?.elapsedMs() ?: 0L
-
     /** Stops the recording and reports the finished file. */
     fun stop(): String? {
         val current = recorder ?: return null

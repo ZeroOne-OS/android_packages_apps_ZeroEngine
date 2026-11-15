@@ -48,10 +48,6 @@ class CaptureService : Service() {
                 stopSelf()
                 return START_NOT_STICKY
             }
-            ACTION_SAVE_REPLAY -> {
-                ReplayEngine.save { path -> Log.i(TAG, "Clip saved: $path") }
-                return START_STICKY
-            }
         }
 
         val token = intent?.getParcelableExtra(EXTRA_TOKEN, Intent::class.java)
@@ -120,7 +116,6 @@ class CaptureService : Service() {
         const val MODE_RECORD = "record"
 
         private const val ACTION_STOP = "com.fakhrads.zeroengine.action.CAPTURE_STOP"
-        private const val ACTION_SAVE_REPLAY = "com.fakhrads.zeroengine.action.REPLAY_SAVE"
         private const val EXTRA_TOKEN = "token"
         private const val EXTRA_RESULT_CODE = "result_code"
         private const val EXTRA_MODE = "mode"
@@ -138,14 +133,6 @@ class CaptureService : Service() {
         fun stop(context: Context) {
             runCatching {
                 context.startService(Intent(context, CaptureService::class.java).setAction(ACTION_STOP))
-            }
-        }
-
-        fun requestReplaySave(context: Context) {
-            runCatching {
-                context.startService(
-                    Intent(context, CaptureService::class.java).setAction(ACTION_SAVE_REPLAY)
-                )
             }
         }
     }
