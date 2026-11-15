@@ -181,7 +181,7 @@ class GameOverlay(
 
     // The monitor reads sysfs and /proc off the main thread; only one read is in flight
     private val monitor by lazy { SystemMonitor(context) }
-    private val audio by lazy { AudioTuning(context) }
+    private val audio by lazy { AudioTuning() }
     private val worker by lazy { Handler(HandlerThread("ZeroEngineMonitor").apply { start() }.looper) }
     private var snapshot: SystemMonitor.Snapshot? = null
     private var sampling = false

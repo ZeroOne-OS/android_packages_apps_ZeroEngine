@@ -30,7 +30,7 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
     private val app = context.applicationContext
     private val resolver = app.contentResolver
     private val charging by lazy { ProviderChargingControl(app) }
-    private val audio by lazy { AudioTuning(app) }
+    private val audio by lazy { AudioTuning() }
     private val registry = GameRegistry(app)
 
     private var savedPeak: Float? = null

@@ -6,7 +6,6 @@
 package com.fakhrads.zeroengine.platform
 
 import android.content.ContentResolver
-import android.content.Context
 import android.net.Uri
 
 /**
@@ -22,6 +21,4 @@ object RomPlatform {
     fun highTouchPollingRate(resolver: ContentResolver): Boolean = false
 
     val gestureLockSetting: String? = null
-
-    fun toggleScreenRecord(context: Context): Boolean = false
 }

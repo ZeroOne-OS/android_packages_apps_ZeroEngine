@@ -40,11 +40,6 @@ class GameTools(private val context: Context, private val handler: Handler) {
         )
     }
 
-    /** Starts or stops SystemUI's screen recorder. */
-    fun toggleScreenRecord() {
-        if (!RomPlatform.toggleScreenRecord(context)) Log.w(TAG, "This ROM has no screen recorder hook")
-    }
-
     val dndOn: Boolean
         get() = notifications.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
 
