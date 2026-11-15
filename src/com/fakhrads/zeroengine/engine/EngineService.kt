@@ -202,8 +202,10 @@ class EngineService : Service() {
             createDisplayContext(displays.getDisplay(Display.DEFAULT_DISPLAY))
                 .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
         tools = GameTools(windowContext, main)
-        // A lock left by a ZeroEngine that died in a game is not ours to keep
+        // A lock, DND or brightness mode left by a ZeroEngine that died in a game is not ours to
+        // keep
         tools.releaseLocks()
+        tools.repairLeaked()
         val floating = FloatingWindows(windowContext)
         floating.enableFreeform()
         session = SessionRecorder(this)
@@ -260,6 +262,11 @@ class EngineService : Service() {
 
         handler.post {
             updateHighRateEverywhere()
+            // A ZeroEngine that died in a game left the touch driver in game mode, or the report
+            // rate up. What it holds outside a game is what the high touch polling rate setting
+            // says, so both are set to that before a game can come in front.
+            Touch.setGameMode(highRateEverywhere)
+            reportRate = highRateEverywhere
             scanOnce()
             registry.games().keys.forEach(gameModes::configure)
         }
