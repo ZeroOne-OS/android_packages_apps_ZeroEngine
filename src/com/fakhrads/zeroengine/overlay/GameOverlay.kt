@@ -56,7 +56,6 @@ import com.fakhrads.zeroengine.ui.thermalLabel
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.danmaku.DanmakuListenerService
 import android.content.Intent
-import com.fakhrads.zeroengine.audio.AudioTuning
 import com.fakhrads.zeroengine.capture.CaptureActivity
 import com.fakhrads.zeroengine.capture.CaptureService
 import com.fakhrads.zeroengine.capture.RecorderEngine
@@ -181,7 +180,6 @@ class GameOverlay(
 
     // The monitor reads sysfs and /proc off the main thread; only one read is in flight
     private val monitor by lazy { SystemMonitor(context) }
-    private val audio by lazy { AudioTuning() }
     private val worker by lazy { Handler(HandlerThread("ZeroEngineMonitor").apply { start() }.looper) }
     private var snapshot: SystemMonitor.Snapshot? = null
     private var sampling = false
@@ -1236,8 +1234,8 @@ class GameOverlay(
             content.addView(
                 segmented(presets.map { context.getString(audioName(it)) }, current) { index ->
                     val preset = presets[index]
+                    // The engine applies it through GameTuning, which also drops it on leaving
                     prefs.setAudioPreset(pkg, preset)
-                    audio.attachPreset(preset)
                     reopen()
                 }
             )

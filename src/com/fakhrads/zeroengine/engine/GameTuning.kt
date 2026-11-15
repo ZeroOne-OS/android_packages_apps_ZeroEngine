@@ -55,6 +55,15 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         if (scale < 0.99f) resolution.apply(scale)
         if (prefs.autoBypassCharging) holdBypass()
         // The preset is per game, so it is applied on entry and dropped on exit
+        applyAudio(pkg)
+    }
+
+    /**
+     * The audio preset of [pkg], also when it is changed while the game runs. This class is the
+     * one owner of the effects on the global output: the panel once kept a second set of its own,
+     * which restore() never saw, so a preset picked over a game stayed on every sound afterwards.
+     */
+    fun applyAudio(pkg: String) {
         audio.attachPreset(prefs.audioPreset(pkg))
     }
 

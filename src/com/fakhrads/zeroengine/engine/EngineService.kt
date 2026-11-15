@@ -160,6 +160,10 @@ class EngineService : Service() {
                         main.post { overlay.syncMonitorOpacity() }
                     key != null && activeGame?.let { EnginePrefs.isTouchKey(key, it) } == true ->
                         activeGame?.let(::applyTouch)
+                    // From the panel or the game's page: GameTuning owns the effects, and puts
+                    // them back when the game leaves
+                    key != null && activeGame?.let { EnginePrefs.isAudioKey(key, it) } == true ->
+                        activeGame?.let(tuning::applyAudio)
                 }
             }
         }

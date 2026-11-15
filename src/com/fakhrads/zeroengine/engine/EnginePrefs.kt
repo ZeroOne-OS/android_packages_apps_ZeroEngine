@@ -414,6 +414,9 @@ class EnginePrefs(context: Context) {
 
         fun appThermalKey(pkg: String) = "$PREFIX_APP_THERMAL$pkg"
 
+        /** Whether [key] is the audio preset of [pkg]. */
+        fun isAudioKey(key: String, pkg: String) = key == presetKey(pkg)
+
         /** Whether [key] is one of the per-game touch settings of [pkg]. */
         fun isTouchKey(key: String, pkg: String) =
             key == touchKey(pkg) ||
