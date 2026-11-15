@@ -59,6 +59,20 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
     }
 
     /**
+     * What a profile change while [pkg] runs moves: the refresh rate and the render scale. The
+     * rest of [apply] is for entering a game; run again it detached and reattached the audio
+     * effects and killed the background apps a second time on every profile switch.
+     */
+    fun reapply(pkg: String) {
+        val hz = gameRate(pkg)
+        // A profile that follows the system gives the panel back its own rate, instead of keeping
+        // the one the previous profile set
+        if (hz > 0f) applyRefresh(hz) else restoreRefresh()
+        val scale = prefs.resolutionScale(pkg)
+        if (scale < 0.99f) resolution.apply(scale) else resolution.restore()
+    }
+
+    /**
      * The audio preset of [pkg], also when it is changed while the game runs. This class is the
      * one owner of the effects on the global output: the panel once kept a second set of its own,
      * which restore() never saw, so a preset picked over a game stayed on every sound afterwards.

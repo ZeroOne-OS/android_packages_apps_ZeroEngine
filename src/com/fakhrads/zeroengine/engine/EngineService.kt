@@ -351,7 +351,7 @@ class EngineService : Service() {
         // safe: the snapshot is only taken once, so this cannot lose the pre-game values.
         if (game != null && game == activeGame && profile != null && profile != appliedProfile) {
             appliedProfile = profile
-            tuning.apply(game)
+            tuning.reapply(game)
         }
         applyReportRate()
     }
