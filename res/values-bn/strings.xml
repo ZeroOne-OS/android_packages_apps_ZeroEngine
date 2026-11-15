@@ -377,7 +377,6 @@
     <string name="game_refresh_system_summary">প্রোফাইল অনুসরণ করে: ব্যাটারিতে 60 Hz, ভারসাম্যপূর্ণে 90 Hz এবং পারফরম্যান্সে সেটিংসের মান</string>
     <string name="game_refresh_summary">গেম সামনে থাকা পর্যন্ত প্যানেল এই রেট ধরে রাখে, এবং গেম ছাড়লে সিস্টেমে ফেরে। এটি স্ক্রিনের রেট, গেম নিজে যা রেন্ডার করে তার সীমা নয়।</string>
     <string name="game_scale_title">রেন্ডার স্কেল</string>
-    <string name="game_scale_summary">শুধু গেম নয়, পুরো ডিসপ্লে ছোট করে। কিছু গেম বড় করার বদলে কালো ফিতা দেখায়।</string>
     <string name="game_audio_title">অডিও</string>
     <string name="audio_off">বন্ধ</string>
     <string name="audio_bass">বেস</string>

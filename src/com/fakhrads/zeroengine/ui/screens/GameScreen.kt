@@ -322,7 +322,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     valueLabel = { "$it%" },
                     onValueChange = { prefs.setResolutionScale(pkg, it / 100f) }
                 )
-                FooterText(stringResource(R.string.game_scale_summary))
+                FooterText(stringResource(R.string.game_scale_footer))
             }
         }
 

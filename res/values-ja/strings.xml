@@ -375,7 +375,6 @@
     <string name="game_refresh_system_summary">プロファイルに従います: バッテリーでは 60 Hz、バランスでは 90 Hz、パフォーマンスでは設定の値</string>
     <string name="game_refresh_summary">ゲームが前面にある間はパネルをこのレートに保ち、離れるとシステムの設定に戻します。これは画面のレートで、ゲーム自体の描画を制限するものではありません。</string>
     <string name="game_scale_title">描画スケール</string>
-    <string name="game_scale_summary">ゲームだけでなく画面全体を縮小します。ゲームによってはアップスケールせず黒帯が出ます。</string>
     <string name="game_audio_title">オーディオ</string>
     <string name="audio_off">オフ</string>
     <string name="audio_bass">低音</string>

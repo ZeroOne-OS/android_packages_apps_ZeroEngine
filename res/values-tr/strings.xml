@@ -377,7 +377,6 @@
     <string name="game_refresh_system_summary">Profili izler: Pil\'de 60 Hz, Dengeli\'de 90 Hz ve Performans\'ta Ayarlar</string>
     <string name="game_refresh_summary">Oyun öndeyken panel bu hızı tutar ve oyundan çıkınca sisteme döner. Bu ekranın hızıdır, oyunun kendisinin çizdiği kareler için bir sınır değildir.</string>
     <string name="game_scale_title">Görüntü ölçeği</string>
-    <string name="game_scale_summary">Yalnızca oyunu değil tüm ekranı küçültür. Bazı oyunlar büyütmek yerine siyah kenar gösterir.</string>
     <string name="game_audio_title">Ses</string>
     <string name="audio_off">Kapalı</string>
     <string name="audio_bass">Bas</string>

@@ -377,7 +377,6 @@
     <string name="game_refresh_system_summary">Sinusunod ang profile: 60 Hz sa Baterya, 90 Hz sa Balanse, at Settings sa Performance</string>
     <string name="game_refresh_summary">Hinahawakan ng panel ang rate na ito habang nasa harap ang laro, at bumabalik sa system kapag umalis ito. Ito ang rate ng screen, hindi limitasyon sa nire-render ng laro mismo.</string>
     <string name="game_scale_title">Render scale</string>
-    <string name="game_scale_summary">Pinapaliit ang buong display, hindi lang ang laro. May mga larong nagpapakita ng itim na gilid sa halip na mag-upscale.</string>
     <string name="game_audio_title">Audio</string>
     <string name="audio_off">Naka-off</string>
     <string name="audio_bass">Bass</string>

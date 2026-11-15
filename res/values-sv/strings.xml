@@ -377,7 +377,6 @@
     <string name="game_refresh_system_summary">Följer profilen: 60 Hz på Batteri, 90 Hz på Balanserad och Inställningar på Prestanda</string>
     <string name="game_refresh_summary">Skärmen håller den här frekvensen medan spelet är i förgrunden och återgår till systemet när du lämnar det. Det är skärmens frekvens, inte en gräns för vad spelet självt renderar.</string>
     <string name="game_scale_title">Renderingsskala</string>
-    <string name="game_scale_summary">Krymper hela skärmen, inte bara spelet. Vissa spel visar svarta kanter i stället för att skala upp.</string>
     <string name="game_audio_title">Ljud</string>
     <string name="audio_off">Av</string>
     <string name="audio_bass">Bas</string>

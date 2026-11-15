@@ -188,7 +188,7 @@ class EnginePrefs(context: Context) {
         get() = prefs.getBoolean(KEY_AUTO_BOOST, false)
         set(value) = prefs.edit().putBoolean(KEY_AUTO_BOOST, value).apply()
 
-    /** The render scale [pkg] runs at, 1.0 when the display is left alone. */
+    /** The render scale [pkg] runs at, 1.0 for full size. */
     fun resolutionScale(pkg: String): Float = prefs.getFloat(scaleKey(pkg), 1f)
 
     fun setResolutionScale(pkg: String, scale: Float) =
@@ -407,6 +407,9 @@ class EnginePrefs(context: Context) {
         const val PREFIX_APP_THERMAL = "thermal_app_"
 
         fun appThermalKey(pkg: String) = "$PREFIX_APP_THERMAL$pkg"
+
+        /** The game whose render scale [key] is, or null when it is another setting. */
+        fun scalePackage(key: String): String? = key.removePrefix(KEY_SCALE_PREFIX).takeIf { it != key }
 
         /** Whether [key] is the audio preset of [pkg]. */
         fun isAudioKey(key: String, pkg: String) = key == presetKey(pkg)

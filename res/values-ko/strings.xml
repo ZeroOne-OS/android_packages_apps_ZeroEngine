@@ -375,7 +375,6 @@
     <string name="game_refresh_system_summary">프로필을 따릅니다: 배터리 60 Hz, 균형 90 Hz, 성능은 설정 값</string>
     <string name="game_refresh_summary">게임이 앞에 있는 동안 패널이 이 재생률을 유지하고, 게임을 나가면 시스템 설정으로 돌아갑니다. 이것은 화면 재생률이며, 게임 자체가 렌더링하는 프레임을 제한하지 않습니다.</string>
     <string name="game_scale_title">렌더링 배율</string>
-    <string name="game_scale_summary">게임만이 아니라 화면 전체를 줄입니다. 일부 게임은 업스케일 대신 검은 여백을 표시합니다.</string>
     <string name="game_audio_title">오디오</string>
     <string name="audio_off">꺼짐</string>
     <string name="audio_bass">베이스</string>

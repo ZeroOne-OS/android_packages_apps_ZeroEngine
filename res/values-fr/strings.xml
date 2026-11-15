@@ -379,7 +379,6 @@
     <string name="game_refresh_system_summary">Suit le profil : 60 Hz en Batterie, 90 Hz en Équilibré et la valeur des Paramètres en Performance</string>
     <string name="game_refresh_summary">L\'écran garde cette fréquence tant que le jeu est au premier plan, puis revient à celle du système. C\'est la fréquence de l\'écran, pas une limite de ce que le jeu affiche lui-même.</string>
     <string name="game_scale_title">Échelle de rendu</string>
-    <string name="game_scale_summary">Réduit tout l\'affichage, pas seulement le jeu. Certains jeux affichent des bandes noires au lieu d\'agrandir.</string>
     <string name="game_audio_title">Audio</string>
     <string name="audio_off">Désactivé</string>
     <string name="audio_bass">Basses</string>

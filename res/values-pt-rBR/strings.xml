@@ -379,7 +379,6 @@
     <string name="game_refresh_system_summary">Segue o perfil: 60 Hz em Bateria, 90 Hz em Equilibrado e Configurações em Desempenho</string>
     <string name="game_refresh_summary">A tela mantém esta taxa enquanto o jogo está em primeiro plano e volta à do sistema quando ele sai. É a taxa da tela, não um limite do que o próprio jogo renderiza.</string>
     <string name="game_scale_title">Escala de renderização</string>
-    <string name="game_scale_summary">Reduz toda a tela, não só o jogo. Alguns jogos mostram faixas pretas em vez de ampliar.</string>
     <string name="game_audio_title">Áudio</string>
     <string name="audio_off">Desativado</string>
     <string name="audio_bass">Graves</string>

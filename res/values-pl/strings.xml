@@ -381,7 +381,6 @@
     <string name="game_refresh_system_summary">Zgodnie z profilem: 60 Hz w Baterii, 90 Hz w Zrównoważonym i wartość z Ustawień w Wydajności</string>
     <string name="game_refresh_summary">Ekran utrzymuje tę częstotliwość, gdy gra jest na pierwszym planie, i wraca do systemowej po jej opuszczeniu. To częstotliwość ekranu, a nie limit tego, co renderuje sama gra.</string>
     <string name="game_scale_title">Skala renderowania</string>
-    <string name="game_scale_summary">Zmniejsza cały obraz, nie tylko grę. Niektóre gry zamiast skalować pokazują czarne pasy.</string>
     <string name="game_audio_title">Dźwięk</string>
     <string name="audio_off">Wył.</string>
     <string name="audio_bass">Bas</string>

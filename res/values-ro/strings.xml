@@ -379,7 +379,6 @@
     <string name="game_refresh_system_summary">Urmează profilul: 60 Hz pe Baterie, 90 Hz pe Echilibrat și valoarea din Setări pe Performanță</string>
     <string name="game_refresh_summary">Ecranul păstrează această rată cât timp jocul e în prim-plan și revine la sistem când îl părăsești. E rata ecranului, nu o limită pentru ce redă jocul însuși.</string>
     <string name="game_scale_title">Scală de randare</string>
-    <string name="game_scale_summary">Micșorează tot afișajul, nu doar jocul. Unele jocuri afișează benzi negre în loc să mărească.</string>
     <string name="game_audio_title">Audio</string>
     <string name="audio_off">Dezactivat</string>
     <string name="audio_bass">Bas</string>

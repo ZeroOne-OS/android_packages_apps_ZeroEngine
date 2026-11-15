@@ -47,32 +47,27 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
     private var bypassed = false
     // A release that failed and has to be asked again; KEY_BYPASS_HELD stays set meanwhile
     @Volatile private var releasePending = false
-    private val resolution by lazy { ResolutionScale(app) }
 
     fun apply(pkg: String) {
         // A rate is per game: 0 means this game keeps whatever Settings holds, and the switch turns
         // the whole per game rate off for anyone who would rather pick it once in Settings.
         applyRefresh(gameRate(pkg))
         if (prefs.autoBoost) freeMemory()
-        val scale = prefs.resolutionScale(pkg)
-        if (scale < 0.99f) resolution.apply(scale)
         if (prefs.autoBypassCharging) holdBypass()
         // The preset is per game, so it is applied on entry and dropped on exit
         applyAudio(pkg)
     }
 
     /**
-     * What a profile change while [pkg] runs moves: the refresh rate and the render scale. The
-     * rest of [apply] is for entering a game; run again it detached and reattached the audio
-     * effects and killed the background apps a second time on every profile switch.
+     * What a profile change while [pkg] runs moves: the refresh rate. The rest of [apply] is for
+     * entering a game; run again it detached and reattached the audio effects and killed the
+     * background apps a second time on every profile switch.
      */
     fun reapply(pkg: String) {
         val hz = gameRate(pkg)
         // A profile that follows the system gives the panel back its own rate, instead of keeping
         // the one the previous profile set
         if (hz > 0f) applyRefresh(hz) else restoreRefresh()
-        val scale = prefs.resolutionScale(pkg)
-        if (scale < 0.99f) resolution.apply(scale) else resolution.restore()
     }
 
     /**
@@ -92,7 +87,9 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
      */
     fun repairLeaked() {
         repairLeakedRate(app)
-        resolution.repairLeaked()
+        // The render scale is per game through GameManager now and never leaks; this is a
+        // display size the old whole display scale left behind
+        ResolutionScale(app).repairLeaked()
         if (EnginePrefs.store(app).getBoolean(KEY_BYPASS_HELD, false)) {
             releasePending = true
             releaseHold()
@@ -140,7 +137,6 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
 
     fun restore() {
         restoreRefresh()
-        resolution.restore()
         audio.detach()
         if (bypassed) {
             bypassed = false

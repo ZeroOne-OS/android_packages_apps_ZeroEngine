@@ -381,7 +381,6 @@
     <string name="game_refresh_system_summary">Дотримується профілю: 60 Гц на Батареї, 90 Гц на Збалансованому й значення з Налаштувань на Продуктивності</string>
     <string name="game_refresh_summary">Поки гра на передньому плані, панель тримає цю частоту й повертається до системної, коли гру закрито. Це частота екрана, а не обмеження того, що малює сама гра.</string>
     <string name="game_scale_title">Масштаб рендерингу</string>
-    <string name="game_scale_summary">Зменшує весь екран, а не лише гру. Деякі ігри замість масштабування показують чорні смуги.</string>
     <string name="game_audio_title">Звук</string>
     <string name="audio_off">Вимк.</string>
     <string name="audio_bass">Бас</string>

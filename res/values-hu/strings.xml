@@ -377,7 +377,6 @@
     <string name="game_refresh_system_summary">A profilt követi: Akkumulátoron 60 Hz, Kiegyensúlyozotton 90 Hz, Teljesítményen a Beállítások értéke</string>
     <string name="game_refresh_summary">A kijelző ezt a gyakoriságot tartja, amíg a játék előtérben van, kilépéskor visszaáll a rendszerére. Ez a képernyő gyakorisága, nem a játék által renderelt képkockák korlátja.</string>
     <string name="game_scale_title">Renderelési skála</string>
-    <string name="game_scale_summary">Az egész kijelzőt kicsinyíti, nem csak a játékot. Egyes játékok nagyítás helyett fekete sávokat mutatnak.</string>
     <string name="game_audio_title">Hang</string>
     <string name="audio_off">Ki</string>
     <string name="audio_bass">Basszus</string>

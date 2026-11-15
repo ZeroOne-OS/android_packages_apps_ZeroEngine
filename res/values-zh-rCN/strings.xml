@@ -375,7 +375,6 @@
     <string name="game_refresh_system_summary">跟随配置：省电 60 Hz，均衡 90 Hz，性能则使用设置中的值</string>
     <string name="game_refresh_summary">游戏在前台时屏幕保持此刷新率，离开后恢复系统设置。这是屏幕的刷新率，并不限制游戏本身的渲染帧率。</string>
     <string name="game_scale_title">渲染比例</string>
-    <string name="game_scale_summary">缩小整个显示，而不只是游戏。有些游戏不会放大，而是显示黑边。</string>
     <string name="game_audio_title">音效</string>
     <string name="audio_off">关</string>
     <string name="audio_bass">低音</string>

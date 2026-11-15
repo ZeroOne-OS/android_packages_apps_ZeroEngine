@@ -366,7 +366,7 @@
     <string name="game_refresh_system_summary">Ikut profil: 60 Hz di Battery, 90 Hz di Balanced, dan setelan Settings di Performance</string>
     <string name="game_refresh_summary">Layar ditahan di rate ini selama game di depan, balik ke setelan sistem pas keluar. Ini rate layar, bukan batas FPS yang dirender game.</string>
     <string name="game_scale_title">Skala render</string>
-    <string name="game_scale_summary">Ngecilin seluruh layar, bukan cuma game-nya. Sebagian game milih letterbox daripada di-upscale.</string>
+    <string name="game_scale_footer">Cuma game ini yang di-render lebih kecil, terus sistem yang nge-upscale ke layar. Tutup dan buka lagi game-nya habis ganti. Game yang punya scaling sendiri bisa aja nggak ngikutin.</string>
     <string name="game_audio_title">Audio</string>
     <string name="audio_off">Mati</string>
     <string name="audio_bass">Bass</string>

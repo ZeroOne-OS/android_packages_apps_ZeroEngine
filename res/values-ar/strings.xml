@@ -385,7 +385,6 @@
     <string name="game_refresh_system_summary">يتبع الملف: 60 Hz في البطارية، و90 Hz في المتوازن، وقيمة الإعدادات في الأداء</string>
     <string name="game_refresh_summary">تثبّت الشاشة هذا المعدل ما دامت اللعبة في المقدمة، وتعود إلى النظام عند مغادرتها. إنه معدل الشاشة، وليس حدًا لما ترسمه اللعبة نفسها.</string>
     <string name="game_scale_title">مقياس العرض</string>
-    <string name="game_scale_summary">يصغّر الشاشة كلها، لا اللعبة فقط. تعرض بعض الألعاب أشرطة سوداء بدل التكبير.</string>
     <string name="game_audio_title">الصوت</string>
     <string name="audio_off">متوقف</string>
     <string name="audio_bass">جهير</string>

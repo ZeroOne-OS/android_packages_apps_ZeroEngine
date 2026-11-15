@@ -170,6 +170,13 @@ class EngineService : Service() {
                         main.post { overlay.syncMonitorOpacity() }
                     key != null && activeGame?.let { EnginePrefs.isTouchKey(key, it) } == true ->
                         activeGame?.let(::applyTouch)
+                    // Into the game's GameManager configuration; it takes effect the next time
+                    // the game starts
+                    key != null && EnginePrefs.scalePackage(key) != null -> {
+                        val pkg = EnginePrefs.scalePackage(key)!!
+                        val profile = registry.profile(pkg)
+                        if (profile != null) gameModes.apply(pkg, profile) else gameModes.configure(pkg)
+                    }
                     // From the panel or the game's page: GameTuning owns the effects, and puts
                     // them back when the game leaves
                     key != null && activeGame?.let { EnginePrefs.isAudioKey(key, it) } == true ->

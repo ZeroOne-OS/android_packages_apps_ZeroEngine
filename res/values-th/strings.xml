@@ -375,7 +375,6 @@
     <string name="game_refresh_system_summary">ตามโปรไฟล์: 60 Hz ในแบตเตอรี่ 90 Hz ในสมดุล และตามการตั้งค่าในประสิทธิภาพ</string>
     <string name="game_refresh_summary">หน้าจอคงอัตรานี้ไว้ขณะเกมอยู่ด้านหน้า และกลับไปใช้ค่าของระบบเมื่อออกจากเกม นี่คืออัตราของหน้าจอ ไม่ใช่การจำกัดเฟรมที่เกมเรนเดอร์เอง</string>
     <string name="game_scale_title">สเกลการเรนเดอร์</string>
-    <string name="game_scale_summary">ย่อทั้งหน้าจอ ไม่ใช่แค่เกม บางเกมแสดงขอบดำแทนการขยาย</string>
     <string name="game_audio_title">เสียง</string>
     <string name="audio_off">ปิด</string>
     <string name="audio_bass">เบส</string>

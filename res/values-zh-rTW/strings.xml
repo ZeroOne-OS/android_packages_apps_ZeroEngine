@@ -375,7 +375,6 @@
     <string name="game_refresh_system_summary">跟隨設定檔：省電 60 Hz，平衡 90 Hz，效能則使用設定中的值</string>
     <string name="game_refresh_summary">遊戲在前景時螢幕維持此更新頻率，離開後恢復系統設定。這是螢幕的更新頻率，並不限制遊戲本身的算繪影格速率。</string>
     <string name="game_scale_title">算繪比例</string>
-    <string name="game_scale_summary">縮小整個顯示畫面，而不只是遊戲。有些遊戲不會放大，而是顯示黑邊。</string>
     <string name="game_audio_title">音效</string>
     <string name="audio_off">關閉</string>
     <string name="audio_bass">低音</string>
