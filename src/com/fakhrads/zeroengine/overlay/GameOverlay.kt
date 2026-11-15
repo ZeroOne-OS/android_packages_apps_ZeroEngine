@@ -48,7 +48,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import android.window.TaskFpsCallback
 import com.fakhrads.zeroengine.thermal.ThermalPolicy
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.ui.kprofilesLabel
@@ -61,7 +60,6 @@ import com.fakhrads.zeroengine.capture.RecorderEngine
 import com.fakhrads.zeroengine.capture.ReplayEngine
 import com.fakhrads.zeroengine.engine.GameTuning
 import com.fakhrads.zeroengine.metrics.GameMetrics
-import com.fakhrads.zeroengine.session.SessionRecorder
 import com.fakhrads.zeroengine.session.SessionReportActivity
 import com.fakhrads.zeroengine.touch.TouchRate
 import com.fakhrads.zeroengine.engine.EnginePrefs
@@ -97,7 +95,6 @@ class GameOverlay(
     private val registry: GameRegistry,
     private val tools: GameTools,
     private val floating: FloatingWindows,
-    private val session: SessionRecorder,
     private val tuning: GameTuning,
 ) {
     private val windowManager = context.getSystemService(WindowManager::class.java)
@@ -157,7 +154,6 @@ class GameOverlay(
     private var mediaListening = false
 
     private var fps = 0f
-    private var fpsTask = -1
 
     // The last minute of frames, so the panel can show the shape of the session, not only a number
     private val fpsHistory = FloatArray(HISTORY_SIZE)
@@ -171,16 +167,10 @@ class GameOverlay(
     // The monitor reads sysfs and /proc off the main thread; only one read is in flight
     private val monitor by lazy { SystemMonitor(context) }
     private val worker by lazy { Handler(HandlerThread("ZeroEngineMonitor").apply { start() }.looper) }
-    private var snapshot: SystemMonitor.Snapshot? = null
+    // Also read by the engine thread, for the session's samples
+    @Volatile private var snapshot: SystemMonitor.Snapshot? = null
     private var sampling = false
     private var reading = false
-
-    private val fpsCallback =
-        object : TaskFpsCallback() {
-            override fun onFpsReported(fps: Float) {
-                main.post { onFps(fps) }
-            }
-        }
 
     private val tick =
         object : Runnable {
@@ -258,7 +248,6 @@ class GameOverlay(
         } else {
             removeHandle()
         }
-        updateFpsTracking()
     }
 
     private fun removeHandle() {
@@ -306,7 +295,6 @@ class GameOverlay(
         game = null
         taskId = -1
         clearHistory()
-        updateFpsTracking()
         updateSampling()
     }
 
@@ -644,7 +632,6 @@ class GameOverlay(
             views.root.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).start()
         }
         updateStats(views)
-        updateFpsTracking()
         updateSampling()
         main.post(tick)
     }
@@ -659,7 +646,6 @@ class GameOverlay(
         // The panel is the owner of the music views now. Leaving the reference behind would make
         // updateMusic write into a detached view and, worse, keep it alive.
         musicViews = null
-        updateFpsTracking()
         updateSampling()
     }
 
@@ -1965,7 +1951,6 @@ class GameOverlay(
         rail = null
         railFps = null
         railTiles.clear()
-        updateFpsTracking()
     }
 
     /**
@@ -2033,7 +2018,6 @@ class GameOverlay(
         )
         if (!add(root, overlayParams(MATCH_PARENT, MATCH_PARENT, touchable = true))) return
         rail = root
-        updateFpsTracking()
         refreshTileViews(railTiles)
     }
 
@@ -2243,25 +2227,14 @@ class GameOverlay(
         fpsValue = null
     }
 
-    private fun onFps(value: Float) {
+    /**
+     * The game's frame rate, once a second, from the engine. The engine follows it whether or not
+     * anything here shows it, so the session records with the overlay off too; this only draws it.
+     */
+    fun onFps(value: Float) {
+        if (game == null) return
         fps = value
         recordFps(value)
-        GameMetrics.onFps(value)
-        val sampled = snapshot
-        session.note(
-            fps = value,
-            cpuLoad = sampled?.cpuLoad,
-            gpuLoad = sampled?.gpu?.load,
-            cpuMhz = sampled?.clusters?.mapNotNull { it.curKhz }?.maxOrNull(),
-            gpuMhz = sampled?.gpu?.curHz,
-            cpuTemp = sampled?.temps?.cpu,
-            boardTemp = tools.boardTemperature(),
-            battery = tools.battery()?.first ?: 0,
-        )
-        GameMetrics.noteClusterCap(
-            sampled?.clusters?.mapNotNull { it.maxKhz }?.minOrNull(),
-            sampled?.clusters?.mapNotNull { it.hwMaxKhz }?.minOrNull(),
-        )
         val health = (value / targetHz).coerceIn(0f, 1f)
         handle?.health = health
         fpsValue?.text = value.roundToInt().toString()
@@ -2270,6 +2243,9 @@ class GameOverlay(
         railFps?.setTextColor(palette.frameColor(health))
         if (rail != null) refreshTileViews(railTiles)
     }
+
+    /** The monitor's last reading while it or the panel shows, for the session's samples. */
+    fun latestSnapshot(): SystemMonitor.Snapshot? = snapshot
 
     /** For a HUD setting changed outside the overlay (the app, another game's settings). */
     fun syncCounters() = updateCounters()
@@ -2281,30 +2257,7 @@ class GameOverlay(
         val showFps = game != null && hud == EnginePrefs.HUD_FPS
         if (showFps) addFpsCounter() else removeFpsCounter()
         if (showMonitor) addMonitor() else removeMonitor()
-        updateFpsTracking()
         updateSampling()
-    }
-
-    /** Frame rate reports run while something on screen needs them; the callback fires once a second. */
-    private fun updateFpsTracking() {
-        val wanted =
-            if (game != null &&
-                (panel != null || rail != null || handle != null || fpsView != null ||
-                    monitorView != null))
-                taskId
-            else -1
-        if (wanted == fpsTask) return
-        if (fpsTask != -1) runCatching { windowManager.unregisterTaskFpsCallback(fpsCallback) }
-        fpsTask = -1
-        fps = 0f
-        if (wanted != -1) {
-            try {
-                windowManager.registerTaskFpsCallback(wanted, Runnable::run, fpsCallback)
-                fpsTask = wanted
-            } catch (e: RuntimeException) {
-                Log.e(TAG, "Cannot follow the frame rate of task $wanted", e)
-            }
-        }
     }
 
     // System monitor

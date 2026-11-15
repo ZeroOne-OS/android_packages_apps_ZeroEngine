@@ -22,6 +22,7 @@ import android.os.PowerManager
 import android.util.Log
 import android.view.Display
 import android.view.WindowManager
+import android.window.TaskFpsCallback
 import com.fakhrads.zeroengine.capture.ReplayEngine
 import com.fakhrads.zeroengine.danmaku.DanmakuManager
 import com.fakhrads.zeroengine.floating.FloatingWindows
@@ -82,6 +83,18 @@ class EngineService : Service() {
         runCatching {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
         }.getOrDefault(pkg)
+    // The game's frame rate, once a second on the engine thread. The overlay used to own this
+    // callback, so a session only recorded while the overlay was up; now the engine follows the
+    // rate for the session and hands it to the overlay to draw.
+    private lateinit var windowManager: WindowManager
+    private var fpsTask = -1
+    private var fpsNotes = 0
+    private var fpsBattery = 0
+    private var fpsBoardTemp: Float? = null
+    private val fpsCallback =
+        object : TaskFpsCallback() {
+            override fun onFpsReported(fps: Float) = onFps(fps)
+        }
     private lateinit var tools: GameTools
     private lateinit var overlay: GameOverlay
     private lateinit var session: SessionRecorder
@@ -98,6 +111,7 @@ class EngineService : Service() {
         if (suspended) {
             leaveGame()
             applyReportRate()
+            updateFpsFeed()
         }
     }
     private var touchActive = false
@@ -162,8 +176,11 @@ class EngineService : Service() {
                     // The HUD, global or the game's own, follows at once over a game
                     key != null && EnginePrefs.isHudKey(key) -> main.post { overlay.syncCounters() }
                     key == EnginePrefs.KEY_DANMAKU -> DanmakuManager.get()?.syncListener()
-                    key == EnginePrefs.KEY_OVERLAY ->
+                    key == EnginePrefs.KEY_OVERLAY -> {
                         if (!suspended) activeGame?.let(::showOverlay)
+                        updateFpsFeed()
+                    }
+                    key == EnginePrefs.KEY_SESSION_HISTORY -> updateFpsFeed()
                     // Live, so the slider shows the change on the monitor behind it
                     // and on the main thread like every other overlay call: it rebuilds a window
                     key == EnginePrefs.KEY_MONITOR_OPACITY ->
@@ -217,6 +234,7 @@ class EngineService : Service() {
         val windowContext =
             createDisplayContext(displays.getDisplay(Display.DEFAULT_DISPLAY))
                 .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
+        windowManager = windowContext.getSystemService(WindowManager::class.java)
         tools = GameTools(windowContext, main)
         // A lock, DND or brightness mode left by a ZeroEngine that died in a game is not ours to
         // keep
@@ -231,7 +249,7 @@ class EngineService : Service() {
         handler.post { tuning.repairLeaked() }
         // Apply at boot's trial, when the ZeroEngine that started it died before it was over
         KernelTweaks.resumeTrial(this)
-        overlay = GameOverlay(windowContext, prefs, registry, tools, floating, session, tuning)
+        overlay = GameOverlay(windowContext, prefs, registry, tools, floating, tuning)
         DanmakuManager.init(windowContext)
         // A heads-up setting an earlier run suppressed and never put back
         DanmakuManager.get()?.restoreStaleHeadsUp()
@@ -310,6 +328,7 @@ class EngineService : Service() {
         // On the engine thread, so it cannot race an update that is still running
         handler.post {
             leaveGame()
+            updateFpsFeed()
             if (!highRateEverywhere) Touch.setSuperReport(false)
             ThermalScenario.apply(ThermalScenario.NORMAL)
             // With no engine to follow the foreground, the CPU profile is the one the user set
@@ -379,6 +398,7 @@ class EngineService : Service() {
             activeTask = task
             showOverlay(game)
         }
+        updateFpsFeed()
         if (game != null && profile != null) gameModes.apply(game, profile)
         // The profile picks the refresh rate when the picker says "follow the system", so switching
         // it mid game has to land now rather than the next time the game is opened. Re-applying is
@@ -450,6 +470,7 @@ class EngineService : Service() {
             overlay.hide()
             tools.suspendLocks()
         }
+        updateFpsFeed()
     }
 
     /** The game set aside by [suspendGame] is in front again. */
@@ -505,6 +526,59 @@ class EngineService : Service() {
                 tools.releaseLocks()
             }
         }
+    }
+
+    /**
+     * Follows the frame rate of the game in front while something wants it: the overlay, or the
+     * session history. With both off it costs nothing, as before; with the overlay on the handle
+     * always wanted it, so following it for the session as well adds nothing.
+     */
+    private fun updateFpsFeed() {
+        val wanted =
+            if (activeGame != null && !suspended && (prefs.overlayEnabled || prefs.sessionHistory)) {
+                activeTask
+            } else {
+                -1
+            }
+        if (wanted == fpsTask) return
+        if (fpsTask != -1) runCatching { windowManager.unregisterTaskFpsCallback(fpsCallback) }
+        fpsTask = -1
+        fpsNotes = 0
+        if (wanted == -1) return
+        try {
+            windowManager.registerTaskFpsCallback(wanted, handler::post, fpsCallback)
+            fpsTask = wanted
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Cannot follow the frame rate of task $wanted", e)
+        }
+    }
+
+    /** One frame rate report, on the engine thread. */
+    private fun onFps(value: Float) {
+        if (activeGame == null || suspended) return
+        GameMetrics.onFps(value)
+        val sampled = overlay.latestSnapshot()
+        // The battery and the board temperature move slowly; reading them every fifth second
+        // keeps a sticky broadcast and a sysfs read out of every report
+        if (fpsNotes++ % SLOW_READ_EVERY == 0) {
+            fpsBattery = tools.battery()?.first ?: fpsBattery
+            fpsBoardTemp = tools.boardTemperature()
+        }
+        session.note(
+            fps = value,
+            cpuLoad = sampled?.cpuLoad,
+            gpuLoad = sampled?.gpu?.load,
+            cpuMhz = sampled?.clusters?.mapNotNull { it.curKhz }?.maxOrNull(),
+            gpuMhz = sampled?.gpu?.curHz,
+            cpuTemp = sampled?.temps?.cpu,
+            boardTemp = fpsBoardTemp,
+            battery = sampled?.battery?.level ?: fpsBattery,
+        )
+        GameMetrics.noteClusterCap(
+            sampled?.clusters?.mapNotNull { it.maxKhz }?.minOrNull(),
+            sampled?.clusters?.mapNotNull { it.hwMaxKhz }?.minOrNull(),
+        )
+        main.post { overlay.onFps(value) }
     }
 
     private fun showOverlay(pkg: String) {
@@ -595,6 +669,7 @@ class EngineService : Service() {
         private const val NETWORK_NOTICE_MS = 5_000L
         // How long a game set aside by a locked screen is kept before it is left
         private const val SUSPEND_MS = 5 * 60_000L
+        private const val SLOW_READ_EVERY = 5
         private const val TAG = "ZeroEngine"
 
         /** Broadcast the Quick Settings tile sends to raise the panel over the running game. */
