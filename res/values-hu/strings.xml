@@ -469,4 +469,17 @@
     <string name="profile_heavy">Nehéz</string>
     <string name="profile_heavy_summary">A Xiaomi profilja a legnehezebb játékokhoz: a CPU és a GPU szabadon fut, amíg a ház el nem éri a 48 °C-ot. Ez melegszik a legjobban, és játék közben lassabb a töltés.</string>
     <string name="overlay_profile_heavy">Nehéz</string>
+    <string name="game_profile_use_auto">Globális hőprofil beállítása Automatikusra</string>
+    <string name="game_advanced_title">Speciális</string>
+    <string name="game_adv_scenario_title">Hőforgatókönyv</string>
+    <string name="game_adv_follow_profile">Profil szerint</string>
+    <string name="game_adv_follow_global">A Panel lap szerint</string>
+    <string name="scen_normal_summary">A hétköznapi görbe: CPU-korlát 25 °C-os háztól</string>
+    <string name="scen_tgame_title">Játék</string>
+    <string name="scen_tgame_summary">CPU szabad 43,5 °C-os házig, GPU a 3. szinten</string>
+    <string name="scen_mgame_title">Játék, szigorú</string>
+    <string name="scen_mgame_summary">CPU-korlát 36 °C-os háztól, GPU a 3. szinten</string>
+    <string name="scen_heavy_summary">CPU és GPU szabad 48 °C-os házig</string>
+    <string name="game_adv_cpu_title">CPU-profil</string>
+    <string name="game_adv_footer">Minden itteni választás csak erre a játékra vonatkozik, és megelőzi a profilját. Az alkalmazásonkénti hőprofil és a No limits továbbra is elsőbbséget élvez; a HUD és a Ne zavarjanak a Panel lapot követi, ha itt nincs beállítva.</string>
 </resources>

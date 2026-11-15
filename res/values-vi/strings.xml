@@ -467,4 +467,17 @@
     <string name="profile_heavy">Nặng</string>
     <string name="profile_heavy_summary">Cấu hình Xiaomi cho game nặng nhất: CPU và GPU không giới hạn cho đến khi thân máy đạt 48 °C. Nóng nhất và sạc khi chơi chậm hơn.</string>
     <string name="overlay_profile_heavy">Nặng</string>
+    <string name="game_profile_use_auto">Đặt cấu hình nhiệt chung thành Tự động</string>
+    <string name="game_advanced_title">Nâng cao</string>
+    <string name="game_adv_scenario_title">Kịch bản nhiệt</string>
+    <string name="game_adv_follow_profile">Theo cấu hình</string>
+    <string name="game_adv_follow_global">Theo thẻ Bảng</string>
+    <string name="scen_normal_summary">Đường cong hằng ngày: giới hạn CPU từ thân máy 25 °C</string>
+    <string name="scen_tgame_title">Trò chơi</string>
+    <string name="scen_tgame_summary">CPU không giới hạn đến thân máy 43,5 °C, GPU giữ ở mức 3</string>
+    <string name="scen_mgame_title">Trò chơi, chặt</string>
+    <string name="scen_mgame_summary">Giới hạn CPU từ thân máy 36 °C, GPU giữ ở mức 3</string>
+    <string name="scen_heavy_summary">CPU và GPU không giới hạn đến thân máy 48 °C</string>
+    <string name="game_adv_cpu_title">Cấu hình CPU</string>
+    <string name="game_adv_footer">Mỗi lựa chọn ở đây chỉ cho trò chơi này và được ưu tiên hơn cấu hình của nó. Cấu hình nhiệt theo ứng dụng và No limits vẫn đứng trước; HUD và Không làm phiền theo thẻ Bảng nếu không đặt ở đây.</string>
 </resources>

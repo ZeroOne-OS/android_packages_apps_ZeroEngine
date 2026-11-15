@@ -267,7 +267,64 @@ class EnginePrefs(context: Context) {
         prefs.all.keys.count { it.startsWith(PREFIX_APP_THERMAL) }
 
     /** Drops the touch settings of [pkg]. */
+    // Advanced settings of one game. FOLLOW (or a missing value) leaves the choice to the game's
+    // profile (scenario, CPU profile) or to the global setting of the Panel tab (HUD, DND).
+
+    /** The mi_thermald scenario this game runs instead of its profile's, or [FOLLOW]. */
+    fun gameScenario(pkg: String): Int = prefs.getInt(gameScenarioKey(pkg), FOLLOW)
+
+    fun setGameScenario(pkg: String, scenario: Int) = putOrFollow(gameScenarioKey(pkg), scenario)
+
+    /** The KProfiles mode this game runs instead of its profile's, or null. */
+    fun gameKprofiles(pkg: String): String? = prefs.getString(gameCpuKey(pkg), null)
+
+    fun setGameKprofiles(pkg: String, mode: String?) =
+        prefs.edit().apply { if (mode == null) remove(gameCpuKey(pkg)) else putString(gameCpuKey(pkg), mode) }.apply()
+
+    /** The HUD over this game (0 off, 1 FPS, 2 monitor) instead of the global one, or [FOLLOW]. */
+    fun gameHud(pkg: String): Int = prefs.getInt(gameHudKey(pkg), FOLLOW)
+
+    fun setGameHud(pkg: String, mode: Int) = putOrFollow(gameHudKey(pkg), mode)
+
+    /** Do not disturb while this game is in front (1 on, 0 off) instead of the global one, or [FOLLOW]. */
+    fun gameDnd(pkg: String): Int = prefs.getInt(gameDndKey(pkg), FOLLOW)
+
+    fun setGameDnd(pkg: String, value: Int) = putOrFollow(gameDndKey(pkg), value)
+
+    /** The HUD that shows over [pkg]: its own, else the global one. */
+    fun hudModeFor(pkg: String?): Int {
+        val own = pkg?.let(::gameHud) ?: FOLLOW
+        if (own != FOLLOW) return own
+        return when {
+            monitorHud -> HUD_MONITOR
+            fpsCounter -> HUD_FPS
+            else -> HUD_OFF
+        }
+    }
+
+    /** Sets the HUD for [pkg]: its own when it has one, else the global one. */
+    fun setHudModeFor(pkg: String?, mode: Int) {
+        if (pkg != null && gameHud(pkg) != FOLLOW) {
+            setGameHud(pkg, mode)
+        } else {
+            fpsCounter = mode == HUD_FPS
+            monitorHud = mode == HUD_MONITOR
+        }
+    }
+
+    /** Whether Do not disturb goes on when [pkg] comes to the front. */
+    fun autoDndFor(pkg: String): Boolean =
+        when (gameDnd(pkg)) {
+            1 -> true
+            0 -> false
+            else -> autoDnd
+        }
+
+    private fun putOrFollow(key: String, value: Int) =
+        prefs.edit().apply { if (value == FOLLOW) remove(key) else putInt(key, value) }.apply()
+
     fun reset(pkg: String) {
+        // Touch only, as the reset says; the advanced settings go back with their Follow choice
         prefs.edit().apply {
             remove(touchKey(pkg))
             remove(expertKey(pkg))
@@ -279,6 +336,18 @@ class EnginePrefs(context: Context) {
 
     companion object {
         const val NAME = "engine"
+        /** An advanced game setting left to the profile or to the global setting. */
+        const val FOLLOW = -1
+        const val HUD_OFF = 0
+        const val HUD_FPS = 1
+        const val HUD_MONITOR = 2
+        fun isGameThermalKey(key: String) = key.startsWith("game_scenario_") || key.startsWith("game_cpu_")
+        fun isHudKey(key: String) =
+            key.startsWith("game_hud_") || key == KEY_MONITOR_HUD || key == KEY_FPS_COUNTER
+        private fun gameScenarioKey(pkg: String) = "game_scenario_$pkg"
+        private fun gameCpuKey(pkg: String) = "game_cpu_$pkg"
+        private fun gameHudKey(pkg: String) = "game_hud_$pkg"
+        private fun gameDndKey(pkg: String) = "game_dnd_$pkg"
         const val KEY_THERMAL_MODE = "thermal_mode"
         const val KEY_KPROFILES_MODE = "kprofiles_mode"
         private const val KEY_KPROFILES_SCHEME = "kprofiles_scheme"

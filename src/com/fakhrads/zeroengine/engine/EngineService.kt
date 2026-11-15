@@ -156,6 +156,10 @@ class EngineService : Service() {
                     key != null && key.startsWith(EnginePrefs.PREFIX_APP_THERMAL) -> update()
                     // Through update(), so a game in front keeps the CPU profile of its own profile
                     key == EnginePrefs.KEY_KPROFILES_MODE -> update()
+                    // A game's own scenario or CPU profile, applied while it is in front
+                    key != null && EnginePrefs.isGameThermalKey(key) -> update()
+                    // The HUD, global or the game's own, follows at once over a game
+                    key != null && EnginePrefs.isHudKey(key) -> main.post { overlay.syncCounters() }
                     key == EnginePrefs.KEY_DANMAKU -> DanmakuManager.get()?.syncListener()
                     key == EnginePrefs.KEY_OVERLAY -> activeGame?.let(::showOverlay)
                     // Live, so the slider shows the change on the monitor behind it
@@ -323,7 +327,9 @@ class EngineService : Service() {
             profile = profile,
             kprofiles = prefs.kprofilesMode,
             autoScenario = ThermalScenario.forApp(this, pkg),
-            interactive = power.isInteractive
+            interactive = power.isInteractive,
+            gameScenario = game?.let(prefs::gameScenario) ?: EnginePrefs.FOLLOW,
+            gameKprofiles = game?.let(prefs::gameKprofiles),
         )
         ThermalScenario.apply(effective.scenario)
         KProfiles.setMode(effective.kprofiles)
@@ -363,7 +369,7 @@ class EngineService : Service() {
         activeGame = pkg
         activeTask = taskId
         applyTouch(pkg)
-        val autoDnd = prefs.autoDnd
+        val autoDnd = prefs.autoDndFor(pkg)
         val lockStatusBar = prefs.autoLockStatusBar
         val lockNavigation = prefs.autoLockNavigation
         main.post {

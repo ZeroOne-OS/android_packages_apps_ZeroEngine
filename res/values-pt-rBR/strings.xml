@@ -471,4 +471,17 @@
     <string name="profile_heavy">Pesado</string>
     <string name="profile_heavy_summary">Perfil da Xiaomi para os jogos mais pesados: CPU e GPU livres até o corpo chegar a 48 °C. É o que mais esquenta, e carregar jogando é mais lento.</string>
     <string name="overlay_profile_heavy">Pesado</string>
+    <string name="game_profile_use_auto">Definir o perfil térmico global como Automático</string>
+    <string name="game_advanced_title">Avançado</string>
+    <string name="game_adv_scenario_title">Cenário térmico</string>
+    <string name="game_adv_follow_profile">Seguir o perfil</string>
+    <string name="game_adv_follow_global">Seguir a aba Painel</string>
+    <string name="scen_normal_summary">A curva do dia a dia: limites de CPU a partir de 25 °C no corpo</string>
+    <string name="scen_tgame_title">Jogo</string>
+    <string name="scen_tgame_summary">CPU livre até 43,5 °C no corpo, GPU no nível 3</string>
+    <string name="scen_mgame_title">Jogo, rigoroso</string>
+    <string name="scen_mgame_summary">Limites de CPU a partir de 36 °C no corpo, GPU no nível 3</string>
+    <string name="scen_heavy_summary">CPU e GPU livres até 48 °C no corpo</string>
+    <string name="game_adv_cpu_title">Perfil da CPU</string>
+    <string name="game_adv_footer">Cada escolha aqui vale só para este jogo e vence o perfil dele. O perfil térmico por app e o No limits continuam vindo primeiro; o HUD e o Não perturbe seguem a aba Painel se não forem definidos aqui.</string>
 </resources>

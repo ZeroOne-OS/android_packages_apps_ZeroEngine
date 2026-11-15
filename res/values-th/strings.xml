@@ -467,4 +467,17 @@
     <string name="profile_heavy">หนัก</string>
     <string name="profile_heavy_summary">โปรไฟล์ของ Xiaomi สำหรับเกมที่หนักที่สุด: CPU และ GPU ไม่ถูกจำกัดจนตัวเครื่องถึง 48 °C ร้อนที่สุด และชาร์จระหว่างเล่นช้าลง</string>
     <string name="overlay_profile_heavy">หนัก</string>
+    <string name="game_profile_use_auto">ตั้งโปรไฟล์ความร้อนทั้งระบบเป็นอัตโนมัติ</string>
+    <string name="game_advanced_title">ขั้นสูง</string>
+    <string name="game_adv_scenario_title">สถานการณ์ความร้อน</string>
+    <string name="game_adv_follow_profile">ตามโปรไฟล์</string>
+    <string name="game_adv_follow_global">ตามแท็บแผง</string>
+    <string name="scen_normal_summary">เส้นโค้งปกติ: จำกัด CPU ตั้งแต่ตัวเครื่อง 25 °C</string>
+    <string name="scen_tgame_title">เกม</string>
+    <string name="scen_tgame_summary">CPU ไม่ถูกจำกัดจนตัวเครื่อง 43.5 °C GPU อยู่ที่ระดับ 3</string>
+    <string name="scen_mgame_title">เกม เข้มงวด</string>
+    <string name="scen_mgame_summary">จำกัด CPU ตั้งแต่ตัวเครื่อง 36 °C GPU อยู่ที่ระดับ 3</string>
+    <string name="scen_heavy_summary">CPU และ GPU ไม่ถูกจำกัดจนตัวเครื่อง 48 °C</string>
+    <string name="game_adv_cpu_title">โปรไฟล์ CPU</string>
+    <string name="game_adv_footer">ตัวเลือกที่นี่ใช้กับเกมนี้เท่านั้นและมีผลเหนือโปรไฟล์ของเกม โปรไฟล์ความร้อนรายแอปและ No limits ยังมาก่อน HUD และห้ามรบกวนจะตามแท็บแผงหากไม่ได้ตั้งที่นี่</string>
 </resources>

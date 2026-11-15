@@ -469,4 +469,17 @@
     <string name="profile_heavy">Βαρύ</string>
     <string name="profile_heavy_summary">Το προφίλ της Xiaomi για τα πιο βαριά παιχνίδια: CPU και GPU χωρίς όρια μέχρι το σώμα να φτάσει τους 48 °C. Ζεσταίνεται περισσότερο και η φόρτιση όσο παίζετε είναι πιο αργή.</string>
     <string name="overlay_profile_heavy">Βαρύ</string>
+    <string name="game_profile_use_auto">Ορισμός του γενικού θερμικού προφίλ σε Αυτόματο</string>
+    <string name="game_advanced_title">Για προχωρημένους</string>
+    <string name="game_adv_scenario_title">Θερμικό σενάριο</string>
+    <string name="game_adv_follow_profile">Ακολουθεί το προφίλ</string>
+    <string name="game_adv_follow_global">Ακολουθεί την καρτέλα Πάνελ</string>
+    <string name="scen_normal_summary">Η καθημερινή καμπύλη: όρια CPU από 25 °C σώματος</string>
+    <string name="scen_tgame_title">Παιχνίδι</string>
+    <string name="scen_tgame_summary">CPU χωρίς όρια ως 43,5 °C σώματος, GPU στο επίπεδο 3</string>
+    <string name="scen_mgame_title">Παιχνίδι, αυστηρό</string>
+    <string name="scen_mgame_summary">Όρια CPU από 36 °C σώματος, GPU στο επίπεδο 3</string>
+    <string name="scen_heavy_summary">CPU και GPU χωρίς όρια ως 48 °C σώματος</string>
+    <string name="game_adv_cpu_title">Προφίλ CPU</string>
+    <string name="game_adv_footer">Κάθε επιλογή εδώ ισχύει μόνο για αυτό το παιχνίδι και υπερισχύει του προφίλ του. Το θερμικό προφίλ ανά εφαρμογή και το No limits προηγούνται ακόμα· το HUD και η Μην ενοχλείτε ακολουθούν την καρτέλα Πάνελ αν δεν οριστούν εδώ.</string>
 </resources>

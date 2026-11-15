@@ -527,4 +527,17 @@
     <string name="profile_heavy">Berat</string>
     <string name="profile_heavy_summary">Profil Xiaomi untuk game paling berat: CPU dan GPU bebas sampai bodi HP 48 °C. Paling hangat, dan ngecas sambil main lebih lambat.</string>
     <string name="overlay_profile_heavy">Berat</string>
+    <string name="game_profile_use_auto">Ubah profil thermal global ke Otomatis</string>
+    <string name="game_advanced_title">Lanjutan</string>
+    <string name="game_adv_scenario_title">Skenario thermal</string>
+    <string name="game_adv_follow_profile">Ikuti profil</string>
+    <string name="game_adv_follow_global">Ikuti tab Panel</string>
+    <string name="scen_normal_summary">Kurva harian: CPU dibatasi mulai bodi 25 °C</string>
+    <string name="scen_tgame_title">Game</string>
+    <string name="scen_tgame_summary">CPU bebas sampai bodi 43,5 °C, GPU ditahan di level 3</string>
+    <string name="scen_mgame_title">Game, ketat</string>
+    <string name="scen_mgame_summary">CPU dibatasi mulai bodi 36 °C, GPU ditahan di level 3</string>
+    <string name="scen_heavy_summary">CPU dan GPU bebas sampai bodi 48 °C</string>
+    <string name="game_adv_cpu_title">Profil CPU</string>
+    <string name="game_adv_footer">Tiap pilihan di sini cuma untuk game ini dan mengalahkan profilnya. Profil thermal per app dan No limits tetap didahulukan; HUD dan Jangan ganggu mengikuti tab Panel kalau tidak diatur di sini.</string>
 </resources>

@@ -39,6 +39,8 @@ object ThermalScenario {
     const val GAME = 18
     // yuanshen: the scenario Xiaomi keeps for the heaviest games, CPU and GPU free up to 48 °C
     const val HEAVY_GAME = 20
+    // mgame: the game scenario Performance used before, CPU capped from a 36 °C body
+    const val STRICT_GAME = 19
 
     /** Values of [com.fakhrads.zeroengine.engine.EnginePrefs.thermalMode]. */
     const val MODE_AUTO = "auto"

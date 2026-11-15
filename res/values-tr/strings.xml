@@ -469,4 +469,17 @@
     <string name="profile_heavy">Ağır</string>
     <string name="profile_heavy_summary">Xiaomi\'nin en ağır oyunlar için profili: Gövde 48 °C\'ye ulaşana kadar CPU ve GPU serbest. En çok ısınan budur ve oynarken şarj daha yavaştır.</string>
     <string name="overlay_profile_heavy">Ağır</string>
+    <string name="game_profile_use_auto">Genel ısı profilini Otomatik yap</string>
+    <string name="game_advanced_title">Gelişmiş</string>
+    <string name="game_adv_scenario_title">Isı senaryosu</string>
+    <string name="game_adv_follow_profile">Profili izle</string>
+    <string name="game_adv_follow_global">Panel sekmesini izle</string>
+    <string name="scen_normal_summary">Günlük eğri: 25 °C gövdeden itibaren CPU sınırları</string>
+    <string name="scen_tgame_title">Oyun</string>
+    <string name="scen_tgame_summary">43,5 °C gövdeye kadar CPU serbest, GPU 3. seviyede</string>
+    <string name="scen_mgame_title">Oyun, sıkı</string>
+    <string name="scen_mgame_summary">36 °C gövdeden itibaren CPU sınırları, GPU 3. seviyede</string>
+    <string name="scen_heavy_summary">48 °C gövdeye kadar CPU ve GPU serbest</string>
+    <string name="game_adv_cpu_title">CPU profili</string>
+    <string name="game_adv_footer">Buradaki her seçim yalnızca bu oyun içindir ve profilinden önce gelir. Uygulama başına ısı profili ve No limits yine önce gelir; burada ayarlanmazsa HUD ve Rahatsız etmeyin Panel sekmesini izler.</string>
 </resources>

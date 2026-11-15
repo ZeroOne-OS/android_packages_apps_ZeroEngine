@@ -56,6 +56,8 @@ import com.fakhrads.zeroengine.ui.kprofilesLabel
 import com.fakhrads.zeroengine.ui.thermalLabel
 import com.fakhrads.zeroengine.games.GameSpoof
 import com.fakhrads.zeroengine.platform.RomPlatform
+import com.fakhrads.zeroengine.ui.components.SectionTitle
+import com.fakhrads.zeroengine.ui.KPROFILES_MODES
 import com.fakhrads.zeroengine.ui.components.Choice
 import com.fakhrads.zeroengine.ui.components.ChoiceList
 import com.fakhrads.zeroengine.ui.components.ConfirmDialog
@@ -129,14 +131,24 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
     val globalThermal = rememberPref { prefs.thermalMode }
     val appThermal = rememberPref(pkg) { prefs.appThermalProfile(pkg) }
     val globalKProfiles = rememberPref { prefs.kprofilesMode }
+    val gameScenario = remember(pkg, prefsVersion) { prefs.gameScenario(pkg) }
+    val gameKprofiles = remember(pkg, prefsVersion) { prefs.gameKprofiles(pkg) }
+    val gameHud = remember(pkg, prefsVersion) { prefs.gameHud(pkg) }
+    val gameDnd = remember(pkg, prefsVersion) { prefs.gameDnd(pkg) }
     val effective = ThermalPolicy.resolve(
         global = globalThermal,
         app = appThermal,
         profile = profile,
         kprofiles = globalKProfiles,
         autoScenario = ThermalScenario.NORMAL,
-        interactive = true
+        interactive = true,
+        gameScenario = gameScenario,
+        gameKprofiles = gameKprofiles,
     )
+    // No limits or a per-app thermal profile decides instead of anything set for the game: its
+    // thermal choices are shown, but greyed out, with the way to give the decision back
+    val overridden = effective.source == ThermalPolicy.Source.OVERRIDE ||
+        effective.source == ThermalPolicy.Source.APP
 
     SubScaffold(
         title = label,
@@ -186,6 +198,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                         )
                     },
                     selected = profile,
+                    enabled = !overridden,
                     onSelect = {
                         registry.put(pkg, it)
                         profile = it
@@ -193,8 +206,15 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                 )
                 // Said here, where the choice is made, when something else decides instead
                 when (effective.source) {
-                    ThermalPolicy.Source.OVERRIDE ->
+                    ThermalPolicy.Source.OVERRIDE -> {
                         FooterText(stringResource(R.string.game_profile_overridden_bypass))
+                        NavRow(
+                            title = stringResource(R.string.game_profile_use_auto),
+                            summary = null,
+                            icon = Icons.Default.RestartAlt,
+                            onClick = { prefs.thermalMode = ThermalScenario.MODE_AUTO }
+                        )
+                    }
                     ThermalPolicy.Source.APP -> {
                         FooterText(
                             stringResource(R.string.game_profile_overridden_app, stringResource(thermalLabel(appThermal)))
@@ -208,6 +228,70 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     }
                     else -> {}
                 }
+            }
+        }
+
+        item(key = "advanced_$resetVersion") {
+            SettingsCard(title = stringResource(R.string.game_advanced_title), icon = Icons.Default.Tune) {
+                SectionTitle(stringResource(R.string.game_adv_scenario_title))
+                ChoiceList(
+                    choices = listOf(
+                        Choice(EnginePrefs.FOLLOW, stringResource(R.string.game_adv_follow_profile)),
+                        Choice(
+                            ThermalScenario.NORMAL,
+                            stringResource(R.string.hero_thermal_normal),
+                            stringResource(R.string.scen_normal_summary),
+                        ),
+                        Choice(
+                            ThermalScenario.GAME,
+                            stringResource(R.string.scen_tgame_title),
+                            stringResource(R.string.scen_tgame_summary),
+                        ),
+                        Choice(
+                            ThermalScenario.STRICT_GAME,
+                            stringResource(R.string.scen_mgame_title),
+                            stringResource(R.string.scen_mgame_summary),
+                        ),
+                        Choice(
+                            ThermalScenario.HEAVY_GAME,
+                            stringResource(R.string.profile_heavy),
+                            stringResource(R.string.scen_heavy_summary),
+                        ),
+                    ),
+                    selected = gameScenario,
+                    enabled = !overridden,
+                    onSelect = { prefs.setGameScenario(pkg, it) }
+                )
+                SectionTitle(stringResource(R.string.game_adv_cpu_title))
+                ChoiceList(
+                    choices = listOf(Choice<String?>(null, stringResource(R.string.game_adv_follow_profile))) +
+                        KPROFILES_MODES.map { Choice<String?>(it, stringResource(kprofilesLabel(it))) },
+                    selected = gameKprofiles,
+                    enabled = !overridden,
+                    onSelect = { prefs.setGameKprofiles(pkg, it) }
+                )
+                SectionTitle(stringResource(R.string.overlay_hud))
+                ChoiceList(
+                    choices = listOf(
+                        Choice(EnginePrefs.FOLLOW, stringResource(R.string.game_adv_follow_global)),
+                        Choice(EnginePrefs.HUD_OFF, stringResource(R.string.overlay_hud_off)),
+                        Choice(EnginePrefs.HUD_FPS, stringResource(R.string.overlay_fps_counter)),
+                        Choice(EnginePrefs.HUD_MONITOR, stringResource(R.string.overlay_monitor)),
+                    ),
+                    selected = gameHud,
+                    onSelect = { prefs.setGameHud(pkg, it) }
+                )
+                SectionTitle(stringResource(R.string.overlay_dnd))
+                ChoiceList(
+                    choices = listOf(
+                        Choice(EnginePrefs.FOLLOW, stringResource(R.string.game_adv_follow_global)),
+                        Choice(1, stringResource(R.string.overlay_state_on)),
+                        Choice(0, stringResource(R.string.overlay_state_off)),
+                    ),
+                    selected = gameDnd,
+                    onSelect = { prefs.setGameDnd(pkg, it) }
+                )
+                FooterText(stringResource(R.string.game_adv_footer))
             }
         }
 

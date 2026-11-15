@@ -975,6 +975,8 @@ class GameOverlay(
                     kprofiles = prefs.kprofilesMode,
                     autoScenario = ThermalScenario.NORMAL,
                     interactive = true,
+                    gameScenario = prefs.gameScenario(pkg),
+                    gameKprofiles = prefs.gameKprofiles(pkg),
                 )
             var summary =
                 context.getString(
@@ -1209,12 +1211,7 @@ class GameOverlay(
          */
         private fun addHud() {
             caption(R.string.overlay_hud)
-            val selected =
-                when {
-                    prefs.monitorHud -> 2
-                    prefs.fpsCounter -> 1
-                    else -> 0
-                }
+            val selected = prefs.hudModeFor(pkg)
             content.addView(
                 segmented(
                     listOf(
@@ -1224,8 +1221,7 @@ class GameOverlay(
                     ),
                     selected,
                 ) { index ->
-                    prefs.fpsCounter = index == 1
-                    prefs.monitorHud = index == 2
+                    prefs.setHudModeFor(pkg, index)
                     updateCounters()
                     reopen()
                 }
@@ -2049,12 +2045,7 @@ class GameOverlay(
         refreshTileViews(railTiles)
     }
 
-    private fun hudMode(): Int =
-        when {
-            prefs.monitorHud -> 2
-            prefs.fpsCounter -> 1
-            else -> 0
-        }
+    private fun hudMode(): Int = prefs.hudModeFor(game)
 
     private fun hudName(mode: Int): String =
         context.getString(
@@ -2093,8 +2084,7 @@ class GameOverlay(
         describe()
         box.setOnClickListener {
             val next = (hudMode() + 1) % 3
-            prefs.fpsCounter = next == 1
-            prefs.monitorHud = next == 2
+            prefs.setHudModeFor(game, next)
             updateCounters()
             caption.text = hudName(next)
             describe()
@@ -2291,10 +2281,14 @@ class GameOverlay(
         if (rail != null) refreshTileViews(railTiles)
     }
 
+    /** For a HUD setting changed outside the overlay (the app, another game's settings). */
+    fun syncCounters() = updateCounters()
+
     /** Shows the frame rate counter or the monitor, whichever is on, over the current game. */
     private fun updateCounters() {
-        val showMonitor = game != null && prefs.monitorHud
-        val showFps = game != null && prefs.fpsCounter && !showMonitor
+        val hud = prefs.hudModeFor(game)
+        val showMonitor = game != null && hud == EnginePrefs.HUD_MONITOR
+        val showFps = game != null && hud == EnginePrefs.HUD_FPS
         if (showFps) addFpsCounter() else removeFpsCounter()
         if (showMonitor) addMonitor() else removeMonitor()
         updateFpsTracking()
