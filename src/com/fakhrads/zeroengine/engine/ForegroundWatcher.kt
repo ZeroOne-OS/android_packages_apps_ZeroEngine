@@ -16,8 +16,8 @@ import android.os.RemoteException
 import android.util.Log
 import android.view.Display
 
-/** The app in the foreground and its task. */
-data class Foreground(val pkg: String, val taskId: Int)
+/** The app in the foreground, its task, and the app that started that task. */
+data class Foreground(val pkg: String, val taskId: Int, val base: String? = null)
 
 /**
  * Reports the app in the foreground: the top visible task that fills the screen. Floating
@@ -90,7 +90,7 @@ class ForegroundWatcher(
                     it.configuration.windowConfiguration.windowingMode !in FLOATING_MODES
             } ?: return null
         val pkg = task.topActivity?.packageName ?: task.baseActivity?.packageName ?: return null
-        return Foreground(pkg, task.taskId)
+        return Foreground(pkg, task.taskId, task.baseActivity?.packageName)
     }
 
     companion object {

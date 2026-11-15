@@ -70,6 +70,7 @@ class EngineService : Service() {
     private val noticeTick =
         object : Runnable {
             override fun run() {
+                if (suspended) return
                 val pkg = activeGame ?: return
                 NetworkNotice.update(this@EngineService, gameLabel(pkg))
                 main.postDelayed(this, NETWORK_NOTICE_MS)
@@ -90,6 +91,14 @@ class EngineService : Service() {
     private var foreground: Foreground? = null
     private var activeTask = -1
     private var activeGame: String? = null
+    // The game is set aside, not left, while the screen is off or locked, see suspendGame()
+    @Volatile private var suspended = false
+    private val leaveSuspended = Runnable {
+        if (suspended) {
+            leaveGame()
+            applyReportRate()
+        }
+    }
     private var touchActive = false
     // The report rate last sent to the touch driver; null when the driver's state is not known
     private var reportRate: Boolean? = null
@@ -161,7 +170,8 @@ class EngineService : Service() {
                     // The HUD, global or the game's own, follows at once over a game
                     key != null && EnginePrefs.isHudKey(key) -> main.post { overlay.syncCounters() }
                     key == EnginePrefs.KEY_DANMAKU -> DanmakuManager.get()?.syncListener()
-                    key == EnginePrefs.KEY_OVERLAY -> activeGame?.let(::showOverlay)
+                    key == EnginePrefs.KEY_OVERLAY ->
+                        if (!suspended) activeGame?.let(::showOverlay)
                     // Live, so the slider shows the change on the monitor behind it
                     // and on the main thread like every other overlay call: it rebuilds a window
                     key == EnginePrefs.KEY_MONITOR_OPACITY ->
@@ -313,7 +323,19 @@ class EngineService : Service() {
     private fun update() {
         // Nothing is in front while the screen is off or locked
         val awake = power.isInteractive && !keyguard.isKeyguardLocked
-        val top = foreground?.takeIf { awake }
+        val playing = activeGame
+        val top =
+            foreground?.takeIf { awake }?.let { front ->
+                // ZeroEngine's own screens open from the panel over the game (the capture
+                // consent, SystemUI's dialog, runs in the task of the activity that asked for
+                // it). The game is still the one being played under them; taking them as the
+                // front app left the game and entered it again behind a recording's consent.
+                if (playing != null && (front.pkg == packageName || front.base == packageName)) {
+                    Foreground(playing, activeTask)
+                } else {
+                    front
+                }
+            }
         val pkg = top?.pkg
         val profile = pkg?.let(registry::profile)
         val game = pkg?.takeIf { profile != null }
@@ -335,8 +357,14 @@ class EngineService : Service() {
         KProfiles.setMode(effective.kprofiles)
 
         if (game != activeGame) {
-            leaveGame()
-            if (game != null) enterGame(game, task)
+            if (game == null && !awake && activeGame != null) {
+                suspendGame()
+            } else {
+                leaveGame()
+                if (game != null) enterGame(game, task)
+            }
+        } else if (game != null && suspended) {
+            resumeGame(task)
         } else if (game != null && task != activeTask) {
             activeTask = task
             showOverlay(game)
@@ -388,7 +416,44 @@ class EngineService : Service() {
         showOverlay(pkg)
     }
 
+    /**
+     * The screen went off or locked with a game in front. The phone is usually picked up again
+     * into the same game (a lobby, a break between matches), so the game is only set aside: the
+     * thermal scenario and CPU profile already went back to normal in update(), and the overlay,
+     * the connection notice and the shade locks are taken off the lock screen. What the game holds
+     * (refresh rate, resolution, touch mode, DND, the session) stays until [SUSPEND_MS] has
+     * passed. Leaving at once used to turn the display size back and forth, split the session and
+     * drop a DND or lock set by hand, on every glance at the lock screen.
+     */
+    private fun suspendGame() {
+        if (suspended) return
+        suspended = true
+        Log.i(TAG, "Set $activeGame aside")
+        handler.postDelayed(leaveSuspended, SUSPEND_MS)
+        main.removeCallbacks(noticeTick)
+        main.post {
+            NetworkNotice.hide(this)
+            overlay.hide()
+            tools.suspendLocks()
+        }
+    }
+
+    /** The game set aside by [suspendGame] is in front again. */
+    private fun resumeGame(task: Int) {
+        val game = activeGame ?: return
+        suspended = false
+        handler.removeCallbacks(leaveSuspended)
+        Log.i(TAG, "Back to $game")
+        activeTask = task
+        main.post { tools.resumeLocks() }
+        main.removeCallbacks(noticeTick)
+        main.post(noticeTick)
+        showOverlay(game)
+    }
+
     private fun leaveGame() {
+        suspended = false
+        handler.removeCallbacks(leaveSuspended)
         val game = activeGame ?: return
         Log.i(TAG, "Left $game")
         activeGame = null
@@ -511,6 +576,8 @@ class EngineService : Service() {
     companion object {
         // A number a person can read, and no more often than that
         private const val NETWORK_NOTICE_MS = 5_000L
+        // How long a game set aside by a locked screen is kept before it is left
+        private const val SUSPEND_MS = 5 * 60_000L
         private const val TAG = "ZeroEngine"
 
         /** Broadcast the Quick Settings tile sends to raise the panel over the running game. */

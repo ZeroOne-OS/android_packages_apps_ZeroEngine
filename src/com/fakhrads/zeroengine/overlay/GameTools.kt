@@ -87,7 +87,30 @@ class GameTools(private val context: Context, private val handler: Handler) {
         applyLocks(statusBarLocked, locked)
     }
 
-    fun releaseLocks() = applyLocks(false, false)
+    // The locks set aside while the screen is locked, put back when the game comes back
+    private var heldLocks: Pair<Boolean, Boolean>? = null
+
+    fun releaseLocks() {
+        heldLocks = null
+        applyLocks(false, false)
+    }
+
+    /**
+     * Lifts the locks for the lock screen, where a closed shade would hide the notifications,
+     * and keeps them for [resumeLocks].
+     */
+    fun suspendLocks() {
+        if (heldLocks != null || !(statusBarLocked || navigationLocked)) return
+        heldLocks = statusBarLocked to navigationLocked
+        applyLocks(false, false)
+    }
+
+    /** Puts back the locks [suspendLocks] lifted. */
+    fun resumeLocks() {
+        val (statusBarLock, navigationLock) = heldLocks ?: return
+        heldLocks = null
+        applyLocks(statusBarLock, navigationLock)
+    }
 
     /**
      * The status bar keeps one set of flags per caller, so both locks go in together. The flags
