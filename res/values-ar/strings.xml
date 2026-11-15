@@ -192,18 +192,12 @@
     <string name="app_profile_follow_global">الافتراضي (%s)</string>
     <string name="app_profiles_reset_all">إعادة الكل إلى الافتراضي</string>
     <string name="app_profiles_reset_confirm">هل تريد مسح كل إعدادات التطبيقات لتتبع الافتراضي؟</string>
-    <string name="nav_home">الرئيسية</string>
     <string name="nav_games">الألعاب</string>
-    <string name="nav_performance">الأداء</string>
     <string name="nav_charging">الشحن</string>
-    <string name="tile_on">مفعّل</string>
-    <string name="tile_off">متوقف</string>
     <string name="home_game_tools">أثناء اللعب</string>
     <string name="home_block_headsup">حظر المنبثقات</string>
     <string name="home_wifi_low_latency">Wi-Fi منخفض التأخير في اللعبة</string>
     <string name="home_refresh_per_game">معدل التحديث لكل لعبة</string>
-    <string name="home_shortcuts">الاختصارات</string>
-    <string name="home_performance_summary">ملف النواة وملف الحرارة وملفات كل تطبيق</string>
     <plurals name="home_games_count">
         <item quantity="zero">لا توجد ألعاب</item>
         <item quantity="one">لعبة واحدة</item>
@@ -461,8 +455,6 @@
     <string name="panel_hud_fps_summary">معدل الإطارات في الزاوية</string>
     <string name="panel_hud_monitor_summary">الترددات والأحمال ودرجات الحرارة والطاقة في الزاوية</string>
     <string name="panel_music_summary">الأغنية المشغّلة حاليًا، في اللوحة</string>
-    <string name="home_panel_summary">المقبض وHUD وما يحدث أثناء اللعب</string>
-    <string name="home_panel_off">لوحة الألعاب متوقفة</string>
     <string name="game_spoof_title">انتحال الجهاز</string>
     <string name="game_spoof_off">إيقاف: هذا الهاتف</string>
     <string name="game_spoof_soc">يظهر المعالج كـ %1$s</string>

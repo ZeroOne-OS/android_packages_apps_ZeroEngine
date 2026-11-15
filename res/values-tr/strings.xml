@@ -188,18 +188,12 @@
     <string name="app_profile_follow_global">Varsayılan (%s)</string>
     <string name="app_profiles_reset_all">Tümünü varsayılana sıfırla</string>
     <string name="app_profiles_reset_confirm">Tüm uygulama ayarları sıfırlanıp varsayılanı izlesin mi?</string>
-    <string name="nav_home">Ana sayfa</string>
     <string name="nav_games">Oyunlar</string>
-    <string name="nav_performance">Performans</string>
     <string name="nav_charging">Şarj</string>
-    <string name="tile_on">Açık</string>
-    <string name="tile_off">Kapalı</string>
     <string name="home_game_tools">Oynarken</string>
     <string name="home_block_headsup">Açılır bildirimleri engelle</string>
     <string name="home_wifi_low_latency">Oyunda Wi-Fi düşük gecikme</string>
     <string name="home_refresh_per_game">Oyun başına yenileme hızı</string>
-    <string name="home_shortcuts">Kısayollar</string>
-    <string name="home_performance_summary">Çekirdek profili, sıcaklık profili ve uygulama başına profiller</string>
     <plurals name="home_games_count">
         <item quantity="one">%d oyun</item>
         <item quantity="other">%d oyun</item>
@@ -453,8 +447,6 @@
     <string name="panel_hud_fps_summary">Kare hızı bir köşede</string>
     <string name="panel_hud_monitor_summary">Saat hızları, yükler, sıcaklıklar ve güç bir köşede</string>
     <string name="panel_music_summary">Çalan şarkı, panelde</string>
-    <string name="home_panel_summary">Tutamaç, HUD ve oynarken olanlar</string>
-    <string name="home_panel_off">Oyun paneli kapalı</string>
     <string name="game_spoof_title">Cihaz taklidi</string>
     <string name="game_spoof_off">Kapalı: bu telefon</string>
     <string name="game_spoof_soc">CPU şöyle görünür: %1$s</string>

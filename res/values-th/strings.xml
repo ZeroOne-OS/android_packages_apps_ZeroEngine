@@ -187,18 +187,12 @@
     <string name="app_profile_follow_global">ค่าเริ่มต้น (%s)</string>
     <string name="app_profiles_reset_all">รีเซ็ตทั้งหมดเป็นค่าเริ่มต้น</string>
     <string name="app_profiles_reset_confirm">ล้างการตั้งค่ารายแอปทั้งหมดเพื่อให้ใช้ค่าเริ่มต้นไหม</string>
-    <string name="nav_home">หน้าแรก</string>
     <string name="nav_games">เกม</string>
-    <string name="nav_performance">ประสิทธิภาพ</string>
     <string name="nav_charging">การชาร์จ</string>
-    <string name="tile_on">เปิด</string>
-    <string name="tile_off">ปิด</string>
     <string name="home_game_tools">ขณะเล่น</string>
     <string name="home_block_headsup">บล็อกป๊อปอัป</string>
     <string name="home_wifi_low_latency">Wi-Fi หน่วงต่ำในเกม</string>
     <string name="home_refresh_per_game">อัตรารีเฟรชรายเกม</string>
-    <string name="home_shortcuts">ทางลัด</string>
-    <string name="home_performance_summary">โปรไฟล์เคอร์เนล โปรไฟล์ความร้อน และโปรไฟล์รายแอป</string>
     <plurals name="home_games_count">
         <item quantity="other">%d เกม</item>
     </plurals>
@@ -451,8 +445,6 @@
     <string name="panel_hud_fps_summary">อัตราเฟรมที่มุมจอ</string>
     <string name="panel_hud_monitor_summary">สัญญาณนาฬิกา โหลด อุณหภูมิ และพลังงานที่มุมจอ</string>
     <string name="panel_music_summary">เพลงที่กำลังเล่น ในแผง</string>
-    <string name="home_panel_summary">แฮนเดิล HUD และสิ่งที่เกิดขึ้นขณะเล่น</string>
-    <string name="home_panel_off">แผงเกมปิดอยู่</string>
     <string name="game_spoof_title">ปลอมอุปกรณ์</string>
     <string name="game_spoof_off">ปิด: โทรศัพท์เครื่องนี้</string>
     <string name="game_spoof_soc">CPU แสดงเป็น %1$s</string>

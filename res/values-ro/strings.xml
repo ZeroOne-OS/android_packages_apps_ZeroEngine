@@ -189,18 +189,12 @@
     <string name="app_profile_follow_global">Implicit (%s)</string>
     <string name="app_profiles_reset_all">Resetează tot la implicit</string>
     <string name="app_profiles_reset_confirm">Ștergi toate setările pe aplicație ca să urmeze implicitul?</string>
-    <string name="nav_home">Acasă</string>
     <string name="nav_games">Jocuri</string>
-    <string name="nav_performance">Performanță</string>
     <string name="nav_charging">Încărcare</string>
-    <string name="tile_on">Activat</string>
-    <string name="tile_off">Dezactivat</string>
     <string name="home_game_tools">În timpul jocului</string>
     <string name="home_block_headsup">Blochează pop-up-urile</string>
     <string name="home_wifi_low_latency">Wi-Fi cu latență redusă în joc</string>
     <string name="home_refresh_per_game">Rată de reîmprospătare pe joc</string>
-    <string name="home_shortcuts">Comenzi rapide</string>
-    <string name="home_performance_summary">Profil kernel, profil termic și profiluri pe aplicație</string>
     <plurals name="home_games_count">
         <item quantity="one">%d joc</item>
         <item quantity="few">%d jocuri</item>
@@ -455,8 +449,6 @@
     <string name="panel_hud_fps_summary">Rata de cadre într-un colț</string>
     <string name="panel_hud_monitor_summary">Frecvențe, încărcări, temperaturi și putere într-un colț</string>
     <string name="panel_music_summary">Melodia care rulează, în panou</string>
-    <string name="home_panel_summary">Mâner, HUD și ce se întâmplă cât joci</string>
-    <string name="home_panel_off">Panoul de joc este oprit</string>
     <string name="game_spoof_title">Simulare dispozitiv</string>
     <string name="game_spoof_off">Oprit: acest telefon</string>
     <string name="game_spoof_soc">CPU afișat ca %1$s</string>

@@ -189,18 +189,12 @@
     <string name="app_profile_follow_global">Predefinito (%s)</string>
     <string name="app_profiles_reset_all">Ripristina tutto</string>
     <string name="app_profiles_reset_confirm">Rimuovere tutte le impostazioni per app così da seguire il predefinito?</string>
-    <string name="nav_home">Home</string>
     <string name="nav_games">Giochi</string>
-    <string name="nav_performance">Prestazioni</string>
     <string name="nav_charging">Ricarica</string>
-    <string name="tile_on">Attivo</string>
-    <string name="tile_off">Disattivo</string>
     <string name="home_game_tools">Durante il gioco</string>
     <string name="home_block_headsup">Blocca notifiche in evidenza</string>
     <string name="home_wifi_low_latency">Wi-Fi a bassa latenza in gioco</string>
     <string name="home_refresh_per_game">Frequenza di aggiornamento per gioco</string>
-    <string name="home_shortcuts">Scorciatoie</string>
-    <string name="home_performance_summary">Profilo del kernel, profilo termico e profili per app</string>
     <plurals name="home_games_count">
         <item quantity="one">%d gioco</item>
         <item quantity="many">%d giochi</item>
@@ -455,8 +449,6 @@
     <string name="panel_hud_fps_summary">Il frame rate in un angolo</string>
     <string name="panel_hud_monitor_summary">Frequenze, carichi, temperature e potenza in un angolo</string>
     <string name="panel_music_summary">Il brano in riproduzione, nel pannello</string>
-    <string name="home_panel_summary">Maniglia, HUD e cosa succede mentre giochi</string>
-    <string name="home_panel_off">Il pannello di gioco è disattivato</string>
     <string name="game_spoof_title">Simulazione dispositivo</string>
     <string name="game_spoof_off">No: questo telefono</string>
     <string name="game_spoof_soc">CPU mostrata come %1$s</string>

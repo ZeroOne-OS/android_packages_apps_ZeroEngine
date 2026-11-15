@@ -188,18 +188,12 @@
     <string name="app_profile_follow_global">Standard (%s)</string>
     <string name="app_profiles_reset_all">Återställ alla till standard</string>
     <string name="app_profiles_reset_confirm">Rensa alla inställningar per app så att de följer standard?</string>
-    <string name="nav_home">Hem</string>
     <string name="nav_games">Spel</string>
-    <string name="nav_performance">Prestanda</string>
     <string name="nav_charging">Laddning</string>
-    <string name="tile_on">På</string>
-    <string name="tile_off">Av</string>
     <string name="home_game_tools">Medan du spelar</string>
     <string name="home_block_headsup">Blockera popup</string>
     <string name="home_wifi_low_latency">Wi-Fi med låg latens i spel</string>
     <string name="home_refresh_per_game">Uppdateringsfrekvens per spel</string>
-    <string name="home_shortcuts">Genvägar</string>
-    <string name="home_performance_summary">Kärnprofil, värmeprofil och profiler per app</string>
     <plurals name="home_games_count">
         <item quantity="one">%d spel</item>
         <item quantity="other">%d spel</item>
@@ -453,8 +447,6 @@
     <string name="panel_hud_fps_summary">Bildfrekvensen i ett hörn</string>
     <string name="panel_hud_monitor_summary">Klockfrekvenser, belastning, temperaturer och effekt i ett hörn</string>
     <string name="panel_music_summary">Låten som spelas, i panelen</string>
-    <string name="home_panel_summary">Handtag, HUD och vad som händer medan du spelar</string>
-    <string name="home_panel_off">Spelpanelen är av</string>
     <string name="game_spoof_title">Förfalska enhet</string>
     <string name="game_spoof_off">Av: den här telefonen</string>
     <string name="game_spoof_soc">CPU visas som %1$s</string>

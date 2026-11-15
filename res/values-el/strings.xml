@@ -188,18 +188,12 @@
     <string name="app_profile_follow_global">Προεπιλογή (%s)</string>
     <string name="app_profiles_reset_all">Επαναφορά όλων στην προεπιλογή</string>
     <string name="app_profiles_reset_confirm">Διαγραφή όλων των ρυθμίσεων ανά εφαρμογή ώστε να ακολουθούν την προεπιλογή;</string>
-    <string name="nav_home">Αρχική</string>
     <string name="nav_games">Παιχνίδια</string>
-    <string name="nav_performance">Απόδοση</string>
     <string name="nav_charging">Φόρτιση</string>
-    <string name="tile_on">Ενεργό</string>
-    <string name="tile_off">Ανενεργό</string>
     <string name="home_game_tools">Κατά το παιχνίδι</string>
     <string name="home_block_headsup">Αποκλεισμός αναδυόμενων</string>
     <string name="home_wifi_low_latency">Wi-Fi χαμηλής καθυστέρησης στο παιχνίδι</string>
     <string name="home_refresh_per_game">Ρυθμός ανανέωσης ανά παιχνίδι</string>
-    <string name="home_shortcuts">Συντομεύσεις</string>
-    <string name="home_performance_summary">Προφίλ πυρήνα, θερμικό προφίλ και προφίλ ανά εφαρμογή</string>
     <plurals name="home_games_count">
         <item quantity="one">%d παιχνίδι</item>
         <item quantity="other">%d παιχνίδια</item>
@@ -453,8 +447,6 @@
     <string name="panel_hud_fps_summary">Ο ρυθμός καρέ σε μια γωνία</string>
     <string name="panel_hud_monitor_summary">Συχνότητες, φορτία, θερμοκρασίες και ισχύς σε μια γωνία</string>
     <string name="panel_music_summary">Το τραγούδι που παίζει, στο πάνελ</string>
-    <string name="home_panel_summary">Λαβή, HUD και τι γίνεται όσο παίζετε</string>
-    <string name="home_panel_off">Το πάνελ παιχνιδιού είναι ανενεργό</string>
     <string name="game_spoof_title">Παραποίηση συσκευής</string>
     <string name="game_spoof_off">Ανενεργό: αυτό το τηλέφωνο</string>
     <string name="game_spoof_soc">Η CPU εμφανίζεται ως %1$s</string>

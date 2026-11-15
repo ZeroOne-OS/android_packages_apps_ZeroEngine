@@ -187,18 +187,12 @@
     <string name="app_profile_follow_global">デフォルト（%s）</string>
     <string name="app_profiles_reset_all">すべてデフォルトに戻す</string>
     <string name="app_profiles_reset_confirm">アプリごとの設定をすべて解除して、デフォルトに従うようにしますか？</string>
-    <string name="nav_home">ホーム</string>
     <string name="nav_games">ゲーム</string>
-    <string name="nav_performance">パフォーマンス</string>
     <string name="nav_charging">充電</string>
-    <string name="tile_on">オン</string>
-    <string name="tile_off">オフ</string>
     <string name="home_game_tools">プレイ中</string>
     <string name="home_block_headsup">ヘッドアップをブロック</string>
     <string name="home_wifi_low_latency">ゲーム中の Wi-Fi 低遅延</string>
     <string name="home_refresh_per_game">ゲームごとのリフレッシュレート</string>
-    <string name="home_shortcuts">ショートカット</string>
-    <string name="home_performance_summary">カーネルプロファイル、温度プロファイル、アプリごとのプロファイル</string>
     <plurals name="home_games_count">
         <item quantity="other">%d 個のゲーム</item>
     </plurals>
@@ -451,8 +445,6 @@
     <string name="panel_hud_fps_summary">フレームレートを隅に表示</string>
     <string name="panel_hud_monitor_summary">クロック、負荷、温度、電力を隅に表示</string>
     <string name="panel_music_summary">再生中の曲をパネルに表示</string>
-    <string name="home_panel_summary">ハンドル、HUD、プレイ中の動作</string>
-    <string name="home_panel_off">ゲームパネルはオフです</string>
     <string name="game_spoof_title">デバイス偽装</string>
     <string name="game_spoof_off">オフ: この端末</string>
     <string name="game_spoof_soc">CPU を %1$s として表示</string>

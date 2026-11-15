@@ -245,19 +245,13 @@
     <string name="app_profiles_reset_all">Reset all to default</string>
     <string name="app_profiles_reset_confirm">Reset all per-app overrides to Follow Global?</string>
     <!-- Navigation -->
-    <string name="nav_home">Home</string>
     <string name="nav_games">Games</string>
-    <string name="nav_performance">Performance</string>
     <string name="nav_charging">Charging</string>
-    <string name="tile_on">On</string>
-    <string name="tile_off">Off</string>
     <!-- Home -->
     <string name="home_game_tools">While playing</string>
     <string name="home_block_headsup">Block heads-up</string>
     <string name="home_wifi_low_latency">Wi-Fi low latency in game</string>
     <string name="home_refresh_per_game">Per-game refresh rate</string>
-    <string name="home_shortcuts">Shortcuts</string>
-    <string name="home_performance_summary">Kernel profile, thermal profile and per-app profiles</string>
     <plurals name="home_games_count">
         <item quantity="one">%d game</item>
         <item quantity="other">%d games</item>
@@ -531,8 +525,6 @@
     <string name="panel_hud_fps_summary">The frame rate in a corner</string>
     <string name="panel_hud_monitor_summary">Clocks, loads, temperatures and power in a corner</string>
     <string name="panel_music_summary">The song that is playing, in the panel</string>
-    <string name="home_panel_summary">Handle, HUD and what happens while you play</string>
-    <string name="home_panel_off">Game panel is off</string>
     <string name="game_spoof_title">Device spoof</string>
     <string name="game_spoof_off">Off: this phone</string>
     <string name="game_spoof_soc">CPU shown as %1$s</string>

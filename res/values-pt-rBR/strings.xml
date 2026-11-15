@@ -189,18 +189,12 @@
     <string name="app_profile_follow_global">Padrão (%s)</string>
     <string name="app_profiles_reset_all">Redefinir tudo para o padrão</string>
     <string name="app_profiles_reset_confirm">Remover todas as configurações por app para que sigam o padrão?</string>
-    <string name="nav_home">Início</string>
     <string name="nav_games">Jogos</string>
-    <string name="nav_performance">Desempenho</string>
     <string name="nav_charging">Carregamento</string>
-    <string name="tile_on">Ativado</string>
-    <string name="tile_off">Desativado</string>
     <string name="home_game_tools">Enquanto joga</string>
     <string name="home_block_headsup">Bloquear flutuantes</string>
     <string name="home_wifi_low_latency">Wi-Fi de baixa latência no jogo</string>
     <string name="home_refresh_per_game">Taxa de atualização por jogo</string>
-    <string name="home_shortcuts">Atalhos</string>
-    <string name="home_performance_summary">Perfil do kernel, perfil térmico e perfis por app</string>
     <plurals name="home_games_count">
         <item quantity="one">%d jogo</item>
         <item quantity="many">%d jogos</item>
@@ -455,8 +449,6 @@
     <string name="panel_hud_fps_summary">A taxa de quadros em um canto</string>
     <string name="panel_hud_monitor_summary">Frequências, cargas, temperaturas e consumo em um canto</string>
     <string name="panel_music_summary">A música tocando, no painel</string>
-    <string name="home_panel_summary">Alça, HUD e o que acontece enquanto você joga</string>
-    <string name="home_panel_off">O painel de jogo está desativado</string>
     <string name="game_spoof_title">Simular dispositivo</string>
     <string name="game_spoof_off">Desat.: este telefone</string>
     <string name="game_spoof_soc">CPU mostrada como %1$s</string>

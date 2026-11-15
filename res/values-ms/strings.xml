@@ -187,18 +187,12 @@
     <string name="app_profile_follow_global">Lalai (%s)</string>
     <string name="app_profiles_reset_all">Tetapkan semula semua kepada lalai</string>
     <string name="app_profiles_reset_confirm">Tetapkan semula semua tetapan setiap apl supaya mengikut lalai?</string>
-    <string name="nav_home">Utama</string>
     <string name="nav_games">Permainan</string>
-    <string name="nav_performance">Prestasi</string>
     <string name="nav_charging">Pengecasan</string>
-    <string name="tile_on">Hidup</string>
-    <string name="tile_off">Mati</string>
     <string name="home_game_tools">Semasa bermain</string>
     <string name="home_block_headsup">Sekat pemberitahuan timbul</string>
     <string name="home_wifi_low_latency">Wi-Fi kependaman rendah dalam permainan</string>
     <string name="home_refresh_per_game">Kadar segar semula setiap permainan</string>
-    <string name="home_shortcuts">Pintasan</string>
-    <string name="home_performance_summary">Profil kernel, profil haba dan profil setiap apl</string>
     <plurals name="home_games_count">
         <item quantity="other">%d permainan</item>
     </plurals>
@@ -451,8 +445,6 @@
     <string name="panel_hud_fps_summary">Kadar bingkai di sudut</string>
     <string name="panel_hud_monitor_summary">Kelajuan jam, beban, suhu dan kuasa di sudut</string>
     <string name="panel_music_summary">Lagu yang sedang dimainkan, dalam panel</string>
-    <string name="home_panel_summary">Pemegang, HUD dan perkara yang berlaku semasa bermain</string>
-    <string name="home_panel_off">Panel permainan dimatikan</string>
     <string name="game_spoof_title">Penyamaran peranti</string>
     <string name="game_spoof_off">Mati: telefon ini</string>
     <string name="game_spoof_soc">CPU dipaparkan sebagai %1$s</string>

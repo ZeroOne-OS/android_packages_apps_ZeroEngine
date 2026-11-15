@@ -189,18 +189,12 @@
     <string name="app_profile_follow_global">Par défaut (%s)</string>
     <string name="app_profiles_reset_all">Tout réinitialiser</string>
     <string name="app_profiles_reset_confirm">Supprimer tous les réglages par appli pour suivre le profil par défaut ?</string>
-    <string name="nav_home">Accueil</string>
     <string name="nav_games">Jeux</string>
-    <string name="nav_performance">Performance</string>
     <string name="nav_charging">Charge</string>
-    <string name="tile_on">Activé</string>
-    <string name="tile_off">Désactivé</string>
     <string name="home_game_tools">Pendant le jeu</string>
     <string name="home_block_headsup">Bloquer les bannières</string>
     <string name="home_wifi_low_latency">Wi-Fi faible latence en jeu</string>
     <string name="home_refresh_per_game">Fréquence d\'affichage par jeu</string>
-    <string name="home_shortcuts">Raccourcis</string>
-    <string name="home_performance_summary">Profil du noyau, profil thermique et profils par appli</string>
     <plurals name="home_games_count">
         <item quantity="one">%d jeu</item>
         <item quantity="many">%d jeux</item>
@@ -455,8 +449,6 @@
     <string name="panel_hud_fps_summary">La fréquence d\'images dans un coin</string>
     <string name="panel_hud_monitor_summary">Fréquences, charges, températures et puissance dans un coin</string>
     <string name="panel_music_summary">Le morceau en cours, dans le panneau</string>
-    <string name="home_panel_summary">Poignée, HUD et ce qui se passe pendant que vous jouez</string>
-    <string name="home_panel_off">Le panneau de jeu est désactivé</string>
     <string name="game_spoof_title">Usurpation d\'appareil</string>
     <string name="game_spoof_off">Désactivé : ce téléphone</string>
     <string name="game_spoof_soc">Processeur affiché : %1$s</string>

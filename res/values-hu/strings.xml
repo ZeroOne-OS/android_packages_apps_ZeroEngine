@@ -188,18 +188,12 @@
     <string name="app_profile_follow_global">Alapértelmezett (%s)</string>
     <string name="app_profiles_reset_all">Mind visszaállítása alapértelmezettre</string>
     <string name="app_profiles_reset_confirm">Törlöd az összes alkalmazásonkénti beállítást, hogy az alapértelmezettet kövessék?</string>
-    <string name="nav_home">Kezdőlap</string>
     <string name="nav_games">Játékok</string>
-    <string name="nav_performance">Teljesítmény</string>
     <string name="nav_charging">Töltés</string>
-    <string name="tile_on">Be</string>
-    <string name="tile_off">Ki</string>
     <string name="home_game_tools">Játék közben</string>
     <string name="home_block_headsup">Felugrók letiltása</string>
     <string name="home_wifi_low_latency">Alacsony késleltetésű Wi-Fi játékban</string>
     <string name="home_refresh_per_game">Játékonkénti frissítési gyakoriság</string>
-    <string name="home_shortcuts">Parancsikonok</string>
-    <string name="home_performance_summary">Kernelprofil, hőprofil és alkalmazásonkénti profilok</string>
     <plurals name="home_games_count">
         <item quantity="one">%d játék</item>
         <item quantity="other">%d játék</item>
@@ -453,8 +447,6 @@
     <string name="panel_hud_fps_summary">Képkockasebesség a sarokban</string>
     <string name="panel_hud_monitor_summary">Órajelek, terhelés, hőmérséklet és teljesítmény a sarokban</string>
     <string name="panel_music_summary">Az éppen szóló dal, a panelen</string>
-    <string name="home_panel_summary">Fogantyú, HUD és ami játék közben történik</string>
-    <string name="home_panel_off">A játékpanel ki van kapcsolva</string>
     <string name="game_spoof_title">Eszköz álcázása</string>
     <string name="game_spoof_off">Ki: ez a telefon</string>
     <string name="game_spoof_soc">CPU így látszik: %1$s</string>

@@ -423,18 +423,12 @@
     <string name="battery_watch_line_screen_off">Layar mati: %1$s • %2$s</string>
     <string name="battery_watch_line_sleep">Deep sleep: %1$s • %2$s</string>
     <string name="battery_watch_line_awake">Bangun: %1$s • %2$s</string>
-    <string name="nav_home">Beranda</string>
     <string name="nav_games">Game</string>
-    <string name="nav_performance">Performa</string>
     <string name="nav_charging">Pengisian daya</string>
-    <string name="tile_on">Nyala</string>
-    <string name="tile_off">Mati</string>
     <string name="home_game_tools">Saat bermain</string>
     <string name="home_block_headsup">Blokir notifikasi pop-up</string>
     <string name="home_wifi_low_latency">Wi-Fi latensi rendah saat game</string>
     <string name="home_refresh_per_game">Refresh rate per game</string>
-    <string name="home_shortcuts">Pintasan</string>
-    <string name="home_performance_summary">Profil kernel, profil termal, dan profil per aplikasi</string>
     <plurals name="home_games_count">
         <item quantity="other">%d game</item>
     </plurals>
@@ -511,8 +505,6 @@
     <string name="panel_hud_fps_summary">Frame rate di pojok layar</string>
     <string name="panel_hud_monitor_summary">Clock, beban, suhu, dan daya di pojok layar</string>
     <string name="panel_music_summary">Lagu yang sedang diputar, di panel</string>
-    <string name="home_panel_summary">Handle, HUD, dan apa yang terjadi saat bermain</string>
-    <string name="home_panel_off">Panel game mati</string>
     <string name="game_spoof_title">Spoof perangkat</string>
     <string name="game_spoof_off">Mati: HP ini</string>
     <string name="game_spoof_soc">CPU terbaca sebagai %1$s</string>

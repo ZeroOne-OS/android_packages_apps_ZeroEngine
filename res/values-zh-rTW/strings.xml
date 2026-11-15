@@ -187,18 +187,12 @@
     <string name="app_profile_follow_global">預設（%s）</string>
     <string name="app_profiles_reset_all">全部恢復預設</string>
     <string name="app_profiles_reset_confirm">要清除所有個別應用程式設定，改為跟隨預設值嗎？</string>
-    <string name="nav_home">首頁</string>
     <string name="nav_games">遊戲</string>
-    <string name="nav_performance">效能</string>
     <string name="nav_charging">充電</string>
-    <string name="tile_on">開啟</string>
-    <string name="tile_off">關閉</string>
     <string name="home_game_tools">遊戲時</string>
     <string name="home_block_headsup">封鎖抬頭通知</string>
     <string name="home_wifi_low_latency">遊戲中 Wi-Fi 低延遲</string>
     <string name="home_refresh_per_game">個別遊戲更新頻率</string>
-    <string name="home_shortcuts">捷徑</string>
-    <string name="home_performance_summary">核心設定檔、溫控設定檔和個別應用程式設定檔</string>
     <plurals name="home_games_count">
         <item quantity="other">%d 款遊戲</item>
     </plurals>
@@ -451,8 +445,6 @@
     <string name="panel_hud_fps_summary">在角落顯示影格率</string>
     <string name="panel_hud_monitor_summary">在角落顯示頻率、負載、溫度和功耗</string>
     <string name="panel_music_summary">面板中顯示正在播放的歌曲</string>
-    <string name="home_panel_summary">把手、HUD 以及遊戲時的行為</string>
-    <string name="home_panel_off">遊戲面板已關閉</string>
     <string name="game_spoof_title">機型偽裝</string>
     <string name="game_spoof_off">關閉：本機</string>
     <string name="game_spoof_soc">CPU 顯示為 %1$s</string>
