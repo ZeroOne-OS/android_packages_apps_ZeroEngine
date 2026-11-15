@@ -457,4 +457,7 @@
     <string name="game_spoof_off">オフ: この端末</string>
     <string name="game_spoof_soc">CPU を %1$s として表示</string>
     <string name="game_spoof_summary">ゲームから別の端末と CPU に見えるため、より高いフレームレートの設定が解放されることがあります。変更するとゲームは終了するので、もう一度開いてください。GPU 名はグラフィックドライバーから取得されるため変更できません。</string>
+    <string name="overlay_more">その他</string>
+    <string name="panel_quick_rail_title">クイックレールを先に表示</string>
+    <string name="panel_quick_rail_summary">ハンドルをタップすると、フレームレート、プロファイル、4 つのツール、固定したアプリが並ぶ細いレールが開きます。ハンドルを長押しするか「その他」をタップすると全体のパネルが開きます。</string>
 </resources>

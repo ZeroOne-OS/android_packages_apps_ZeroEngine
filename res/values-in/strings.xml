@@ -517,4 +517,7 @@
     <string name="game_spoof_off">Mati: HP ini</string>
     <string name="game_spoof_soc">CPU terbaca sebagai %1$s</string>
     <string name="game_spoof_summary">Game melihat HP dan CPU lain, yang bisa membuka opsi frame rate lebih tinggi. Game ditutup saat ini diubah; buka lagi. Nama GPU berasal dari driver grafis dan tidak bisa diubah.</string>
+    <string name="overlay_more">Lainnya</string>
+    <string name="panel_quick_rail_title">Rail cepat dulu</string>
+    <string name="panel_quick_rail_summary">Ketuk handle untuk membuka rail ramping berisi frame rate, profil, empat alat, dan app yang disematkan. Tahan handle, atau ketuk Lainnya, untuk panel lengkap.</string>
 </resources>

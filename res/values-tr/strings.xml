@@ -459,4 +459,7 @@
     <string name="game_spoof_off">Kapalı: bu telefon</string>
     <string name="game_spoof_soc">CPU şöyle görünür: %1$s</string>
     <string name="game_spoof_summary">Oyun başka bir telefon ve işlemci görür, bu da daha yüksek kare hızı seçeneklerini açabilir. Değiştirildiğinde oyun kapanır; yeniden açın. GPU adı grafik sürücüsünden gelir ve değiştirilemez.</string>
+    <string name="overlay_more">Daha fazla</string>
+    <string name="panel_quick_rail_title">Önce hızlı çubuk</string>
+    <string name="panel_quick_rail_summary">Tutamaca dokunmak kare hızı, profil, dört araç ve sabitlenmiş uygulamaların olduğu ince bir çubuk açar. Tam panel için tutamaca basılı tutun veya Daha fazla\'ya dokunun.</string>
 </resources>

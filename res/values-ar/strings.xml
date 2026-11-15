@@ -467,4 +467,7 @@
     <string name="game_spoof_off">إيقاف: هذا الهاتف</string>
     <string name="game_spoof_soc">يظهر المعالج كـ %1$s</string>
     <string name="game_spoof_summary">ترى اللعبة هاتفًا ومعالجًا آخرين، ما قد يفتح خيارات معدل إطارات أعلى. تُغلق اللعبة عند تغيير ذلك؛ افتحها مجددًا. اسم وحدة الرسومات يأتي من برنامج التشغيل ولا يمكن تغييره.</string>
+    <string name="overlay_more">المزيد</string>
+    <string name="panel_quick_rail_title">الشريط السريع أولًا</string>
+    <string name="panel_quick_rail_summary">يفتح النقر على المقبض شريطًا رفيعًا فيه معدل الإطارات والملف الشخصي وأربع أدوات وتطبيقاتك المثبتة. اضغط مطولًا على المقبض أو انقر على المزيد لفتح اللوحة الكاملة.</string>
 </resources>

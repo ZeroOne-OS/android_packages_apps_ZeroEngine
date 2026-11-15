@@ -457,4 +457,7 @@
     <string name="game_spoof_off">ปิด: โทรศัพท์เครื่องนี้</string>
     <string name="game_spoof_soc">CPU แสดงเป็น %1$s</string>
     <string name="game_spoof_summary">เกมจะเห็นเป็นโทรศัพท์และ CPU รุ่นอื่น ซึ่งอาจปลดล็อกตัวเลือกอัตราเฟรมที่สูงขึ้น เกมจะปิดเมื่อเปลี่ยนค่านี้ ให้เปิดใหม่ ชื่อ GPU มาจากไดรเวอร์กราฟิกและเปลี่ยนไม่ได้</string>
+    <string name="overlay_more">เพิ่มเติม</string>
+    <string name="panel_quick_rail_title">เปิดแถบด่วนก่อน</string>
+    <string name="panel_quick_rail_summary">แตะแฮนเดิลเพื่อเปิดแถบแคบที่มีอัตราเฟรม โปรไฟล์ เครื่องมือสี่อย่าง และแอปที่ปักหมุด กดแฮนเดิลค้างหรือแตะเพิ่มเติมเพื่อเปิดแผงเต็ม</string>
 </resources>

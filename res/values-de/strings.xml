@@ -459,4 +459,7 @@
     <string name="game_spoof_off">Aus: dieses Telefon</string>
     <string name="game_spoof_soc">CPU erscheint als %1$s</string>
     <string name="game_spoof_summary">Das Spiel sieht ein anderes Telefon und eine andere CPU, was höhere Bildraten freischalten kann. Bei einer Änderung wird das Spiel geschlossen; öffne es erneut. Der GPU-Name kommt vom Grafiktreiber und lässt sich nicht ändern.</string>
+    <string name="overlay_more">Mehr</string>
+    <string name="panel_quick_rail_title">Zuerst die Schnellleiste</string>
+    <string name="panel_quick_rail_summary">Ein Tipp auf den Griff öffnet eine schmale Leiste mit Bildrate, Profil, vier Werkzeugen und angehefteten Apps. Für das ganze Panel den Griff halten oder auf Mehr tippen.</string>
 </resources>

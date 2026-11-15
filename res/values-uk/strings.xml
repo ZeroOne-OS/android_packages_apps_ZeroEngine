@@ -463,4 +463,7 @@
     <string name="game_spoof_off">Вимк.: цей телефон</string>
     <string name="game_spoof_soc">Процесор видно як %1$s</string>
     <string name="game_spoof_summary">Гра бачить інший телефон і процесор, що може відкрити налаштування з вищою частотою кадрів. Після зміни гра закривається; відкрийте її знову. Назва GPU береться з графічного драйвера і не змінюється.</string>
+    <string name="overlay_more">Ще</string>
+    <string name="panel_quick_rail_title">Спершу швидка панель</string>
+    <string name="panel_quick_rail_summary">Дотик до ручки відкриває вузьку панель із частотою кадрів, профілем, чотирма інструментами й закріпленими застосунками. Для повної панелі утримуйте ручку або торкніться «Ще».</string>
 </resources>

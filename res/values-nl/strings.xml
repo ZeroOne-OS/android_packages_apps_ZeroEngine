@@ -459,4 +459,7 @@
     <string name="game_spoof_off">Uit: deze telefoon</string>
     <string name="game_spoof_soc">CPU getoond als %1$s</string>
     <string name="game_spoof_summary">De game ziet een andere telefoon en CPU, wat hogere framerates kan ontgrendelen. De game sluit bij een wijziging; open hem opnieuw. De GPU-naam komt van het grafische stuurprogramma en kan niet veranderen.</string>
+    <string name="overlay_more">Meer</string>
+    <string name="panel_quick_rail_title">Eerst de snelbalk</string>
+    <string name="panel_quick_rail_summary">Een tik op de hendel opent een smalle balk met framerate, profiel, vier tools en je vastgezette apps. Houd de hendel vast of tik op Meer voor het volledige paneel.</string>
 </resources>

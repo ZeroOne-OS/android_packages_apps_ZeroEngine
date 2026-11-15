@@ -461,4 +461,7 @@
     <string name="game_spoof_off">Desat.: este telefone</string>
     <string name="game_spoof_soc">CPU mostrada como %1$s</string>
     <string name="game_spoof_summary">O jogo vê outro telefone e outra CPU, o que pode liberar opções de mais FPS. O jogo fecha quando isso muda; abra de novo. O nome da GPU vem do driver gráfico e não pode mudar.</string>
+    <string name="overlay_more">Mais</string>
+    <string name="panel_quick_rail_title">Primeiro a barra rápida</string>
+    <string name="panel_quick_rail_summary">Um toque na alça abre uma barra fina com a taxa de quadros, o perfil, quatro ferramentas e seus apps fixados. Toque e segure a alça, ou toque em Mais, para o painel completo.</string>
 </resources>

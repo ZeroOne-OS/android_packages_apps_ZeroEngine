@@ -459,4 +459,7 @@
     <string name="game_spoof_off">Off: ang phone na ito</string>
     <string name="game_spoof_soc">CPU na lalabas: %1$s</string>
     <string name="game_spoof_summary">Ibang phone at CPU ang makikita ng laro, na puwedeng magbukas ng mas mataas na frame rate. Magsasara ang laro kapag binago ito; buksan ulit. Galing sa graphics driver ang pangalan ng GPU at hindi ito mababago.</string>
+    <string name="overlay_more">Higit pa</string>
+    <string name="panel_quick_rail_title">Quick rail muna</string>
+    <string name="panel_quick_rail_summary">Ang tap sa handle ay nagbubukas ng manipis na rail na may frame rate, profile, apat na tool at mga naka-pin na app. Pindutin nang matagal ang handle, o i-tap ang Higit pa, para sa buong panel.</string>
 </resources>

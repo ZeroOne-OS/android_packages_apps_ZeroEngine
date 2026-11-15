@@ -461,4 +461,7 @@
     <string name="game_spoof_off">No: este teléfono</string>
     <string name="game_spoof_soc">CPU mostrada como %1$s</string>
     <string name="game_spoof_summary">El juego ve otro teléfono y otra CPU, lo que puede desbloquear opciones de más FPS. El juego se cierra al cambiarlo; vuelve a abrirlo. El nombre de la GPU viene del controlador gráfico y no se puede cambiar.</string>
+    <string name="overlay_more">Más</string>
+    <string name="panel_quick_rail_title">Primero la barra rápida</string>
+    <string name="panel_quick_rail_summary">Un toque en el asa abre una barra estrecha con los FPS, el perfil, cuatro herramientas y tus apps fijadas. Mantén pulsada el asa o toca Más para el panel completo.</string>
 </resources>
