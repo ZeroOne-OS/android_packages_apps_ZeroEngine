@@ -141,7 +141,7 @@
     <string name="overlay_touch">Modo de toque</string>
     <string name="overlay_floating">Apps flutuantes</string>
     <string name="overlay_all_apps">Todos os apps</string>
-    <string name="overlay_all_apps_hint">Toque em um app para abri-lo em uma janela. Toque e segure para fixá-lo no painel ou desafixá-lo.</string>
+    <string name="overlay_all_apps_hint">Toque em um app para abrir em uma janela sobre o jogo. O alfinete o mantém no dock ao lado do painel.</string>
     <string name="overlay_pin_hint">Abra Todos os apps e toque e segure um app para fixá-lo aqui.</string>
     <string name="overlay_windows">Janelas abertas</string>
     <string name="overlay_minimize">Minimizar</string>
@@ -467,4 +467,7 @@
     <string name="expert_guard_title">Aplicar ao iniciar foi desativado</string>
     <string name="expert_guard_message">O telefone reiniciou menos de 2 minutos depois de aplicar seus valores ao iniciar, então o ZeroEngine parou de gravá-los. Os valores do kernel estão em uso. Confira os valores abaixo antes de ativar de novo.</string>
     <string name="expert_guard_ok">Entendi</string>
+    <string name="overlay_pinned">Fixados</string>
+    <string name="overlay_pin">Fixar %1$s no dock</string>
+    <string name="overlay_unpin">Desafixar %1$s do dock</string>
 </resources>

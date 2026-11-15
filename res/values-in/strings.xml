@@ -172,7 +172,7 @@
     <string name="overlay_touch">Mode sentuh</string>
     <string name="overlay_floating">Aplikasi mengambang</string>
     <string name="overlay_all_apps">Semua aplikasi</string>
-    <string name="overlay_all_apps_hint">Ketuk aplikasi untuk membukanya di jendela. Tekan lama untuk menyematkan atau melepasnya dari panel.</string>
+    <string name="overlay_all_apps_hint">Ketuk app untuk membukanya di jendela di atas game. Pin menaruhnya di dock samping panel.</string>
     <string name="overlay_pin_hint">Buka Semua aplikasi dan tekan lama aplikasi untuk menyematkannya di sini.</string>
     <string name="overlay_windows">Jendela terbuka</string>
     <string name="overlay_minimize">Kecilkan</string>
@@ -523,4 +523,7 @@
     <string name="expert_guard_title">Terapkan saat boot dimatikan</string>
     <string name="expert_guard_message">HP restart dalam 2 menit setelah nilai kamu diterapkan saat boot, jadi ZeroEngine berhenti menuliskannya. Nilai bawaan kernel yang dipakai. Cek nilai di bawah sebelum menyalakannya lagi.</string>
     <string name="expert_guard_ok">Mengerti</string>
+    <string name="overlay_pinned">Disematkan</string>
+    <string name="overlay_pin">Sematkan %1$s ke dock</string>
+    <string name="overlay_unpin">Lepas %1$s dari dock</string>
 </resources>

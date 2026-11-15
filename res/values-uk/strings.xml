@@ -141,7 +141,7 @@
     <string name="overlay_touch">Режим дотику</string>
     <string name="overlay_floating">Плаваючі застосунки</string>
     <string name="overlay_all_apps">Усі застосунки</string>
-    <string name="overlay_all_apps_hint">Торкніться застосунку, щоб відкрити його у вікні. Довге натискання закріплює його на панелі або відкріплює.</string>
+    <string name="overlay_all_apps_hint">Торкніться застосунку, щоб відкрити його у вікні над грою. Шпилька залишає його в доку біля панелі.</string>
     <string name="overlay_pin_hint">Відкрийте «Усі застосунки» й довго натисніть застосунок, щоб закріпити його тут.</string>
     <string name="overlay_windows">Відкриті вікна</string>
     <string name="overlay_minimize">Згорнути</string>
@@ -469,4 +469,7 @@
     <string name="expert_guard_title">Застосування під час запуску вимкнено</string>
     <string name="expert_guard_message">Телефон перезапустився протягом 2 хвилин після застосування ваших значень під час запуску, тож ZeroEngine перестав їх записувати. Діють значення ядра. Перевірте значення нижче, перш ніж вмикати знову.</string>
     <string name="expert_guard_ok">Зрозуміло</string>
+    <string name="overlay_pinned">Закріплені</string>
+    <string name="overlay_pin">Закріпити %1$s у доку</string>
+    <string name="overlay_unpin">Відкріпити %1$s від дока</string>
 </resources>

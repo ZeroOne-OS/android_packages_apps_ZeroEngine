@@ -141,7 +141,7 @@
     <string name="overlay_touch">Pekläge</string>
     <string name="overlay_floating">Flytande appar</string>
     <string name="overlay_all_apps">Alla appar</string>
-    <string name="overlay_all_apps_hint">Tryck på en app för att öppna den i ett fönster. Håll ned för att fästa eller lossa den på panelen.</string>
+    <string name="overlay_all_apps_hint">Tryck på en app för att öppna den i ett fönster över spelet. Nålen håller den i dockan bredvid panelen.</string>
     <string name="overlay_pin_hint">Öppna Alla appar och håll ned en app för att fästa den här.</string>
     <string name="overlay_windows">Öppna fönster</string>
     <string name="overlay_minimize">Minimera</string>
@@ -465,4 +465,7 @@
     <string name="expert_guard_title">Tillämpa vid start stängdes av</string>
     <string name="expert_guard_message">Telefonen startade om inom 2 minuter efter att dina värden tillämpades vid start, så ZeroEngine slutade skriva dem. Kärnans egna värden används. Kontrollera värdena nedan innan du slår på det igen.</string>
     <string name="expert_guard_ok">Uppfattat</string>
+    <string name="overlay_pinned">Fästa</string>
+    <string name="overlay_pin">Fäst %1$s i dockan</string>
+    <string name="overlay_unpin">Lossa %1$s från dockan</string>
 </resources>

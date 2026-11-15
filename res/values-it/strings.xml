@@ -141,7 +141,7 @@
     <string name="overlay_touch">Modalità tocco</string>
     <string name="overlay_floating">App mobili</string>
     <string name="overlay_all_apps">Tutte le app</string>
-    <string name="overlay_all_apps_hint">Tocca un\'app per aprirla in una finestra. Tieni premuto per fissarla al pannello o rimuoverla.</string>
+    <string name="overlay_all_apps_hint">Tocca un\'app per aprirla in una finestra sopra il gioco. La puntina la tiene nel dock accanto al pannello.</string>
     <string name="overlay_pin_hint">Apri Tutte le app e tieni premuta un\'app per fissarla qui.</string>
     <string name="overlay_windows">Finestre aperte</string>
     <string name="overlay_minimize">Riduci a icona</string>
@@ -467,4 +467,7 @@
     <string name="expert_guard_title">L\'applicazione all\'avvio è stata disattivata</string>
     <string name="expert_guard_message">Il telefono si è riavviato entro 2 minuti dall\'applicazione dei tuoi valori all\'avvio, quindi ZeroEngine ha smesso di scriverli. Sono in uso i valori del kernel. Controlla i valori qui sotto prima di riattivarla.</string>
     <string name="expert_guard_ok">Ho capito</string>
+    <string name="overlay_pinned">Fissate</string>
+    <string name="overlay_pin">Fissa %1$s nel dock</string>
+    <string name="overlay_unpin">Togli %1$s dal dock</string>
 </resources>

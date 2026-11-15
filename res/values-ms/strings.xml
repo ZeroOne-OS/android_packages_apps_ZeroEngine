@@ -141,7 +141,7 @@
     <string name="overlay_touch">Mod sentuhan</string>
     <string name="overlay_floating">Apl terapung</string>
     <string name="overlay_all_apps">Semua apl</string>
-    <string name="overlay_all_apps_hint">Ketik apl untuk membukanya dalam tetingkap. Tekan lama untuk menyematkannya pada panel atau menyahsemat.</string>
+    <string name="overlay_all_apps_hint">Ketik apl untuk membukanya dalam tetingkap di atas permainan. Pin menyimpannya pada dok di sebelah panel.</string>
     <string name="overlay_pin_hint">Buka Semua apl dan tekan lama apl untuk menyematkannya di sini.</string>
     <string name="overlay_windows">Tetingkap terbuka</string>
     <string name="overlay_minimize">Minimumkan</string>
@@ -463,4 +463,7 @@
     <string name="expert_guard_title">Guna semasa but telah dimatikan</string>
     <string name="expert_guard_message">Telefon dimulakan semula dalam 2 minit selepas nilai anda digunakan semasa but, jadi ZeroEngine berhenti menulisnya. Nilai kernel sendiri sedang digunakan. Semak nilai di bawah sebelum menghidupkannya semula.</string>
     <string name="expert_guard_ok">Faham</string>
+    <string name="overlay_pinned">Disematkan</string>
+    <string name="overlay_pin">Sematkan %1$s pada dok</string>
+    <string name="overlay_unpin">Nyahsemat %1$s daripada dok</string>
 </resources>

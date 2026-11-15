@@ -141,7 +141,7 @@
     <string name="overlay_touch">Mod tactil</string>
     <string name="overlay_floating">Aplicații plutitoare</string>
     <string name="overlay_all_apps">Toate aplicațiile</string>
-    <string name="overlay_all_apps_hint">Atinge o aplicație ca s-o deschizi într-o fereastră. Apasă lung ca s-o fixezi pe panou sau s-o anulezi.</string>
+    <string name="overlay_all_apps_hint">Atinge o aplicație ca să o deschizi într-o fereastră peste joc. Pioneza o păstrează în dock-ul de lângă panou.</string>
     <string name="overlay_pin_hint">Deschide Toate aplicațiile și apasă lung pe o aplicație ca s-o fixezi aici.</string>
     <string name="overlay_windows">Ferestre deschise</string>
     <string name="overlay_minimize">Minimizează</string>
@@ -467,4 +467,7 @@
     <string name="expert_guard_title">Aplicarea la pornire a fost oprită</string>
     <string name="expert_guard_message">Telefonul a repornit în 2 minute de la aplicarea valorilor tale la pornire, așa că ZeroEngine nu le mai scrie. Se folosesc valorile kernelului. Verifică valorile de mai jos înainte de a o porni din nou.</string>
     <string name="expert_guard_ok">Am înțeles</string>
+    <string name="overlay_pinned">Fixate</string>
+    <string name="overlay_pin">Fixează %1$s în dock</string>
+    <string name="overlay_unpin">Anulează fixarea %1$s din dock</string>
 </resources>

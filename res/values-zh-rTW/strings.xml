@@ -141,7 +141,7 @@
     <string name="overlay_touch">觸控模式</string>
     <string name="overlay_floating">浮動應用程式</string>
     <string name="overlay_all_apps">所有應用程式</string>
-    <string name="overlay_all_apps_hint">輕觸應用程式即可在視窗中開啟。長按可釘選到面板或取消釘選。</string>
+    <string name="overlay_all_apps_hint">輕觸應用程式即可在遊戲上方的視窗中開啟。圖釘可將其保留在面板旁的 Dock。</string>
     <string name="overlay_pin_hint">開啟「所有應用程式」並長按應用程式，即可釘選到這裡。</string>
     <string name="overlay_windows">已開啟的視窗</string>
     <string name="overlay_minimize">最小化</string>
@@ -463,4 +463,7 @@
     <string name="expert_guard_title">已關閉開機時套用</string>
     <string name="expert_guard_message">在開機套用你的數值後 2 分鐘內手機重新啟動了，因此 ZeroEngine 已停止寫入。目前使用核心本身的數值。重新開啟前請檢查下方數值。</string>
     <string name="expert_guard_ok">知道了</string>
+    <string name="overlay_pinned">已釘選</string>
+    <string name="overlay_pin">將 %1$s 釘選到 Dock</string>
+    <string name="overlay_unpin">從 Dock 取消釘選 %1$s</string>
 </resources>

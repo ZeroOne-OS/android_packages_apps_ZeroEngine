@@ -141,7 +141,7 @@
     <string name="overlay_touch">टच मोड</string>
     <string name="overlay_floating">फ़्लोटिंग ऐप</string>
     <string name="overlay_all_apps">सभी ऐप</string>
-    <string name="overlay_all_apps_hint">किसी ऐप को विंडो में खोलने के लिए टैप करें। पैनल पर पिन करने या हटाने के लिए दबाकर रखें।</string>
+    <string name="overlay_all_apps_hint">गेम के ऊपर विंडो में खोलने के लिए ऐप पर टैप करें। पिन उसे पैनल के पास डॉक में रखता है।</string>
     <string name="overlay_pin_hint">सभी ऐप खोलें और किसी ऐप को यहां पिन करने के लिए दबाकर रखें।</string>
     <string name="overlay_windows">खुली विंडो</string>
     <string name="overlay_minimize">छोटा करें</string>
@@ -465,4 +465,7 @@
     <string name="expert_guard_title">बूट पर लागू करना बंद किया गया</string>
     <string name="expert_guard_message">बूट पर आपके मान लागू होने के 2 मिनट के अंदर फ़ोन रीस्टार्ट हुआ, इसलिए ZeroEngine ने उन्हें लिखना बंद कर दिया। कर्नेल के अपने मान चल रहे हैं। फिर से चालू करने से पहले नीचे के मान जाँच लें।</string>
     <string name="expert_guard_ok">समझ गया</string>
+    <string name="overlay_pinned">पिन किए गए</string>
+    <string name="overlay_pin">%1$s को डॉक पर पिन करें</string>
+    <string name="overlay_unpin">%1$s को डॉक से हटाएँ</string>
 </resources>

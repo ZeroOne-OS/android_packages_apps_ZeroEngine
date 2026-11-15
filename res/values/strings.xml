@@ -183,7 +183,7 @@
     <string name="overlay_touch">Touch mode</string>
     <string name="overlay_floating">Floating apps</string>
     <string name="overlay_all_apps">All apps</string>
-    <string name="overlay_all_apps_hint">Tap an app to open it in a window. Long-press to pin it to the panel or unpin it.</string>
+    <string name="overlay_all_apps_hint">Tap an app to open it in a window over the game. The pin keeps it on the dock beside the panel.</string>
     <string name="overlay_pin_hint">Open All apps and long-press an app to pin it here.</string>
     <string name="overlay_windows">Open windows</string>
     <string name="overlay_minimize">Minimize</string>
@@ -543,4 +543,7 @@
     <string name="expert_guard_title">Apply at boot was turned off</string>
     <string name="expert_guard_message">The phone restarted within 2 minutes of applying your values at boot, so ZeroEngine stopped writing them. The kernel\'s own values are in use. Check the values below before turning it on again.</string>
     <string name="expert_guard_ok">Got it</string>
+    <string name="overlay_pinned">Pinned</string>
+    <string name="overlay_pin">Pin %1$s to the dock</string>
+    <string name="overlay_unpin">Unpin %1$s from the dock</string>
 </resources>

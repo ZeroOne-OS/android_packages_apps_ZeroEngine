@@ -141,7 +141,7 @@
     <string name="overlay_touch">触控模式</string>
     <string name="overlay_floating">悬浮应用</string>
     <string name="overlay_all_apps">所有应用</string>
-    <string name="overlay_all_apps_hint">点按应用即可在窗口中打开。长按可固定到面板或取消固定。</string>
+    <string name="overlay_all_apps_hint">轻触应用即可在游戏上方的窗口中打开。图钉可将其保留在面板旁的程序坞中。</string>
     <string name="overlay_pin_hint">打开“所有应用”并长按应用，即可固定到这里。</string>
     <string name="overlay_windows">已打开的窗口</string>
     <string name="overlay_minimize">最小化</string>
@@ -463,4 +463,7 @@
     <string name="expert_guard_title">已关闭开机时应用</string>
     <string name="expert_guard_message">在开机应用你的数值后 2 分钟内手机重启了，因此 ZeroEngine 已停止写入。当前使用内核自身的数值。重新开启前请检查下方数值。</string>
     <string name="expert_guard_ok">知道了</string>
+    <string name="overlay_pinned">已固定</string>
+    <string name="overlay_pin">将 %1$s 固定到程序坞</string>
+    <string name="overlay_unpin">从程序坞取消固定 %1$s</string>
 </resources>

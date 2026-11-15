@@ -141,7 +141,7 @@
     <string name="overlay_touch">Režim dotyku</string>
     <string name="overlay_floating">Plovoucí aplikace</string>
     <string name="overlay_all_apps">Všechny aplikace</string>
-    <string name="overlay_all_apps_hint">Klepnutím na aplikaci ji otevřete v okně. Podržením ji připnete k panelu nebo odepnete.</string>
+    <string name="overlay_all_apps_hint">Klepnutím aplikaci otevřete v okně nad hrou. Špendlík ji ponechá v doku vedle panelu.</string>
     <string name="overlay_pin_hint">Otevřete Všechny aplikace a podržte aplikaci, abyste ji sem připnuli.</string>
     <string name="overlay_windows">Otevřená okna</string>
     <string name="overlay_minimize">Minimalizovat</string>
@@ -469,4 +469,7 @@
     <string name="expert_guard_title">Použití při spuštění bylo vypnuto</string>
     <string name="expert_guard_message">Telefon se restartoval do 2 minut po použití vašich hodnot při spuštění, a tak je ZeroEngine přestal zapisovat. Platí hodnoty jádra. Před opětovným zapnutím zkontrolujte hodnoty níže.</string>
     <string name="expert_guard_ok">Rozumím</string>
+    <string name="overlay_pinned">Připnuté</string>
+    <string name="overlay_pin">Připnout %1$s do doku</string>
+    <string name="overlay_unpin">Odepnout %1$s z doku</string>
 </resources>
