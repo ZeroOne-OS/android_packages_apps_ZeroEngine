@@ -58,6 +58,8 @@ object KernelTweaks {
     private const val KEY_BOOT_PENDING = "kt_boot_trial"
     // Full range was turned on; it holds only while the thermal mode is Bypass
     private const val KEY_FULL_RANGE = "kt_full_range"
+    // Set when the boot guard turned apply at boot off, until the Expert screen has said so
+    private const val KEY_GUARD_TRIPPED = "kt_guard_tripped"
     // The thermal mode Full range replaced with Bypass, put back when Full range is turned off
     private const val KEY_THERMAL_BEFORE = "kt_thermal_before"
     private const val BOOT_GUARD_MS = 120_000L
@@ -327,6 +329,13 @@ object KernelTweaks {
 
     fun applyAtBoot(context: Context): Boolean = prefs(context).getBoolean(KEY_APPLY_AT_BOOT, false)
 
+    /** True after the boot guard turned apply at boot off, until [clearGuardTripped]. */
+    fun guardTripped(context: Context): Boolean = prefs(context).getBoolean(KEY_GUARD_TRIPPED, false)
+
+    fun clearGuardTripped(context: Context) {
+        prefs(context).edit().remove(KEY_GUARD_TRIPPED).apply()
+    }
+
     fun setApplyAtBoot(context: Context, enabled: Boolean) =
         prefs(context).edit().putBoolean(KEY_APPLY_AT_BOOT, enabled).apply()
 
@@ -397,7 +406,11 @@ object KernelTweaks {
         prefs.edit().remove(KEY_FULL_RANGE).remove(KEY_THERMAL_BEFORE).commit()
         if (prefs.contains(KEY_BOOT_PENDING)) {
             Log.w(TAG, "The last boot restarted after applying; apply at boot is off now")
-            prefs.edit().putBoolean(KEY_APPLY_AT_BOOT, false).remove(KEY_BOOT_PENDING).commit()
+            prefs.edit()
+                .putBoolean(KEY_APPLY_AT_BOOT, false)
+                .putBoolean(KEY_GUARD_TRIPPED, true)
+                .remove(KEY_BOOT_PENDING)
+                .commit()
         }
         if (!prefs.getBoolean(KEY_APPLY_AT_BOOT, false)) {
             forget(prefs)
@@ -440,7 +453,10 @@ object KernelTweaks {
     private fun forget(prefs: SharedPreferences) {
         val editor = prefs.edit()
         prefs.all.keys
-            .filter { it.startsWith(KEY_PREFIX) && it != KEY_APPLY_AT_BOOT && it != KEY_BOOT_PENDING }
+            .filter {
+                it.startsWith(KEY_PREFIX) && it != KEY_APPLY_AT_BOOT && it != KEY_BOOT_PENDING &&
+                    it != KEY_GUARD_TRIPPED
+            }
             .forEach(editor::remove)
         editor.apply()
     }

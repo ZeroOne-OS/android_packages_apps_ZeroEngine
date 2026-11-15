@@ -75,9 +75,9 @@
     <string name="touch_category_title">Tactile</string>
     <string name="touch_game_mode_title">Mode jeu tactile</string>
     <string name="touch_game_mode_summary">Remontée tactile plus rapide et les réglages ci-dessous</string>
-    <string name="expert_mode_title">Mode expert</string>
-    <string name="expert_mode_summary">Utiliser un préréglage intégré au lieu des valeurs manuelles</string>
-    <string name="expert_preset_title">Préréglage expert</string>
+    <string name="expert_mode_title">Préréglage tactile</string>
+    <string name="expert_mode_summary">Utiliser un réglage tactile intégré au lieu des valeurs manuelles ci-dessous</string>
+    <string name="expert_preset_title">Préréglage</string>
     <string name="tune_up_threshold">Seuil de relâchement</string>
     <string name="tune_tolerance">Tolérance aux tremblements</string>
     <string name="tune_aim_sensitivity">Sensibilité de visée</string>
@@ -464,4 +464,7 @@
     <string name="overlay_more">Plus</string>
     <string name="panel_quick_rail_title">Barre rapide d\'abord</string>
     <string name="panel_quick_rail_summary">Un appui sur la poignée ouvre une barre fine avec la fréquence d\'images, le profil, quatre outils et vos applis épinglées. Maintenez la poignée ou appuyez sur Plus pour le panneau complet.</string>
+    <string name="expert_guard_title">L\'application au démarrage a été désactivée</string>
+    <string name="expert_guard_message">Le téléphone a redémarré moins de 2 minutes après l\'application de vos valeurs au démarrage, ZeroEngine a donc cessé de les écrire. Les valeurs du noyau sont utilisées. Vérifiez les valeurs ci-dessous avant de le réactiver.</string>
+    <string name="expert_guard_ok">Compris</string>
 </resources>

@@ -75,9 +75,9 @@
     <string name="touch_category_title">터치</string>
     <string name="touch_game_mode_title">터치 게임 모드</string>
     <string name="touch_game_mode_summary">더 빠른 터치 보고와 아래 조정</string>
-    <string name="expert_mode_title">전문가 모드</string>
-    <string name="expert_mode_summary">수동 값 대신 내장 조정 프리셋을 사용합니다</string>
-    <string name="expert_preset_title">전문가 프리셋</string>
+    <string name="expert_mode_title">터치 프리셋</string>
+    <string name="expert_mode_summary">아래 수동 값 대신 내장 터치 튜닝 사용</string>
+    <string name="expert_preset_title">프리셋</string>
     <string name="tune_up_threshold">터치 해제 임계값</string>
     <string name="tune_tolerance">떨림 허용 범위</string>
     <string name="tune_aim_sensitivity">조준 감도</string>
@@ -460,4 +460,7 @@
     <string name="overlay_more">더보기</string>
     <string name="panel_quick_rail_title">빠른 레일 먼저</string>
     <string name="panel_quick_rail_summary">핸들을 탭하면 프레임 레이트, 프로필, 도구 4개, 고정한 앱이 있는 얇은 레일이 열립니다. 전체 패널은 핸들을 길게 누르거나 더보기를 탭하세요.</string>
+    <string name="expert_guard_title">부팅 시 적용이 꺼졌습니다</string>
+    <string name="expert_guard_message">부팅 시 값을 적용한 뒤 2분 안에 휴대전화가 다시 시작되어 ZeroEngine이 값 쓰기를 멈췄습니다. 커널 기본값이 사용 중입니다. 다시 켜기 전에 아래 값을 확인하세요.</string>
+    <string name="expert_guard_ok">확인</string>
 </resources>

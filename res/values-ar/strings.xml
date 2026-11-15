@@ -75,9 +75,9 @@
     <string name="touch_category_title">اللمس</string>
     <string name="touch_game_mode_title">وضع اللعب للمس</string>
     <string name="touch_game_mode_summary">إبلاغ أسرع عن اللمس والضبط أدناه</string>
-    <string name="expert_mode_title">وضع الخبير</string>
-    <string name="expert_mode_summary">استخدام إعداد ضبط مدمج بدل القيم اليدوية</string>
-    <string name="expert_preset_title">إعداد الخبير</string>
+    <string name="expert_mode_title">إعداد اللمس المسبق</string>
+    <string name="expert_mode_summary">استخدم ضبط لمس مدمجًا بدل القيم اليدوية أدناه</string>
+    <string name="expert_preset_title">الإعداد المسبق</string>
     <string name="tune_up_threshold">عتبة رفع الإصبع</string>
     <string name="tune_tolerance">تحمّل الاهتزاز</string>
     <string name="tune_aim_sensitivity">حساسية التصويب</string>
@@ -470,4 +470,7 @@
     <string name="overlay_more">المزيد</string>
     <string name="panel_quick_rail_title">الشريط السريع أولًا</string>
     <string name="panel_quick_rail_summary">يفتح النقر على المقبض شريطًا رفيعًا فيه معدل الإطارات والملف الشخصي وأربع أدوات وتطبيقاتك المثبتة. اضغط مطولًا على المقبض أو انقر على المزيد لفتح اللوحة الكاملة.</string>
+    <string name="expert_guard_title">أُوقف التطبيق عند الإقلاع</string>
+    <string name="expert_guard_message">أُعيد تشغيل الهاتف خلال دقيقتين من تطبيق قيمك عند الإقلاع، فتوقف ZeroEngine عن كتابتها. تُستخدم قيم النواة الافتراضية. راجع القيم أدناه قبل تفعيله مجددًا.</string>
+    <string name="expert_guard_ok">حسنًا</string>
 </resources>

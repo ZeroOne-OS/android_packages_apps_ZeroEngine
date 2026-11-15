@@ -75,9 +75,9 @@
     <string name="touch_category_title">Aanraking</string>
     <string name="touch_game_mode_title">Aanraakgamemodus</string>
     <string name="touch_game_mode_summary">Snellere aanraakrapportage en de afstemming hieronder</string>
-    <string name="expert_mode_title">Expertmodus</string>
-    <string name="expert_mode_summary">Een ingebouwde voorinstelling gebruiken in plaats van handmatige waarden</string>
-    <string name="expert_preset_title">Expertvoorinstelling</string>
+    <string name="expert_mode_title">Aanraakvoorinstelling</string>
+    <string name="expert_mode_summary">Een ingebouwde aanraakafstemming gebruiken in plaats van de handmatige waarden hieronder</string>
+    <string name="expert_preset_title">Voorinstelling</string>
     <string name="tune_up_threshold">Loslaatdrempel</string>
     <string name="tune_tolerance">Trillingstolerantie</string>
     <string name="tune_aim_sensitivity">Richtgevoeligheid</string>
@@ -462,4 +462,7 @@
     <string name="overlay_more">Meer</string>
     <string name="panel_quick_rail_title">Eerst de snelbalk</string>
     <string name="panel_quick_rail_summary">Een tik op de hendel opent een smalle balk met framerate, profiel, vier tools en je vastgezette apps. Houd de hendel vast of tik op Meer voor het volledige paneel.</string>
+    <string name="expert_guard_title">Toepassen bij opstarten is uitgezet</string>
+    <string name="expert_guard_message">De telefoon herstartte binnen 2 minuten nadat je waarden bij het opstarten waren toegepast, dus ZeroEngine schrijft ze niet meer. De waarden van de kernel zijn actief. Controleer de waarden hieronder voordat je het weer aanzet.</string>
+    <string name="expert_guard_ok">Begrepen</string>
 </resources>

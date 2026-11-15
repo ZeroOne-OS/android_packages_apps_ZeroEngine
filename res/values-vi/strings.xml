@@ -75,9 +75,9 @@
     <string name="touch_category_title">Cảm ứng</string>
     <string name="touch_game_mode_title">Chế độ game cảm ứng</string>
     <string name="touch_game_mode_summary">Báo cảm ứng nhanh hơn và các tinh chỉnh bên dưới</string>
-    <string name="expert_mode_title">Chế độ chuyên gia</string>
-    <string name="expert_mode_summary">Dùng cài đặt sẵn tích hợp thay cho giá trị thủ công</string>
-    <string name="expert_preset_title">Cài đặt sẵn chuyên gia</string>
+    <string name="expert_mode_title">Cài sẵn cảm ứng</string>
+    <string name="expert_mode_summary">Dùng tinh chỉnh cảm ứng có sẵn thay cho các giá trị thủ công bên dưới</string>
+    <string name="expert_preset_title">Cài sẵn</string>
     <string name="tune_up_threshold">Ngưỡng nhấc tay</string>
     <string name="tune_tolerance">Dung sai rung</string>
     <string name="tune_aim_sensitivity">Độ nhạy ngắm</string>
@@ -460,4 +460,7 @@
     <string name="overlay_more">Thêm</string>
     <string name="panel_quick_rail_title">Ưu tiên thanh nhanh</string>
     <string name="panel_quick_rail_summary">Chạm vào tay nắm để mở một thanh hẹp có tốc độ khung hình, cấu hình, bốn công cụ và các ứng dụng đã ghim. Giữ tay nắm hoặc chạm Thêm để mở bảng đầy đủ.</string>
+    <string name="expert_guard_title">Đã tắt áp dụng khi khởi động</string>
+    <string name="expert_guard_message">Điện thoại khởi động lại trong vòng 2 phút sau khi áp dụng giá trị của bạn lúc khởi động, nên ZeroEngine đã ngừng ghi chúng. Đang dùng giá trị của kernel. Hãy kiểm tra các giá trị bên dưới trước khi bật lại.</string>
+    <string name="expert_guard_ok">Đã hiểu</string>
 </resources>

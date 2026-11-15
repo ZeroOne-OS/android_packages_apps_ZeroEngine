@@ -75,9 +75,9 @@
     <string name="touch_category_title">Touch</string>
     <string name="touch_game_mode_title">Touch-Spielmodus</string>
     <string name="touch_game_mode_summary">Schnellere Touch-Meldung und die Abstimmung unten</string>
-    <string name="expert_mode_title">Expertenmodus</string>
-    <string name="expert_mode_summary">Eine integrierte Voreinstellung statt der manuellen Werte verwenden</string>
-    <string name="expert_preset_title">Experten-Voreinstellung</string>
+    <string name="expert_mode_title">Touch-Voreinstellung</string>
+    <string name="expert_mode_summary">Eine eingebaute Touch-Abstimmung statt der manuellen Werte unten verwenden</string>
+    <string name="expert_preset_title">Voreinstellung</string>
     <string name="tune_up_threshold">Loslass-Schwelle</string>
     <string name="tune_tolerance">Zittertoleranz</string>
     <string name="tune_aim_sensitivity">Zielempfindlichkeit</string>
@@ -462,4 +462,7 @@
     <string name="overlay_more">Mehr</string>
     <string name="panel_quick_rail_title">Zuerst die Schnellleiste</string>
     <string name="panel_quick_rail_summary">Ein Tipp auf den Griff öffnet eine schmale Leiste mit Bildrate, Profil, vier Werkzeugen und angehefteten Apps. Für das ganze Panel den Griff halten oder auf Mehr tippen.</string>
+    <string name="expert_guard_title">Beim Start anwenden wurde ausgeschaltet</string>
+    <string name="expert_guard_message">Das Telefon ist innerhalb von 2 Minuten nach dem Anwenden deiner Werte beim Start neu gestartet, daher schreibt ZeroEngine sie nicht mehr. Es gelten die Werte des Kernels. Prüfe die Werte unten, bevor du es wieder einschaltest.</string>
+    <string name="expert_guard_ok">Verstanden</string>
 </resources>

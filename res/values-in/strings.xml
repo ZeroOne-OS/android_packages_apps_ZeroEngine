@@ -97,9 +97,9 @@
     <string name="touch_category_title">Sentuhan</string>
     <string name="touch_game_mode_title">Mode game sentuh</string>
     <string name="touch_game_mode_summary">Laporan sentuhan lebih cepat dan tuning di bawah</string>
-    <string name="expert_mode_title">Mode ahli</string>
-    <string name="expert_mode_summary">Pakai preset tuning bawaan, bukan nilai manual</string>
-    <string name="expert_preset_title">Preset ahli</string>
+    <string name="expert_mode_title">Preset sentuh</string>
+    <string name="expert_mode_summary">Pakai tuning sentuh bawaan, bukan nilai manual di bawah</string>
+    <string name="expert_preset_title">Preset</string>
     <string name="tune_up_threshold">Ambang angkat sentuhan</string>
     <string name="tune_tolerance">Toleransi getaran</string>
     <string name="tune_aim_sensitivity">Sensitivitas bidik</string>
@@ -520,4 +520,7 @@
     <string name="overlay_more">Lainnya</string>
     <string name="panel_quick_rail_title">Rail cepat dulu</string>
     <string name="panel_quick_rail_summary">Ketuk handle untuk membuka rail ramping berisi frame rate, profil, empat alat, dan app yang disematkan. Tahan handle, atau ketuk Lainnya, untuk panel lengkap.</string>
+    <string name="expert_guard_title">Terapkan saat boot dimatikan</string>
+    <string name="expert_guard_message">HP restart dalam 2 menit setelah nilai kamu diterapkan saat boot, jadi ZeroEngine berhenti menuliskannya. Nilai bawaan kernel yang dipakai. Cek nilai di bawah sebelum menyalakannya lagi.</string>
+    <string name="expert_guard_ok">Mengerti</string>
 </resources>

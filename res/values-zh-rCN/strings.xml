@@ -75,9 +75,9 @@
     <string name="touch_category_title">触控</string>
     <string name="touch_game_mode_title">触控游戏模式</string>
     <string name="touch_game_mode_summary">更快的触控报点，以及下方的调校</string>
-    <string name="expert_mode_title">专家模式</string>
-    <string name="expert_mode_summary">使用内置调校预设，而非手动数值</string>
-    <string name="expert_preset_title">专家预设</string>
+    <string name="expert_mode_title">触控预设</string>
+    <string name="expert_mode_summary">使用内置触控调校，而不是下方的手动数值</string>
+    <string name="expert_preset_title">预设</string>
     <string name="tune_up_threshold">抬起阈值</string>
     <string name="tune_tolerance">抖动容差</string>
     <string name="tune_aim_sensitivity">瞄准灵敏度</string>
@@ -460,4 +460,7 @@
     <string name="overlay_more">更多</string>
     <string name="panel_quick_rail_title">先显示快捷栏</string>
     <string name="panel_quick_rail_summary">轻触手柄会打开一个窄栏，包含帧率、配置、四个工具和已固定的应用。长按手柄或轻触“更多”可打开完整面板。</string>
+    <string name="expert_guard_title">已关闭开机时应用</string>
+    <string name="expert_guard_message">在开机应用你的数值后 2 分钟内手机重启了，因此 ZeroEngine 已停止写入。当前使用内核自身的数值。重新开启前请检查下方数值。</string>
+    <string name="expert_guard_ok">知道了</string>
 </resources>

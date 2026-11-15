@@ -75,9 +75,9 @@
     <string name="touch_category_title">Touch</string>
     <string name="touch_game_mode_title">Touch game mode</string>
     <string name="touch_game_mode_summary">Mas mabilis na pag-uulat ng touch at ang pag-tune sa ibaba</string>
-    <string name="expert_mode_title">Expert mode</string>
-    <string name="expert_mode_summary">Gumamit ng built-in na tuning preset sa halip na manwal na halaga</string>
-    <string name="expert_preset_title">Expert preset</string>
+    <string name="expert_mode_title">Touch preset</string>
+    <string name="expert_mode_summary">Gamitin ang built-in na touch tuning sa halip na ang mga manual na value sa ibaba</string>
+    <string name="expert_preset_title">Preset</string>
     <string name="tune_up_threshold">Threshold sa pag-angat</string>
     <string name="tune_tolerance">Tolerance sa panginginig</string>
     <string name="tune_aim_sensitivity">Sensitivity sa pag-asinta</string>
@@ -462,4 +462,7 @@
     <string name="overlay_more">Higit pa</string>
     <string name="panel_quick_rail_title">Quick rail muna</string>
     <string name="panel_quick_rail_summary">Ang tap sa handle ay nagbubukas ng manipis na rail na may frame rate, profile, apat na tool at mga naka-pin na app. Pindutin nang matagal ang handle, o i-tap ang Higit pa, para sa buong panel.</string>
+    <string name="expert_guard_title">Na-off ang pag-apply sa boot</string>
+    <string name="expert_guard_message">Nag-restart ang phone sa loob ng 2 minuto matapos i-apply ang mga value mo sa boot, kaya tumigil ang ZeroEngine sa pagsulat ng mga ito. Ang mga value ng kernel ang gamit ngayon. Suriin ang mga value sa ibaba bago ito i-on ulit.</string>
+    <string name="expert_guard_ok">Sige</string>
 </resources>

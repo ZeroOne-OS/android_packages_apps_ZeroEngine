@@ -75,9 +75,9 @@
     <string name="touch_category_title">Dotyk</string>
     <string name="touch_game_mode_title">Herní režim dotyku</string>
     <string name="touch_game_mode_summary">Rychlejší hlášení dotyku a ladění níže</string>
-    <string name="expert_mode_title">Režim expert</string>
-    <string name="expert_mode_summary">Použít vestavěnou předvolbu místo ručních hodnot</string>
-    <string name="expert_preset_title">Předvolba expert</string>
+    <string name="expert_mode_title">Předvolba dotyku</string>
+    <string name="expert_mode_summary">Místo ručních hodnot níže použít vestavěné ladění dotyku</string>
+    <string name="expert_preset_title">Předvolba</string>
     <string name="tune_up_threshold">Práh zvednutí</string>
     <string name="tune_tolerance">Tolerance chvění</string>
     <string name="tune_aim_sensitivity">Citlivost míření</string>
@@ -466,4 +466,7 @@
     <string name="overlay_more">Více</string>
     <string name="panel_quick_rail_title">Nejdřív rychlá lišta</string>
     <string name="panel_quick_rail_summary">Klepnutí na úchyt otevře úzkou lištu se snímkovou frekvencí, profilem, čtyřmi nástroji a připnutými aplikacemi. Pro celý panel úchyt podržte nebo klepněte na Více.</string>
+    <string name="expert_guard_title">Použití při spuštění bylo vypnuto</string>
+    <string name="expert_guard_message">Telefon se restartoval do 2 minut po použití vašich hodnot při spuštění, a tak je ZeroEngine přestal zapisovat. Platí hodnoty jádra. Před opětovným zapnutím zkontrolujte hodnoty níže.</string>
+    <string name="expert_guard_ok">Rozumím</string>
 </resources>

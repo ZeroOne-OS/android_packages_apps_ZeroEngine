@@ -75,9 +75,9 @@
     <string name="touch_category_title">Atingere</string>
     <string name="touch_game_mode_title">Mod de joc tactil</string>
     <string name="touch_game_mode_summary">Raportare mai rapidă a atingerilor și reglajele de mai jos</string>
-    <string name="expert_mode_title">Mod expert</string>
-    <string name="expert_mode_summary">Folosește o presetare integrată în loc de valorile manuale</string>
-    <string name="expert_preset_title">Presetare expert</string>
+    <string name="expert_mode_title">Presetare atingere</string>
+    <string name="expert_mode_summary">Folosește o reglare a atingerii integrată în locul valorilor manuale de mai jos</string>
+    <string name="expert_preset_title">Presetare</string>
     <string name="tune_up_threshold">Prag la ridicarea degetului</string>
     <string name="tune_tolerance">Toleranță la tremur</string>
     <string name="tune_aim_sensitivity">Sensibilitate la țintire</string>
@@ -464,4 +464,7 @@
     <string name="overlay_more">Mai multe</string>
     <string name="panel_quick_rail_title">Întâi bara rapidă</string>
     <string name="panel_quick_rail_summary">O atingere pe mâner deschide o bară îngustă cu rata de cadre, profilul, patru instrumente și aplicațiile fixate. Ține apăsat mânerul sau atinge Mai multe pentru panoul complet.</string>
+    <string name="expert_guard_title">Aplicarea la pornire a fost oprită</string>
+    <string name="expert_guard_message">Telefonul a repornit în 2 minute de la aplicarea valorilor tale la pornire, așa că ZeroEngine nu le mai scrie. Se folosesc valorile kernelului. Verifică valorile de mai jos înainte de a o porni din nou.</string>
+    <string name="expert_guard_ok">Am înțeles</string>
 </resources>

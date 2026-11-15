@@ -75,9 +75,9 @@
     <string name="touch_category_title">Sentuhan</string>
     <string name="touch_game_mode_title">Mod permainan sentuhan</string>
     <string name="touch_game_mode_summary">Pelaporan sentuhan lebih pantas dan penalaan di bawah</string>
-    <string name="expert_mode_title">Mod pakar</string>
-    <string name="expert_mode_summary">Guna pratetap penalaan terbina dalam dan bukan nilai manual</string>
-    <string name="expert_preset_title">Pratetap pakar</string>
+    <string name="expert_mode_title">Praset sentuh</string>
+    <string name="expert_mode_summary">Guna penalaan sentuh terbina dalam dan bukan nilai manual di bawah</string>
+    <string name="expert_preset_title">Praset</string>
     <string name="tune_up_threshold">Ambang angkat jari</string>
     <string name="tune_tolerance">Toleransi getaran</string>
     <string name="tune_aim_sensitivity">Kepekaan bidikan</string>
@@ -460,4 +460,7 @@
     <string name="overlay_more">Lagi</string>
     <string name="panel_quick_rail_title">Rel pantas dahulu</string>
     <string name="panel_quick_rail_summary">Ketik pemegang untuk membuka rel nipis dengan kadar bingkai, profil, empat alat dan apl yang disematkan. Tahan pemegang, atau ketik Lagi, untuk panel penuh.</string>
+    <string name="expert_guard_title">Guna semasa but telah dimatikan</string>
+    <string name="expert_guard_message">Telefon dimulakan semula dalam 2 minit selepas nilai anda digunakan semasa but, jadi ZeroEngine berhenti menulisnya. Nilai kernel sendiri sedang digunakan. Semak nilai di bawah sebelum menghidupkannya semula.</string>
+    <string name="expert_guard_ok">Faham</string>
 </resources>

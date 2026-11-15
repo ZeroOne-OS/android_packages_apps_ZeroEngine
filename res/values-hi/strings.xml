@@ -75,9 +75,9 @@
     <string name="touch_category_title">टच</string>
     <string name="touch_game_mode_title">टच गेम मोड</string>
     <string name="touch_game_mode_summary">तेज़ टच रिपोर्टिंग और नीचे की ट्यूनिंग</string>
-    <string name="expert_mode_title">एक्सपर्ट मोड</string>
-    <string name="expert_mode_summary">मैन्युअल वैल्यू की जगह बिल्ट-इन ट्यूनिंग प्रीसेट इस्तेमाल करें</string>
-    <string name="expert_preset_title">एक्सपर्ट प्रीसेट</string>
+    <string name="expert_mode_title">टच प्रीसेट</string>
+    <string name="expert_mode_summary">नीचे के मैन्युअल मानों की जगह बिल्ट-इन टच ट्यूनिंग इस्तेमाल करें</string>
+    <string name="expert_preset_title">प्रीसेट</string>
     <string name="tune_up_threshold">उंगली उठाने की सीमा</string>
     <string name="tune_tolerance">कंपन सहनशीलता</string>
     <string name="tune_aim_sensitivity">निशाना संवेदनशीलता</string>
@@ -462,4 +462,7 @@
     <string name="overlay_more">और</string>
     <string name="panel_quick_rail_title">पहले क्विक रेल</string>
     <string name="panel_quick_rail_summary">हैंडल पर टैप करने से फ़्रेम रेट, प्रोफ़ाइल, चार टूल और पिन किए ऐप वाली पतली रेल खुलती है। पूरे पैनल के लिए हैंडल दबाकर रखें या और पर टैप करें।</string>
+    <string name="expert_guard_title">बूट पर लागू करना बंद किया गया</string>
+    <string name="expert_guard_message">बूट पर आपके मान लागू होने के 2 मिनट के अंदर फ़ोन रीस्टार्ट हुआ, इसलिए ZeroEngine ने उन्हें लिखना बंद कर दिया। कर्नेल के अपने मान चल रहे हैं। फिर से चालू करने से पहले नीचे के मान जाँच लें।</string>
+    <string name="expert_guard_ok">समझ गया</string>
 </resources>

@@ -75,9 +75,9 @@
     <string name="touch_category_title">Αφή</string>
     <string name="touch_game_mode_title">Λειτουργία παιχνιδιού αφής</string>
     <string name="touch_game_mode_summary">Ταχύτερη αναφορά αφής και οι ρυθμίσεις παρακάτω</string>
-    <string name="expert_mode_title">Λειτουργία ειδικού</string>
-    <string name="expert_mode_summary">Χρήση ενσωματωμένης προρρύθμισης αντί για χειροκίνητες τιμές</string>
-    <string name="expert_preset_title">Προρρύθμιση ειδικού</string>
+    <string name="expert_mode_title">Προεπιλογή αφής</string>
+    <string name="expert_mode_summary">Χρήση ενσωματωμένης ρύθμισης αφής αντί για τις χειροκίνητες τιμές παρακάτω</string>
+    <string name="expert_preset_title">Προεπιλογή</string>
     <string name="tune_up_threshold">Όριο ανύψωσης δαχτύλου</string>
     <string name="tune_tolerance">Ανοχή τρεμουλιάσματος</string>
     <string name="tune_aim_sensitivity">Ευαισθησία σκόπευσης</string>
@@ -462,4 +462,7 @@
     <string name="overlay_more">Περισσότερα</string>
     <string name="panel_quick_rail_title">Πρώτα η γρήγορη μπάρα</string>
     <string name="panel_quick_rail_summary">Ένα πάτημα στη λαβή ανοίγει μια λεπτή μπάρα με ρυθμό καρέ, προφίλ, τέσσερα εργαλεία και τις καρφιτσωμένες εφαρμογές. Κρατήστε τη λαβή ή πατήστε Περισσότερα για το πλήρες πάνελ.</string>
+    <string name="expert_guard_title">Η εφαρμογή κατά την εκκίνηση απενεργοποιήθηκε</string>
+    <string name="expert_guard_message">Το τηλέφωνο επανεκκινήθηκε μέσα σε 2 λεπτά από την εφαρμογή των τιμών σας κατά την εκκίνηση, οπότε το ZeroEngine σταμάτησε να τις γράφει. Ισχύουν οι τιμές του πυρήνα. Ελέγξτε τις τιμές παρακάτω πριν το ενεργοποιήσετε ξανά.</string>
+    <string name="expert_guard_ok">Εντάξει</string>
 </resources>

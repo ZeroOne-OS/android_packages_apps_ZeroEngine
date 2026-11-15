@@ -75,9 +75,9 @@
     <string name="touch_category_title">タッチ</string>
     <string name="touch_game_mode_title">タッチのゲームモード</string>
     <string name="touch_game_mode_summary">より速いタッチ報告と、以下の調整</string>
-    <string name="expert_mode_title">エキスパートモード</string>
-    <string name="expert_mode_summary">手動の値の代わりに内蔵の調整プリセットを使用します</string>
-    <string name="expert_preset_title">エキスパートプリセット</string>
+    <string name="expert_mode_title">タッチプリセット</string>
+    <string name="expert_mode_summary">下の手動の値の代わりに内蔵のタッチ調整を使います</string>
+    <string name="expert_preset_title">プリセット</string>
     <string name="tune_up_threshold">タッチアップのしきい値</string>
     <string name="tune_tolerance">ブレの許容範囲</string>
     <string name="tune_aim_sensitivity">エイム感度</string>
@@ -460,4 +460,7 @@
     <string name="overlay_more">その他</string>
     <string name="panel_quick_rail_title">クイックレールを先に表示</string>
     <string name="panel_quick_rail_summary">ハンドルをタップすると、フレームレート、プロファイル、4 つのツール、固定したアプリが並ぶ細いレールが開きます。ハンドルを長押しするか「その他」をタップすると全体のパネルが開きます。</string>
+    <string name="expert_guard_title">起動時の適用がオフになりました</string>
+    <string name="expert_guard_message">起動時に値を適用してから 2 分以内に端末が再起動したため、ZeroEngine は値の書き込みを止めました。カーネル既定の値が使われています。もう一度オンにする前に、下の値を確認してください。</string>
+    <string name="expert_guard_ok">OK</string>
 </resources>

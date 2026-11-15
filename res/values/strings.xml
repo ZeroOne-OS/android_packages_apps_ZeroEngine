@@ -106,9 +106,9 @@
     <string name="touch_category_title">Touch</string>
     <string name="touch_game_mode_title">Touch game mode</string>
     <string name="touch_game_mode_summary">Faster touch reporting and the tuning below</string>
-    <string name="expert_mode_title">Expert mode</string>
-    <string name="expert_mode_summary">Use a built-in tuning preset instead of the manual values</string>
-    <string name="expert_preset_title">Expert preset</string>
+    <string name="expert_mode_title">Touch preset</string>
+    <string name="expert_mode_summary">Use a built-in touch tuning instead of the manual values below</string>
+    <string name="expert_preset_title">Preset</string>
     <string name="tune_up_threshold">Touch-up threshold</string>
     <string name="tune_tolerance">Jitter tolerance</string>
     <string name="tune_aim_sensitivity">Aim sensitivity</string>
@@ -540,4 +540,7 @@
     <string name="overlay_more">More</string>
     <string name="panel_quick_rail_title">Quick rail first</string>
     <string name="panel_quick_rail_summary">A tap on the handle opens a slim rail with the frame rate, profile, four tools and your pinned apps. Hold the handle, or tap More, for the full panel.</string>
+    <string name="expert_guard_title">Apply at boot was turned off</string>
+    <string name="expert_guard_message">The phone restarted within 2 minutes of applying your values at boot, so ZeroEngine stopped writing them. The kernel\'s own values are in use. Check the values below before turning it on again.</string>
+    <string name="expert_guard_ok">Got it</string>
 </resources>

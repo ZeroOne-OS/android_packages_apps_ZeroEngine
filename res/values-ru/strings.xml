@@ -75,9 +75,9 @@
     <string name="touch_category_title">Касания</string>
     <string name="touch_game_mode_title">Игровой режим касаний</string>
     <string name="touch_game_mode_summary">Более быстрая отправка касаний и настройки ниже</string>
-    <string name="expert_mode_title">Экспертный режим</string>
-    <string name="expert_mode_summary">Использовать встроенный пресет вместо ручных значений</string>
-    <string name="expert_preset_title">Экспертный пресет</string>
+    <string name="expert_mode_title">Пресет касаний</string>
+    <string name="expert_mode_summary">Встроенная настройка касаний вместо ручных значений ниже</string>
+    <string name="expert_preset_title">Пресет</string>
     <string name="tune_up_threshold">Порог отпускания</string>
     <string name="tune_tolerance">Допуск дрожания</string>
     <string name="tune_aim_sensitivity">Чувствительность прицеливания</string>
@@ -466,4 +466,7 @@
     <string name="overlay_more">Ещё</string>
     <string name="panel_quick_rail_title">Сначала быстрая панель</string>
     <string name="panel_quick_rail_summary">Нажатие на ручку открывает узкую панель с частотой кадров, профилем, четырьмя инструментами и закреплёнными приложениями. Для полной панели удерживайте ручку или нажмите «Ещё».</string>
+    <string name="expert_guard_title">Применение при загрузке выключено</string>
+    <string name="expert_guard_message">Телефон перезагрузился в течение 2 минут после применения ваших значений при загрузке, поэтому ZeroEngine перестал их записывать. Используются значения ядра. Проверьте значения ниже, прежде чем включать снова.</string>
+    <string name="expert_guard_ok">Понятно</string>
 </resources>

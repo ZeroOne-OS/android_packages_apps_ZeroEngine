@@ -75,9 +75,9 @@
     <string name="touch_category_title">Pekskärm</string>
     <string name="touch_game_mode_title">Spelläge för pekskärm</string>
     <string name="touch_game_mode_summary">Snabbare pekrapportering och finjusteringen nedan</string>
-    <string name="expert_mode_title">Expertläge</string>
-    <string name="expert_mode_summary">Använd en inbyggd förinställning i stället för manuella värden</string>
-    <string name="expert_preset_title">Expertförinställning</string>
+    <string name="expert_mode_title">Pekförinställning</string>
+    <string name="expert_mode_summary">Använd en inbyggd pekjustering i stället för de manuella värdena nedan</string>
+    <string name="expert_preset_title">Förinställning</string>
     <string name="tune_up_threshold">Tröskel vid släpp</string>
     <string name="tune_tolerance">Darrtolerans</string>
     <string name="tune_aim_sensitivity">Siktkänslighet</string>
@@ -462,4 +462,7 @@
     <string name="overlay_more">Mer</string>
     <string name="panel_quick_rail_title">Snabbfältet först</string>
     <string name="panel_quick_rail_summary">Ett tryck på handtaget öppnar ett smalt fält med bildfrekvens, profil, fyra verktyg och dina fästa appar. Håll in handtaget eller tryck på Mer för hela panelen.</string>
+    <string name="expert_guard_title">Tillämpa vid start stängdes av</string>
+    <string name="expert_guard_message">Telefonen startade om inom 2 minuter efter att dina värden tillämpades vid start, så ZeroEngine slutade skriva dem. Kärnans egna värden används. Kontrollera värdena nedan innan du slår på det igen.</string>
+    <string name="expert_guard_ok">Uppfattat</string>
 </resources>

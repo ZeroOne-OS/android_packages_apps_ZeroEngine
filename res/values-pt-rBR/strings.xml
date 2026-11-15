@@ -75,9 +75,9 @@
     <string name="touch_category_title">Toque</string>
     <string name="touch_game_mode_title">Modo de jogo do toque</string>
     <string name="touch_game_mode_summary">Relato de toque mais rápido e os ajustes abaixo</string>
-    <string name="expert_mode_title">Modo especialista</string>
-    <string name="expert_mode_summary">Usar uma predefinição integrada em vez dos valores manuais</string>
-    <string name="expert_preset_title">Predefinição especialista</string>
+    <string name="expert_mode_title">Predefinição de toque</string>
+    <string name="expert_mode_summary">Usar um ajuste de toque integrado em vez dos valores manuais abaixo</string>
+    <string name="expert_preset_title">Predefinição</string>
     <string name="tune_up_threshold">Limite ao soltar</string>
     <string name="tune_tolerance">Tolerância a tremores</string>
     <string name="tune_aim_sensitivity">Sensibilidade da mira</string>
@@ -464,4 +464,7 @@
     <string name="overlay_more">Mais</string>
     <string name="panel_quick_rail_title">Primeiro a barra rápida</string>
     <string name="panel_quick_rail_summary">Um toque na alça abre uma barra fina com a taxa de quadros, o perfil, quatro ferramentas e seus apps fixados. Toque e segure a alça, ou toque em Mais, para o painel completo.</string>
+    <string name="expert_guard_title">Aplicar ao iniciar foi desativado</string>
+    <string name="expert_guard_message">O telefone reiniciou menos de 2 minutos depois de aplicar seus valores ao iniciar, então o ZeroEngine parou de gravá-los. Os valores do kernel estão em uso. Confira os valores abaixo antes de ativar de novo.</string>
+    <string name="expert_guard_ok">Entendi</string>
 </resources>

@@ -49,7 +49,6 @@ import com.fakhrads.zeroengine.ui.components.Choice
 import com.fakhrads.zeroengine.ui.components.ChoiceList
 import com.fakhrads.zeroengine.ui.components.ConfirmDialog
 import com.fakhrads.zeroengine.ui.components.FooterText
-import com.fakhrads.zeroengine.ui.components.HeroCard
 import com.fakhrads.zeroengine.ui.components.NavRow
 import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.SettingsCard
@@ -69,6 +68,7 @@ fun ExpertScreen(onBack: () -> Unit) {
     var round by remember { mutableIntStateOf(0) }
     var states by remember { mutableStateOf<List<KnobState>>(emptyList()) }
     var applyAtBoot by remember { mutableStateOf(KernelTweaks.applyAtBoot(context)) }
+    var guardTripped by remember { mutableStateOf(KernelTweaks.guardTripped(context)) }
     var fullRange by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf<KnobState?>(null) }
     // A pinning governor waiting for its warning to be accepted
@@ -103,20 +103,40 @@ fun ExpertScreen(onBack: () -> Unit) {
     }
 
     SubScaffold(title = stringResource(R.string.expert_title), onBack = onBack) {
-        item {
-            HeroCard(
-                title = stringResource(R.string.expert_apply_boot_title),
-                subtitle = stringResource(
-                    if (applyAtBoot) R.string.expert_apply_boot_on else R.string.expert_apply_boot_off
-                ),
-                icon = Icons.Default.Science,
-                active = applyAtBoot,
-                checked = applyAtBoot,
-                onCheckedChange = {
-                    applyAtBoot = it
-                    KernelTweaks.setApplyAtBoot(context, it)
+        if (guardTripped) item {
+            // The boot guard turned apply at boot off by itself; say so once, instead of a switch
+            // that is just off the next time the screen opens
+            SettingsCard(title = stringResource(R.string.expert_guard_title), icon = Icons.Default.Warning) {
+                FooterText(stringResource(R.string.expert_guard_message))
+                TextButton(
+                    onClick = {
+                        KernelTweaks.clearGuardTripped(context)
+                        guardTripped = false
+                    }
+                ) {
+                    Text(stringResource(R.string.expert_guard_ok))
                 }
-            )
+            }
+        }
+        item {
+            // A row, not the hero: writing kernel values on every boot is the riskiest choice here
+            SettingsCard(title = stringResource(R.string.expert_apply_boot_title), icon = Icons.Default.Science) {
+                SettingSwitch(
+                    title = stringResource(R.string.expert_apply_boot_title),
+                    subtitle = stringResource(
+                        if (applyAtBoot) R.string.expert_apply_boot_on else R.string.expert_apply_boot_off
+                    ),
+                    checked = applyAtBoot,
+                    onCheckedChange = {
+                        applyAtBoot = it
+                        KernelTweaks.setApplyAtBoot(context, it)
+                        if (it) {
+                            KernelTweaks.clearGuardTripped(context)
+                            guardTripped = false
+                        }
+                    }
+                )
+            }
         }
         item {
             SettingsCard(title = stringResource(R.string.expert_full_range_title), icon = Icons.Default.Warning) {
