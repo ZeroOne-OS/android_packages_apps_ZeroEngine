@@ -290,9 +290,11 @@ class EngineService : Service() {
             ThermalScenario.apply(ThermalScenario.NORMAL)
             // With no engine to follow the foreground, the CPU profile is the one the user set
             KProfiles.setMode(prefs.kprofilesMode)
+            // After leaveGame, which hands the session its last write: shut down first, the
+            // session thread dropped that write and the game's row stayed unfinished
+            session.shutdown()
         }
         thread.quitSafely()
-        session.shutdown()
         main.post { overlay.hide() }
         super.onDestroy()
     }
