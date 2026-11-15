@@ -55,7 +55,7 @@ object ThermalScenario {
     /** Backward compatibility alias for "nolimits" */
     const val MODE_NO_LIMITS = "nolimits"
 
-    private var cameraPackages: Set<String>? = null
+    @Volatile private var cameraPackages: Set<String>? = null
     private var written: Int? = null
 
     fun isAvailable() = File(SCONFIG).canWrite()
@@ -95,9 +95,26 @@ object ThermalScenario {
         }
     }
 
-    /** Writes [scenario] unless it is already the last value written. */
+    /**
+     * The camera apps are looked up once; an app installed or removed since changes the answer,
+     * so the engine drops the list then and the next lookup builds it again.
+     */
+    fun invalidatePackages() {
+        cameraPackages = null
+    }
+
+    /**
+     * Writes [scenario] unless the node already holds it. The node is read back rather than
+     * trusting the last value this object wrote: mi_thermald and the thermal break daemon also
+     * write it, and a scenario someone else changed was never put back while the cache said it
+     * was already set. The cache only decides when the node cannot be read.
+     */
     fun apply(scenario: Int) {
-        if (scenario == written) return
+        val current = runCatching { File(SCONFIG).readText().trim().toInt() }.getOrNull()
+        if (current == scenario || (current == null && scenario == written)) {
+            written = scenario
+            return
+        }
         try {
             File(SCONFIG).writeText(scenario.toString())
             written = scenario

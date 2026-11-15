@@ -119,6 +119,8 @@ class EngineService : Service() {
         object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 val pkg = intent.data?.schemeSpecificPart ?: return
+                // An update can add or drop a camera activity too
+                ThermalScenario.invalidatePackages()
                 if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return
                 when (intent.action) {
                     Intent.ACTION_PACKAGE_ADDED -> handler.post { onPackageAdded(pkg) }
