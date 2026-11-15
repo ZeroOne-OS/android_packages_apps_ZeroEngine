@@ -6,28 +6,38 @@
 package com.fakhrads.zeroengine.metrics
 
 /**
- * The frame rate the platform reports, once per second, kept in a ring buffer so the overlay can
- * report the low percentiles instead of an average that hides the dips.
+ * The frame rate the platform reports, once per second, kept as a histogram of the whole session
+ * so the report can give the low percentiles instead of an average that hides the dips.
  *
  * These are second scale samples, not per frame times: "1% low" here means the worst 1% of measured
  * seconds, which is what a player feels as a stutter, not a single bad frame inside a good second.
+ *
+ * A ring of the last 300 seconds used to hold them, so the lows and drops of a long session only
+ * described its last five minutes. The histogram covers every second at a fixed cost, in steps of
+ * half a frame per second.
  */
-class FpsStats(private val capacity: Int = 300) {
+class FpsStats {
 
-    private val values = FloatArray(capacity)
-    private var cursor = 0
-    private var size = 0
+    private val buckets = IntArray(BUCKETS)
+    private var count = 0
+    private var total = 0.0
+    private var minimum = Float.MAX_VALUE
 
+    @Synchronized
     fun add(fps: Float) {
         if (fps <= 0f) return
-        values[cursor] = fps
-        cursor = (cursor + 1) % capacity
-        if (size < capacity) size++
+        buckets[(fps * STEPS_PER_FPS).toInt().coerceIn(0, BUCKETS - 1)]++
+        count++
+        total += fps
+        if (fps < minimum) minimum = fps
     }
 
+    @Synchronized
     fun reset() {
-        cursor = 0
-        size = 0
+        buckets.fill(0)
+        count = 0
+        total = 0.0
+        minimum = Float.MAX_VALUE
     }
 
     data class Summary(
@@ -43,26 +53,41 @@ class FpsStats(private val capacity: Int = 300) {
      * [targetHz] decides what counts as a drop: a second under 90% of the refresh rate the game runs
      * at is a visible stutter, so it is counted separately from the percentiles.
      */
+    @Synchronized
     fun summary(targetHz: Float): Summary {
-        if (size == 0) return Summary(0f, 0f, 0f, 0f, 0, 0)
-        val copy = FloatArray(size)
-        for (index in 0 until size) copy[index] = values[index]
-        copy.sort()
-        var total = 0.0
-        for (value in copy) total += value
+        if (count == 0) return Summary(0f, 0f, 0f, 0f, 0, 0)
         val floor = if (targetHz > 1f) targetHz * 0.9f else 54f
         var drops = 0
-        for (value in copy) if (value < floor) drops++
+        for (bucket in 0 until BUCKETS) {
+            if (bucketValue(bucket) >= floor) break
+            drops += buckets[bucket]
+        }
         return Summary(
-            average = (total / copy.size).toFloat(),
-            low5 = copy[percentileIndex(0.05f)],
-            low1 = copy[percentileIndex(0.01f)],
-            minimum = copy[0],
+            average = (total / count).toFloat(),
+            low5 = percentile(0.05f),
+            low1 = percentile(0.01f),
+            minimum = minimum,
             drops = drops,
-            samples = copy.size,
+            samples = count,
         )
     }
 
-    private fun percentileIndex(fraction: Float): Int =
-        (size * fraction).toInt().coerceIn(0, size - 1)
+    /** The value of the sample at [fraction] of the sorted session, to the half frame. */
+    private fun percentile(fraction: Float): Float {
+        val index = (count * fraction).toInt().coerceIn(0, count - 1)
+        var seen = 0
+        for (bucket in 0 until BUCKETS) {
+            seen += buckets[bucket]
+            if (seen > index) return bucketValue(bucket)
+        }
+        return bucketValue(BUCKETS - 1)
+    }
+
+    private fun bucketValue(bucket: Int): Float = bucket / STEPS_PER_FPS.toFloat()
+
+    private companion object {
+        const val STEPS_PER_FPS = 2
+        // Up to 240 fps, past anything a panel here runs at; faster seconds land in the last step
+        const val BUCKETS = 240 * STEPS_PER_FPS + 1
+    }
 }
