@@ -126,24 +126,6 @@ class EngineService : Service() {
             }
         }
 
-    private val floatingReceiver =
-        object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                val pkg = intent.getStringExtra("packageName") ?: return
-                if (pkg.isNotEmpty()) {
-                    val cls = intent.getStringExtra("activityName") ?: ""
-                    val lmoIntent = Intent("com.libremobileos.freeform.START_FREEFORM").apply {
-                        setPackage("com.libremobileos.freeform")
-                        putExtra("packageName", pkg)
-                        if (cls.isNotEmpty()) {
-                            putExtra("activityName", cls)
-                        }
-                    }
-                    context.sendBroadcast(lmoIntent)
-                }
-            }
-        }
-
     // The Quick Settings tile's way in. Nothing rests over a game on its own, so the panel's door
     // from outside a game is this broadcast.
     private val panelReceiver =
@@ -260,15 +242,6 @@ class EngineService : Service() {
             handler,
             RECEIVER_NOT_EXPORTED,
         )
-        registerReceiver(
-            floatingReceiver,
-            IntentFilter("com.fakhrads.zeroengine.action.OPEN_FLOATING"),
-            // Exported for the launcher, but only to a sender that may start freeform itself:
-            // this process forwards the request as the system uid.
-            "com.libremobileos.permission.START_FREEFORM",
-            handler,
-            RECEIVER_EXPORTED,
-        )
         gameListObserver = registry.observe(handler) { update() }
         highRateObserver =
             object : ContentObserver(handler) {
@@ -293,7 +266,6 @@ class EngineService : Service() {
         watcher.stop()
         unregisterReceiver(screenReceiver)
         unregisterReceiver(packageReceiver)
-        unregisterReceiver(floatingReceiver)
         unregisterReceiver(panelReceiver)
         registry.unobserve(gameListObserver)
         contentResolver.unregisterContentObserver(highRateObserver)
