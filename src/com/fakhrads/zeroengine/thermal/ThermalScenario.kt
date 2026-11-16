@@ -27,7 +27,10 @@ object ThermalScenario {
     private const val SCONFIG = "/sys/devices/virtual/thermal/thermal_message/sconfig"
 
     const val NORMAL = 0
-    const val NORMAL_PLUS = 2
+    // per-normal: Xiaomi's normal scenario with its Performance mode on (thermal-per-normal.conf,
+    // SMART_CHG_SCENE_PER_NORMAL in the charging driver). Normal but not Normal wrote 2 before,
+    // which maps to thermal-abnormal.conf, a config Xiaomi does not ship.
+    const val NORMAL_PLUS = 50
     // "evaluation" in the stock map: Xiaomi's benchmark scenario, the loosest one
     const val NO_LIMITS = 6
     const val NAVIGATION = 10
