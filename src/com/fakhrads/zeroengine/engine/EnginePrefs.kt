@@ -188,6 +188,20 @@ class EnginePrefs(context: Context) {
     fun setRefreshRate(pkg: String, hz: Float) =
         prefs.edit().putFloat(refreshKey(pkg), hz).apply()
 
+    /**
+     * ZeroEngine's choice for "Mobile data always active", or null until one is made here; then the
+     * system keeps whatever it has. The engine holds a choice against Developer options' reset.
+     */
+    var mobileDataAlwaysOn: Boolean?
+        get() =
+            if (prefs.contains(KEY_MOBILE_DATA_ALWAYS_ON)) prefs.getBoolean(KEY_MOBILE_DATA_ALWAYS_ON, true)
+            else null
+        set(value) {
+            val edit = prefs.edit()
+            if (value == null) edit.remove(KEY_MOBILE_DATA_ALWAYS_ON) else edit.putBoolean(KEY_MOBILE_DATA_ALWAYS_ON, value)
+            edit.apply()
+        }
+
     /** Whether background apps are killed when a game starts. */
     var autoBoost: Boolean
         get() = prefs.getBoolean(KEY_AUTO_BOOST, false)
@@ -375,6 +389,7 @@ class EnginePrefs(context: Context) {
         const val KEY_SESSION_HISTORY = "session_history"
         const val KEY_REFRESH_PER_GAME = "refresh_per_game"
         const val KEY_AUTO_BOOST = "auto_boost"
+        const val KEY_MOBILE_DATA_ALWAYS_ON = "mobile_data_always_on"
         const val KEY_AUTO_BYPASS = "auto_bypass_charging"
         private const val KEY_REFRESH_PREFIX = "refresh_"
 

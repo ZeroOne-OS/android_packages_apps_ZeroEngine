@@ -36,6 +36,7 @@ import com.fakhrads.zeroengine.session.SessionRecorder
 import com.fakhrads.zeroengine.games.Profile
 import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.metrics.GameMetrics
+import com.fakhrads.zeroengine.net.MobileDataAlwaysOn
 import com.fakhrads.zeroengine.overlay.GameOverlay
 import com.fakhrads.zeroengine.overlay.NetworkNotice
 import com.fakhrads.zeroengine.overlay.GameTools
@@ -64,6 +65,7 @@ class EngineService : Service() {
     private lateinit var watcher: ForegroundWatcher
     private lateinit var gameListObserver: ContentObserver
     private lateinit var highRateObserver: ContentObserver
+    private lateinit var mobileDataObserver: ContentObserver
     private val main = Handler(Looper.getMainLooper())
 
     /**
@@ -181,6 +183,8 @@ class EngineService : Service() {
                     key != null && key.startsWith(EnginePrefs.PREFIX_APP_THERMAL) -> update()
                     // Through update(), so a game in front keeps the CPU profile of its own profile
                     key == EnginePrefs.KEY_KPROFILES_MODE -> update()
+                    key == EnginePrefs.KEY_MOBILE_DATA_ALWAYS_ON ->
+                        MobileDataAlwaysOn.enforce(this@EngineService, prefs)
                     // A game's own scenario or CPU profile, applied while it is in front
                     key != null && EnginePrefs.isGameThermalKey(key) -> update()
                     // The HUD, global or the game's own, follows at once over a game
@@ -310,6 +314,13 @@ class EngineService : Service() {
         RomPlatform.highTouchPollingRateUri?.let {
             contentResolver.registerContentObserver(it, false, highRateObserver)
         }
+        // Developer options turns "Mobile data always active" back on when it is switched off
+        mobileDataObserver =
+            object : ContentObserver(handler) {
+                override fun onChange(selfChange: Boolean) =
+                    MobileDataAlwaysOn.enforce(this@EngineService, prefs)
+            }
+        contentResolver.registerContentObserver(MobileDataAlwaysOn.uri, false, mobileDataObserver)
         EnginePrefs.store(this).registerOnSharedPreferenceChangeListener(prefsListener)
         displays.registerDisplayListener(displayListener, handler)
         // A little later than the death itself, so the HAL is back up when it is asked again
@@ -322,6 +333,7 @@ class EngineService : Service() {
             // says, so both are set to that before a game can come in front.
             Touch.setGameMode(highRateEverywhere)
             reportRate = highRateEverywhere
+            MobileDataAlwaysOn.enforce(this, prefs)
             scanOnce()
             registry.games().keys.forEach(gameModes::configure)
         }
@@ -337,6 +349,7 @@ class EngineService : Service() {
         unregisterReceiver(panelReceiver)
         registry.unobserve(gameListObserver)
         contentResolver.unregisterContentObserver(highRateObserver)
+        contentResolver.unregisterContentObserver(mobileDataObserver)
         EnginePrefs.store(this).unregisterOnSharedPreferenceChangeListener(prefsListener)
         displays.unregisterDisplayListener(displayListener)
         Touch.onHalDied = null

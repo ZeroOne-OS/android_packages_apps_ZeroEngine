@@ -540,4 +540,8 @@
     <string name="scen_heavy_summary">CPU dan GPU bebas sampai bodi 48 °C</string>
     <string name="game_adv_cpu_title">Profil CPU</string>
     <string name="game_adv_footer">Tiap pilihan di sini cuma untuk game ini dan mengalahkan profilnya. Profil thermal per app dan No limits tetap didahulukan; HUD dan Jangan ganggu mengikuti tab Panel kalau tidak diatur di sini.</string>
+    <string name="network_category_title">Jaringan</string>
+    <string name="mobile_data_always_on_title">Data seluler selalu aktif</string>
+    <string name="mobile_data_always_on_summary">Data seluler tetap tersambung saat Wi-Fi nyala, supaya pindah lebih cepat saat Wi-Fi putus. Matikan supaya modem istirahat, lebih hemat baterai dan tidak panas</string>
+    <string name="mobile_data_always_on_footer">Setelan yang sama dengan di Opsi developer. ZeroEngine menjaga pilihanmu, juga saat Opsi developer dimatikan, yang biasanya menyalakannya lagi.</string>
 </resources>
