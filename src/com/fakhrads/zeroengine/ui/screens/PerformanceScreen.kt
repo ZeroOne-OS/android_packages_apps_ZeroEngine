@@ -47,6 +47,7 @@ import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.net.MobileDataAlwaysOn
+import com.fakhrads.zeroengine.overlay.HeatGuard
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.ui.KPROFILES_MODES
@@ -91,6 +92,7 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
     val kpMode = prefs.kprofilesMode
     // ZeroEngine's choice, or what the system has while none is made
     val mobileDataOn = prefs.mobileDataAlwaysOn ?: MobileDataAlwaysOn.current(context)
+    val heatGuardOn = prefs.heatGuard
     val thermalMode = prefs.thermalMode
     val appCount = prefs.configuredAppThermalCount()
     val temps = rememberPolled(HERO_REFRESH_MS, Temperatures.Summary(null, null, null)) {
@@ -209,6 +211,16 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
                     onSelect = {
                         if (isThermalBypass(it)) confirmBypass = true else prefs.thermalMode = it
                     }
+                )
+                SettingSwitch(
+                    title = stringResource(R.string.heat_guard_setting_title),
+                    subtitle = stringResource(
+                        R.string.heat_guard_setting_summary,
+                        HeatGuard.TRIGGER_C.toInt(),
+                        HeatGuard.RELEASE_C.toInt(),
+                    ),
+                    checked = heatGuardOn,
+                    onCheckedChange = { prefs.heatGuard = it },
                 )
                 NavRow(
                     title = stringResource(R.string.app_profiles_title),

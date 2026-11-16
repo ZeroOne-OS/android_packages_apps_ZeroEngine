@@ -202,6 +202,11 @@ class EnginePrefs(context: Context) {
             edit.apply()
         }
 
+    /** Overheat protection: everything stops while the back of the phone is too hot. */
+    var heatGuard: Boolean
+        get() = prefs.getBoolean(KEY_HEAT_GUARD, true)
+        set(value) = prefs.edit().putBoolean(KEY_HEAT_GUARD, value).apply()
+
     /** Whether background apps are killed when a game starts. */
     var autoBoost: Boolean
         get() = prefs.getBoolean(KEY_AUTO_BOOST, false)
@@ -390,6 +395,7 @@ class EnginePrefs(context: Context) {
         const val KEY_REFRESH_PER_GAME = "refresh_per_game"
         const val KEY_AUTO_BOOST = "auto_boost"
         const val KEY_MOBILE_DATA_ALWAYS_ON = "mobile_data_always_on"
+        const val KEY_HEAT_GUARD = "heat_guard"
         const val KEY_AUTO_BYPASS = "auto_bypass_charging"
         private const val KEY_REFRESH_PREFIX = "refresh_"
 
