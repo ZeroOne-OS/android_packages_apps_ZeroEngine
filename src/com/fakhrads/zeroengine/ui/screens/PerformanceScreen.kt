@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Rocket
 import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.SignalCellularAlt
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.TouchApp
@@ -45,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.kprofiles.KProfiles
+import com.fakhrads.zeroengine.net.MobileDataAlwaysOn
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.ui.KPROFILES_MODES
@@ -55,6 +57,7 @@ import com.fakhrads.zeroengine.ui.components.Choice
 import com.fakhrads.zeroengine.ui.components.ChoiceList
 import com.fakhrads.zeroengine.ui.components.ConfirmDialog
 import com.fakhrads.zeroengine.ui.components.FooterText
+import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.HeroCard
 import com.fakhrads.zeroengine.ui.components.HeroStat
 import com.fakhrads.zeroengine.ui.components.NavRow
@@ -86,6 +89,8 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
     val thermalAvailable = remember { ThermalScenario.isAvailable() }
     var confirmBypass by remember { mutableStateOf(false) }
     val kpMode = prefs.kprofilesMode
+    // ZeroEngine's choice, or what the system has while none is made
+    val mobileDataOn = prefs.mobileDataAlwaysOn ?: MobileDataAlwaysOn.current(context)
     val thermalMode = prefs.thermalMode
     val appCount = prefs.configuredAppThermalCount()
     val temps = rememberPolled(HERO_REFRESH_MS, Temperatures.Summary(null, null, null)) {
@@ -220,6 +225,18 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
                         if (thermalAvailable) R.string.thermal_mode_footer else R.string.thermal_unavailable_summary
                     )
                 )
+            }
+        }
+
+        item {
+            SettingsCard(title = stringResource(R.string.network_category_title), icon = Icons.Default.SignalCellularAlt) {
+                SettingSwitch(
+                    title = stringResource(R.string.mobile_data_always_on_title),
+                    subtitle = stringResource(R.string.mobile_data_always_on_summary),
+                    checked = mobileDataOn,
+                    onCheckedChange = { prefs.mobileDataAlwaysOn = it },
+                )
+                FooterText(stringResource(R.string.mobile_data_always_on_footer))
             }
         }
 

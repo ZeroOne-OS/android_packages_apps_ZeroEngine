@@ -560,4 +560,8 @@
     <string name="scen_heavy_summary">CPU and GPU free up to a 48 °C body</string>
     <string name="game_adv_cpu_title">CPU profile</string>
     <string name="game_adv_footer">Each choice here is for this game only and beats its profile. A per-app thermal profile and No limits still come first; the HUD and Do not disturb follow the Panel tab unless set here.</string>
+    <string name="network_category_title">Network</string>
+    <string name="mobile_data_always_on_title">Mobile data always active</string>
+    <string name="mobile_data_always_on_summary">Keeps mobile data connected while Wi-Fi is on, for a quicker switch when Wi-Fi drops. Off lets the modem rest and saves battery and heat</string>
+    <string name="mobile_data_always_on_footer">The same setting as in Developer options. ZeroEngine keeps your choice, also when Developer options are turned off, which otherwise turns it back on.</string>
 </resources>
