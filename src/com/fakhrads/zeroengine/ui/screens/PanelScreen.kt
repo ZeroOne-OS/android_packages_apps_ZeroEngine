@@ -54,6 +54,26 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
             prefs.fpsCounter -> HUD_FPS
             else -> HUD_OFF
         }
+    // Every value the switches show, read here and not inside the list's items: an item that reads
+    // a preference itself subscribes to nothing, and the list skips items whose inputs did not
+    // change. A tapped switch then went back to the old value until the tab was opened again.
+    val handleRight = prefs.handleRight
+    val handleY = prefs.handleY
+    val quickRail = prefs.quickRail
+    val monitorOpacity = prefs.monitorOpacity
+    val autoDnd = prefs.autoDnd
+    val blockHeadsUp = prefs.blockHeadsUp
+    val autoLockStatusBar = prefs.autoLockStatusBar
+    val autoLockNavigation = prefs.autoLockNavigation
+    val danmakuEnabled = prefs.danmakuEnabled
+    val wifiLowLatency = prefs.wifiLowLatency
+    val refreshRatePerGame = prefs.refreshRatePerGame
+    val musicPlayer = prefs.musicPlayer
+    val autoBoost = prefs.autoBoost
+    val autoBypassCharging = prefs.autoBypassCharging
+    val pingHost = prefs.pingHost
+    val networkNotice = prefs.networkNotice
+    val sessionHistory = prefs.sessionHistory
 
     TabScaffold(
         title = stringResource(R.string.overlay_enable_title),
@@ -81,13 +101,13 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                             Choice(false, stringResource(R.string.panel_handle_left)),
                             Choice(true, stringResource(R.string.panel_handle_right)),
                         ),
-                    selected = prefs.handleRight,
+                    selected = handleRight,
                     onSelect = { prefs.handleRight = it },
                     enabled = overlayOn,
                 )
                 SettingSlider(
                     title = stringResource(R.string.panel_handle_height),
-                    value = (prefs.handleY * 100).roundToInt(),
+                    value = (handleY * 100).roundToInt(),
                     min = 5,
                     max = 95,
                     step = 5,
@@ -99,7 +119,7 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                 SettingSwitch(
                     title = stringResource(R.string.panel_quick_rail_title),
                     subtitle = stringResource(R.string.panel_quick_rail_summary),
-                    checked = prefs.quickRail,
+                    checked = quickRail,
                     onCheckedChange = { prefs.quickRail = it },
                     enabled = overlayOn,
                 )
@@ -132,7 +152,7 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                 )
                 SettingSlider(
                     title = stringResource(R.string.monitor_hud_opacity),
-                    value = prefs.monitorOpacity,
+                    value = monitorOpacity,
                     min = EnginePrefs.MONITOR_ALPHA_MIN,
                     max = 100,
                     step = 5,
@@ -148,31 +168,31 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                 SettingSwitch(
                     title = stringResource(R.string.overlay_dnd),
                     subtitle = null,
-                    checked = prefs.autoDnd,
+                    checked = autoDnd,
                     onCheckedChange = { prefs.autoDnd = it },
                 )
                 SettingSwitch(
                     title = stringResource(R.string.home_block_headsup),
                     subtitle = null,
-                    checked = prefs.blockHeadsUp,
+                    checked = blockHeadsUp,
                     onCheckedChange = { prefs.blockHeadsUp = it },
                 )
                 SettingSwitch(
                     title = stringResource(R.string.overlay_lock_status_bar),
                     subtitle = null,
-                    checked = prefs.autoLockStatusBar,
+                    checked = autoLockStatusBar,
                     onCheckedChange = { prefs.autoLockStatusBar = it },
                 )
                 SettingSwitch(
                     title = stringResource(R.string.overlay_lock_navigation),
                     subtitle = null,
-                    checked = prefs.autoLockNavigation,
+                    checked = autoLockNavigation,
                     onCheckedChange = { prefs.autoLockNavigation = it },
                 )
                 SettingSwitch(
                     title = stringResource(R.string.overlay_danmaku),
                     subtitle = null,
-                    checked = prefs.danmakuEnabled,
+                    checked = danmakuEnabled,
                     onCheckedChange = {
                         // Through the manager, so the notification listener is bound or released
                         // with it instead of staying bound all day
@@ -183,20 +203,20 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                 SettingSwitch(
                     title = stringResource(R.string.home_wifi_low_latency),
                     subtitle = null,
-                    checked = prefs.wifiLowLatency,
+                    checked = wifiLowLatency,
                     // Only the setting: the lock itself is taken while a game is in front
                     onCheckedChange = { prefs.wifiLowLatency = it },
                 )
                 SettingSwitch(
                     title = stringResource(R.string.home_refresh_per_game),
                     subtitle = null,
-                    checked = prefs.refreshRatePerGame,
+                    checked = refreshRatePerGame,
                     onCheckedChange = { prefs.refreshRatePerGame = it },
                 )
                 SettingSwitch(
                     title = stringResource(R.string.overlay_music),
                     subtitle = stringResource(R.string.panel_music_summary),
-                    checked = prefs.musicPlayer,
+                    checked = musicPlayer,
                     onCheckedChange = { prefs.musicPlayer = it },
                     enabled = overlayOn,
                 )
@@ -204,25 +224,25 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                 SettingSwitch(
                     title = stringResource(R.string.panel_auto_boost_title),
                     subtitle = stringResource(R.string.panel_auto_boost_summary),
-                    checked = prefs.autoBoost,
+                    checked = autoBoost,
                     onCheckedChange = { prefs.autoBoost = it },
                 )
                 SettingSwitch(
                     title = stringResource(R.string.panel_battery_hold_title),
                     subtitle = stringResource(R.string.panel_battery_hold_summary),
-                    checked = prefs.autoBypassCharging,
+                    checked = autoBypassCharging,
                     onCheckedChange = { prefs.autoBypassCharging = it },
                 )
                 SettingSwitch(
                     title = stringResource(R.string.panel_network_notice_title),
-                    subtitle = stringResource(R.string.panel_network_notice_summary, prefs.pingHost),
-                    checked = prefs.networkNotice,
+                    subtitle = stringResource(R.string.panel_network_notice_summary, pingHost),
+                    checked = networkNotice,
                     onCheckedChange = { prefs.networkNotice = it },
                 )
                 SettingSwitch(
                     title = stringResource(R.string.panel_session_history_title),
                     subtitle = stringResource(R.string.panel_session_history_summary),
-                    checked = prefs.sessionHistory,
+                    checked = sessionHistory,
                     onCheckedChange = { prefs.sessionHistory = it },
                 )
             }
