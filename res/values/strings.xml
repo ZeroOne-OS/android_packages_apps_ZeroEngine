@@ -564,4 +564,19 @@
     <string name="mobile_data_always_on_title">Mobile data always active</string>
     <string name="mobile_data_always_on_summary">Keeps mobile data connected while Wi-Fi is on, for a quicker switch when Wi-Fi drops. Off lets the modem rest and saves battery and heat</string>
     <string name="mobile_data_always_on_footer">The same setting as in Developer options. ZeroEngine keeps your choice, also when Developer options are turned off, which otherwise turns it back on.</string>
+    <string name="heat_guard_setting_title">Overheat protection</string>
+    <string name="heat_guard_setting_summary">Like HyperOS: from %1$d °C on the back of the phone, the app in front goes home and the screen locks up until it is under %2$d °C. Never during a call</string>
+    <string name="heat_guard_title">Your phone is too hot</string>
+    <string name="heat_guard_temp">Now %1$s. Back to work under %2$s</string>
+    <string name="heat_guard_emergency">Emergency, let me use it</string>
+    <string name="heat_guard_snoozed">Fine, 2 minutes. Keep it quick, it is still cooking</string>
+    <string-array name="heat_guard_messages">
+        <item>Your phone is basically an iron right now. Let it cool down before it goes nuclear.</item>
+        <item>The engine is in a sauna. Put it down, and not under a pillow.</item>
+        <item>Your rank can be on fire. Your phone should not be.</item>
+        <item>Push it any harder and the only thing getting cooked is the battery.</item>
+        <item>The CPU is asking for a short holiday. Give it some air.</item>
+        <item>This is a phone, not a stove. Cook your noodles later.</item>
+        <item>Even dragons take a break. Let it breathe for a bit.</item>
+    </string-array>
 </resources>

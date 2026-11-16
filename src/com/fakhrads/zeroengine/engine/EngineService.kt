@@ -38,6 +38,7 @@ import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.metrics.GameMetrics
 import com.fakhrads.zeroengine.net.MobileDataAlwaysOn
 import com.fakhrads.zeroengine.overlay.GameOverlay
+import com.fakhrads.zeroengine.overlay.HeatGuard
 import com.fakhrads.zeroengine.overlay.NetworkNotice
 import com.fakhrads.zeroengine.overlay.GameTools
 import com.fakhrads.zeroengine.thermal.ThermalPolicy
@@ -66,6 +67,7 @@ class EngineService : Service() {
     private lateinit var gameListObserver: ContentObserver
     private lateinit var highRateObserver: ContentObserver
     private lateinit var mobileDataObserver: ContentObserver
+    private lateinit var heatGuard: HeatGuard
     private val main = Handler(Looper.getMainLooper())
 
     /**
@@ -183,6 +185,7 @@ class EngineService : Service() {
                     key != null && key.startsWith(EnginePrefs.PREFIX_APP_THERMAL) -> update()
                     // Through update(), so a game in front keeps the CPU profile of its own profile
                     key == EnginePrefs.KEY_KPROFILES_MODE -> update()
+                    key == EnginePrefs.KEY_HEAT_GUARD -> heatGuard.sync()
                     key == EnginePrefs.KEY_MOBILE_DATA_ALWAYS_ON ->
                         MobileDataAlwaysOn.enforce(this@EngineService, prefs)
                     // A game's own scenario or CPU profile, applied while it is in front
@@ -265,6 +268,7 @@ class EngineService : Service() {
         handler.post { tuning.repairLeaked() }
         // Apply at boot's trial, when the ZeroEngine that started it died before it was over
         KernelTweaks.resumeTrial(this)
+        heatGuard = HeatGuard(windowContext, prefs, handler, main)
         overlay = GameOverlay(windowContext, prefs, registry, tools, floating, tuning)
         DanmakuManager.init(windowContext)
         // A heads-up setting an earlier run suppressed and never put back
@@ -334,6 +338,7 @@ class EngineService : Service() {
             Touch.setGameMode(highRateEverywhere)
             reportRate = highRateEverywhere
             MobileDataAlwaysOn.enforce(this, prefs)
+            heatGuard.sync()
             scanOnce()
             registry.games().keys.forEach(gameModes::configure)
         }
@@ -350,6 +355,7 @@ class EngineService : Service() {
         registry.unobserve(gameListObserver)
         contentResolver.unregisterContentObserver(highRateObserver)
         contentResolver.unregisterContentObserver(mobileDataObserver)
+        heatGuard.stop()
         EnginePrefs.store(this).unregisterOnSharedPreferenceChangeListener(prefsListener)
         displays.unregisterDisplayListener(displayListener)
         Touch.onHalDied = null
