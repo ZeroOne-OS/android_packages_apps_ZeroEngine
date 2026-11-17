@@ -13,5 +13,9 @@
         <permission name="android.permission.MANAGE_NOTIFICATION_LISTENERS" />
         <permission name="android.permission.REAL_GET_TASKS" />
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <!-- DerpFest enforces the allowlist also for platform signed apps: without these two
+             system_server stops at boot (game panel FPS counter, status bar lock) -->
+        <permission name="android.permission.ACCESS_FPS_COUNTER" />
+        <permission name="android.permission.STATUS_BAR" />
     </privapp-permissions>
 </permissions>
