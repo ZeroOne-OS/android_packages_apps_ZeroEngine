@@ -42,7 +42,6 @@ android_app {
         "kotlinx-coroutines-core",
         // platform/derp
         "org.lineageos.platform.internal",
-        "pixel-power-ext-V1-java",
         "//device/xiaomi/onyx:vendor.xiaomi.hw.touchfeature-V1-java",
     ],
 }

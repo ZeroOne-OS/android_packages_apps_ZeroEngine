@@ -152,8 +152,8 @@ object KernelTweaks {
     /** The knobs this kernel has, that ZeroEngine can read. */
     fun knobs(): List<Knob> = cpuKnobs() + schedulerKnobs() + gpuKnobs() + storageKnobs() + networkKnobs()
 
-    // WALT sched_boost through the power HAL, see SchedBoost: 0 hands it back to the HAL's own hints.
-    // system_app cannot read /proc/sys/walt, and the value there mixes in the HAL's own boosts.
+    // WALT sched_boost through perfd, see SchedBoost: 0 hands it back to perfd's own hints.
+    // system_app cannot read /proc/sys/walt, and the value there mixes in perfd's own boosts.
     private fun schedulerKnobs(): List<Knob> =
         listOf(
             Knob("sched_boost", Group.SCHEDULER, Kind.SCHED_BOOST, null, listOf("0", "1"), { true },

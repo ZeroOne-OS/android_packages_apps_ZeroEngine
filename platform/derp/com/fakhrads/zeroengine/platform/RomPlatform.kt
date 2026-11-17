@@ -7,9 +7,12 @@ package com.fakhrads.zeroengine.platform
 
 import android.content.ContentResolver
 import android.content.Context
+import android.content.res.Resources
 import android.net.Uri
+import android.os.ServiceManager
 import android.os.UserHandle
 import android.provider.Settings
+import android.util.BoostFramework
 import android.util.Log
 import com.fakhrads.zeroengine.games.GameSpoof
 import lineageos.providers.LineageSettings
@@ -119,4 +122,40 @@ object RomPlatform {
             .onFailure { Log.e(TAG, "Cannot write $SPOOFED_APPS", it) }
             .getOrDefault(false)
     }
+
+    /*
+     * WALT sched_boost through perfd: a BoostFramework perf lock on resource 0x40C00000, perfd's
+     * sched_boost node (/proc/sys/walt/sched_boost). perfd weighs it against its own launch and
+     * scroll boosts, as libperfmgr did with ZEROENGINE_SCHED_BOOST. A perf lock ends after its
+     * duration, so SchedBoost renews a held one; the same BoostFramework object passes perfd its
+     * earlier handle, so a renewal replaces the lock instead of adding one.
+     */
+    private const val PERF_SCHED_BOOST = 0x40C00000
+    private const val PERF_HAL = "vendor.qti.hardware.perf2.IPerf/default"
+    private var perfLock: BoostFramework? = null
+
+    /** Whether perfd runs and the framework sends it BoostFramework's requests. */
+    fun perfSchedBoostSupported(): Boolean =
+        runCatching {
+            val res = Resources.getSystem()
+            val id = res.getIdentifier("config_supportsBoostFramework", "bool", "android")
+            id != 0 && res.getBoolean(id) && ServiceManager.isDeclared(PERF_HAL)
+        }
+            .onFailure { Log.e(TAG, "Cannot check for perfd", it) }
+            .getOrDefault(false)
+
+    /** Holds sched_boost 1 for [durationMs] (again before it ends to keep it), or drops it. */
+    @Synchronized
+    fun perfSchedBoost(on: Boolean, durationMs: Int): Boolean =
+        runCatching {
+            val lock = perfLock ?: BoostFramework().also { perfLock = it }
+            if (on) {
+                lock.perfLockAcquire(durationMs, PERF_SCHED_BOOST, 1) > 0
+            } else {
+                lock.perfLockRelease()
+                true
+            }
+        }
+            .onFailure { Log.e(TAG, "perf lock on sched_boost ($on) failed", it) }
+            .getOrDefault(false)
 }
