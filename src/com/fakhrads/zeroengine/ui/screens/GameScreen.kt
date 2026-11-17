@@ -333,7 +333,11 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     choices =
                         listOf(Choice("", stringResource(R.string.game_spoof_off))) +
                             GameSpoof.DEVICES.map { device ->
-                                Choice(device.id, device.name, stringResource(R.string.game_spoof_soc, device.soc))
+                                Choice(
+                                    device.id,
+                                    device.name,
+                                    if (RomPlatform.spoofsSoc) stringResource(R.string.game_spoof_soc, device.soc) else null,
+                                )
                             },
                     selected = spoof,
                     onSelect = { id ->
@@ -341,7 +345,11 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                         GameSpoof.setDevice(context, pkg, GameSpoof.DEVICES.firstOrNull { it.id == id })
                     }
                 )
-                FooterText(stringResource(R.string.game_spoof_summary))
+                FooterText(
+                    stringResource(
+                        if (RomPlatform.spoofsSoc) R.string.game_spoof_summary else R.string.game_spoof_summary_model
+                    )
+                )
             }
         }
 

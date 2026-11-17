@@ -6,19 +6,32 @@
 package com.fakhrads.zeroengine.platform
 
 import android.content.ContentResolver
+import android.content.Context
 import android.net.Uri
+import com.fakhrads.zeroengine.games.GameSpoof
 
 /**
- * What ZeroEngine takes from the ROM, on one without Lineage settings or Axion's platform hooks:
- * nothing. The same object as platform/evo; Android.bp picks one.
+ * What ZeroEngine takes from the ROM, on one without Lineage settings or a ROM's game hooks:
+ * nothing. The same object as platform/evo and platform/derp; Android.bp picks one.
  */
 object RomPlatform {
-    /** No per-game Build spoofing in the framework of this ROM. */
-    const val gamePropsSpoof: Boolean = false
-
     val highTouchPollingRateUri: Uri? = null
 
     fun highTouchPollingRate(resolver: ContentResolver): Boolean = false
 
     val gestureLockSetting: String? = null
+
+    fun gestureLock(resolver: ContentResolver): Int = 0
+
+    fun setGestureLock(resolver: ContentResolver, value: Int) {}
+
+    /** No per-game Build spoofing in the framework of this ROM. */
+    const val gamePropsSpoof: Boolean = false
+
+    const val spoofsSoc: Boolean = false
+
+    fun spoofedDevice(context: Context, pkg: String, devices: List<GameSpoof.Device>): GameSpoof.Device? =
+        null
+
+    fun spoofDevice(context: Context, pkg: String, device: GameSpoof.Device?): Boolean = false
 }

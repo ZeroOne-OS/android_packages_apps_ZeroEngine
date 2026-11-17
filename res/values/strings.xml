@@ -529,6 +529,7 @@
     <string name="game_spoof_off">Off: this phone</string>
     <string name="game_spoof_soc">CPU shown as %1$s</string>
     <string name="game_spoof_summary">The game sees another phone and CPU, which can unlock higher frame rate options. The game closes when this changes; open it again. The GPU name comes from the graphics driver and cannot change.</string>
+    <string name="game_spoof_summary_model">The game sees another phone, which can unlock higher frame rate options. The game closes when this changes; open it again. The CPU and GPU names stay this phone&apos;s.</string>
     <string name="overlay_more">More</string>
     <string name="panel_quick_rail_title">Quick rail first</string>
     <string name="panel_quick_rail_summary">A tap on the handle opens a slim rail with the frame rate, profile, four tools and your pinned apps. Hold the handle, or tap More, for the full panel.</string>

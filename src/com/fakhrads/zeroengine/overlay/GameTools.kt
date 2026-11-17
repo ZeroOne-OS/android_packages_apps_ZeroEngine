@@ -12,7 +12,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Handler
-import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 import android.view.WindowManager
@@ -206,15 +205,13 @@ class GameTools(private val context: Context, private val handler: Handler) {
         val before = store.getInt(KEY_GESTURE_LOCK_BEFORE, NOT_LOCKED)
         if (locked) {
             if (before == NOT_LOCKED) {
-                val current =
-                    Settings.Secure.getIntForUser(resolver, setting, 0, UserHandle.USER_CURRENT)
-                store.edit().putInt(KEY_GESTURE_LOCK_BEFORE, current).apply()
+                store.edit().putInt(KEY_GESTURE_LOCK_BEFORE, RomPlatform.gestureLock(resolver)).apply()
             }
-            Settings.Secure.putIntForUser(resolver, setting, 1, UserHandle.USER_CURRENT)
+            RomPlatform.setGestureLock(resolver, 1)
             return
         }
         if (before == NOT_LOCKED) return
-        Settings.Secure.putIntForUser(resolver, setting, before, UserHandle.USER_CURRENT)
+        RomPlatform.setGestureLock(resolver, before)
         store.edit().putInt(KEY_GESTURE_LOCK_BEFORE, NOT_LOCKED).apply()
     }
 

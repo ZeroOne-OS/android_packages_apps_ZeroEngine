@@ -7,29 +7,22 @@ package com.fakhrads.zeroengine.games
 
 import android.app.ActivityManager
 import android.content.Context
-import android.provider.Settings
 import android.util.Log
-import org.json.JSONObject
+import com.fakhrads.zeroengine.platform.RomPlatform
 
 /**
  * Which phone a game sees, for the games that unlock their frame rate options by model.
  *
- * The ROM already does the spoofing: GamePropsSpoofService (framework) reads a JSON config from
- * Settings.Secure `spoof_gameprops_config`, served by AxSpoofManager, and overwrites the named
- * Build fields when the game's process starts:
- *
- *     { "enabled": true, "games": { "<pkg>": { "MODEL": "...", "SOC_MODEL": "...", ... } } }
- *
- * Other editors of that setting (the ROM's own settings) may own entries too, so every write
- * keeps the games and keys it does not touch. A process reads the config once, so the game is
+ * The ROM does the spoofing and RomPlatform keeps its settings (Axion's game props spoof on
+ * Evolution X, the per-app device spoof on DerpFest). A process reads them once, so the game is
  * stopped after a change and picks the new phone up when it is opened again.
  *
- * The CPU goes along with the phone (SOC_MANUFACTURER, SOC_MODEL). The GPU cannot: a game reads
- * its name (GL_RENDERER, Vulkan device name) from the graphics driver, not from Build.
+ * Where the ROM can, the CPU goes along with the phone (SOC_MANUFACTURER, SOC_MODEL). The GPU
+ * cannot: a game reads its name (GL_RENDERER, Vulkan device name) from the graphics driver, not
+ * from Build.
  */
 object GameSpoof {
     private const val TAG = "ZeroEngineSpoof"
-    private const val CONFIG = "spoof_gameprops_config"
 
     class Device(val id: String, val name: String, val soc: String, val props: Map<String, String>)
 
@@ -70,38 +63,12 @@ object GameSpoof {
             ),
         )
 
-    private fun read(context: Context): JSONObject =
-        runCatching {
-                JSONObject(Settings.Secure.getString(context.contentResolver, CONFIG) ?: "{}")
-            }
-            .getOrElse { JSONObject() }
-
     /** The phone this game sees now, or null for none of ours (its own, or someone else's entry). */
-    fun deviceFor(context: Context, pkg: String): Device? {
-        val config = read(context)
-        if (!config.optBoolean("enabled", false)) return null
-        val props = config.optJSONObject("games")?.optJSONObject(pkg) ?: return null
-        val model = props.optString("MODEL")
-        return DEVICES.firstOrNull { it.props["MODEL"] == model }
-    }
+    fun deviceFor(context: Context, pkg: String): Device? = RomPlatform.spoofedDevice(context, pkg, DEVICES)
 
     /** Shows [device] to [pkg] (null shows it this phone again), then stops the game. */
     fun setDevice(context: Context, pkg: String, device: Device?) {
-        val config = read(context)
-        val games = config.optJSONObject("games") ?: JSONObject()
-        if (device == null) {
-            games.remove(pkg)
-        } else {
-            games.put(pkg, JSONObject(device.props))
-            // A phone picked here has to apply; the master switch is only turned on, never off
-            config.put("enabled", true)
-        }
-        config.put("games", games)
-        val written =
-            runCatching { Settings.Secure.putString(context.contentResolver, CONFIG, config.toString()) }
-                .onFailure { Log.e(TAG, "Cannot write $CONFIG", it) }
-                .getOrDefault(false)
-        if (!written) return
+        if (!RomPlatform.spoofDevice(context, pkg, device)) return
         Log.i(TAG, "$pkg sees ${device?.name ?: "this phone"}")
         runCatching { context.getSystemService(ActivityManager::class.java).forceStopPackage(pkg) }
             .onFailure { Log.w(TAG, "Cannot stop $pkg", it) }
