@@ -790,6 +790,8 @@ class GameOverlay(
         private lateinit var cardColumn: LinearLayout
         private lateinit var status: LinearLayout
         private lateinit var content: LinearLayout
+        // The tools above the scroll in one column; the app picker takes their place
+        private var toolsPane: View? = null
         private lateinit var controlsScroll: ScrollView
         // The live readouts' column in two panes; the app picker takes its room
         private var statusPane: View? = null
@@ -858,7 +860,7 @@ class GameOverlay(
                 column.addView(status)
                 column.addView(content)
                 controlsScroll.addView(column, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-                cardColumn.addView(controlsScroll, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+                cardColumn.addView(controlsScroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
             }
 
             val card =
@@ -869,10 +871,11 @@ class GameOverlay(
                     // Taps on the card must not reach the root
                     isClickable = true
                 }
-            card.addView(cardColumn, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            val cardHeight = if (twoPane) WRAP_CONTENT else MATCH_PARENT
+            card.addView(cardColumn, FrameLayout.LayoutParams(MATCH_PARENT, cardHeight))
             root.addView(
                 card,
-                FrameLayout.LayoutParams(cardWidth(), WRAP_CONTENT).apply {
+                FrameLayout.LayoutParams(cardWidth(), cardHeight).apply {
                     gravity = Gravity.CENTER_VERTICAL or side
                     topMargin = marginTop
                     bottomMargin = marginBottom
@@ -1424,6 +1427,11 @@ class GameOverlay(
 
         private fun addTools() {
             val all = toolTiles(pkg)
+            // In one column the tools sit under the header, outside the scroll: every button is
+            // on screen when the panel opens and none depends on scrolling to be reached
+            val controls = content
+            val toolsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            if (!twoPane) content = toolsBox
             listOf(
                     R.string.overlay_group_capture to ToolGroup.CAPTURE,
                     R.string.overlay_group_focus to ToolGroup.FOCUS,
@@ -1433,31 +1441,26 @@ class GameOverlay(
                     val tiles = all.filter { it.group == group }
                     if (tiles.isNotEmpty()) toolGrid(title, tiles)
                 }
+            content = controls
+            if (!twoPane) {
+                cardColumn.addView(toolsBox)
+                toolsPane = toolsBox
+            }
         }
 
         private fun toolGrid(title: Int, tiles: List<Tile>) {
             section(title)
             val perRow = if (twoPane) TOOLS_PER_ROW_WIDE else TOOLS_PER_ROW
-            Log.i(
-                TAG,
-                "toolGrid ${context.getString(title)}: ${tiles.size} tiles, $perRow per row, " +
-                    "twoPane=$twoPane, screen=${screen().width()}x${screen().height()}, " +
-                    "scrollY=$panelScrollY, tiles=" + tiles.joinToString { context.getString(it.name) },
-            )
             val gap = dp(if (twoPane) 5 else 7)
             tiles.chunked(perRow).forEachIndexed { lineIndex, line ->
-                val lineRow = row().apply { if (lineIndex > 0) setPadding(0, gap, 0, 0) }
+                // The row's weight sum is a full row, so a short last row keeps its tiles as wide
+                // as the others without empty cells
+                val lineRow =
+                    row().apply {
+                        weightSum = perRow.toFloat()
+                        if (lineIndex > 0) setPadding(0, gap, 0, 0)
+                    }
                 line.forEach { tile -> tool(lineRow, tile, gap) }
-                // Empty cells keep the last tile as wide as the others
-                repeat(perRow - line.size) {
-                    lineRow.addView(
-                        View(context),
-                        LinearLayout.LayoutParams(0, 0, 1f).apply {
-                            marginStart = gap / 2
-                            marginEnd = gap / 2
-                        },
-                    )
-                }
                 // Each tile carries half the gap on both sides, so the row reaches half a gap past
                 // the pane and the outer tiles sit flush with its edges
                 content.addView(
@@ -1505,10 +1508,15 @@ class GameOverlay(
                 panelViews?.let(::refreshTiles)
             }
             tileViews += view
-            // Match the row's height, so a one line label does not make a shorter tile than its neighbours
+            // A fixed height: every tile is as tall as its neighbours and no row can measure to nothing
             parent.addView(
                 container,
-                LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply {
+                LinearLayout.LayoutParams(
+                        0,
+                        dp(if (twoPane) TOOL_MIN_HEIGHT_WIDE_DP else TOOL_MIN_HEIGHT_DP),
+                        1f,
+                    )
+                    .apply {
                     marginStart = gap / 2
                     marginEnd = gap / 2
                 },
@@ -1583,6 +1591,7 @@ class GameOverlay(
         private fun showAllApps() {
             // In two panes the readouts give their column to the grid
             statusPane?.visibility = View.GONE
+            toolsPane?.visibility = View.GONE
             content.removeAllViews()
             controlsScroll.post { controlsScroll.scrollTo(0, 0) }
             val bar = row()
