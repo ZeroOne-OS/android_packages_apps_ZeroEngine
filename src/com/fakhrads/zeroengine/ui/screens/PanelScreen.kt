@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.ViewQuilt
 import androidx.compose.runtime.Composable
@@ -64,6 +65,9 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
     val handleRight = prefs.handleRight
     val handleY = prefs.handleY
     val quickRail = prefs.quickRail
+    val overlayTheme = prefs.overlayTheme
+    val overlayShape = prefs.overlayShape
+    val panelOpacity = prefs.panelOpacity
     val monitorOpacity = prefs.monitorOpacity
     val autoDnd = prefs.autoDnd
     val blockHeadsUp = prefs.blockHeadsUp
@@ -126,6 +130,46 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                     checked = quickRail,
                     onCheckedChange = { prefs.quickRail = it },
                     enabled = overlayOn,
+                )
+            }
+        }
+
+        item {
+            SettingsCard(title = stringResource(R.string.overlay_style_title), icon = Icons.Default.Palette) {
+                ChoiceList(
+                    choices =
+                        listOf(
+                            Choice(EnginePrefs.THEME_DYNAMIC, stringResource(R.string.overlay_theme_dynamic)),
+                            Choice(EnginePrefs.THEME_CYBER, stringResource(R.string.overlay_theme_cyber)),
+                            Choice(EnginePrefs.THEME_CRIMSON, stringResource(R.string.overlay_theme_crimson)),
+                            Choice(EnginePrefs.THEME_EMERALD, stringResource(R.string.overlay_theme_emerald)),
+                            Choice(EnginePrefs.THEME_VIOLET, stringResource(R.string.overlay_theme_violet)),
+                            Choice(EnginePrefs.THEME_GOLD, stringResource(R.string.overlay_theme_gold)),
+                        ),
+                    selected = overlayTheme,
+                    onSelect = { prefs.overlayTheme = it },
+                    enabled = overlayOn,
+                )
+                ChoiceList(
+                    choices =
+                        listOf(
+                            Choice(EnginePrefs.SHAPE_ROUNDED, stringResource(R.string.overlay_shape_rounded)),
+                            Choice(EnginePrefs.SHAPE_SHARP, stringResource(R.string.overlay_shape_sharp)),
+                            Choice(EnginePrefs.SHAPE_PILL, stringResource(R.string.overlay_shape_pill)),
+                        ),
+                    selected = overlayShape,
+                    onSelect = { prefs.overlayShape = it },
+                    enabled = overlayOn,
+                )
+                SettingSlider(
+                    title = stringResource(R.string.overlay_opacity_title),
+                    value = panelOpacity,
+                    min = 75,
+                    max = 100,
+                    step = 5,
+                    enabled = overlayOn,
+                    valueLabel = { "$it%" },
+                    onValueChange = { prefs.panelOpacity = it },
                 )
             }
         }

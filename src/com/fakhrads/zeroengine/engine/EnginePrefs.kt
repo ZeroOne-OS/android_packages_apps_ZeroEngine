@@ -131,6 +131,24 @@ class EnginePrefs(context: Context) {
                 .putInt(KEY_MONITOR_OPACITY, value.coerceIn(MONITOR_ALPHA_MIN, 100))
                 .apply()
 
+    /** The accent theme of the in-game overlay panel and HUD. */
+    var overlayTheme: String
+        get() = prefs.getString(KEY_OVERLAY_THEME, THEME_DYNAMIC) ?: THEME_DYNAMIC
+        set(value) = prefs.edit().putString(KEY_OVERLAY_THEME, value).apply()
+
+    /** Corner shape preset of the in-game overlay cards and tiles. */
+    var overlayShape: String
+        get() = prefs.getString(KEY_OVERLAY_SHAPE, SHAPE_ROUNDED) ?: SHAPE_ROUNDED
+        set(value) = prefs.edit().putString(KEY_OVERLAY_SHAPE, value).apply()
+
+    /** How solid the in-game overlay panel and dock are over the game, in percent. */
+    var panelOpacity: Int
+        get() = prefs.getInt(KEY_PANEL_OPACITY, PANEL_ALPHA_DEFAULT).coerceIn(PANEL_ALPHA_MIN, 100)
+        set(value) =
+            prefs.edit()
+                .putInt(KEY_PANEL_OPACITY, value.coerceIn(PANEL_ALPHA_MIN, 100))
+                .apply()
+
     /** Whether the music controller appears in the panel while something is playing or paused. */
     var musicPlayer: Boolean
         get() = prefs.getBoolean(KEY_MUSIC_PLAYER, true)
@@ -403,6 +421,28 @@ class EnginePrefs(context: Context) {
         // 90% is what the monitor used before it was adjustable
         const val MONITOR_ALPHA_DEFAULT = 90
         const val MONITOR_ALPHA_MIN = 35
+        const val KEY_OVERLAY_THEME = "overlay_theme"
+        const val KEY_OVERLAY_SHAPE = "overlay_shape"
+        const val KEY_PANEL_OPACITY = "panel_opacity"
+        const val PANEL_ALPHA_DEFAULT = 95
+        const val PANEL_ALPHA_MIN = 75
+
+        const val THEME_DYNAMIC = "dynamic"
+        const val THEME_CYBER = "cyber"
+        const val THEME_CRIMSON = "crimson"
+        const val THEME_EMERALD = "emerald"
+        const val THEME_VIOLET = "violet"
+        const val THEME_GOLD = "gold"
+        val OVERLAY_THEMES =
+            listOf(THEME_DYNAMIC, THEME_CYBER, THEME_CRIMSON, THEME_EMERALD, THEME_VIOLET, THEME_GOLD)
+
+        const val SHAPE_ROUNDED = "rounded"
+        const val SHAPE_SHARP = "sharp"
+        const val SHAPE_PILL = "pill"
+        val OVERLAY_SHAPES = listOf(SHAPE_ROUNDED, SHAPE_SHARP, SHAPE_PILL)
+
+        fun isOverlayStyleKey(key: String) =
+            key == KEY_OVERLAY_THEME || key == KEY_OVERLAY_SHAPE || key == KEY_PANEL_OPACITY
         private const val KEY_MUSIC_PLAYER = "music_player"
         const val KEY_WIFI_LOW_LATENCY = "wifi_low_latency"
         const val KEY_BATTERY_WATCH = "battery_watch"

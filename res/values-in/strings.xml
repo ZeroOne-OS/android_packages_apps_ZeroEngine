@@ -605,4 +605,20 @@
     <string name="ai_summary_footer">Modelnya Qwen3 0.6B dari tim Qwen (Apache 2.0), diunduh dari github.com/fakhrads/zeroengine-models. Berjalan di HP ini, di CPU, dan hanya saat laporan sesi dibuka. Tidak ada yang keluar dari HP.</string>
     <string name="panel_ai_summary_title">Ringkasan AI</string>
     <string name="panel_ai_summary_summary">Opsional: tulis ulang ringkasan sesi dengan model kecil di HP</string>
+
+    <!-- Overlay customization -->
+    <string name="overlay_style_title">Tampilan overlay</string>
+    <string name="overlay_style_button">Kustomisasi tampilan</string>
+    <string name="overlay_theme_title">Palet warna</string>
+    <string name="overlay_theme_dynamic">Wallpaper</string>
+    <string name="overlay_theme_cyber">Cyber Cyan</string>
+    <string name="overlay_theme_crimson">Crimson Pulse</string>
+    <string name="overlay_theme_emerald">Emerald Matrix</string>
+    <string name="overlay_theme_violet">Royal Violet</string>
+    <string name="overlay_theme_gold">Solar Gold</string>
+    <string name="overlay_shape_title">Bentuk sudut</string>
+    <string name="overlay_shape_rounded">Membulat</string>
+    <string name="overlay_shape_sharp">Taktis</string>
+    <string name="overlay_shape_pill">Kapsul</string>
+    <string name="overlay_opacity_title">Kepekatan panel</string>
 </resources>

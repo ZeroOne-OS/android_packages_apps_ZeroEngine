@@ -102,8 +102,8 @@ class GameOverlay(
     private val main = Handler(Looper.getMainLooper())
     private val density = context.resources.displayMetrics.density
 
-    /** Resolved when a game starts, so a new wallpaper is picked up by the next session. */
-    private var palette = OverlayPalette.of(context)
+    /** Resolved when a game starts, so a new wallpaper or custom overlay theme is picked up. */
+    private var palette = OverlayPalette.of(context, prefs.overlayTheme)
 
     private var game: String? = null
     private var taskId = -1
@@ -224,6 +224,25 @@ class GameOverlay(
         }
     }
 
+    /** Rebuilds the active overlay surfaces when the user changes theme, corner shape, or opacity. */
+    fun syncOverlayStyle() {
+        palette = OverlayPalette.of(context, prefs.overlayTheme)
+        handle?.palette = palette
+        if (panel != null) reopen()
+        if (rail != null) {
+            closeRail()
+            openRail()
+        }
+        if (fpsView != null) {
+            removeFpsCounter()
+            addFpsCounter()
+        }
+        if (monitorView != null) {
+            removeMonitor()
+            addMonitor()
+        }
+    }
+
     fun show(pkg: String, task: Int) {
         if (game == pkg && taskId == task && panel != null) return
         if (game != pkg) {
@@ -306,10 +325,10 @@ class GameOverlay(
         updateSampling()
     }
 
-    /** Picks up a new wallpaper theme, rebuilding only the windows that are already showing. */
+    /** Picks up a new wallpaper theme or overlay theme, rebuilding only the windows that are already showing. */
     private fun syncPalette() {
-        val fresh = OverlayPalette.of(context)
-        if (fresh.primary == palette.primary && fresh.surface == palette.surface) return
+        val fresh = OverlayPalette.of(context, prefs.overlayTheme)
+        if (fresh.themeId == palette.themeId && fresh.primary == palette.primary && fresh.surface == palette.surface) return
         palette = fresh
         handle?.palette = fresh
         if (panel != null) reopen()
@@ -689,9 +708,12 @@ class GameOverlay(
         val cpuTemp: TextView,
         val cpuLoad: TextView,
         val cpuClock: TextView,
+        val cpuBar: LoadBar,
         val gpuLoad: TextView,
         val gpuClock: TextView,
+        val gpuBar: LoadBar,
         val batteryLevel: TextView,
+        val batteryBar: LoadBar,
         val power: TextView,
         val tiles: List<TileView>,
     )
@@ -708,11 +730,13 @@ class GameOverlay(
     private class Loads(
         val cpuLoad: TextView,
         val cpuClock: TextView,
+        val cpuBar: LoadBar,
         val gpuLoad: TextView,
         val gpuClock: TextView,
+        val gpuBar: LoadBar,
     )
 
-    private class PowerRow(val level: TextView, val power: TextView)
+    private class PowerRow(val level: TextView, val bar: LoadBar, val power: TextView)
 
     /** A tool tile as built: [shown] is what it draws now, [tappedAt] when a tap last flipped it. */
     private class TileView(
@@ -760,6 +784,7 @@ class GameOverlay(
         views.battery.text = degrees(batteryTemp, precise = true)
         views.battery.setTextColor(palette.temperatureColor(batteryTemp, BATTERY_COOL, BATTERY_HOT))
         views.batteryLevel.text = battery?.let { (level, _) -> "$level%" } ?: DASH
+        views.batteryBar.update((battery?.first ?: 0) / 100f, palette.primary)
         val board = tools.boardTemperature()
         views.board.text = degrees(board, precise = true)
         views.board.setTextColor(palette.temperatureColor(board, BOARD_COOL, BOARD_HOT))
@@ -774,19 +799,19 @@ class GameOverlay(
             if (watts == null || watts < POWER_MIN_W) DASH
             else String.format(Locale.getDefault(), "%s%.1f W", if (s?.battery?.charging == true) "+" else "\u2212", watts)
 
+        val cpuLoadColor = palette.loadColor(s?.cpuLoad)
         views.cpuLoad.text = SystemMonitor.formatPercent(s?.cpuLoad, DASH)
-        views.cpuLoad.setTextColor(palette.loadColor(s?.cpuLoad))
+        views.cpuLoad.setTextColor(cpuLoadColor)
+        views.cpuBar.update((s?.cpuLoad ?: 0f) / 100f, cpuLoadColor)
         // The fastest cluster's clock: the one the game is most likely waiting on
         val cpuKhz = s?.clusters?.mapNotNull { it.curKhz }?.maxOrNull()
-        views.cpuClock.text =
-            context.getString(R.string.overlay_cpu) +
-                (cpuKhz?.let { " " + SystemMonitor.formatKhz(it, DASH) } ?: "")
+        views.cpuClock.text = cpuKhz?.let { SystemMonitor.formatKhz(it, DASH) } ?: DASH
 
+        val gpuLoadColor = palette.loadColor(s?.gpu?.load)
         views.gpuLoad.text = SystemMonitor.formatPercent(s?.gpu?.load, DASH)
-        views.gpuLoad.setTextColor(palette.loadColor(s?.gpu?.load))
-        views.gpuClock.text =
-            context.getString(R.string.overlay_gpu) +
-                (s?.gpu?.curHz?.let { " " + SystemMonitor.formatHz(it, DASH) } ?: "")
+        views.gpuLoad.setTextColor(gpuLoadColor)
+        views.gpuBar.update((s?.gpu?.load ?: 0f) / 100f, gpuLoadColor)
+        views.gpuClock.text = s?.gpu?.curHz?.let { SystemMonitor.formatHz(it, DASH) } ?: DASH
     }
 
 
@@ -832,8 +857,16 @@ class GameOverlay(
             // No scrim: the game stays as bright as it was. A tap anywhere outside the card closes.
             root = FrameLayout(context).apply { setOnClickListener { closePanel() } }
 
-            status = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-            content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            status =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(0, 0, 0, dp(4))
+                }
+            content =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(0, 0, 0, dp(8))
+                }
             cardColumn =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
@@ -854,7 +887,11 @@ class GameOverlay(
             controlsScroll = scroller()
             if (twoPane) {
                 controlsScroll.addView(content, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-                val body = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+                val body =
+                    LinearLayout(context).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        isBaselineAligned = false
+                    }
                 val statusScroll =
                     scroller().apply { addView(status, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }
                 statusPane = statusScroll
@@ -865,7 +902,7 @@ class GameOverlay(
                 )
                 cardColumn.addView(
                     body,
-                    LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) },
+                    LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(10) },
                 )
             } else {
                 val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -877,7 +914,12 @@ class GameOverlay(
 
             val card =
                 FrameLayout(context).apply {
-                    background = surface(palette.shaded(palette.surface, CARD_ALPHA), CARD_RADIUS_DP)
+                    background =
+                        surface(
+                            color = palette.shaded(palette.surface, panelAlpha()),
+                            radiusDp = shapeRadius(CARD_RADIUS_DP),
+                            strokeColor = palette.shaded(palette.primary, 0x38),
+                        )
                     clipToOutline = true
                     elevation = dp(CARD_ELEVATION_DP).toFloat()
                     // Taps on the card must not reach the root
@@ -908,9 +950,12 @@ class GameOverlay(
                 cpuTemp = hero.cpuTemp,
                 cpuLoad = loads.cpuLoad,
                 cpuClock = loads.cpuClock,
+                cpuBar = loads.cpuBar,
                 gpuLoad = loads.gpuLoad,
                 gpuClock = loads.gpuClock,
+                gpuBar = loads.gpuBar,
                 batteryLevel = power.level,
+                batteryBar = power.bar,
                 power = power.power,
                 tiles = tileViews,
             )
@@ -923,8 +968,10 @@ class GameOverlay(
          */
         private fun scroller() =
             CappedScrollView(context, scrollCap()).apply {
-                isVerticalScrollBarEnabled = false
-                overScrollMode = View.OVER_SCROLL_NEVER
+                isVerticalScrollBarEnabled = true
+                isScrollbarFadingEnabled = true
+                scrollBarSize = dp(2)
+                overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
                 // The last row used to end at the card's edge as if cut off; this fades what is
                 // still below (and above, once scrolled), and draws nothing when it all fits
                 isVerticalFadingEdgeEnabled = true
@@ -960,7 +1007,12 @@ class GameOverlay(
             header.addView(
                 ImageView(context).apply {
                     setImageDrawable(runCatching { pm.getApplicationIcon(pkg) }.getOrNull())
-                    background = surface(palette.surfaceContainerHigh, 14f)
+                    background =
+                        surface(
+                            color = palette.surfaceContainerHigh,
+                            radiusDp = shapeRadius(14f),
+                            strokeColor = palette.shaded(palette.onSurface, 0x18),
+                        )
                     setPadding(dp(6), dp(6), dp(6), dp(6))
                 },
                 LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(12) },
@@ -971,11 +1023,11 @@ class GameOverlay(
                     gravity = Gravity.CENTER_VERTICAL
                 }
             titles.addView(
-                text(label(pkg), 20f, palette.onSurface, bold = true).apply {
+                text(label(pkg), 19f, palette.onSurface, bold = true).apply {
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
                     // A long game name shrinks before it is cut
-                    autoSize(15, 20)
+                    autoSize(14, 19)
                 }
             )
             // Not the profile again, the chips below say it: what applies, which another setting
@@ -1004,19 +1056,57 @@ class GameOverlay(
                     summary += " \u00b7 " + context.getString(R.string.overlay_source_app)
                 else -> {}
             }
-            titles.addView(
-                text(summary, 12f, palette.onSurfaceVariant).apply {
-                    setPadding(0, dp(2), 0, 0)
+            val badgeRow = row().apply { setPadding(0, dp(3), 0, 0) }
+            val dot =
+                View(context).apply {
+                    background = oval(palette.primary)
+                }
+            badgeRow.addView(dot, LinearLayout.LayoutParams(dp(6), dp(6)).apply { marginEnd = dp(6) })
+            badgeRow.addView(
+                text(summary, 11.5f, palette.onSurfaceVariant).apply {
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
-                    autoSize(10, 12)
+                    autoSize(9, 11)
                 }
             )
+            titles.addView(badgeRow)
             header.addView(titles, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            val clock = text("", 12f, palette.onSurfaceVariant, tabular = true)
-            header.addView(clock)
+
+            val styleBtn =
+                ImageView(context).apply {
+                    setImageResource(R.drawable.ic_overlay_palette)
+                    setColorFilter(palette.primary)
+                    contentDescription = context.getString(R.string.overlay_style_button)
+                    background =
+                        surface(
+                            color = palette.shaded(palette.primaryContainer, 0x80),
+                            radiusDp = shapeRadius(12f),
+                            strokeColor = palette.shaded(palette.primary, 0x4D),
+                        )
+                    setPadding(dp(7), dp(7), dp(7), dp(7))
+                    setOnClickListener { showStyleCustomize() }
+                }
+            header.addView(
+                styleBtn,
+                LinearLayout.LayoutParams(dp(32), dp(32)).apply {
+                    marginStart = dp(8)
+                    marginEnd = dp(10)
+                },
+            )
+
+            val clockChip =
+                text("", 11.5f, palette.onSurface, bold = true, tabular = true).apply {
+                    background =
+                        surface(
+                            color = palette.surfaceContainerHigh,
+                            radiusDp = shapeRadius(12f),
+                            strokeColor = palette.shaded(palette.outlineVariant, 0x66),
+                        )
+                    setPadding(dp(10), dp(6), dp(10), dp(6))
+                }
+            header.addView(clockChip)
             cardColumn.addView(header)
-            return clock
+            return clockChip
         }
 
         /**
@@ -1029,11 +1119,11 @@ class GameOverlay(
             val card =
                 FrameLayout(context).apply {
                     background = heroSurface()
-                    if (twoPane) setPadding(dp(11), dp(11), dp(11), dp(11))
+                    if (twoPane) setPadding(dp(12), dp(10), dp(12), dp(10))
                     else setPadding(dp(14), dp(13), dp(14), dp(13))
                     layoutParams =
                         LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-                            topMargin = if (twoPane) 0 else dp(14)
+                            topMargin = if (twoPane) 0 else dp(12)
                         }
                 }
             val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -1041,8 +1131,8 @@ class GameOverlay(
             val top = row()
             val left = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
             left.addView(
-                text(context.getString(R.string.overlay_frames), 12f, palette.onPrimaryContainer)
-                    .apply { alpha = 0.84f }
+                text(context.getString(R.string.overlay_frames), 11.5f, palette.onPrimaryContainer, bold = true)
+                    .apply { alpha = 0.88f }
             )
             val numberRow =
                 LinearLayout(context).apply {
@@ -1050,20 +1140,21 @@ class GameOverlay(
                     gravity = Gravity.BOTTOM
                 }
             val fps =
-                text(DASH, if (twoPane) 36f else 42f, palette.onPrimaryContainer, bold = true, tabular = true)
+                text(DASH, if (twoPane) 34f else 40f, palette.onPrimaryContainer, bold = true, tabular = true)
             numberRow.addView(fps)
             numberRow.addView(
-                text(context.getString(R.string.overlay_fps), 13f, palette.onPrimaryContainer)
+                text(context.getString(R.string.overlay_fps), 12.5f, palette.onPrimaryContainer, bold = true)
                     .apply {
-                        alpha = 0.7f
-                        setPadding(dp(6), 0, 0, dp(7))
+                        alpha = 0.78f
+                        setPadding(dp(6), 0, 0, dp(6))
                     }
             )
             left.addView(numberRow)
             top.addView(left, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             val min =
-                text(DASH, 12f, palette.onPrimaryContainer, tabular = true).apply {
-                    alpha = 0.84f
+                text(DASH, 11f, palette.onPrimaryContainer, bold = true, tabular = true).apply {
+                    background = surface(MEDIA_BLOCK_TINT, shapeRadius(10f))
+                    setPadding(dp(8), dp(4), dp(8), dp(4))
                     maxLines = 1
                 }
             top.addView(
@@ -1075,9 +1166,9 @@ class GameOverlay(
             val spark =
                 Sparkline(context, palette).apply {
                     layoutParams =
-                        LinearLayout.LayoutParams(MATCH_PARENT, dp(if (twoPane) 30 else 38)).apply {
-                            topMargin = dp(7)
-                            bottomMargin = dp(if (twoPane) 9 else 11)
+                        LinearLayout.LayoutParams(MATCH_PARENT, dp(if (twoPane) 28 else 36)).apply {
+                            topMargin = dp(6)
+                            bottomMargin = dp(if (twoPane) 8 else 10)
                         }
                 }
             body.addView(spark)
@@ -1097,28 +1188,37 @@ class GameOverlay(
             val block =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    background = surface(MEDIA_BLOCK_TINT, 14f)
-                    if (twoPane) setPadding(dp(7), dp(7), dp(7), dp(8))
-                    else setPadding(dp(9), dp(8), dp(9), dp(9))
+                    background =
+                        surface(
+                            color = MEDIA_BLOCK_TINT,
+                            radiusDp = shapeRadius(12f),
+                            strokeColor = palette.shaded(palette.onPrimaryContainer, 0x22),
+                        )
+                    if (twoPane) setPadding(dp(8), dp(6), dp(8), dp(7))
+                    else setPadding(dp(9), dp(8), dp(9), dp(8))
                 }
             block.addView(
                 text(context.getString(name), if (twoPane) 10f else 11f, palette.onPrimaryContainer)
-                    .apply { alpha = 0.76f }
+                    .apply {
+                        alpha = 0.8f
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                    }
             )
             val value =
-                text(DASH, if (twoPane) 15f else 17f, palette.onPrimaryContainer, bold = true, tabular = true)
+                text(DASH, if (twoPane) 14.5f else 16.5f, palette.onPrimaryContainer, bold = true, tabular = true)
                     .apply {
                         // The widest reading is "47.3°": keep it on one line, never wrapped mid number
                         maxLines = 1
                         ellipsize = TextUtils.TruncateAt.END
-                        setPadding(0, dp(3), 0, 0)
+                        setPadding(0, dp(2), 0, 0)
                         if (twoPane) autoSize(11, 15)
                     }
             block.addView(value)
             parent.addView(
                 block,
                 LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
-                    if (addGap) marginEnd = dp(if (twoPane) 5 else 8)
+                    if (addGap) marginEnd = dp(if (twoPane) 6 else 8)
                 },
             )
             return value
@@ -1130,69 +1230,104 @@ class GameOverlay(
             val gpu = loadBlock(loads, R.string.overlay_gpu, addGap = false)
             status.addView(
                 loads,
-                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) },
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(7) },
             )
-            return Loads(cpu.first, cpu.second, gpu.first, gpu.second)
+            return Loads(cpu.first, cpu.second, cpu.third, gpu.first, gpu.second, gpu.third)
         }
 
         /** The battery's level, and the power it moves: plus while it charges, minus while it gives. */
         private fun buildPower(): PowerRow {
             val block =
                 LinearLayout(context).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    background = surface(palette.surfaceContainerLow, 16f)
+                    orientation = LinearLayout.VERTICAL
+                    background =
+                        surface(
+                            color = palette.surfaceContainerLow,
+                            radiusDp = shapeRadius(14f),
+                            strokeColor = palette.shaded(palette.outlineVariant, 0x55),
+                        )
                     if (twoPane) setPadding(dp(10), dp(7), dp(10), dp(8))
                     else setPadding(dp(13), dp(10), dp(13), dp(11))
                 }
-            val left = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            val topRow = row()
+            val left = row()
             val level =
-                text(DASH, if (twoPane) 17f else 19f, palette.onSurface, bold = true, tabular = true)
+                text(DASH, if (twoPane) 15.5f else 18f, palette.onSurface, bold = true, tabular = true)
                     .apply { maxLines = 1 }
             left.addView(level)
             left.addView(
                 text(context.getString(R.string.overlay_battery), 11f, palette.onSurfaceVariant)
-                    .apply { setPadding(0, dp(3), 0, 0) }
+                    .apply { setPadding(dp(6), 0, 0, 0) }
             )
-            block.addView(left, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            topRow.addView(left, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             val power =
-                text(DASH, if (twoPane) 15f else 17f, palette.onSurface, bold = true, tabular = true)
+                text(DASH, if (twoPane) 13.5f else 15.5f, palette.primary, bold = true, tabular = true)
                     .apply { maxLines = 1 }
-            block.addView(power)
+            topRow.addView(power)
+            block.addView(topRow, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+
+            val bar = LoadBar(context, palette).apply { update(0f, palette.primary) }
+            block.addView(
+                bar,
+                LinearLayout.LayoutParams(MATCH_PARENT, dp(4)).apply { topMargin = dp(6) },
+            )
             status.addView(
                 block,
-                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) },
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(7) },
             )
-            return PowerRow(level, power)
+            return PowerRow(level, bar, power)
         }
 
-        private fun loadBlock(parent: LinearLayout, name: Int, addGap: Boolean): Pair<TextView, TextView> {
+        private fun loadBlock(
+            parent: LinearLayout,
+            name: Int,
+            addGap: Boolean,
+        ): Triple<TextView, TextView, LoadBar> {
             val block =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    background = surface(palette.surfaceContainerLow, 16f)
-                    if (twoPane) setPadding(dp(10), dp(9), dp(10), dp(10))
-                    else setPadding(dp(13), dp(10), dp(13), dp(11))
+                    background =
+                        surface(
+                            color = palette.surfaceContainerLow,
+                            radiusDp = shapeRadius(14f),
+                            strokeColor = palette.shaded(palette.outlineVariant, 0x55),
+                        )
+                    if (twoPane) setPadding(dp(10), dp(8), dp(10), dp(8))
+                    else setPadding(dp(12), dp(10), dp(12), dp(10))
                 }
+            val head = row()
+            head.addView(
+                text(context.getString(name), 11f, palette.onSurfaceVariant, bold = true),
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f),
+            )
             val value =
-                text(DASH, if (twoPane) 17f else 19f, palette.onSurface, bold = true, tabular = true)
+                text(DASH, if (twoPane) 15.5f else 18f, palette.onSurface, bold = true, tabular = true)
                     .apply { maxLines = 1 }
-            block.addView(value)
+            head.addView(value)
+            block.addView(head, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+
             val detail =
-                text(context.getString(name), 11f, palette.onSurfaceVariant, tabular = true).apply {
-                    // "CPU 2.71 GHz" has to survive a narrow panel: wrap it rather than cut it
-                    maxLines = 2
+                text(DASH, 11f, palette.onSurfaceVariant, tabular = true).apply {
+                    // Single line with autoSize so CPU and GPU cards always have identical height
+                    maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
+                    autoSize(9, 11)
                     setPadding(0, dp(3), 0, 0)
                 }
-            block.addView(detail)
+            block.addView(detail, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+
+            val bar = LoadBar(context, palette)
+            block.addView(
+                bar,
+                LinearLayout.LayoutParams(MATCH_PARENT, dp(4)).apply { topMargin = dp(6) },
+            )
             parent.addView(
                 block,
                 LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
-                    if (addGap) marginEnd = dp(if (twoPane) 5 else 8)
+                    if (addGap) marginEnd = dp(if (twoPane) 6 else 8)
                 },
             )
-            return value to detail
+            return Triple(value, detail, bar)
         }
 
         private fun addProfiles() {
@@ -1200,7 +1335,11 @@ class GameOverlay(
             if (!twoPane) section(R.string.profile_title)
             val current = registry.profile(pkg) ?: Profile.DEFAULT
             content.addView(
-                segmented(Profile.entries.map(::profileName), Profile.entries.indexOf(current)) { index ->
+                segmented(
+                    labels = Profile.entries.map(::profileName),
+                    selected = Profile.entries.indexOf(current),
+                    prominent = true,
+                ) { index ->
                     registry.put(pkg, Profile.entries[index])
                     reopen()
                 }
@@ -1212,7 +1351,7 @@ class GameOverlay(
                             11f,
                             palette.onSurfaceVariant,
                         )
-                        .apply { setPadding(dp(2), dp(8), 0, 0) }
+                        .apply { setPadding(dp(2), dp(6), 0, 0) }
                 )
             }
         }
@@ -1265,38 +1404,88 @@ class GameOverlay(
             }
 
         /** A row of choices in a pill, the chosen one filled: the panel's segmented button. */
-        private fun segmented(labels: List<String>, selected: Int, onSelect: (Int) -> Unit): LinearLayout {
+        private fun segmented(
+            labels: List<String>,
+            selected: Int,
+            icons: List<Int>? = null,
+            prominent: Boolean = false,
+            onSelect: (Int) -> Unit,
+        ): LinearLayout {
+            val barRadius = shapeRadius(PILL_RADIUS_DP)
             val bar =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
-                    background = surface(palette.surfaceContainerLow, PILL_RADIUS_DP)
-                    setPadding(dp(4), dp(4), dp(4), dp(4))
+                    background =
+                        surface(
+                            color = palette.surfaceContainerLow,
+                            radiusDp = barRadius,
+                            strokeColor = palette.shaded(palette.outlineVariant, 0x55),
+                        )
+                    setPadding(dp(3), dp(3), dp(3), dp(3))
                 }
             labels.forEachIndexed { index, name ->
                 val chosen = index == selected
+                val fillColor = if (prominent) palette.primaryContainer else palette.secondaryContainer
+                val textColor =
+                    when {
+                        chosen && prominent -> palette.onPrimaryContainer
+                        chosen -> palette.onSecondaryContainer
+                        else -> palette.onSurfaceVariant
+                    }
+                val strokeColor =
+                    when {
+                        chosen && prominent -> palette.shaded(palette.primary, 0x80)
+                        chosen -> palette.shaded(palette.onSecondaryContainer, 0x33)
+                        else -> 0
+                    }
                 val chip =
+                    LinearLayout(context).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER
+                        if (chosen) {
+                            background = surface(fillColor, shapeRadius(PILL_RADIUS_DP - 3f), strokeColor = strokeColor)
+                        }
+                        val vPad = dp(if (prominent) 8 else 7)
+                        setPadding(dp(5), vPad, dp(5), vPad)
+                        isSelected = chosen
+                        contentDescription = name
+                        setOnClickListener { if (!chosen) onSelect(index) }
+                    }
+                if (icons != null && index < icons.size) {
+                    val iconView =
+                        ImageView(context).apply {
+                            setImageResource(icons[index])
+                            setColorFilter(if (chosen) palette.primary else palette.onSurfaceVariant)
+                        }
+                    chip.addView(
+                        iconView,
+                        LinearLayout.LayoutParams(dp(13), dp(13)).apply { marginEnd = dp(4) },
+                    )
+                }
+                val labelView =
                     text(
                             name,
-                            12.5f,
-                            if (chosen) palette.onSecondaryContainer else palette.onSurfaceVariant,
+                            if (prominent) 11.5f else 12f,
+                            textColor,
                             bold = chosen,
                         )
                         .apply {
                             gravity = Gravity.CENTER
                             maxLines = 1
                             ellipsize = TextUtils.TruncateAt.END
-                            // "Performance" does not fit a third of the panel at 12.5sp
                             autoSize(9, 12)
-                            if (chosen) background = surface(palette.secondaryContainer, PILL_RADIUS_DP)
-                            setPadding(dp(4), dp(9), dp(4), dp(9))
-                            isSelected = chosen
-                            contentDescription = name
-                            setOnClickListener { if (!chosen) onSelect(index) }
                         }
+                chip.addView(
+                    labelView,
+                    LinearLayout.LayoutParams(
+                        if (icons != null) WRAP_CONTENT else MATCH_PARENT,
+                        WRAP_CONTENT,
+                    ),
+                )
                 bar.addView(
                     chip,
                     LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
-                        if (index != labels.lastIndex) marginEnd = dp(4)
+                        if (index != labels.lastIndex) marginEnd = dp(3)
                     },
                 )
             }
@@ -1307,7 +1496,7 @@ class GameOverlay(
         private fun caption(title: Int) {
             content.addView(
                 text(context.getString(title), 11.5f, palette.onSurfaceVariant, bold = true).apply {
-                    setPadding(dp(2), dp(12), 0, dp(6))
+                    setPadding(dp(2), dp(9), 0, dp(5))
                 }
             )
         }
@@ -1325,7 +1514,12 @@ class GameOverlay(
             val card =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    background = surface(palette.surfaceContainerHigh, MUSIC_RADIUS_DP)
+                    background =
+                        surface(
+                            color = palette.surfaceContainerHigh,
+                            radiusDp = shapeRadius(MUSIC_RADIUS_DP),
+                            strokeColor = palette.shaded(palette.outlineVariant, 0x66),
+                        )
                     setPadding(dp(12), dp(12), dp(12), dp(8))
                     visibility = View.GONE
                 }
@@ -1333,7 +1527,7 @@ class GameOverlay(
             val cover =
                 ImageView(context).apply {
                     scaleType = ImageView.ScaleType.CENTER_CROP
-                    background = surface(palette.surfaceContainerLow, 14f)
+                    background = surface(palette.surfaceContainerLow, shapeRadius(14f))
                     clipToOutline = true
                     setOnClickListener { openPlayer() }
                 }
@@ -1390,7 +1584,12 @@ class GameOverlay(
                 ImageView(context).apply {
                     setImageResource(R.drawable.ic_overlay_play)
                     setColorFilter(palette.onPrimaryContainer)
-                    background = surface(palette.primaryContainer, 24f)
+                    background =
+                        surface(
+                            color = palette.primaryContainer,
+                            radiusDp = shapeRadius(24f),
+                            strokeColor = palette.shaded(palette.primary, 0x80),
+                        )
                     setPadding(dp(11), dp(11), dp(11), dp(11))
                     setOnClickListener { togglePlayback() }
                 }
@@ -1453,48 +1652,46 @@ class GameOverlay(
         private fun toolGrid(title: Int, tiles: List<Tile>) {
             section(title)
             val perRow = if (twoPane) TOOLS_PER_ROW_WIDE else TOOLS_PER_ROW
-            val gap = dp(if (twoPane) 5 else 7)
+            val gap = dp(if (twoPane) 6 else 7)
+            val tileHeight = dp(if (twoPane) TOOL_MIN_HEIGHT_WIDE_DP else TOOL_MIN_HEIGHT_DP)
             tiles.chunked(perRow).forEachIndexed { lineIndex, line ->
-                // The row's weight sum is a full row, so a short last row keeps its tiles as wide
-                // as the others without empty cells
+                // Explicit height on the row and no negative horizontal margins so ScrollView
+                // never collapses or drops touch events on the grid
                 val lineRow =
                     row().apply {
                         weightSum = perRow.toFloat()
-                        if (lineIndex > 0) setPadding(0, gap, 0, 0)
                     }
-                line.forEach { tile -> tool(lineRow, tile, gap) }
-                // Each tile carries half the gap on both sides, so the row reaches half a gap past
-                // the pane and the outer tiles sit flush with its edges
+                line.forEachIndexed { colIndex, tile ->
+                    tool(lineRow, tile, tileHeight, if (colIndex < line.lastIndex) gap else 0)
+                }
                 content.addView(
                     lineRow,
-                    LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-                        marginStart = -gap / 2
-                        marginEnd = -gap / 2
+                    LinearLayout.LayoutParams(MATCH_PARENT, tileHeight).apply {
+                        if (lineIndex > 0) topMargin = gap
                     },
                 )
             }
         }
 
-        private fun tool(parent: LinearLayout, tile: Tile, gap: Int) {
+        private fun tool(parent: LinearLayout, tile: Tile, tileHeight: Int, endGap: Int) {
             val container =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER_HORIZONTAL
-                    minimumHeight = dp(if (twoPane) TOOL_MIN_HEIGHT_WIDE_DP else TOOL_MIN_HEIGHT_DP)
-                    if (twoPane) setPadding(dp(3), dp(9), dp(3), dp(8))
+                    gravity = Gravity.CENTER
+                    minimumHeight = tileHeight
+                    if (twoPane) setPadding(dp(4), dp(8), dp(4), dp(7))
                     else setPadding(dp(7), dp(10), dp(7), dp(9))
                 }
             val icon =
                 ImageView(context).apply { setImageResource(tile.icon) }
             container.addView(icon, LinearLayout.LayoutParams(dp(20), dp(20)))
             val label =
-                text(context.getString(tile.name), 10.5f, palette.onSurfaceVariant).apply {
+                text(context.getString(tile.name), 10.5f, palette.onSurfaceVariant, bold = true).apply {
                     gravity = Gravity.CENTER
-                    // Two lines, because a third of the panel cannot hold "Lock navigation"
                     maxLines = 2
                     ellipsize = TextUtils.TruncateAt.END
-                    autoSize(if (twoPane) 8 else 9, 10)
-                    setPadding(0, dp(6), 0, 0)
+                    autoSize(if (twoPane) 8 else 9, 11)
+                    setPadding(0, dp(5), 0, 0)
                 }
             container.addView(label, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             container.contentDescription = context.getString(tile.name)
@@ -1510,17 +1707,10 @@ class GameOverlay(
                 panelViews?.let(::refreshTiles)
             }
             tileViews += view
-            // A fixed height: every tile is as tall as its neighbours and no row can measure to nothing
             parent.addView(
                 container,
-                LinearLayout.LayoutParams(
-                        0,
-                        dp(if (twoPane) TOOL_MIN_HEIGHT_WIDE_DP else TOOL_MIN_HEIGHT_DP),
-                        1f,
-                    )
-                    .apply {
-                    marginStart = gap / 2
-                    marginEnd = gap / 2
+                LinearLayout.LayoutParams(0, tileHeight, 1f).apply {
+                    if (endGap > 0) marginEnd = endGap
                 },
             )
         }
@@ -1537,7 +1727,7 @@ class GameOverlay(
             row.addView(
                 ImageView(context).apply {
                     setImageDrawable(runCatching { pm.getApplicationIcon(window.pkg) }.getOrNull())
-                    background = surface(palette.surfaceContainerLow, 10f)
+                    background = surface(palette.surfaceContainerLow, shapeRadius(10f))
                     setPadding(dp(4), dp(4), dp(4), dp(4))
                 },
                 LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(10) },
@@ -1584,6 +1774,158 @@ class GameOverlay(
             return row
         }
 
+        /**
+         * In-game style customizer: lets the user switch accent color palettes, corner shape
+         * presets, and panel solidity live over the game.
+         */
+        private fun showStyleCustomize() {
+            statusPane?.visibility = View.GONE
+            content.removeAllViews()
+            controlsScroll.post { controlsScroll.scrollTo(0, 0) }
+
+            val bar = row()
+            bar.addView(
+                text(context.getString(R.string.overlay_style_title), 15f, palette.onSurface, bold = true)
+                    .apply { setPadding(dp(2), 0, 0, 0) },
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f),
+            )
+            bar.addView(
+                text(
+                        context.getString(R.string.overlay_back),
+                        12f,
+                        palette.onSecondaryContainer,
+                        bold = true,
+                    )
+                    .apply {
+                        background =
+                            surface(
+                                color = palette.secondaryContainer,
+                                radiusDp = shapeRadius(PILL_RADIUS_DP),
+                                strokeColor = palette.shaded(palette.primary, 0x40),
+                            )
+                        setPadding(dp(12), dp(6), dp(12), dp(6))
+                        setOnClickListener {
+                            closePanel()
+                            panelScrollY = 0
+                            openPanel()
+                        }
+                    }
+            )
+            content.addView(bar)
+
+            // 1. Accent Palette Grid (3x2 cards with color swatches)
+            caption(R.string.overlay_theme_title)
+            val themes =
+                listOf(
+                    EnginePrefs.THEME_DYNAMIC to R.string.overlay_theme_dynamic,
+                    EnginePrefs.THEME_CYBER to R.string.overlay_theme_cyber,
+                    EnginePrefs.THEME_CRIMSON to R.string.overlay_theme_crimson,
+                    EnginePrefs.THEME_EMERALD to R.string.overlay_theme_emerald,
+                    EnginePrefs.THEME_VIOLET to R.string.overlay_theme_violet,
+                    EnginePrefs.THEME_GOLD to R.string.overlay_theme_gold,
+                )
+            val curTheme = prefs.overlayTheme
+            val gap = dp(8)
+            themes.chunked(3).forEachIndexed { rowIdx, rowThemes ->
+                val lineRow = row().apply { weightSum = 3f }
+                rowThemes.forEachIndexed { colIdx, (id, labelRes) ->
+                    val chosen = id == curTheme
+                    val swatch = OverlayPalette.swatchColor(context, id)
+                    val chip =
+                        LinearLayout(context).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            gravity = Gravity.CENTER_VERTICAL
+                            background =
+                                surface(
+                                    color = if (chosen) palette.primaryContainer else palette.surfaceContainerLow,
+                                    radiusDp = shapeRadius(14f),
+                                    strokeColor = if (chosen) palette.primary else palette.shaded(palette.outlineVariant, 0x66),
+                                )
+                            setPadding(dp(10), dp(10), dp(10), dp(10))
+                            setOnClickListener {
+                                if (!chosen) {
+                                    prefs.overlayTheme = id
+                                    palette = OverlayPalette.of(context, id)
+                                    handle?.palette = palette
+                                    showStyleCustomize()
+                                }
+                            }
+                        }
+                    val dotView =
+                        View(context).apply {
+                            background =
+                                GradientDrawable().apply {
+                                    shape = GradientDrawable.OVAL
+                                    setColor(swatch)
+                                    setStroke(dp(1), 0x66FFFFFF)
+                                }
+                        }
+                    chip.addView(dotView, LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginEnd = dp(8) })
+                    chip.addView(
+                        text(
+                                context.getString(labelRes),
+                                12f,
+                                if (chosen) palette.onPrimaryContainer else palette.onSurface,
+                                bold = chosen,
+                            )
+                            .apply {
+                                maxLines = 1
+                                ellipsize = TextUtils.TruncateAt.END
+                                autoSize(9, 12)
+                            },
+                        LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f),
+                    )
+                    lineRow.addView(
+                        chip,
+                        LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
+                            if (colIdx < rowThemes.lastIndex) marginEnd = gap
+                        },
+                    )
+                }
+                content.addView(
+                    lineRow,
+                    LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+                        if (rowIdx > 0) topMargin = gap
+                    },
+                )
+            }
+
+            // 2. Corner Shape Preset
+            caption(R.string.overlay_shape_title)
+            val shapes =
+                listOf(
+                    EnginePrefs.SHAPE_ROUNDED to R.string.overlay_shape_rounded,
+                    EnginePrefs.SHAPE_SHARP to R.string.overlay_shape_sharp,
+                    EnginePrefs.SHAPE_PILL to R.string.overlay_shape_pill,
+                )
+            val curShapeIdx = shapes.indexOfFirst { it.first == prefs.overlayShape }.coerceAtLeast(0)
+            content.addView(
+                segmented(
+                    labels = shapes.map { context.getString(it.second) },
+                    selected = curShapeIdx,
+                    prominent = true,
+                ) { index ->
+                    prefs.overlayShape = shapes[index].first
+                    reopen()
+                }
+            )
+
+            // 3. Panel Solidity / Opacity
+            caption(R.string.overlay_opacity_title)
+            val opacities = listOf(80, 88, 95, 100)
+            val curOpacity = prefs.panelOpacity
+            val curOpIdx = opacities.indices.minByOrNull { abs(opacities[it] - curOpacity) } ?: 2
+            content.addView(
+                segmented(
+                    labels = opacities.map { "$it%" },
+                    selected = curOpIdx,
+                ) { index ->
+                    prefs.panelOpacity = opacities[index]
+                    reopen()
+                }
+            )
+        }
+
         /** Replaces the controls with every app that can open in a window. */
         /**
          * The app picker, over the whole card: the pinned apps first, then every app by name. A
@@ -1609,7 +1951,12 @@ class GameOverlay(
                         bold = true,
                     )
                     .apply {
-                        background = surface(palette.secondaryContainer, PILL_RADIUS_DP)
+                        background =
+                            surface(
+                                color = palette.secondaryContainer,
+                                radiusDp = shapeRadius(PILL_RADIUS_DP),
+                                strokeColor = palette.shaded(palette.primary, 0x40),
+                            )
                         setPadding(dp(12), dp(6), dp(12), dp(6))
                         setOnClickListener {
                             closePanel()
@@ -1682,7 +2029,11 @@ class GameOverlay(
                     setImageResource(if (pinned) R.drawable.ic_overlay_pin else R.drawable.ic_overlay_pin_off)
                     setColorFilter(if (pinned) palette.onPrimaryContainer else palette.onSurfaceVariant)
                     background =
-                        surface(if (pinned) palette.primaryContainer else palette.surfaceContainerHigh, 10f)
+                        surface(
+                            color = if (pinned) palette.primaryContainer else palette.surfaceContainerHigh,
+                            radiusDp = shapeRadius(10f),
+                            strokeColor = if (pinned) palette.shaded(palette.primary, 0x80) else 0,
+                        )
                     setPadding(dp(3), dp(3), dp(3), dp(3))
                     contentDescription =
                         context.getString(if (pinned) R.string.overlay_unpin else R.string.overlay_pin, name)
@@ -1733,16 +2084,26 @@ class GameOverlay(
             val all =
                 ImageView(context).apply {
                     setImageResource(R.drawable.ic_overlay_apps)
-                    setColorFilter(palette.onSurfaceVariant)
+                    setColorFilter(palette.primary)
                     contentDescription = context.getString(R.string.overlay_all_apps)
-                    background = surface(palette.surfaceContainerHigh, 14f)
+                    background =
+                        surface(
+                            color = palette.surfaceContainerHigh,
+                            radiusDp = shapeRadius(14f),
+                            strokeColor = palette.shaded(palette.primary, 0x40),
+                        )
                     setPadding(dp(9), dp(9), dp(9), dp(9))
                     setOnClickListener { showAllApps() }
                 }
             val dock =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    background = surface(palette.shaded(palette.surface, CARD_ALPHA), DOCK_RADIUS_DP)
+                    background =
+                        surface(
+                            color = palette.shaded(palette.surface, panelAlpha()),
+                            radiusDp = shapeRadius(DOCK_RADIUS_DP),
+                            strokeColor = palette.shaded(palette.primary, 0x38),
+                        )
                     clipToOutline = true
                     elevation = dp(CARD_ELEVATION_DP).toFloat()
                     isClickable = true
@@ -1769,7 +2130,12 @@ class GameOverlay(
             ImageView(context).apply {
                 setImageDrawable(runCatching { pm.getApplicationIcon(app) }.getOrNull())
                 contentDescription = label(app)
-                background = surface(palette.surfaceContainerLow, 14f)
+                background =
+                    surface(
+                        color = palette.surfaceContainerLow,
+                        radiusDp = shapeRadius(14f),
+                        strokeColor = palette.shaded(palette.outlineVariant, 0x45),
+                    )
                 setPadding(dp(5), dp(5), dp(5), dp(5))
                 setOnClickListener {
                     closePanel()
@@ -1787,7 +2153,12 @@ class GameOverlay(
                 setImageResource(icon)
                 setColorFilter(palette.onSurfaceVariant)
                 contentDescription = context.getString(name)
-                background = surface(palette.surfaceContainerLow, 16f)
+                background =
+                    surface(
+                        color = palette.surfaceContainerLow,
+                        radiusDp = shapeRadius(16f),
+                        strokeColor = palette.shaded(palette.outlineVariant, 0x45),
+                    )
                 setPadding(dp(7), dp(7), dp(7), dp(7))
                 setOnClickListener { onClick() }
                 layoutParams = LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginStart = dp(6) }
@@ -1795,8 +2166,8 @@ class GameOverlay(
 
         private fun section(title: Int) {
             content.addView(
-                text(context.getString(title), 14f, palette.onSurface, bold = true).apply {
-                    setPadding(dp(2), dp(15), 0, dp(8))
+                text(context.getString(title), 13.5f, palette.onSurface, bold = true).apply {
+                    setPadding(dp(2), dp(12), 0, dp(6))
                 }
             )
         }
@@ -1805,6 +2176,7 @@ class GameOverlay(
             LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
+                isBaselineAligned = false
             }
 
         private fun label(app: String) =
@@ -1815,15 +2187,14 @@ class GameOverlay(
     private class CappedScrollView(context: Context, private val cap: Int) : ScrollView(context) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val mode = View.MeasureSpec.getMode(heightMeasureSpec)
-            if (mode == View.MeasureSpec.EXACTLY) {
-                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-                return
-            }
             val size = View.MeasureSpec.getSize(heightMeasureSpec)
             val limit = if (mode == View.MeasureSpec.UNSPECIFIED) cap else minOf(size, cap)
+            val cappedMode =
+                if (mode == View.MeasureSpec.EXACTLY) View.MeasureSpec.EXACTLY
+                else View.MeasureSpec.AT_MOST
             super.onMeasure(
                 widthMeasureSpec,
-                View.MeasureSpec.makeMeasureSpec(limit, View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(limit, cappedMode),
             )
         }
     }
@@ -1861,21 +2232,31 @@ class GameOverlay(
                 else context.getString(if (on) R.string.overlay_state_on else R.string.overlay_state_off)
             return
         }
+        val radius = shapeRadius(TILE_RADIUS_DP)
         if (view.tile.action) {
             view.container.background =
-                surface(palette.surfaceContainerLow, TILE_RADIUS_DP).apply {
-                    setStroke(dp(1), palette.outlineVariant)
-                }
+                surface(
+                    color = palette.blendWith(palette.surfaceContainerLow, palette.primaryContainer, 0.22f),
+                    radiusDp = radius,
+                    strokeColor = palette.shaded(palette.primary, 0x66),
+                )
             view.icon.setColorFilter(palette.primary)
-            view.label.setTextColor(palette.onSurfaceVariant)
+            view.label.setTextColor(palette.onSurface)
             view.container.stateDescription = null
             return
         }
         view.container.background =
-            surface(if (active) palette.primaryContainer else palette.surfaceContainerLow, TILE_RADIUS_DP)
-        val tint = if (active) palette.onPrimaryContainer else palette.onSurfaceVariant
-        view.icon.setColorFilter(tint)
-        view.label.setTextColor(tint)
+            surface(
+                color = if (active) palette.primaryContainer else palette.surfaceContainerLow,
+                radiusDp = radius,
+                strokeColor =
+                    if (active) palette.shaded(palette.primary, 0xA6)
+                    else palette.shaded(palette.outlineVariant, 0x55),
+            )
+        val iconTint = if (active) palette.primary else palette.onSurfaceVariant
+        val textTint = if (active) palette.onPrimaryContainer else palette.onSurfaceVariant
+        view.icon.setColorFilter(iconTint)
+        view.label.setTextColor(textTint)
         view.container.stateDescription =
             context.getString(if (active) R.string.overlay_state_on else R.string.overlay_state_off)
     }
@@ -2629,23 +3010,45 @@ class GameOverlay(
             }
             .getOrDefault(Insets.NONE)
 
+    private fun panelAlpha(): Int =
+        (prefs.panelOpacity * 0xFF / 100).coerceIn(0x99, 0xFF)
+
+    private fun shapeRadius(baseDp: Float): Float =
+        when (prefs.overlayShape) {
+            EnginePrefs.SHAPE_SHARP -> (baseDp * 0.42f).coerceAtLeast(4f)
+            EnginePrefs.SHAPE_PILL -> (baseDp * 1.38f).coerceAtMost(36f)
+            else -> baseDp
+        }
+
     /** The hero: the theme's primary container falling away into a higher surface tone. */
     private fun heroSurface() =
         GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(palette.primaryContainer, palette.surfaceContainerHigh),
+                intArrayOf(
+                    palette.primaryContainer,
+                    palette.blendWith(palette.surfaceContainerHigh, palette.primaryContainer, 0.35f),
+                ),
             )
             .apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = HERO_RADIUS_DP * density
+                cornerRadius = shapeRadius(HERO_RADIUS_DP) * density
+                setStroke(max(1, (1f * density).roundToInt()), palette.shaded(palette.primary, 0x59))
             }
 
-    /** A tonal surface. M3 separates with tone rather than with an outline. */
-    private fun surface(color: Int, radiusDp: Float, corners: FloatArray? = null) =
+    /** A tonal surface, optionally accented with a crisp 1dp border stroke. */
+    private fun surface(
+        color: Int,
+        radiusDp: Float,
+        corners: FloatArray? = null,
+        strokeColor: Int = 0,
+    ) =
         GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             setColor(color)
             if (corners != null) cornerRadii = corners else cornerRadius = radiusDp * density
+            if (strokeColor != 0) {
+                setStroke(max(1, (1f * density).roundToInt()), strokeColor)
+            }
         }
 
     /** A surface a game shows through: readouts must not hide what is underneath them. */
@@ -2700,7 +3103,39 @@ class GameOverlay(
 
     private class MonitorRow(val value: TextView)
 
-    /** The frame rate over the last minute, drawn against the refresh rate the display runs at. */
+    /** A slim horizontal meter for CPU load, GPU load, and Battery percentage. */
+    private class LoadBar(context: Context, private val palette: OverlayPalette) : View(context) {
+        private var fraction = 0f
+        private val track =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.shaded(palette.onSurface, 0x22)
+            }
+        private val fill =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.primary
+            }
+        private val bounds = RectF()
+
+        fun update(value: Float, color: Int) {
+            val clamped = value.coerceIn(0f, 1f)
+            if (clamped != fraction || fill.color != color) {
+                fraction = clamped
+                fill.color = color
+                invalidate()
+            }
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val radius = height / 2f
+            bounds.set(0f, 0f, width.toFloat(), height.toFloat())
+            canvas.drawRoundRect(bounds, radius, radius, track)
+            if (fraction > 0f) {
+                bounds.right = max(width * fraction, height.toFloat())
+                canvas.drawRoundRect(bounds, radius, radius, fill)
+            }
+        }
+    }
+
     /** The music card's thin progress bar: a track and the part that has played. Not touchable. */
     private class Progress(context: Context, private val palette: OverlayPalette) : View(context) {
         var fraction = 0f
@@ -2981,17 +3416,17 @@ class GameOverlay(
 
         // The card floats: margins all round, rounded on every corner, the game left undimmed
         private const val EDGE_MARGIN_DP = 10
-        private const val FADE_EDGE_DP = 28
+        private const val FADE_EDGE_DP = 24
         private const val CARD_PADDING_DP = 14
-        private const val HEADER_RESERVE_DP = 72
-        private const val CARD_RADIUS_DP = 28f
-        private const val CARD_ELEVATION_DP = 10
+        private const val HEADER_RESERVE_DP = 52
+        private const val CARD_RADIUS_DP = 26f
+        private const val CARD_ELEVATION_DP = 12
         private const val CARD_ALPHA = 0xF2
 
         // Two panes (status | controls) once the display is this wide in landscape
         private const val TWO_PANE_MIN_SCREEN_DP = 720
-        private const val CARD_TWO_PANE_DP = 428
-        private const val STATUS_PANE_DP = 192
+        private const val CARD_TWO_PANE_DP = 536
+        private const val STATUS_PANE_DP = 202
 
         // The dock: pinned apps in a capsule beside the card
         private const val DOCK_TILE_DP = 40
@@ -3005,20 +3440,20 @@ class GameOverlay(
         private const val MUSIC_COVER_DP = 52
 
         // The panel is tuned for these two widths; anything between is stretched from them
-        private const val PANEL_MIN_WIDTH_DP = 268
-        private const val PANEL_MAX_WIDTH_DP = 316
-        private const val PANEL_WIDTH_FRACTION = 0.78f
+        private const val PANEL_MIN_WIDTH_DP = 276
+        private const val PANEL_MAX_WIDTH_DP = 328
+        private const val PANEL_WIDTH_FRACTION = 0.80f
 
         private const val APP_TILE_WIDTH = 54
         private const val APPS_PER_ROW_WIDE = 4
         private const val TOOLS_PER_ROW = 3
         private const val TOOLS_PER_ROW_WIDE = 3
-        private const val TOOL_MIN_HEIGHT_DP = 76
-        private const val TOOL_MIN_HEIGHT_WIDE_DP = 58
+        private const val TOOL_MIN_HEIGHT_DP = 74
+        private const val TOOL_MIN_HEIGHT_WIDE_DP = 60
 
-        private const val HERO_RADIUS_DP = 24f
+        private const val HERO_RADIUS_DP = 22f
         private const val TILE_RADIUS_DP = 14f
-        private const val PILL_RADIUS_DP = 20f
+        private const val PILL_RADIUS_DP = 18f
         private const val GLASS_ALPHA = 0xE6
 
         /** Blocks inset into the hero share the theme ink, laid over the gradient as a scrim. */

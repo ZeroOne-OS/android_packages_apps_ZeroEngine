@@ -626,4 +626,20 @@
     <string name="ai_summary_footer">The model is Qwen3 0.6B by the Qwen team (Apache 2.0), downloaded from github.com/fakhrads/zeroengine-models. It runs on this phone, on the CPU, and only while a session report is open. Nothing leaves the phone.</string>
     <string name="panel_ai_summary_title">AI summary</string>
     <string name="panel_ai_summary_summary">Optional: reword the session summary with a small model on the phone</string>
+
+    <!-- Overlay customization -->
+    <string name="overlay_style_title">Overlay appearance</string>
+    <string name="overlay_style_button">Customize style</string>
+    <string name="overlay_theme_title">Accent palette</string>
+    <string name="overlay_theme_dynamic">Wallpaper</string>
+    <string name="overlay_theme_cyber">Cyber Cyan</string>
+    <string name="overlay_theme_crimson">Crimson Pulse</string>
+    <string name="overlay_theme_emerald">Emerald Matrix</string>
+    <string name="overlay_theme_violet">Royal Violet</string>
+    <string name="overlay_theme_gold">Solar Gold</string>
+    <string name="overlay_shape_title">Corner shape</string>
+    <string name="overlay_shape_rounded">Rounded</string>
+    <string name="overlay_shape_sharp">Tactical</string>
+    <string name="overlay_shape_pill">Soft Pill</string>
+    <string name="overlay_opacity_title">Panel solidity</string>
 </resources>

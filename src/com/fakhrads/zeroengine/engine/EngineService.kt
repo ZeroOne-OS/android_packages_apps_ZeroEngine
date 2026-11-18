@@ -205,6 +205,8 @@ class EngineService : Service() {
                     // and on the main thread like every other overlay call: it rebuilds a window
                     key == EnginePrefs.KEY_MONITOR_OPACITY ->
                         main.post { overlay.syncMonitorOpacity() }
+                    key != null && EnginePrefs.isOverlayStyleKey(key) ->
+                        main.post { overlay.syncOverlayStyle() }
                     key != null && activeGame?.let { EnginePrefs.isTouchKey(key, it) } == true ->
                         activeGame?.let(::applyTouch)
                     // Into the game's GameManager configuration; it takes effect the next time
