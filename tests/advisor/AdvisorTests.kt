@@ -102,6 +102,9 @@ fun main() {
     check("v json", "format" in bad("{\"app\": 20, 45.9, 118}"))
     check("v percent", "format" in bad("Dipakai 20 menit, 45.9 derajat, 118 fps, 45%."))
     check("v empty", "length" in bad(""))
+    // The app name is in the card title, so a sentence without it is fine
+    check("v no app name ok", bad("Dipakai 20 menit, 45.9 derajat, 118 fps.").isEmpty())
+    check("v banned is a whole word", SentenceValidator.problems(f, "Mobile Legends dipakai 20 menit dengan tipe 45.9 derajat 118 fps.", listOf("tip")).isEmpty())
     check("v label digits ignored", SentenceValidator.problems(game("Game 2048", 20, H, 45.9f, 118),
         "Game 2048 dipakai 20 menit, 45.9 derajat, 118 fps.", ban).isEmpty())
 

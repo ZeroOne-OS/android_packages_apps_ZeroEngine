@@ -594,7 +594,7 @@
     <string name="advisor_fps">averaging %1$d fps</string>
     <string name="advisor_charge_watts">Charging at %1$d W</string>
     <string name="advisor_charge_only">Charging</string>
-    <string name="advisor_battery">the battery peaked at %1$s °C</string>
+    <string name="advisor_battery">the battery temperature is %1$s °C</string>
     <string name="advisor_advice_cool_down">Let the phone rest for a bit: it reached the overheat limit</string>
     <string name="advisor_advice_switch_balanced">Switch to the Balanced profile: Heavy keeps the CPU clocks high and runs hotter</string>
     <string name="advisor_advice_rest_fps">Let the phone rest for a bit: the frame rate fell while heat held it back</string>
@@ -603,4 +603,27 @@
     <string name="advisor_no_change">Nothing needs changing.</string>
     <!-- Words a model-written sentence must not contain, comma separated: the advice comes from code -->
     <string name="advisor_banned_words" translatable="false">tip,suggest,advice,recommend</string>
+
+    <!-- AI summary (optional, off by default) -->
+    <string name="ai_summary_title">AI summary</string>
+    <string name="ai_summary_switch_title">Reword the session summary</string>
+    <string name="ai_summary_switch_summary">A small model on this phone rewords the first sentence of a session summary. The advice and the numbers always come from the app.</string>
+    <string name="ai_summary_checking">Checking the model list…</string>
+    <string name="ai_summary_unreachable">Cannot reach the model list. Check the connection and try again.</string>
+    <string name="ai_summary_retry">Try again</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Download</string>
+    <string name="ai_summary_resume">Resume download</string>
+    <string name="ai_summary_downloading">Downloading %1$d of %2$d MB</string>
+    <string name="ai_summary_cancel">Stop</string>
+    <string name="ai_summary_ready">Model ready: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Delete model</string>
+    <string name="ai_summary_failed">Download failed: %1$s</string>
+    <string name="ai_summary_metered_title">Use mobile data?</string>
+    <string name="ai_summary_metered_message">The model is %1$d MB and you are not on an unmetered connection.</string>
+    <string name="ai_summary_delete_title">Delete the model?</string>
+    <string name="ai_summary_delete_message">It frees %1$d MB. You can download it again later.</string>
+    <string name="ai_summary_footer">The model is Qwen3 0.6B by the Qwen team (Apache 2.0), downloaded from github.com/fakhrads/zeroengine-models. It runs on this phone, on the CPU, and only while a session report is open. Nothing leaves the phone.</string>
+    <string name="panel_ai_summary_title">AI summary</string>
+    <string name="panel_ai_summary_summary">Optional: reword the session summary with a small model on the phone</string>
 </resources>

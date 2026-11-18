@@ -41,6 +41,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.fakhrads.zeroengine.R
+import com.fakhrads.zeroengine.advisor.Advisor
+import com.fakhrads.zeroengine.advisor.AdvisorWords
+import com.fakhrads.zeroengine.advisor.Kind
+import com.fakhrads.zeroengine.advisor.SessionFacts
 import com.fakhrads.zeroengine.ui.components.Choice
 import com.fakhrads.zeroengine.ui.components.ChoiceList
 import com.fakhrads.zeroengine.ui.components.FooterText
@@ -162,6 +166,7 @@ private fun temp(celsius: Double) =
 fun LazyListScope.chargingItems(ui: ChargingUi, notInstalled: Pair<String, String>? = null) {
     val state = ui.state
     item(key = "charging_hero") { ChargingHero(ui) }
+    item(key = "charging_advice") { ChargingAdvice(ui.reading) }
     if (state == null) return
     if (!state.installed) {
         if (notInstalled != null) {
@@ -263,6 +268,22 @@ fun LazyListScope.chargingItems(ui: ChargingUi, notInstalled: Pair<String, Strin
     }
 
     item(key = "charging_footer") { FooterText(stringResource(R.string.charging_footer)) }
+}
+
+/** One line about the charge in progress, and what to do if the battery is hot (see Rulebook). */
+@Composable
+private fun ChargingAdvice(reading: ChargingReading) {
+    if (!reading.charging || reading.watts <= 0.1) return
+    val context = LocalContext.current
+    val watts = Math.round(reading.watts).toInt()
+    val batteryC = reading.batteryTemp.takeIf { !it.isNaN() }?.toFloat()
+    val text =
+        remember(watts, batteryC?.let { SessionFacts.one(it) }) {
+            Advisor(AdvisorWords(context))
+                .summarize(SessionFacts(Kind.CHARGING, chargeWatts = watts, batteryC = batteryC))
+                .text
+        }
+    FooterText(text)
 }
 
 @Composable

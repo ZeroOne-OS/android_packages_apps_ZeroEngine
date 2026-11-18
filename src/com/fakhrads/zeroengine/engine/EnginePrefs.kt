@@ -155,6 +155,24 @@ class EnginePrefs(context: Context) {
         get() = prefs.getString(KEY_FLOATING_APPS, null)?.split(";")?.filter { it.isNotEmpty() }
         set(value) = prefs.edit().putString(KEY_FLOATING_APPS, value?.joinToString(";")).apply()
 
+    /**
+     * Whether the session report may let a downloaded model reword its summary. Off until the user
+     * turns it on: nothing is downloaded, loaded or sent anywhere before that.
+     */
+    var aiSummary: Boolean
+        get() = prefs.getBoolean(KEY_AI_SUMMARY, false)
+        set(value) = prefs.edit().putBoolean(KEY_AI_SUMMARY, value).apply()
+
+    /** The downloaded model the summary uses (its id), null when there is none. */
+    var aiModelId: String?
+        get() = prefs.getString(KEY_AI_MODEL_ID, null)
+        set(value) = prefs.edit().putString(KEY_AI_MODEL_ID, value).apply()
+
+    /** The size of that model: a file of another size is not the whole file. */
+    var aiModelSize: Long
+        get() = prefs.getLong(KEY_AI_MODEL_SIZE, 0L)
+        set(value) = prefs.edit().putLong(KEY_AI_MODEL_SIZE, value).apply()
+
     /** Whether every session is recorded, so a report can be read afterwards. */
     var sessionHistory: Boolean
         get() = prefs.getBoolean(KEY_SESSION_HISTORY, true)
@@ -392,6 +410,9 @@ class EnginePrefs(context: Context) {
         private const val KEY_HANDLE_Y = "handle_y"
         private const val KEY_FLOATING_APPS = "floating_apps"
         const val KEY_SESSION_HISTORY = "session_history"
+        const val KEY_AI_SUMMARY = "ai_summary"
+        private const val KEY_AI_MODEL_ID = "ai_model_id"
+        private const val KEY_AI_MODEL_SIZE = "ai_model_size"
         const val KEY_REFRESH_PER_GAME = "refresh_per_game"
         const val KEY_AUTO_BOOST = "auto_boost"
         const val KEY_MOBILE_DATA_ALWAYS_ON = "mobile_data_always_on"

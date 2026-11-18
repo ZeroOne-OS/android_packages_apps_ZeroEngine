@@ -10,6 +10,8 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.ViewGroup
@@ -17,6 +19,14 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.fakhrads.zeroengine.R
+import com.fakhrads.zeroengine.advisor.Advisor
+import com.fakhrads.zeroengine.advisor.AdvisorWords
+import com.fakhrads.zeroengine.advisor.AiSummary
+import com.fakhrads.zeroengine.advisor.AppLabel
+import com.fakhrads.zeroengine.advisor.Kind
+import com.fakhrads.zeroengine.advisor.SessionFacts
+import com.fakhrads.zeroengine.advisor.TuneProfile
+import com.fakhrads.zeroengine.engine.EnginePrefs
 import java.util.Date
 
 /**
@@ -28,14 +38,22 @@ import java.util.Date
 class SessionReportActivity : Activity() {
 
     private lateinit var recorder: SessionRecorder
+    private lateinit var words: AdvisorWords
+    private val main = Handler(Looper.getMainLooper())
+
+    /** The model, when the AI summary is on and downloaded; null means the plain summary only. */
+    private var ai: AiSummary.Session? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         recorder = SessionRecorder(this)
+        words = AdvisorWords(this)
+        ai = AiSummary.open(this, EnginePrefs(this), words)
         render()
     }
 
     override fun onDestroy() {
+        ai?.release()
         recorder.shutdown()
         super.onDestroy()
     }
@@ -66,7 +84,7 @@ class SessionReportActivity : Activity() {
             )
         }
 
-        sessions.forEach { session -> column.addView(card(session)) }
+        sessions.forEachIndexed { index, session -> column.addView(card(session, reword = index < REWORDED)) }
 
         setContentView(
             ScrollView(this).apply {
@@ -76,7 +94,7 @@ class SessionReportActivity : Activity() {
         )
     }
 
-    private fun card(session: SessionStore.Summary): ViewGroup {
+    private fun card(session: SessionStore.Summary, reword: Boolean): ViewGroup {
         val body =
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -118,6 +136,8 @@ class SessionReportActivity : Activity() {
             }
         )
 
+        body.addView(summaryView(session, reword))
+
         val curve = recorder.curve(session.id)
         if (curve.size > 1) {
             body.addView(
@@ -141,6 +161,44 @@ class SessionReportActivity : Activity() {
                     .apply { topMargin = dp(10) }
         }
     }
+
+    /**
+     * The two sentence summary. The template is shown at once; if the model is on, it may reword
+     * the first sentence a few seconds later, and only a sentence that matches the facts is used.
+     */
+    private fun summaryView(session: SessionStore.Summary, reword: Boolean): TextView {
+        val facts = factsOf(session)
+        val view =
+            TextView(this).apply {
+                text = Advisor(words).summarize(facts).text
+                setTextColor(ON_SURFACE)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                setPadding(0, dp(8), 0, 0)
+            }
+        if (reword) {
+            ai?.submit { phraser ->
+                val result = Advisor(words, phraser).summarize(facts)
+                if (result.reworded) main.post { view.text = result.text }
+            }
+        }
+        return view
+    }
+
+    private fun factsOf(session: SessionStore.Summary) =
+        SessionFacts(
+            kind = Kind.GAME,
+            app = AppLabel.clean(appLabel(session.packageName)),
+            minutes = (session.seconds / 60).takeIf { it > 0 },
+            profile =
+                when (session.profile) {
+                    null -> null
+                    "HEAVY" -> TuneProfile.HEAVY
+                    "BALANCED" -> TuneProfile.BALANCED
+                    else -> TuneProfile.OTHER
+                },
+            skinC = session.maxSkinTemp,
+            fps = session.average.toInt().takeIf { it > 0 },
+        )
 
     private fun appLabel(pkg: String): String =
         runCatching {
@@ -180,6 +238,9 @@ class SessionReportActivity : Activity() {
 
     private companion object {
         const val MAX_SESSIONS = 20
+
+        // The model takes several seconds a sentence on the CPU: only the newest sessions get it
+        const val REWORDED = 3
         const val SHEET = 0xFF0B1016.toInt()
         const val PLATE = 0xFF161D24.toInt()
         const val ON_SURFACE = 0xFFF2F5F7.toInt()

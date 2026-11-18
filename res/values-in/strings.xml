@@ -574,7 +574,7 @@
     <string name="advisor_fps">rata-rata %1$d fps</string>
     <string name="advisor_charge_watts">Mengisi daya %1$d W</string>
     <string name="advisor_charge_only">Mengisi daya</string>
-    <string name="advisor_battery">suhu baterai mencapai %1$s °C</string>
+    <string name="advisor_battery">suhu baterai %1$s °C</string>
     <string name="advisor_advice_cool_down">Istirahatkan HP sebentar: suhunya sudah di batas panas berlebih</string>
     <string name="advisor_advice_switch_balanced">Pindah ke profil Balanced: Heavy menahan frekuensi CPU tinggi dan lebih panas</string>
     <string name="advisor_advice_rest_fps">Istirahatkan HP sebentar: FPS turun saat HP tertahan panas</string>
@@ -582,4 +582,27 @@
     <string name="advisor_with_advice">Saran: %1$s.</string>
     <string name="advisor_no_change">Tidak ada yang perlu diubah.</string>
     <string name="advisor_banned_words">saran,disarankan,sebaiknya,tip,suggest,advice</string>
+
+    <!-- AI summary (optional, off by default) -->
+    <string name="ai_summary_title">Ringkasan AI</string>
+    <string name="ai_summary_switch_title">Tulis ulang ringkasan sesi</string>
+    <string name="ai_summary_switch_summary">Model kecil di HP ini menulis ulang kalimat pertama ringkasan sesi. Saran dan angkanya selalu dari aplikasi.</string>
+    <string name="ai_summary_checking">Memeriksa daftar model…</string>
+    <string name="ai_summary_unreachable">Daftar model tidak terjangkau. Periksa koneksi dan coba lagi.</string>
+    <string name="ai_summary_retry">Coba lagi</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Unduh</string>
+    <string name="ai_summary_resume">Lanjutkan unduhan</string>
+    <string name="ai_summary_downloading">Mengunduh %1$d dari %2$d MB</string>
+    <string name="ai_summary_cancel">Berhenti</string>
+    <string name="ai_summary_ready">Model siap: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Hapus model</string>
+    <string name="ai_summary_failed">Unduhan gagal: %1$s</string>
+    <string name="ai_summary_metered_title">Pakai data seluler?</string>
+    <string name="ai_summary_metered_message">Modelnya %1$d MB dan koneksi kamu bukan koneksi tanpa batas.</string>
+    <string name="ai_summary_delete_title">Hapus model?</string>
+    <string name="ai_summary_delete_message">Ini membebaskan %1$d MB. Kamu bisa mengunduhnya lagi nanti.</string>
+    <string name="ai_summary_footer">Modelnya Qwen3 0.6B dari tim Qwen (Apache 2.0), diunduh dari github.com/fakhrads/zeroengine-models. Berjalan di HP ini, di CPU, dan hanya saat laporan sesi dibuka. Tidak ada yang keluar dari HP.</string>
+    <string name="panel_ai_summary_title">Ringkasan AI</string>
+    <string name="panel_ai_summary_summary">Opsional: tulis ulang ringkasan sesi dengan model kecil di HP</string>
 </resources>

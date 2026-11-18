@@ -14,6 +14,10 @@ object SentenceValidator {
     private val SENTENCE_END = Regex("(?<=[.!?])\\s+")
     private const val MAX_CHARS = 240
 
+    /** A whole word, so "tip" does not match inside "tipe". */
+    private fun word(w: String) =
+        Regex("(?<!\\p{L})" + Regex.escape(w) + "(?!\\p{L})", RegexOption.IGNORE_CASE)
+
     /** What is wrong with [sentence], empty when it can be shown. */
     fun problems(f: SessionFacts, sentence: String, bannedWords: List<String>): List<String> {
         val out = sentence.trim()
@@ -29,7 +33,7 @@ object SentenceValidator {
             bad += "not one sentence"
         }
         if (out.any { it == '{' || it == '}' || it == '`' || it == '%' }) bad += "format"
-        if (bannedWords.any { body.contains(it, ignoreCase = true) }) bad += "banned word"
+        if (bannedWords.any { word(it).containsMatchIn(body) }) bad += "banned word"
         return bad
     }
 }

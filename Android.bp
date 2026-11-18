@@ -3,6 +3,21 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+// LiteRT-LM, for the optional AI summary (advisor/LiteRtChat). The AAR carries the arm64 and x86_64
+// native library; extract_jni puts the one for the build's architecture into the app.
+android_library_import {
+    name: "ZeroEngine-litertlm",
+    aars: ["prebuilt/litertlm-android-0.19.1.aar"],
+    sdk_version: "current",
+    min_sdk_version: "24",
+    extract_jni: true,
+    static_libs: [
+        "gson",
+        "kotlin-reflect",
+        "kotlinx-coroutines-android",
+    ],
+}
+
 android_app {
     name: "ZeroEngine",
     certificate: "platform",
@@ -13,6 +28,8 @@ android_app {
         "platform/derp/**/*.kt",
     ],
     resource_dirs: ["res"],
+    // LiteRT-LM 0.19 is built with Kotlin 2.4, this tree has 2.2
+    kotlincflags: ["-Xskip-metadata-version-check"],
     platform_apis: true,
     privileged: true,
     system_ext_specific: true,
@@ -40,6 +57,7 @@ android_app {
         "androidx.navigation_navigation-compose",
         "kotlinx-coroutines-android",
         "kotlinx-coroutines-core",
+        "ZeroEngine-litertlm",
         // platform/derp
         "org.lineageos.platform.internal",
         "//device/xiaomi/onyx:vendor.xiaomi.hw.touchfeature-V1-java",

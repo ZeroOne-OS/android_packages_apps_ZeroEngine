@@ -30,14 +30,17 @@ class SessionRecorder(context: Context) {
     private var fpsMinimum = Float.MAX_VALUE
     private var maxCpuTemp = Float.NaN
     private var maxBoardTemp = Float.NaN
+    private var maxSkinTemp = Float.NaN
+    private var profile: String? = null
     private var batteryStart = -1
     private var batteryEnd = -1
 
     data class Summary(val low5: Float, val low1: Float, val drops: Int, val throttles: Int)
 
-    fun start(pkg: String) {
+    fun start(pkg: String, profileName: String? = null) {
         if (packageName != null) return
         packageName = pkg
+        profile = profileName
         startedAt = System.currentTimeMillis()
         notes = 0
         fpsTotal = 0.0
@@ -45,6 +48,7 @@ class SessionRecorder(context: Context) {
         fpsMinimum = Float.MAX_VALUE
         maxCpuTemp = Float.NaN
         maxBoardTemp = Float.NaN
+        maxSkinTemp = Float.NaN
         batteryStart = -1
         batteryEnd = -1
         val at = startedAt
@@ -62,9 +66,11 @@ class SessionRecorder(context: Context) {
         cpuTemp: Float?,
         boardTemp: Float?,
         battery: Int,
+        skinTemp: Float? = null,
     ) {
         if (packageName == null) return
         notes++
+        if (skinTemp != null && (maxSkinTemp.isNaN() || skinTemp > maxSkinTemp)) maxSkinTemp = skinTemp
         if (fps > 0f) {
             fpsTotal += fps
             fpsCount++
@@ -110,6 +116,8 @@ class SessionRecorder(context: Context) {
             }
         val cpuTemp = if (maxCpuTemp.isNaN()) null else maxCpuTemp
         val boardTemp = if (maxBoardTemp.isNaN()) null else maxBoardTemp
+        val skinTemp = if (maxSkinTemp.isNaN()) null else maxSkinTemp
+        val profileName = profile
         handler.post {
             if (sessionId < 0) return@post
             store.finishSession(
@@ -125,6 +133,8 @@ class SessionRecorder(context: Context) {
                 cpuTemp,
                 boardTemp,
                 drain,
+                skinTemp,
+                profileName,
             )
             sessionId = -1
         }

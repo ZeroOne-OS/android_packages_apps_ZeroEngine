@@ -36,7 +36,9 @@ class SessionStore(context: Context) :
                 throttles INTEGER NOT NULL,
                 max_cpu_temp REAL,
                 max_board_temp REAL,
-                drain_per_hour REAL
+                drain_per_hour REAL,
+                max_skin_temp REAL,
+                profile TEXT
             )
             """
                 .trimIndent()
@@ -63,6 +65,12 @@ class SessionStore(context: Context) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // Version 2 only adds two nullable columns, so the history of version 1 stays
+        if (oldVersion == 1 && newVersion == 2) {
+            db.execSQL("ALTER TABLE sessions ADD COLUMN max_skin_temp REAL")
+            db.execSQL("ALTER TABLE sessions ADD COLUMN profile TEXT")
+            return
+        }
         db.execSQL("DROP TABLE IF EXISTS samples")
         db.execSQL("DROP TABLE IF EXISTS sessions")
         onCreate(db)
@@ -99,6 +107,8 @@ class SessionStore(context: Context) :
         maxCpuTemp: Float?,
         maxBoardTemp: Float?,
         drainPerHour: Float?,
+        maxSkinTemp: Float?,
+        profile: String?,
     ) {
         writableDatabase.update(
             "sessions",
@@ -114,6 +124,8 @@ class SessionStore(context: Context) :
                 maxCpuTemp?.let { put("max_cpu_temp", it) }
                 maxBoardTemp?.let { put("max_board_temp", it) }
                 drainPerHour?.let { put("drain_per_hour", it) }
+                maxSkinTemp?.let { put("max_skin_temp", it) }
+                profile?.let { put("profile", it) }
             },
             "id = ?",
             arrayOf(id.toString()),
@@ -164,6 +176,10 @@ class SessionStore(context: Context) :
         val maxCpuTemp: Float?,
         val maxBoardTemp: Float?,
         val drainPerHour: Float?,
+        /** The hottest the back of the phone got, from the skin sensor; null on sessions before it was kept. */
+        val maxSkinTemp: Float? = null,
+        /** The game profile it ran on, a [com.fakhrads.zeroengine.games.Profile] name. */
+        val profile: String? = null,
     )
 
     fun recent(limit: Int, pkg: String? = null): List<Summary> {
@@ -204,6 +220,11 @@ class SessionStore(context: Context) :
                             drainPerHour =
                                 if (cursor.isNull(cursor.getColumnIndexOrThrow("drain_per_hour"))) null
                                 else cursor.getFloat(cursor.getColumnIndexOrThrow("drain_per_hour")),
+                            maxSkinTemp =
+                                if (cursor.isNull(cursor.getColumnIndexOrThrow("max_skin_temp"))) null
+                                else cursor.getFloat(cursor.getColumnIndexOrThrow("max_skin_temp")),
+                            profile =
+                                cursor.getString(cursor.getColumnIndexOrThrow("profile")),
                         )
                     )
                 }
@@ -232,6 +253,6 @@ class SessionStore(context: Context) :
 
     private companion object {
         const val NAME = "sessions.db"
-        const val VERSION = 1
+        const val VERSION = 2
     }
 }

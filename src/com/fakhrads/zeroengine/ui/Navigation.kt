@@ -22,6 +22,7 @@ import androidx.navigation.compose.rememberNavController
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.ui.components.NavItem
 import com.fakhrads.zeroengine.ui.screens.AboutScreen
+import com.fakhrads.zeroengine.ui.screens.AiSummaryScreen
 import com.fakhrads.zeroengine.ui.screens.AddGameScreen
 import com.fakhrads.zeroengine.ui.screens.AppProfilesScreen
 import com.fakhrads.zeroengine.ui.screens.ChargingScreen
@@ -43,6 +44,7 @@ object Routes {
     const val GAME = "game/{pkg}"
     const val ADD_GAME = "add_game"
     const val FLOATING_APPS = "floating_apps"
+    const val AI_SUMMARY = "ai_summary"
     const val APP_PROFILES = "app_profiles"
     const val TEMPERATURES = "temperatures"
     const val MONITOR = "monitor"
@@ -101,6 +103,7 @@ fun ZeroNavHost(onTouchTest: () -> Unit, initialRoute: String? = null) {
         }
         composable(Routes.ADD_GAME) { AddGameScreen(back) }
         composable(Routes.FLOATING_APPS) { FloatingAppsScreen(back) }
+        composable(Routes.AI_SUMMARY) { AiSummaryScreen(back) }
         composable(Routes.APP_PROFILES) { AppProfilesScreen(back) }
         composable(Routes.TEMPERATURES) { TemperatureScreen(back) }
         composable(Routes.MONITOR) { MonitorScreen(back, open) }

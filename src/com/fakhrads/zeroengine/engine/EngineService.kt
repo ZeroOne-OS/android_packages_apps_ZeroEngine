@@ -41,6 +41,7 @@ import com.fakhrads.zeroengine.overlay.GameOverlay
 import com.fakhrads.zeroengine.overlay.HeatGuard
 import com.fakhrads.zeroengine.overlay.NetworkNotice
 import com.fakhrads.zeroengine.overlay.GameTools
+import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.thermal.ThermalPolicy
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.wifi.WifiPowerSave
@@ -101,6 +102,7 @@ class EngineService : Service() {
     private var fpsNotes = 0
     private var fpsBattery = 0
     private var fpsBoardTemp: Float? = null
+    private var fpsSkinTemp: Float? = null
     private val fpsCallback =
         object : TaskFpsCallback() {
             override fun onFpsReported(fps: Float) = onFps(fps)
@@ -480,7 +482,7 @@ class EngineService : Service() {
         appliedProfile = registry.profile(pkg)
         GameMetrics.targetHz = tuning.frameTarget(pkg)
         if (prefs.wifiLowLatency) WifiPowerSave.apply(this, true)
-        if (prefs.sessionHistory) session.start(pkg)
+        if (prefs.sessionHistory) session.start(pkg, appliedProfile?.name)
         DanmakuManager.get()?.onGameEntered(pkg)
         showOverlay(pkg)
     }
@@ -610,6 +612,7 @@ class EngineService : Service() {
         if (fpsNotes++ % SLOW_READ_EVERY == 0) {
             fpsBattery = tools.battery()?.first ?: fpsBattery
             fpsBoardTemp = tools.boardTemperature()
+            fpsSkinTemp = Temperatures.skin()
         }
         session.note(
             fps = value,
@@ -619,6 +622,7 @@ class EngineService : Service() {
             gpuMhz = sampled?.gpu?.curHz,
             cpuTemp = sampled?.temps?.cpu,
             boardTemp = fpsBoardTemp,
+            skinTemp = fpsSkinTemp,
             battery = sampled?.battery?.level ?: fpsBattery,
         )
         GameMetrics.noteClusterCap(

@@ -26,6 +26,7 @@ object Temperatures {
     private const val TAG = "ZeroEngineTemps"
     private const val THERMAL_DIR = "/sys/class/thermal"
     private const val POWER_SUPPLY_DIR = "/sys/class/power_supply"
+    private const val SKIN_ZONE = "quiet_therm"
     private const val BOARD_TEMP = "/sys/devices/virtual/thermal/thermal_message/board_sensor_temp"
 
     // Values outside this range are an unplugged or disabled sensor, not a temperature
@@ -87,6 +88,22 @@ object Temperatures {
         val tenths = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
         return if (tenths == Int.MIN_VALUE) null else valid(tenths / 10f)
     }
+
+    /** The skin sensor zone (quiet_therm), the back of the phone: what HeatGuard and the thermal scenarios follow. */
+    private val skinNode: File? by lazy {
+        File(THERMAL_DIR)
+            .listFiles { f -> f.name.startsWith("thermal_zone") }
+            ?.firstOrNull { zone ->
+                runCatching { File(zone, "type").readText().trim() == SKIN_ZONE }.getOrDefault(false)
+            }
+            ?.let { File(it, "temp") }
+    }
+
+    /** The back of the phone in degrees, or null when the sensor cannot be read. */
+    fun skin(): Float? =
+        skinNode?.let { node ->
+            runCatching { node.readText().trim().toInt() / 1000f }.getOrNull()?.let { valid(it) }
+        }
 
     private fun board(onDenied: () -> Unit): Float? =
         readInt(BOARD_TEMP, onDenied)?.let { valid(it / 1000f) }

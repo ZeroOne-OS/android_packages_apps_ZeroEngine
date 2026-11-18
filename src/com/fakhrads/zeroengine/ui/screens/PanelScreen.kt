@@ -7,6 +7,7 @@ package com.fakhrads.zeroengine.ui.screens
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.SportsEsports
@@ -244,6 +245,12 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                     subtitle = stringResource(R.string.panel_session_history_summary),
                     checked = sessionHistory,
                     onCheckedChange = { prefs.sessionHistory = it },
+                )
+                NavRow(
+                    title = stringResource(R.string.panel_ai_summary_title),
+                    summary = stringResource(R.string.panel_ai_summary_summary),
+                    icon = Icons.Default.AutoAwesome,
+                    onClick = { open(Routes.AI_SUMMARY) },
                 )
             }
         }

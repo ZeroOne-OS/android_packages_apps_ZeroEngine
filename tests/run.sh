@@ -9,6 +9,6 @@ out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
 cp=$(ls "$jars"/*.jar | tr '\n' ':')
 java -cp "$cp" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -nowarn \
   -cp "$jars/kotlin-stdlib-2.2.0.jar" -d "$out" \
-  "$here"/src/com/fakhrads/zeroengine/advisor/{SessionFacts,Rulebook,AppLabel,Template,SentenceValidator,Advisor}.kt \
+  "$here"/src/com/fakhrads/zeroengine/advisor/{SessionFacts,Rulebook,AppLabel,Template,SentenceValidator,PromptBuilder,Advisor}.kt \
   "$here"/tests/advisor/AdvisorTests.kt
 java -cp "$out:$jars/kotlin-stdlib-2.2.0.jar" com.fakhrads.zeroengine.advisor.AdvisorTestsKt

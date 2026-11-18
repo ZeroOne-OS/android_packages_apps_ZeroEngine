@@ -17,6 +17,7 @@ fun interface Phraser {
  */
 class Advisor(private val words: Fragments, private val phraser: Phraser? = null) {
     private val template = Template(words)
+    private val banned = words.bannedWords + PromptBuilder.EXAMPLE_LABELS
 
     data class Result(val text: String, val advice: Advice?, val reworded: Boolean)
 
@@ -28,7 +29,7 @@ class Advisor(private val words: Fragments, private val phraser: Phraser? = null
                 ?.runCatching { phrase(facts) }
                 ?.getOrNull()
                 ?.trim()
-                ?.takeIf { SentenceValidator.problems(facts, it, words.bannedWords).isEmpty() }
+                ?.takeIf { SentenceValidator.problems(facts, it, banned).isEmpty() }
                 ?.let { if (it.endsWith(".")) it else "$it." }
         return Result(
             text = (modelText ?: plain) + " " + template.secondSentence(advice),
