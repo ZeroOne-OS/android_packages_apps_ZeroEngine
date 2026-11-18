@@ -901,8 +901,13 @@ class GameOverlay(
             )
         }
 
+        /**
+         * A scroll view that never grows past [scrollCap]. Inside a card that wraps its content, the
+         * tools used to be laid out at full height and then cut off by the screen with nothing to
+         * scroll; with the cap the extra rows scroll.
+         */
         private fun scroller() =
-            ScrollView(context).apply {
+            CappedScrollView(context, scrollCap()).apply {
                 isVerticalScrollBarEnabled = false
                 overScrollMode = View.OVER_SCROLL_NEVER
                 // The last row used to end at the card's edge as if cut off; this fades what is
@@ -910,6 +915,11 @@ class GameOverlay(
                 isVerticalFadingEdgeEnabled = true
                 setFadingEdgeLength(dp(FADE_EDGE_DP))
             }
+
+        // What is left of the screen for the controls once the card's margins, its padding and the
+        // header above them are taken off
+        private fun scrollCap(): Int =
+            screen().height() - marginTop - marginBottom - dp(2 * CARD_PADDING_DP + HEADER_RESERVE_DP)
 
         private fun setSideMargin(params: FrameLayout.LayoutParams, value: Int) {
             if (prefs.handleRight) params.rightMargin = value else params.leftMargin = value
@@ -1427,9 +1437,13 @@ class GameOverlay(
 
         private fun toolGrid(title: Int, tiles: List<Tile>) {
             section(title)
-            // One row per group in a single column, so every tool shows at once with nothing to
-            // scroll to; the two-pane layout is too narrow for that and keeps three to a row
-            val perRow = if (twoPane) TOOLS_PER_ROW_WIDE else tiles.size.coerceIn(1, TOOLS_PER_ROW)
+            val perRow = if (twoPane) TOOLS_PER_ROW_WIDE else TOOLS_PER_ROW
+            Log.i(
+                TAG,
+                "toolGrid ${context.getString(title)}: ${tiles.size} tiles, $perRow per row, " +
+                    "twoPane=$twoPane, screen=${screen().width()}x${screen().height()}, " +
+                    "scrollY=$panelScrollY, tiles=" + tiles.joinToString { context.getString(it.name) },
+            )
             val gap = dp(if (twoPane) 5 else 7)
             tiles.chunked(perRow).forEachIndexed { lineIndex, line ->
                 val lineRow = row().apply { if (lineIndex > 0) setPadding(0, gap, 0, 0) }
@@ -1463,7 +1477,7 @@ class GameOverlay(
                     gravity = Gravity.CENTER_HORIZONTAL
                     minimumHeight = dp(if (twoPane) TOOL_MIN_HEIGHT_WIDE_DP else TOOL_MIN_HEIGHT_DP)
                     if (twoPane) setPadding(dp(3), dp(9), dp(3), dp(8))
-                    else setPadding(dp(3), dp(10), dp(3), dp(9))
+                    else setPadding(dp(7), dp(10), dp(7), dp(9))
                 }
             val icon =
                 ImageView(context).apply { setImageResource(tile.icon) }
@@ -1474,7 +1488,7 @@ class GameOverlay(
                     // Two lines, because a third of the panel cannot hold "Lock navigation"
                     maxLines = 2
                     ellipsize = TextUtils.TruncateAt.END
-                    autoSize(8, 10)
+                    autoSize(if (twoPane) 8 else 9, 10)
                     setPadding(0, dp(6), 0, 0)
                 }
             container.addView(label, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
@@ -1786,6 +1800,22 @@ class GameOverlay(
         private fun label(app: String) =
             runCatching { pm.getApplicationLabel(pm.getApplicationInfo(app, 0)).toString() }
                 .getOrDefault(app)
+    }
+
+    private class CappedScrollView(context: Context, private val cap: Int) : ScrollView(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val mode = View.MeasureSpec.getMode(heightMeasureSpec)
+            if (mode == View.MeasureSpec.EXACTLY) {
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+                return
+            }
+            val size = View.MeasureSpec.getSize(heightMeasureSpec)
+            val limit = if (mode == View.MeasureSpec.UNSPECIFIED) cap else minOf(size, cap)
+            super.onMeasure(
+                widthMeasureSpec,
+                View.MeasureSpec.makeMeasureSpec(limit, View.MeasureSpec.AT_MOST),
+            )
+        }
     }
 
     /**
@@ -2942,6 +2972,8 @@ class GameOverlay(
         // The card floats: margins all round, rounded on every corner, the game left undimmed
         private const val EDGE_MARGIN_DP = 10
         private const val FADE_EDGE_DP = 28
+        private const val CARD_PADDING_DP = 14
+        private const val HEADER_RESERVE_DP = 72
         private const val CARD_RADIUS_DP = 28f
         private const val CARD_ELEVATION_DP = 10
         private const val CARD_ALPHA = 0xF2
@@ -2969,7 +3001,7 @@ class GameOverlay(
 
         private const val APP_TILE_WIDTH = 54
         private const val APPS_PER_ROW_WIDE = 4
-        private const val TOOLS_PER_ROW = 5
+        private const val TOOLS_PER_ROW = 3
         private const val TOOLS_PER_ROW_WIDE = 3
         private const val TOOL_MIN_HEIGHT_DP = 76
         private const val TOOL_MIN_HEIGHT_WIDE_DP = 58
