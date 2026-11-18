@@ -1427,7 +1427,9 @@ class GameOverlay(
 
         private fun toolGrid(title: Int, tiles: List<Tile>) {
             section(title)
-            val perRow = if (twoPane) TOOLS_PER_ROW_WIDE else TOOLS_PER_ROW
+            // One row per group in a single column, so every tool shows at once with nothing to
+            // scroll to; the two-pane layout is too narrow for that and keeps three to a row
+            val perRow = if (twoPane) TOOLS_PER_ROW_WIDE else tiles.size.coerceIn(1, TOOLS_PER_ROW)
             val gap = dp(if (twoPane) 5 else 7)
             tiles.chunked(perRow).forEachIndexed { lineIndex, line ->
                 val lineRow = row().apply { if (lineIndex > 0) setPadding(0, gap, 0, 0) }
@@ -1461,7 +1463,7 @@ class GameOverlay(
                     gravity = Gravity.CENTER_HORIZONTAL
                     minimumHeight = dp(if (twoPane) TOOL_MIN_HEIGHT_WIDE_DP else TOOL_MIN_HEIGHT_DP)
                     if (twoPane) setPadding(dp(3), dp(9), dp(3), dp(8))
-                    else setPadding(dp(7), dp(10), dp(7), dp(9))
+                    else setPadding(dp(3), dp(10), dp(3), dp(9))
                 }
             val icon =
                 ImageView(context).apply { setImageResource(tile.icon) }
@@ -1472,7 +1474,7 @@ class GameOverlay(
                     // Two lines, because a third of the panel cannot hold "Lock navigation"
                     maxLines = 2
                     ellipsize = TextUtils.TruncateAt.END
-                    autoSize(if (twoPane) 8 else 9, 10)
+                    autoSize(8, 10)
                     setPadding(0, dp(6), 0, 0)
                 }
             container.addView(label, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
@@ -2967,7 +2969,7 @@ class GameOverlay(
 
         private const val APP_TILE_WIDTH = 54
         private const val APPS_PER_ROW_WIDE = 4
-        private const val TOOLS_PER_ROW = 3
+        private const val TOOLS_PER_ROW = 5
         private const val TOOLS_PER_ROW_WIDE = 3
         private const val TOOL_MIN_HEIGHT_DP = 76
         private const val TOOL_MIN_HEIGHT_WIDE_DP = 58
