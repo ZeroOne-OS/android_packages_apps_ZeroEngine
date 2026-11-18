@@ -42,6 +42,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -628,7 +629,20 @@ class GameOverlay(
         panel = views.root
         panelViews = views
         if (panelScrollY > 0) {
-            views.scroll.post { views.scroll.scrollTo(0, panelScrollY) }
+            // Before the first frame, once the content is laid out: a post ran a frame late (the
+            // panel showed at the top for a moment) and could run before the content had a height
+            // to scroll in
+            val scroll = views.scroll
+            val y = panelScrollY
+            scroll.viewTreeObserver.addOnPreDrawListener(
+                object : ViewTreeObserver.OnPreDrawListener {
+                    override fun onPreDraw(): Boolean {
+                        scroll.viewTreeObserver.removeOnPreDrawListener(this)
+                        scroll.scrollTo(0, y)
+                        return true
+                    }
+                }
+            )
         }
         if (animateOpen) {
             // Only when the user opened it. A tile rebuilds the panel, and replaying this on every
@@ -790,8 +804,6 @@ class GameOverlay(
         private lateinit var cardColumn: LinearLayout
         private lateinit var status: LinearLayout
         private lateinit var content: LinearLayout
-        // The tools above the scroll in one column; the app picker takes their place
-        private var toolsPane: View? = null
         private lateinit var controlsScroll: ScrollView
         // The live readouts' column in two panes; the app picker takes its room
         private var statusPane: View? = null
@@ -1427,11 +1439,6 @@ class GameOverlay(
 
         private fun addTools() {
             val all = toolTiles(pkg)
-            // In one column the tools sit under the header, outside the scroll: every button is
-            // on screen when the panel opens and none depends on scrolling to be reached
-            val controls = content
-            val toolsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-            if (!twoPane) content = toolsBox
             listOf(
                     R.string.overlay_group_capture to ToolGroup.CAPTURE,
                     R.string.overlay_group_focus to ToolGroup.FOCUS,
@@ -1441,11 +1448,6 @@ class GameOverlay(
                     val tiles = all.filter { it.group == group }
                     if (tiles.isNotEmpty()) toolGrid(title, tiles)
                 }
-            content = controls
-            if (!twoPane) {
-                cardColumn.addView(toolsBox)
-                toolsPane = toolsBox
-            }
         }
 
         private fun toolGrid(title: Int, tiles: List<Tile>) {
@@ -1591,7 +1593,6 @@ class GameOverlay(
         private fun showAllApps() {
             // In two panes the readouts give their column to the grid
             statusPane?.visibility = View.GONE
-            toolsPane?.visibility = View.GONE
             content.removeAllViews()
             controlsScroll.post { controlsScroll.scrollTo(0, 0) }
             val bar = row()

@@ -1,0 +1,5 @@
+# LiteRT-LM reaches these from native code (JNI) by name and signature.
+-keep class com.google.ai.edge.litertlm.** { *; }
+-keepclasseswithmembernames class * {
+    native <methods>;
+}

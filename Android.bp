@@ -33,6 +33,13 @@ android_app {
     // The AAR's liblitertlm_jni.so reaches the APK only this way: Soong drops the JNI libs of an AAR
     // import unless the app embeds its native libraries (the 20261118 build had no lib/ in the APK)
     use_embedded_native_libs: true,
+    // LiteRT-LM's JNI library finds Kotlin classes and getters (SamplerConfig.getTopK, ...) by name,
+    // which R8 renames or removes: opening a session report aborted the whole app in
+    // nativeCreateConversation ("NoSuchMethodError ... getTopK"). The AAR's own consumer rules are
+    // not applied to an android_library_import, so they are kept here.
+    optimize: {
+        proguard_flags_files: ["proguard.flags"],
+    },
     platform_apis: true,
     privileged: true,
     system_ext_specific: true,
