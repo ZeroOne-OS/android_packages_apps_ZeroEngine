@@ -36,6 +36,7 @@ import android.util.Log
 import android.util.TypedValue
 import android.view.Display
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -1084,7 +1085,10 @@ class GameOverlay(
                             strokeColor = palette.shaded(palette.primary, 0x4D),
                         )
                     setPadding(dp(7), dp(7), dp(7), dp(7))
-                    setOnClickListener { showStyleCustomize() }
+                    setOnClickListener {
+                        haptic()
+                        showStyleCustomize()
+                    }
                 }
             header.addView(
                 styleBtn,
@@ -1449,7 +1453,12 @@ class GameOverlay(
                         setPadding(dp(5), vPad, dp(5), vPad)
                         isSelected = chosen
                         contentDescription = name
-                        setOnClickListener { if (!chosen) onSelect(index) }
+                        setOnClickListener {
+                            if (!chosen) {
+                                haptic(HapticFeedbackConstants.CLOCK_TICK)
+                                onSelect(index)
+                            }
+                        }
                     }
                 if (icons != null && index < icons.size) {
                     val iconView =
@@ -1529,7 +1538,10 @@ class GameOverlay(
                     scaleType = ImageView.ScaleType.CENTER_CROP
                     background = surface(palette.surfaceContainerLow, shapeRadius(14f))
                     clipToOutline = true
-                    setOnClickListener { openPlayer() }
+                    setOnClickListener {
+                        haptic()
+                        openPlayer()
+                    }
                 }
             top.addView(
                 cover,
@@ -1539,7 +1551,10 @@ class GameOverlay(
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER_VERTICAL
-                    setOnClickListener { openPlayer() }
+                    setOnClickListener {
+                        haptic()
+                        openPlayer()
+                    }
                 }
             val title =
                 text("", 14f, palette.onSurface, bold = true).apply {
@@ -1591,7 +1606,10 @@ class GameOverlay(
                             strokeColor = palette.shaded(palette.primary, 0x80),
                         )
                     setPadding(dp(11), dp(11), dp(11), dp(11))
-                    setOnClickListener { togglePlayback() }
+                    setOnClickListener {
+                        haptic(HapticFeedbackConstants.CONFIRM)
+                        togglePlayback()
+                    }
                 }
             transport.addView(
                 playPause,
@@ -1633,7 +1651,10 @@ class GameOverlay(
                 setColorFilter(palette.onSurface)
                 contentDescription = context.getString(name)
                 setPadding(dp(8), dp(8), dp(8), dp(8))
-                setOnClickListener { onClick() }
+                setOnClickListener {
+                    haptic()
+                    onClick()
+                }
             }
 
         private fun addTools() {
@@ -1698,6 +1719,13 @@ class GameOverlay(
             val view = TileView(tile, container, icon, label)
             styleTile(view, tile.isActive())
             container.setOnClickListener {
+                container.haptic(
+                    when {
+                        tile.action -> HapticFeedbackConstants.CONFIRM
+                        view.shown -> HapticFeedbackConstants.TOGGLE_OFF
+                        else -> HapticFeedbackConstants.TOGGLE_ON
+                    }
+                )
                 if (tile.optimistic) {
                     // The setting settles a moment after the tap; the tile does not wait for it
                     styleTile(view, !view.shown)
@@ -1805,6 +1833,7 @@ class GameOverlay(
                             )
                         setPadding(dp(12), dp(6), dp(12), dp(6))
                         setOnClickListener {
+                            haptic()
                             closePanel()
                             panelScrollY = 0
                             openPanel()
@@ -1844,6 +1873,7 @@ class GameOverlay(
                             setPadding(dp(10), dp(10), dp(10), dp(10))
                             setOnClickListener {
                                 if (!chosen) {
+                                    haptic(HapticFeedbackConstants.CLOCK_TICK)
                                     prefs.overlayTheme = id
                                     palette = OverlayPalette.of(context, id)
                                     handle?.palette = palette
@@ -1959,6 +1989,7 @@ class GameOverlay(
                             )
                         setPadding(dp(12), dp(6), dp(12), dp(6))
                         setOnClickListener {
+                            haptic()
                             closePanel()
                             panelScrollY = 0
                             openPanel()
@@ -2013,6 +2044,7 @@ class GameOverlay(
                     setPadding(dp(2), dp(6), dp(2), dp(6))
                     contentDescription = name
                     setOnClickListener {
+                        haptic()
                         closePanel()
                         floating.open(app)
                     }
@@ -2038,6 +2070,10 @@ class GameOverlay(
                     contentDescription =
                         context.getString(if (pinned) R.string.overlay_unpin else R.string.overlay_pin, name)
                     setOnClickListener {
+                        haptic(
+                            if (pinned) HapticFeedbackConstants.TOGGLE_OFF
+                            else HapticFeedbackConstants.TOGGLE_ON
+                        )
                         togglePin(app)
                         addDock()
                         showAllApps()
@@ -2093,7 +2129,10 @@ class GameOverlay(
                             strokeColor = palette.shaded(palette.primary, 0x40),
                         )
                     setPadding(dp(9), dp(9), dp(9), dp(9))
-                    setOnClickListener { showAllApps() }
+                    setOnClickListener {
+                        haptic()
+                        showAllApps()
+                    }
                 }
             val dock =
                 LinearLayout(context).apply {
@@ -2138,10 +2177,12 @@ class GameOverlay(
                     )
                 setPadding(dp(5), dp(5), dp(5), dp(5))
                 setOnClickListener {
+                    haptic()
                     closePanel()
                     floating.open(app)
                 }
                 setOnLongClickListener {
+                    haptic(HapticFeedbackConstants.LONG_PRESS)
                     togglePin(app)
                     addDock()
                     true
@@ -2160,7 +2201,10 @@ class GameOverlay(
                         strokeColor = palette.shaded(palette.outlineVariant, 0x45),
                     )
                 setPadding(dp(7), dp(7), dp(7), dp(7))
-                setOnClickListener { onClick() }
+                setOnClickListener {
+                    haptic()
+                    onClick()
+                }
                 layoutParams = LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginStart = dp(6) }
             }
 
@@ -2582,6 +2626,7 @@ class GameOverlay(
     /** A circle that names itself on a long press. */
     private fun View.namedOnLongPress(name: () -> String) {
         setOnLongClickListener {
+            haptic(HapticFeedbackConstants.LONG_PRESS)
             railBubble(this, name())
             true
         }
@@ -2631,6 +2676,7 @@ class GameOverlay(
         box.addView(value, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         box.addView(dots, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(4) })
         box.setOnClickListener {
+            box.haptic(HapticFeedbackConstants.CLOCK_TICK)
             val next = (hudMode() + 1) % 3
             prefs.setHudModeFor(game, next)
             updateCounters()
@@ -2638,6 +2684,7 @@ class GameOverlay(
             railBubble(box, hudName(next))
         }
         box.setOnLongClickListener {
+            box.haptic(HapticFeedbackConstants.LONG_PRESS)
             closeRail()
             openPanelFresh()
             true
@@ -2675,6 +2722,7 @@ class GameOverlay(
         }
         show(registry.profile(pkg) ?: Profile.DEFAULT)
         button.setOnClickListener {
+            button.haptic(HapticFeedbackConstants.CLOCK_TICK)
             val entries = Profile.entries
             val current = registry.profile(pkg) ?: Profile.DEFAULT
             val next = entries[(entries.indexOf(current) + 1) % entries.size]
@@ -2701,6 +2749,13 @@ class GameOverlay(
         val view = TileView(tile, container, icon, TextView(context), round = true)
         styleTile(view, tile.isActive())
         container.setOnClickListener {
+            container.haptic(
+                when {
+                    tile.action -> HapticFeedbackConstants.CONFIRM
+                    view.shown -> HapticFeedbackConstants.TOGGLE_OFF
+                    else -> HapticFeedbackConstants.TOGGLE_ON
+                }
+            )
             if (tile.optimistic) {
                 styleTile(view, !view.shown)
                 view.tappedAt = SystemClock.uptimeMillis()
@@ -2725,6 +2780,7 @@ class GameOverlay(
             setImageDrawable(runCatching { context.packageManager.getApplicationIcon(app) }.getOrNull())
             contentDescription = label
             setOnClickListener {
+                haptic()
                 closeRail()
                 floating.open(app)
             }
@@ -2742,7 +2798,10 @@ class GameOverlay(
             LinearLayout.LayoutParams(dp(RAIL_ICON_DP), dp(RAIL_ICON_DP)),
         )
         button.contentDescription = context.getString(name)
-        button.setOnClickListener { onClick() }
+        button.setOnClickListener {
+            button.haptic()
+            onClick()
+        }
         button.namedOnLongPress { context.getString(name) }
         return button
     }
@@ -3002,6 +3061,10 @@ class GameOverlay(
     private fun screen(): Rect = windowManager.currentWindowMetrics.bounds
 
     private fun dp(value: Int) = (value * density).roundToInt()
+
+    private fun View.haptic(type: Int = HapticFeedbackConstants.CONTEXT_CLICK) {
+        performHapticFeedback(type, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
+    }
 
     /** The display cutout's insets, so the card and the dock keep clear of a punch hole in landscape. */
     private fun cutoutInsets(): Insets =
@@ -3355,13 +3418,27 @@ class GameOverlay(
                         val now = SystemClock.uptimeMillis()
                         when {
                             // A long press opens the panel directly, a tap raises the card
-                            held >= LONG_PRESS_MS -> onLongPress()
+                            held >= LONG_PRESS_MS -> {
+                                performHapticFeedback(
+                                    HapticFeedbackConstants.LONG_PRESS,
+                                    HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING,
+                                )
+                                onLongPress()
+                            }
                             now - lastTapAt <= DOUBLE_TAP_MS -> {
                                 lastTapAt = 0L
+                                performHapticFeedback(
+                                    HapticFeedbackConstants.CONFIRM,
+                                    HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING,
+                                )
                                 onDoubleTap()
                             }
                             else -> {
                                 lastTapAt = now
+                                performHapticFeedback(
+                                    HapticFeedbackConstants.CONTEXT_CLICK,
+                                    HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING,
+                                )
                                 onTap()
                             }
                         }
