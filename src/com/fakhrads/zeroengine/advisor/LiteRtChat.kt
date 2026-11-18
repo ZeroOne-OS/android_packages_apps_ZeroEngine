@@ -46,6 +46,22 @@ class LiteRtChat(
         return reply.replace(THINK, "").trim().lineSequence().firstOrNull { it.isNotBlank() }?.trim()
     }
 
+    /** General single-turn completion on the same loaded model (used by the Device AI tab). */
+    @Synchronized
+    fun complete(systemPrompt: String, userPrompt: String): String? {
+        val loaded = engine ?: load().also { engine = it }
+        val config =
+            ConversationConfig(
+                systemInstruction = Contents.of(systemPrompt),
+                initialMessages = emptyList(),
+                samplerConfig = SamplerConfig(topK = 20, topP = 0.9, temperature = 0.25, seed = 1),
+                thinkingConfig = ThinkingConfig(enableThinking = false, thinkingTokenBudget = 0),
+            )
+        val reply =
+            loaded.createConversation(config).use { it.sendMessage(userPrompt).toString() }
+        return reply.replace(THINK, "").trim().lineSequence().firstOrNull { it.isNotBlank() }?.trim()
+    }
+
     private fun load(): Engine =
         Engine(
                 EngineConfig(

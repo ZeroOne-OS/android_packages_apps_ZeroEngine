@@ -55,6 +55,18 @@ object AiSummary {
             runCatching { executor.execute { if (!released) runCatching { work(chat) } } }
         }
 
+        /** Runs a custom prompt on the model thread, reusing the same loaded LiteRT-LM engine. */
+        fun submitPrompt(systemPrompt: String, userPrompt: String, onResult: (String?) -> Unit) {
+            runCatching {
+                executor.execute {
+                    if (!released) {
+                        val reply = runCatching { chat.complete(systemPrompt, userPrompt) }.getOrNull()
+                        if (!released) onResult(reply)
+                    }
+                }
+            }
+        }
+
         fun release() {
             // Work still queued is skipped; the engine is dropped after the one that is running
             released = true

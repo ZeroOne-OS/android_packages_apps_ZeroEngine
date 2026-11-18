@@ -7,6 +7,7 @@ package com.fakhrads.zeroengine.ui
 
 import android.net.Uri
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.ViewQuilt
@@ -27,6 +28,7 @@ import com.fakhrads.zeroengine.ui.screens.AddGameScreen
 import com.fakhrads.zeroengine.ui.screens.AppProfilesScreen
 import com.fakhrads.zeroengine.ui.screens.ChargingScreen
 import com.fakhrads.zeroengine.ui.screens.DebugScreen
+import com.fakhrads.zeroengine.ui.screens.DeviceAiScreen
 import com.fakhrads.zeroengine.ui.screens.FloatingAppsScreen
 import com.fakhrads.zeroengine.ui.screens.ExpertScreen
 import com.fakhrads.zeroengine.ui.screens.GameScreen
@@ -39,6 +41,7 @@ import com.fakhrads.zeroengine.ui.screens.WetTouchScreen
 
 object Routes {
     const val GAMES = "games"
+    const val AI = "ai"
     const val PERFORMANCE = "performance"
     const val CHARGING = "charging"
     const val GAME = "game/{pkg}"
@@ -65,6 +68,7 @@ private fun rememberTabNav(nav: NavHostController): TabNav {
     val entry by nav.currentBackStackEntryAsState()
     val items = listOf(
         NavItem(Routes.GAMES, Icons.Default.SportsEsports, stringResource(R.string.nav_games)),
+        NavItem(Routes.AI, Icons.Default.AutoAwesome, stringResource(R.string.nav_ai)),
         NavItem(Routes.PANEL, Icons.Default.ViewQuilt, stringResource(R.string.nav_panel)),
         NavItem(Routes.PERFORMANCE, Icons.Default.Speed, stringResource(R.string.nav_device)),
     )
@@ -91,9 +95,10 @@ fun ZeroNavHost(onTouchTest: () -> Unit, initialRoute: String? = null) {
     }
     val back: () -> Unit = { nav.popBackStack() }
     val open: (String) -> Unit = { nav.navigate(it) { launchSingleTop = true } }
-    // Three tabs: the games, what shows over a game, and the device
+    // Four tabs: games, AI device health, what shows over a game, and device controls
     NavHost(navController = nav, startDestination = Routes.GAMES) {
         composable(Routes.GAMES) { GamesScreen(rememberTabNav(nav), open) }
+        composable(Routes.AI) { DeviceAiScreen(rememberTabNav(nav), open) }
         composable(Routes.PANEL) { PanelScreen(open = open, tabs = rememberTabNav(nav)) }
         composable(Routes.PERFORMANCE) { PerformanceScreen(rememberTabNav(nav), open, onTouchTest) }
         composable(Routes.CHARGING) { ChargingScreen(back) }
