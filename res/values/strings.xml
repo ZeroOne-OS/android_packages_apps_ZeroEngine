@@ -580,4 +580,27 @@
         <item>This is a phone, not a stove. Cook your noodles later.</item>
         <item>Even dragons take a break. Let it breathe for a bit.</item>
     </string-array>
+
+    <!-- Session advisor -->
+    <string name="advisor_app_minutes">%1$s was used for %2$d min</string>
+    <string name="advisor_app_only">%1$s was used</string>
+    <string name="advisor_minutes_only">The session ran for %1$d min</string>
+    <string name="advisor_session_only">The session ran</string>
+    <string name="advisor_profile_heavy">on the Heavy profile</string>
+    <string name="advisor_profile_balanced">on the Balanced profile</string>
+    <string name="advisor_profile_other">on a custom profile</string>
+    <string name="advisor_skin">the back of the phone peaked at %1$s °C</string>
+    <string name="advisor_skin_unknown">the back temperature could not be read</string>
+    <string name="advisor_fps">averaging %1$d fps</string>
+    <string name="advisor_charge_watts">Charging at %1$d W</string>
+    <string name="advisor_charge_only">Charging</string>
+    <string name="advisor_battery">the battery peaked at %1$s °C</string>
+    <string name="advisor_advice_cool_down">Let the phone rest for a bit: it reached the overheat limit</string>
+    <string name="advisor_advice_switch_balanced">Switch to the Balanced profile: Heavy keeps the CPU clocks high and runs hotter</string>
+    <string name="advisor_advice_rest_fps">Let the phone rest for a bit: the frame rate fell while heat held it back</string>
+    <string name="advisor_advice_charge_heat">Turn on bypass charging or take the case off while charging</string>
+    <string name="advisor_with_advice">Tip: %1$s.</string>
+    <string name="advisor_no_change">Nothing needs changing.</string>
+    <!-- Words a model-written sentence must not contain, comma separated: the advice comes from code -->
+    <string name="advisor_banned_words" translatable="false">tip,suggest,advice,recommend</string>
 </resources>

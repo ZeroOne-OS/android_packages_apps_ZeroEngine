@@ -560,4 +560,26 @@
         <item>Ini HP, bukan kompor. Masak mie-nya nanti aja.</item>
         <item>Naga aja butuh istirahat. Biarin HP napas dulu.</item>
     </string-array>
+
+    <!-- Session advisor -->
+    <string name="advisor_app_minutes">%1$s dipakai %2$d menit</string>
+    <string name="advisor_app_only">%1$s dipakai</string>
+    <string name="advisor_minutes_only">Sesi berjalan %1$d menit</string>
+    <string name="advisor_session_only">Sesi ini berjalan</string>
+    <string name="advisor_profile_heavy">di profil Heavy</string>
+    <string name="advisor_profile_balanced">di profil Balanced</string>
+    <string name="advisor_profile_other">di profil khusus</string>
+    <string name="advisor_skin">suhu belakang HP mencapai %1$s °C</string>
+    <string name="advisor_skin_unknown">suhu belakang HP tidak terbaca</string>
+    <string name="advisor_fps">rata-rata %1$d fps</string>
+    <string name="advisor_charge_watts">Mengisi daya %1$d W</string>
+    <string name="advisor_charge_only">Mengisi daya</string>
+    <string name="advisor_battery">suhu baterai mencapai %1$s °C</string>
+    <string name="advisor_advice_cool_down">Istirahatkan HP sebentar: suhunya sudah di batas panas berlebih</string>
+    <string name="advisor_advice_switch_balanced">Pindah ke profil Balanced: Heavy menahan frekuensi CPU tinggi dan lebih panas</string>
+    <string name="advisor_advice_rest_fps">Istirahatkan HP sebentar: FPS turun saat HP tertahan panas</string>
+    <string name="advisor_advice_charge_heat">Aktifkan bypass charging atau lepas casing saat mengisi daya</string>
+    <string name="advisor_with_advice">Saran: %1$s.</string>
+    <string name="advisor_no_change">Tidak ada yang perlu diubah.</string>
+    <string name="advisor_banned_words">saran,disarankan,sebaiknya,tip,suggest,advice</string>
 </resources>
