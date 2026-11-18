@@ -30,6 +30,9 @@ android_app {
     resource_dirs: ["res"],
     // LiteRT-LM 0.19 is built with Kotlin 2.4, this tree has 2.2
     kotlincflags: ["-Xskip-metadata-version-check"],
+    // The AAR's liblitertlm_jni.so reaches the APK only this way: Soong drops the JNI libs of an AAR
+    // import unless the app embeds its native libraries (the 20261118 build had no lib/ in the APK)
+    use_embedded_native_libs: true,
     platform_apis: true,
     privileged: true,
     system_ext_specific: true,
