@@ -51,8 +51,8 @@ data class DeviceFacts(
     val batteryLevel: Int?,
     val charging: Boolean,
     val chargeWatts: Int?,
-    val kprofilesMode: Int,
-    val thermalMode: Int,
+    val kprofilesMode: String,
+    val thermalMode: String,
 ) {
     fun numbers(): Set<String> = buildSet {
         boardC?.let { add(one(it)) }

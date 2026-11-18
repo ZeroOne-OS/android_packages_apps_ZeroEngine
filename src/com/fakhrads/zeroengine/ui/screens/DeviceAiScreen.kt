@@ -201,7 +201,7 @@ fun DeviceAiScreen(tabs: TabNav, open: (String) -> Unit) {
                 )
                 NavRow(
                     title = stringResource(R.string.overlay_report_title),
-                    summary = stringResource(R.string.panel_session_report_summary),
+                    summary = stringResource(R.string.panel_session_history_summary),
                     icon = Icons.Default.Assessment,
                     onClick = {
                         runCatching {
