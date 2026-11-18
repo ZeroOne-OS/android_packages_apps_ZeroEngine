@@ -475,4 +475,47 @@
     <string name="scen_heavy_summary">CPU și GPU libere până la 48 °C carcasă</string>
     <string name="game_adv_cpu_title">Profil CPU</string>
     <string name="game_adv_footer">Fiecare alegere de aici e doar pentru acest joc și are prioritate față de profilul lui. Profilul termic pe aplicație și No limits rămân pe primul loc; HUD și Nu deranja urmează fila Panou dacă nu sunt setate aici.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s a fost folosit %2$d min</string>
+    <string name="advisor_app_only">%1$s a fost folosit</string>
+    <string name="advisor_minutes_only">Sesiunea a durat %1$d min</string>
+    <string name="advisor_session_only">Sesiunea a rulat</string>
+    <string name="advisor_profile_heavy">pe profilul Heavy</string>
+    <string name="advisor_profile_balanced">pe profilul Balanced</string>
+    <string name="advisor_profile_other">pe un profil personalizat</string>
+    <string name="advisor_skin">spatele telefonului a atins %1$s °C</string>
+    <string name="advisor_skin_unknown">temperatura din spate nu a putut fi citită</string>
+    <string name="advisor_fps">în medie %1$d fps</string>
+    <string name="advisor_charge_watts">Se încarcă la %1$d W</string>
+    <string name="advisor_charge_only">Se încarcă</string>
+    <string name="advisor_battery">temperatura bateriei este %1$s °C</string>
+    <string name="advisor_advice_cool_down">Lasă telefonul să se odihnească puțin: a atins limita de supraîncălzire</string>
+    <string name="advisor_advice_switch_balanced">Treci la profilul Balanced: Heavy ține frecvențele CPU mari și se încălzește mai mult</string>
+    <string name="advisor_advice_rest_fps">Lasă telefonul să se odihnească puțin: rata de cadre a scăzut cât timp căldura îl frâna</string>
+    <string name="advisor_advice_charge_heat">Activează încărcarea bypass sau scoate husa în timpul încărcării</string>
+    <string name="advisor_with_advice">Sfat: %1$s.</string>
+    <string name="advisor_no_change">Nu e nevoie de nicio schimbare.</string>
+    <string name="advisor_banned_words">sfat,sugest,recomand</string>
+    <string name="ai_summary_title">Rezumat AI</string>
+    <string name="ai_summary_switch_title">Rescrie rezumatul sesiunii</string>
+    <string name="ai_summary_switch_summary">Un model mic de pe acest telefon rescrie prima propoziție a rezumatului sesiunii. Sfatul și cifrele vin întotdeauna din aplicație.</string>
+    <string name="ai_summary_checking">Se verifică lista de modele…</string>
+    <string name="ai_summary_unreachable">Lista de modele nu poate fi accesată. Verifică conexiunea și încearcă din nou.</string>
+    <string name="ai_summary_retry">Încearcă din nou</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Descarcă</string>
+    <string name="ai_summary_resume">Reia descărcarea</string>
+    <string name="ai_summary_downloading">Se descarcă %1$d din %2$d MB</string>
+    <string name="ai_summary_cancel">Oprește</string>
+    <string name="ai_summary_ready">Model pregătit: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Șterge modelul</string>
+    <string name="ai_summary_failed">Descărcare eșuată: %1$s</string>
+    <string name="ai_summary_metered_title">Folosești date mobile?</string>
+    <string name="ai_summary_metered_message">Modelul are %1$d MB, iar conexiunea ta nu este nelimitată.</string>
+    <string name="ai_summary_delete_title">Ștergi modelul?</string>
+    <string name="ai_summary_delete_message">Eliberează %1$d MB. Îl poți descărca din nou mai târziu.</string>
+    <string name="ai_summary_footer">Modelul este Qwen3 0.6B de la echipa Qwen (Apache 2.0), descărcat de pe github.com/fakhrads/zeroengine-models. Rulează pe acest telefon, pe CPU, și doar cât timp este deschis un raport de sesiune. Nimic nu părăsește telefonul.</string>
+    <string name="panel_ai_summary_title">Rezumat AI</string>
+    <string name="panel_ai_summary_summary">Opțional: rescrie rezumatul sesiunii cu un model mic de pe telefon</string>
 </resources>

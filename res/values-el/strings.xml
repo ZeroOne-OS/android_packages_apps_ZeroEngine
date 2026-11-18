@@ -473,4 +473,47 @@
     <string name="scen_heavy_summary">CPU και GPU χωρίς όρια ως 48 °C σώματος</string>
     <string name="game_adv_cpu_title">Προφίλ CPU</string>
     <string name="game_adv_footer">Κάθε επιλογή εδώ ισχύει μόνο για αυτό το παιχνίδι και υπερισχύει του προφίλ του. Το θερμικό προφίλ ανά εφαρμογή και το No limits προηγούνται ακόμα· το HUD και η Μην ενοχλείτε ακολουθούν την καρτέλα Πάνελ αν δεν οριστούν εδώ.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">Το %1$s χρησιμοποιήθηκε για %2$d λεπτά</string>
+    <string name="advisor_app_only">Το %1$s χρησιμοποιήθηκε</string>
+    <string name="advisor_minutes_only">Η συνεδρία διήρκεσε %1$d λεπτά</string>
+    <string name="advisor_session_only">Η συνεδρία εκτελέστηκε</string>
+    <string name="advisor_profile_heavy">στο προφίλ Heavy</string>
+    <string name="advisor_profile_balanced">στο προφίλ Balanced</string>
+    <string name="advisor_profile_other">σε προσαρμοσμένο προφίλ</string>
+    <string name="advisor_skin">το πίσω μέρος του τηλεφώνου έφτασε τους %1$s °C</string>
+    <string name="advisor_skin_unknown">δεν ήταν δυνατή η ανάγνωση της θερμοκρασίας του πίσω μέρους</string>
+    <string name="advisor_fps">με μέσο όρο %1$d fps</string>
+    <string name="advisor_charge_watts">Φόρτιση στα %1$d W</string>
+    <string name="advisor_charge_only">Φόρτιση</string>
+    <string name="advisor_battery">η θερμοκρασία της μπαταρίας είναι %1$s °C</string>
+    <string name="advisor_advice_cool_down">Αφήστε το τηλέφωνο να ξεκουραστεί λίγο: έφτασε το όριο υπερθέρμανσης</string>
+    <string name="advisor_advice_switch_balanced">Αλλάξτε στο προφίλ Balanced: το Heavy κρατά ψηλά τα ρολόγια της CPU και ζεσταίνεται περισσότερο</string>
+    <string name="advisor_advice_rest_fps">Αφήστε το τηλέφωνο να ξεκουραστεί λίγο: ο ρυθμός καρέ έπεσε επειδή η θερμότητα το περιόριζε</string>
+    <string name="advisor_advice_charge_heat">Ενεργοποιήστε τη φόρτιση bypass ή βγάλτε τη θήκη κατά τη φόρτιση</string>
+    <string name="advisor_with_advice">Συμβουλή: %1$s.</string>
+    <string name="advisor_no_change">Δεν χρειάζεται καμία αλλαγή.</string>
+    <string name="advisor_banned_words">συμβουλ,προτείν,συνιστ</string>
+    <string name="ai_summary_title">Περίληψη AI</string>
+    <string name="ai_summary_switch_title">Αναδιατύπωση της περίληψης συνεδρίας</string>
+    <string name="ai_summary_switch_summary">Ένα μικρό μοντέλο σε αυτό το τηλέφωνο αναδιατυπώνει την πρώτη πρόταση της περίληψης συνεδρίας. Η συμβουλή και οι αριθμοί προέρχονται πάντα από την εφαρμογή.</string>
+    <string name="ai_summary_checking">Έλεγχος της λίστας μοντέλων…</string>
+    <string name="ai_summary_unreachable">Η λίστα μοντέλων δεν είναι προσβάσιμη. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.</string>
+    <string name="ai_summary_retry">Δοκιμάστε ξανά</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Λήψη</string>
+    <string name="ai_summary_resume">Συνέχιση λήψης</string>
+    <string name="ai_summary_downloading">Λήψη %1$d από %2$d MB</string>
+    <string name="ai_summary_cancel">Διακοπή</string>
+    <string name="ai_summary_ready">Το μοντέλο είναι έτοιμο: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Διαγραφή μοντέλου</string>
+    <string name="ai_summary_failed">Η λήψη απέτυχε: %1$s</string>
+    <string name="ai_summary_metered_title">Χρήση δεδομένων κινητής;</string>
+    <string name="ai_summary_metered_message">Το μοντέλο είναι %1$d MB και δεν είστε σε απεριόριστη σύνδεση.</string>
+    <string name="ai_summary_delete_title">Διαγραφή του μοντέλου;</string>
+    <string name="ai_summary_delete_message">Ελευθερώνει %1$d MB. Μπορείτε να το κατεβάσετε ξανά αργότερα.</string>
+    <string name="ai_summary_footer">Το μοντέλο είναι το Qwen3 0.6B της ομάδας Qwen (Apache 2.0), που λήφθηκε από το github.com/fakhrads/zeroengine-models. Εκτελείται σε αυτό το τηλέφωνο, στη CPU, και μόνο όσο είναι ανοιχτή μια αναφορά συνεδρίας. Τίποτα δεν φεύγει από το τηλέφωνο.</string>
+    <string name="panel_ai_summary_title">Περίληψη AI</string>
+    <string name="panel_ai_summary_summary">Προαιρετικό: αναδιατύπωση της περίληψης συνεδρίας με ένα μικρό μοντέλο στο τηλέφωνο</string>
 </resources>

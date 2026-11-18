@@ -475,4 +475,47 @@
     <string name="scen_heavy_summary">CPU e GPU libere fino a 48 °C di corpo</string>
     <string name="game_adv_cpu_title">Profilo CPU</string>
     <string name="game_adv_footer">Ogni scelta qui vale solo per questo gioco e prevale sul suo profilo. Il profilo termico per app e No limits vengono comunque prima; HUD e Non disturbare seguono la scheda Pannello se non impostati qui.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s è stato usato per %2$d min</string>
+    <string name="advisor_app_only">%1$s è stato usato</string>
+    <string name="advisor_minutes_only">La sessione è durata %1$d min</string>
+    <string name="advisor_session_only">La sessione è stata eseguita</string>
+    <string name="advisor_profile_heavy">sul profilo Heavy</string>
+    <string name="advisor_profile_balanced">sul profilo Balanced</string>
+    <string name="advisor_profile_other">su un profilo personalizzato</string>
+    <string name="advisor_skin">il retro del telefono ha raggiunto %1$s °C</string>
+    <string name="advisor_skin_unknown">non è stato possibile leggere la temperatura del retro</string>
+    <string name="advisor_fps">con una media di %1$d fps</string>
+    <string name="advisor_charge_watts">In carica a %1$d W</string>
+    <string name="advisor_charge_only">In carica</string>
+    <string name="advisor_battery">la temperatura della batteria è %1$s °C</string>
+    <string name="advisor_advice_cool_down">Lascia riposare il telefono un po\': ha raggiunto il limite di surriscaldamento</string>
+    <string name="advisor_advice_switch_balanced">Passa al profilo Balanced: Heavy tiene alte le frequenze della CPU e scalda di più</string>
+    <string name="advisor_advice_rest_fps">Lascia riposare il telefono un po\': il frame rate è calato mentre il calore lo frenava</string>
+    <string name="advisor_advice_charge_heat">Attiva la ricarica bypass o togli la cover durante la ricarica</string>
+    <string name="advisor_with_advice">Consiglio: %1$s.</string>
+    <string name="advisor_no_change">Non serve cambiare nulla.</string>
+    <string name="advisor_banned_words">consiglio,suggeri,raccomand</string>
+    <string name="ai_summary_title">Riepilogo IA</string>
+    <string name="ai_summary_switch_title">Riscrivi il riepilogo della sessione</string>
+    <string name="ai_summary_switch_summary">Un piccolo modello su questo telefono riscrive la prima frase del riepilogo della sessione. Il consiglio e i numeri arrivano sempre dall\'app.</string>
+    <string name="ai_summary_checking">Controllo dell\'elenco dei modelli…</string>
+    <string name="ai_summary_unreachable">Elenco dei modelli non raggiungibile. Controlla la connessione e riprova.</string>
+    <string name="ai_summary_retry">Riprova</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Scarica</string>
+    <string name="ai_summary_resume">Riprendi download</string>
+    <string name="ai_summary_downloading">Download di %1$d su %2$d MB</string>
+    <string name="ai_summary_cancel">Interrompi</string>
+    <string name="ai_summary_ready">Modello pronto: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Elimina modello</string>
+    <string name="ai_summary_failed">Download non riuscito: %1$s</string>
+    <string name="ai_summary_metered_title">Usare i dati mobili?</string>
+    <string name="ai_summary_metered_message">Il modello pesa %1$d MB e non sei su una connessione illimitata.</string>
+    <string name="ai_summary_delete_title">Eliminare il modello?</string>
+    <string name="ai_summary_delete_message">Libera %1$d MB. Potrai scaricarlo di nuovo più tardi.</string>
+    <string name="ai_summary_footer">Il modello è Qwen3 0.6B del team Qwen (Apache 2.0), scaricato da github.com/fakhrads/zeroengine-models. Gira su questo telefono, sulla CPU, e solo mentre un report di sessione è aperto. Niente lascia il telefono.</string>
+    <string name="panel_ai_summary_title">Riepilogo IA</string>
+    <string name="panel_ai_summary_summary">Facoltativo: riscrivi il riepilogo della sessione con un piccolo modello sul telefono</string>
 </resources>

@@ -471,4 +471,47 @@
     <string name="scen_heavy_summary">본체 48 °C까지 CPU와 GPU 제한 없음</string>
     <string name="game_adv_cpu_title">CPU 프로필</string>
     <string name="game_adv_footer">여기서 고른 항목은 이 게임에만 적용되며 프로필보다 우선합니다. 앱별 발열 프로필과 No limits는 여전히 먼저 적용되고, HUD와 방해 금지는 여기서 정하지 않으면 패널 탭을 따릅니다.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s을(를) %2$d분 사용했습니다</string>
+    <string name="advisor_app_only">%1$s을(를) 사용했습니다</string>
+    <string name="advisor_minutes_only">세션은 %1$d분 동안 진행되었습니다</string>
+    <string name="advisor_session_only">세션이 실행되었습니다</string>
+    <string name="advisor_profile_heavy">Heavy 프로필에서</string>
+    <string name="advisor_profile_balanced">Balanced 프로필에서</string>
+    <string name="advisor_profile_other">사용자 지정 프로필에서</string>
+    <string name="advisor_skin">휴대전화 뒷면이 최대 %1$s °C에 도달했습니다</string>
+    <string name="advisor_skin_unknown">뒷면 온도를 읽을 수 없었습니다</string>
+    <string name="advisor_fps">평균 %1$d fps</string>
+    <string name="advisor_charge_watts">%1$d W로 충전 중</string>
+    <string name="advisor_charge_only">충전 중</string>
+    <string name="advisor_battery">배터리 온도는 %1$s °C입니다</string>
+    <string name="advisor_advice_cool_down">휴대전화를 잠시 쉬게 해 주세요. 과열 한계에 도달했습니다</string>
+    <string name="advisor_advice_switch_balanced">Balanced 프로필로 바꾸세요. Heavy는 CPU 클럭을 높게 유지해 더 뜨거워집니다</string>
+    <string name="advisor_advice_rest_fps">휴대전화를 잠시 쉬게 해 주세요. 열 때문에 프레임레이트가 떨어졌습니다</string>
+    <string name="advisor_advice_charge_heat">충전 중에는 바이패스 충전을 켜거나 케이스를 벗기세요</string>
+    <string name="advisor_with_advice">팁: %1$s.</string>
+    <string name="advisor_no_change">바꿀 것이 없습니다.</string>
+    <string name="advisor_banned_words">팁,제안,추천</string>
+    <string name="ai_summary_title">AI 요약</string>
+    <string name="ai_summary_switch_title">세션 요약 다시 쓰기</string>
+    <string name="ai_summary_switch_summary">이 휴대전화의 작은 모델이 세션 요약의 첫 문장을 다시 씁니다. 조언과 숫자는 항상 앱에서 나옵니다.</string>
+    <string name="ai_summary_checking">모델 목록 확인 중…</string>
+    <string name="ai_summary_unreachable">모델 목록에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="ai_summary_retry">다시 시도</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">다운로드</string>
+    <string name="ai_summary_resume">다운로드 이어서 하기</string>
+    <string name="ai_summary_downloading">%2$d MB 중 %1$d MB 다운로드 중</string>
+    <string name="ai_summary_cancel">중지</string>
+    <string name="ai_summary_ready">모델 준비됨: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">모델 삭제</string>
+    <string name="ai_summary_failed">다운로드 실패: %1$s</string>
+    <string name="ai_summary_metered_title">모바일 데이터를 사용할까요?</string>
+    <string name="ai_summary_metered_message">모델 크기는 %1$d MB이며 무제한 연결이 아닙니다.</string>
+    <string name="ai_summary_delete_title">모델을 삭제할까요?</string>
+    <string name="ai_summary_delete_message">%1$d MB가 확보됩니다. 나중에 다시 다운로드할 수 있습니다.</string>
+    <string name="ai_summary_footer">모델은 Qwen 팀의 Qwen3 0.6B(Apache 2.0)이며 github.com/fakhrads/zeroengine-models에서 다운로드합니다. 이 휴대전화의 CPU에서 세션 보고서가 열려 있는 동안에만 실행됩니다. 휴대전화 밖으로 나가는 것은 없습니다.</string>
+    <string name="panel_ai_summary_title">AI 요약</string>
+    <string name="panel_ai_summary_summary">선택 사항: 휴대전화의 작은 모델로 세션 요약을 다시 씁니다</string>
 </resources>

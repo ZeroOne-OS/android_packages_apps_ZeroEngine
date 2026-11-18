@@ -471,4 +471,47 @@
     <string name="scen_heavy_summary">CPU และ GPU ไม่ถูกจำกัดจนตัวเครื่อง 48 °C</string>
     <string name="game_adv_cpu_title">โปรไฟล์ CPU</string>
     <string name="game_adv_footer">ตัวเลือกที่นี่ใช้กับเกมนี้เท่านั้นและมีผลเหนือโปรไฟล์ของเกม โปรไฟล์ความร้อนรายแอปและ No limits ยังมาก่อน HUD และห้ามรบกวนจะตามแท็บแผงหากไม่ได้ตั้งที่นี่</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">ใช้ %1$s ไป %2$d นาที</string>
+    <string name="advisor_app_only">ใช้ %1$s</string>
+    <string name="advisor_minutes_only">เซสชันกินเวลา %1$d นาที</string>
+    <string name="advisor_session_only">เซสชันทำงาน</string>
+    <string name="advisor_profile_heavy">ในโปรไฟล์ Heavy</string>
+    <string name="advisor_profile_balanced">ในโปรไฟล์ Balanced</string>
+    <string name="advisor_profile_other">ในโปรไฟล์กำหนดเอง</string>
+    <string name="advisor_skin">ด้านหลังเครื่องสูงถึง %1$s °C</string>
+    <string name="advisor_skin_unknown">อ่านอุณหภูมิด้านหลังเครื่องไม่ได้</string>
+    <string name="advisor_fps">เฉลี่ย %1$d fps</string>
+    <string name="advisor_charge_watts">กำลังชาร์จที่ %1$d W</string>
+    <string name="advisor_charge_only">กำลังชาร์จ</string>
+    <string name="advisor_battery">อุณหภูมิแบตเตอรี่ %1$s °C</string>
+    <string name="advisor_advice_cool_down">ปล่อยให้เครื่องพักสักครู่: ถึงขีดจำกัดความร้อนสูงเกินแล้ว</string>
+    <string name="advisor_advice_switch_balanced">สลับไปโปรไฟล์ Balanced: Heavy คงความเร็ว CPU สูงและร้อนกว่า</string>
+    <string name="advisor_advice_rest_fps">ปล่อยให้เครื่องพักสักครู่: เฟรมเรตลดลงเพราะความร้อนหน่วงไว้</string>
+    <string name="advisor_advice_charge_heat">เปิดการชาร์จแบบ bypass หรือถอดเคสขณะชาร์จ</string>
+    <string name="advisor_with_advice">เคล็ดลับ: %1$s</string>
+    <string name="advisor_no_change">ไม่ต้องเปลี่ยนอะไร</string>
+    <string name="advisor_banned_words">เคล็ดลับ,แนะนำ,คำแนะนำ</string>
+    <string name="ai_summary_title">สรุปด้วย AI</string>
+    <string name="ai_summary_switch_title">เขียนสรุปเซสชันใหม่</string>
+    <string name="ai_summary_switch_summary">โมเดลขนาดเล็กบนเครื่องนี้เขียนประโยคแรกของสรุปเซสชันใหม่ คำแนะนำและตัวเลขมาจากแอปเสมอ</string>
+    <string name="ai_summary_checking">กำลังตรวจสอบรายการโมเดล…</string>
+    <string name="ai_summary_unreachable">เข้าถึงรายการโมเดลไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="ai_summary_retry">ลองอีกครั้ง</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">ดาวน์โหลด</string>
+    <string name="ai_summary_resume">ดาวน์โหลดต่อ</string>
+    <string name="ai_summary_downloading">กำลังดาวน์โหลด %1$d จาก %2$d MB</string>
+    <string name="ai_summary_cancel">หยุด</string>
+    <string name="ai_summary_ready">โมเดลพร้อมแล้ว: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">ลบโมเดล</string>
+    <string name="ai_summary_failed">ดาวน์โหลดไม่สำเร็จ: %1$s</string>
+    <string name="ai_summary_metered_title">ใช้ข้อมูลมือถือไหม</string>
+    <string name="ai_summary_metered_message">โมเดลมีขนาด %1$d MB และคุณไม่ได้ใช้การเชื่อมต่อแบบไม่จำกัด</string>
+    <string name="ai_summary_delete_title">ลบโมเดลไหม</string>
+    <string name="ai_summary_delete_message">จะว่างขึ้น %1$d MB ดาวน์โหลดใหม่ได้ภายหลัง</string>
+    <string name="ai_summary_footer">โมเดลคือ Qwen3 0.6B จากทีม Qwen (Apache 2.0) ดาวน์โหลดจาก github.com/fakhrads/zeroengine-models ทำงานบนเครื่องนี้ บน CPU และเฉพาะตอนที่เปิดรายงานเซสชันอยู่ ไม่มีสิ่งใดออกจากเครื่อง</string>
+    <string name="panel_ai_summary_title">สรุปด้วย AI</string>
+    <string name="panel_ai_summary_summary">ไม่บังคับ: เขียนสรุปเซสชันใหม่ด้วยโมเดลขนาดเล็กบนเครื่อง</string>
 </resources>

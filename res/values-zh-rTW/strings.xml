@@ -471,4 +471,47 @@
     <string name="scen_heavy_summary">機身 48 °C 前 CPU 和 GPU 不限制</string>
     <string name="game_adv_cpu_title">CPU 設定檔</string>
     <string name="game_adv_footer">這裡的每項選擇只對這個遊戲生效，並優先於其設定檔。個別應用程式溫控設定檔和 No limits 仍然優先；HUD 和零打擾若未在此設定，則跟隨「面板」分頁。</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s 使用了 %2$d 分鐘</string>
+    <string name="advisor_app_only">%1$s 已使用</string>
+    <string name="advisor_minutes_only">工作階段持續了 %1$d 分鐘</string>
+    <string name="advisor_session_only">工作階段已執行</string>
+    <string name="advisor_profile_heavy">在 Heavy 設定檔下</string>
+    <string name="advisor_profile_balanced">在 Balanced 設定檔下</string>
+    <string name="advisor_profile_other">在自訂設定檔下</string>
+    <string name="advisor_skin">手機背面最高達到 %1$s °C</string>
+    <string name="advisor_skin_unknown">無法讀取背面溫度</string>
+    <string name="advisor_fps">平均 %1$d fps</string>
+    <string name="advisor_charge_watts">正在以 %1$d W 充電</string>
+    <string name="advisor_charge_only">充電中</string>
+    <string name="advisor_battery">電池溫度為 %1$s °C</string>
+    <string name="advisor_advice_cool_down">讓手機休息一下：它已達到過熱上限</string>
+    <string name="advisor_advice_switch_balanced">切換到 Balanced 設定檔：Heavy 會讓 CPU 時脈維持較高，發熱更多</string>
+    <string name="advisor_advice_rest_fps">讓手機休息一下：受熱量限制，影格率下降了</string>
+    <string name="advisor_advice_charge_heat">充電時開啟旁路充電，或取下保護殼</string>
+    <string name="advisor_with_advice">提示：%1$s。</string>
+    <string name="advisor_no_change">不需要變更。</string>
+    <string name="advisor_banned_words">提示,建議,推薦</string>
+    <string name="ai_summary_title">AI 摘要</string>
+    <string name="ai_summary_switch_title">改寫工作階段摘要</string>
+    <string name="ai_summary_switch_summary">本機上的小型模型會改寫工作階段摘要的第一句。建議與數字一律來自應用程式。</string>
+    <string name="ai_summary_checking">正在檢查模型清單…</string>
+    <string name="ai_summary_unreachable">無法連線到模型清單。請檢查網路後重試。</string>
+    <string name="ai_summary_retry">重試</string>
+    <string name="ai_summary_model_line">%1$s，%2$d MB</string>
+    <string name="ai_summary_download">下載</string>
+    <string name="ai_summary_resume">繼續下載</string>
+    <string name="ai_summary_downloading">正在下載 %1$d / %2$d MB</string>
+    <string name="ai_summary_cancel">停止</string>
+    <string name="ai_summary_ready">模型已就緒：%1$s，%2$d MB</string>
+    <string name="ai_summary_delete">刪除模型</string>
+    <string name="ai_summary_failed">下載失敗：%1$s</string>
+    <string name="ai_summary_metered_title">使用行動數據？</string>
+    <string name="ai_summary_metered_message">模型大小為 %1$d MB，且目前不是不限流量的連線。</string>
+    <string name="ai_summary_delete_title">刪除模型？</string>
+    <string name="ai_summary_delete_message">將釋出 %1$d MB。之後可以重新下載。</string>
+    <string name="ai_summary_footer">模型為 Qwen 團隊的 Qwen3 0.6B（Apache 2.0），從 github.com/fakhrads/zeroengine-models 下載。它在本機 CPU 上執行，且僅在工作階段報告開啟時執行。任何內容都不會離開手機。</string>
+    <string name="panel_ai_summary_title">AI 摘要</string>
+    <string name="panel_ai_summary_summary">選用：用手機上的小型模型改寫工作階段摘要</string>
 </resources>

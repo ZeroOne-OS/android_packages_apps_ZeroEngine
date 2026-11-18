@@ -471,4 +471,47 @@
     <string name="scen_heavy_summary">本体 48 °C まで CPU と GPU を制限しない</string>
     <string name="game_adv_cpu_title">CPU プロファイル</string>
     <string name="game_adv_footer">ここでの選択はこのゲームだけに適用され、プロファイルより優先されます。アプリごとのサーマルプロファイルと No limits はそれより優先されます。HUD とサイレントモードは、ここで設定しない限りパネルタブに従います。</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s を %2$d 分使用しました</string>
+    <string name="advisor_app_only">%1$s を使用しました</string>
+    <string name="advisor_minutes_only">セッションは %1$d 分でした</string>
+    <string name="advisor_session_only">セッションが実行されました</string>
+    <string name="advisor_profile_heavy">Heavy プロファイルで</string>
+    <string name="advisor_profile_balanced">Balanced プロファイルで</string>
+    <string name="advisor_profile_other">カスタムプロファイルで</string>
+    <string name="advisor_skin">本体の背面は最大 %1$s °C に達しました</string>
+    <string name="advisor_skin_unknown">背面の温度を読み取れませんでした</string>
+    <string name="advisor_fps">平均 %1$d fps</string>
+    <string name="advisor_charge_watts">%1$d W で充電中</string>
+    <string name="advisor_charge_only">充電中</string>
+    <string name="advisor_battery">バッテリー温度は %1$s °C です</string>
+    <string name="advisor_advice_cool_down">本体を少し休ませてください。過熱の上限に達しました</string>
+    <string name="advisor_advice_switch_balanced">Balanced プロファイルに切り替えてください。Heavy は CPU クロックを高く保ち、より熱くなります</string>
+    <string name="advisor_advice_rest_fps">本体を少し休ませてください。熱で抑えられてフレームレートが下がりました</string>
+    <string name="advisor_advice_charge_heat">充電中はバイパス充電をオンにするか、ケースを外してください</string>
+    <string name="advisor_with_advice">ヒント: %1$s。</string>
+    <string name="advisor_no_change">変更の必要はありません。</string>
+    <string name="advisor_banned_words">ヒント,提案,おすすめ</string>
+    <string name="ai_summary_title">AI 要約</string>
+    <string name="ai_summary_switch_title">セッション要約を書き直す</string>
+    <string name="ai_summary_switch_summary">この端末上の小さなモデルがセッション要約の最初の文を書き直します。アドバイスと数値は常にアプリが出します。</string>
+    <string name="ai_summary_checking">モデル一覧を確認中…</string>
+    <string name="ai_summary_unreachable">モデル一覧に接続できません。接続を確認してもう一度お試しください。</string>
+    <string name="ai_summary_retry">再試行</string>
+    <string name="ai_summary_model_line">%1$s、%2$d MB</string>
+    <string name="ai_summary_download">ダウンロード</string>
+    <string name="ai_summary_resume">ダウンロードを再開</string>
+    <string name="ai_summary_downloading">%2$d MB 中 %1$d MB をダウンロード中</string>
+    <string name="ai_summary_cancel">停止</string>
+    <string name="ai_summary_ready">モデルの準備完了: %1$s、%2$d MB</string>
+    <string name="ai_summary_delete">モデルを削除</string>
+    <string name="ai_summary_failed">ダウンロードに失敗しました: %1$s</string>
+    <string name="ai_summary_metered_title">モバイルデータを使用しますか？</string>
+    <string name="ai_summary_metered_message">モデルは %1$d MB で、現在は無制限の接続ではありません。</string>
+    <string name="ai_summary_delete_title">モデルを削除しますか？</string>
+    <string name="ai_summary_delete_message">%1$d MB 空きます。後で再ダウンロードできます。</string>
+    <string name="ai_summary_footer">モデルは Qwen チームの Qwen3 0.6B（Apache 2.0）で、github.com/fakhrads/zeroengine-models からダウンロードします。この端末の CPU 上で、セッションレポートを開いている間だけ動作します。端末の外には何も送信されません。</string>
+    <string name="panel_ai_summary_title">AI 要約</string>
+    <string name="panel_ai_summary_summary">任意: 端末上の小さなモデルでセッション要約を書き直します</string>
 </resources>

@@ -477,4 +477,47 @@
     <string name="scen_heavy_summary">CPU i GPU bez limitu do 48 °C obudowy</string>
     <string name="game_adv_cpu_title">Profil CPU</string>
     <string name="game_adv_footer">Każdy wybór tutaj dotyczy tylko tej gry i ma pierwszeństwo przed jej profilem. Profil termiczny aplikacji i No limits nadal są ważniejsze; HUD i Nie przeszkadzać działają według karty Panel, jeśli nie ustawisz ich tutaj.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s używano przez %2$d min</string>
+    <string name="advisor_app_only">%1$s było używane</string>
+    <string name="advisor_minutes_only">Sesja trwała %1$d min</string>
+    <string name="advisor_session_only">Sesja trwała</string>
+    <string name="advisor_profile_heavy">w profilu Heavy</string>
+    <string name="advisor_profile_balanced">w profilu Balanced</string>
+    <string name="advisor_profile_other">we własnym profilu</string>
+    <string name="advisor_skin">tył telefonu osiągnął %1$s °C</string>
+    <string name="advisor_skin_unknown">nie udało się odczytać temperatury tyłu</string>
+    <string name="advisor_fps">średnio %1$d kl./s</string>
+    <string name="advisor_charge_watts">Ładowanie mocą %1$d W</string>
+    <string name="advisor_charge_only">Ładowanie</string>
+    <string name="advisor_battery">temperatura baterii wynosi %1$s °C</string>
+    <string name="advisor_advice_cool_down">Daj telefonowi chwilę odpocząć: osiągnął limit przegrzania</string>
+    <string name="advisor_advice_switch_balanced">Przełącz na profil Balanced: Heavy utrzymuje wysokie taktowanie CPU i bardziej się nagrzewa</string>
+    <string name="advisor_advice_rest_fps">Daj telefonowi chwilę odpocząć: liczba klatek spadła, bo ograniczało ją ciepło</string>
+    <string name="advisor_advice_charge_heat">Włącz ładowanie bypass lub zdejmij etui podczas ładowania</string>
+    <string name="advisor_with_advice">Wskazówka: %1$s.</string>
+    <string name="advisor_no_change">Nic nie trzeba zmieniać.</string>
+    <string name="advisor_banned_words">wskazówk,porad,zalec</string>
+    <string name="ai_summary_title">Podsumowanie AI</string>
+    <string name="ai_summary_switch_title">Przepisz podsumowanie sesji</string>
+    <string name="ai_summary_switch_summary">Mały model na tym telefonie przepisuje pierwsze zdanie podsumowania sesji. Wskazówka i liczby zawsze pochodzą z aplikacji.</string>
+    <string name="ai_summary_checking">Sprawdzanie listy modeli…</string>
+    <string name="ai_summary_unreachable">Lista modeli jest niedostępna. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="ai_summary_retry">Spróbuj ponownie</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Pobierz</string>
+    <string name="ai_summary_resume">Wznów pobieranie</string>
+    <string name="ai_summary_downloading">Pobieranie %1$d z %2$d MB</string>
+    <string name="ai_summary_cancel">Zatrzymaj</string>
+    <string name="ai_summary_ready">Model gotowy: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Usuń model</string>
+    <string name="ai_summary_failed">Pobieranie nie powiodło się: %1$s</string>
+    <string name="ai_summary_metered_title">Użyć danych komórkowych?</string>
+    <string name="ai_summary_metered_message">Model ma %1$d MB, a nie masz połączenia bez limitu.</string>
+    <string name="ai_summary_delete_title">Usunąć model?</string>
+    <string name="ai_summary_delete_message">Zwolni to %1$d MB. Możesz pobrać go ponownie później.</string>
+    <string name="ai_summary_footer">Model to Qwen3 0.6B zespołu Qwen (Apache 2.0), pobrany z github.com/fakhrads/zeroengine-models. Działa na tym telefonie, na CPU, i tylko gdy raport sesji jest otwarty. Nic nie opuszcza telefonu.</string>
+    <string name="panel_ai_summary_title">Podsumowanie AI</string>
+    <string name="panel_ai_summary_summary">Opcjonalnie: przepisz podsumowanie sesji małym modelem na telefonie</string>
 </resources>

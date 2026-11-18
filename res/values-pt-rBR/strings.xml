@@ -475,4 +475,47 @@
     <string name="scen_heavy_summary">CPU e GPU livres até 48 °C no corpo</string>
     <string name="game_adv_cpu_title">Perfil da CPU</string>
     <string name="game_adv_footer">Cada escolha aqui vale só para este jogo e vence o perfil dele. O perfil térmico por app e o No limits continuam vindo primeiro; o HUD e o Não perturbe seguem a aba Painel se não forem definidos aqui.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s foi usado por %2$d min</string>
+    <string name="advisor_app_only">%1$s foi usado</string>
+    <string name="advisor_minutes_only">A sessão durou %1$d min</string>
+    <string name="advisor_session_only">A sessão rodou</string>
+    <string name="advisor_profile_heavy">no perfil Heavy</string>
+    <string name="advisor_profile_balanced">no perfil Balanced</string>
+    <string name="advisor_profile_other">em um perfil personalizado</string>
+    <string name="advisor_skin">a traseira do celular chegou a %1$s °C</string>
+    <string name="advisor_skin_unknown">não foi possível ler a temperatura da traseira</string>
+    <string name="advisor_fps">com média de %1$d fps</string>
+    <string name="advisor_charge_watts">Carregando a %1$d W</string>
+    <string name="advisor_charge_only">Carregando</string>
+    <string name="advisor_battery">a temperatura da bateria é %1$s °C</string>
+    <string name="advisor_advice_cool_down">Deixe o celular descansar um pouco: ele atingiu o limite de superaquecimento</string>
+    <string name="advisor_advice_switch_balanced">Mude para o perfil Balanced: o Heavy mantém os clocks da CPU altos e esquenta mais</string>
+    <string name="advisor_advice_rest_fps">Deixe o celular descansar um pouco: a taxa de quadros caiu enquanto o calor o segurava</string>
+    <string name="advisor_advice_charge_heat">Ative o carregamento bypass ou tire a capa durante o carregamento</string>
+    <string name="advisor_with_advice">Dica: %1$s.</string>
+    <string name="advisor_no_change">Nada precisa ser alterado.</string>
+    <string name="advisor_banned_words">dica,sugest,recomend</string>
+    <string name="ai_summary_title">Resumo com IA</string>
+    <string name="ai_summary_switch_title">Reescrever o resumo da sessão</string>
+    <string name="ai_summary_switch_summary">Um modelo pequeno neste celular reescreve a primeira frase do resumo da sessão. O conselho e os números sempre vêm do app.</string>
+    <string name="ai_summary_checking">Verificando a lista de modelos…</string>
+    <string name="ai_summary_unreachable">Não foi possível acessar a lista de modelos. Verifique a conexão e tente de novo.</string>
+    <string name="ai_summary_retry">Tentar de novo</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Baixar</string>
+    <string name="ai_summary_resume">Retomar download</string>
+    <string name="ai_summary_downloading">Baixando %1$d de %2$d MB</string>
+    <string name="ai_summary_cancel">Parar</string>
+    <string name="ai_summary_ready">Modelo pronto: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Excluir modelo</string>
+    <string name="ai_summary_failed">Falha no download: %1$s</string>
+    <string name="ai_summary_metered_title">Usar dados móveis?</string>
+    <string name="ai_summary_metered_message">O modelo tem %1$d MB e você não está em uma conexão ilimitada.</string>
+    <string name="ai_summary_delete_title">Excluir o modelo?</string>
+    <string name="ai_summary_delete_message">Isso libera %1$d MB. Você pode baixá-lo de novo depois.</string>
+    <string name="ai_summary_footer">O modelo é o Qwen3 0.6B da equipe Qwen (Apache 2.0), baixado de github.com/fakhrads/zeroengine-models. Ele roda neste celular, na CPU, e só enquanto um relatório de sessão está aberto. Nada sai do celular.</string>
+    <string name="panel_ai_summary_title">Resumo com IA</string>
+    <string name="panel_ai_summary_summary">Opcional: reescrever o resumo da sessão com um modelo pequeno no celular</string>
 </resources>

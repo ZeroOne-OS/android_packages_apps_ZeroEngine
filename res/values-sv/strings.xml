@@ -473,4 +473,47 @@
     <string name="scen_heavy_summary">CPU och GPU fria upp till 48 °C hölje</string>
     <string name="game_adv_cpu_title">CPU-profil</string>
     <string name="game_adv_footer">Varje val här gäller bara det här spelet och går före dess profil. En termisk profil per app och No limits kommer fortfarande först; HUD och Stör ej följer fliken Panel om de inte ställs in här.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s användes i %2$d min</string>
+    <string name="advisor_app_only">%1$s användes</string>
+    <string name="advisor_minutes_only">Sessionen varade i %1$d min</string>
+    <string name="advisor_session_only">Sessionen pågick</string>
+    <string name="advisor_profile_heavy">i profilen Heavy</string>
+    <string name="advisor_profile_balanced">i profilen Balanced</string>
+    <string name="advisor_profile_other">i en egen profil</string>
+    <string name="advisor_skin">telefonens baksida nådde %1$s °C</string>
+    <string name="advisor_skin_unknown">temperaturen på baksidan kunde inte läsas</string>
+    <string name="advisor_fps">i snitt %1$d fps</string>
+    <string name="advisor_charge_watts">Laddar med %1$d W</string>
+    <string name="advisor_charge_only">Laddar</string>
+    <string name="advisor_battery">batteritemperaturen är %1$s °C</string>
+    <string name="advisor_advice_cool_down">Låt telefonen vila en stund: den nådde överhettningsgränsen</string>
+    <string name="advisor_advice_switch_balanced">Byt till profilen Balanced: Heavy håller CPU-klockorna höga och blir varmare</string>
+    <string name="advisor_advice_rest_fps">Låt telefonen vila en stund: bildfrekvensen föll när värmen bromsade den</string>
+    <string name="advisor_advice_charge_heat">Slå på bypass-laddning eller ta av skalet under laddning</string>
+    <string name="advisor_with_advice">Tips: %1$s.</string>
+    <string name="advisor_no_change">Inget behöver ändras.</string>
+    <string name="advisor_banned_words">tips,råd,rekommend</string>
+    <string name="ai_summary_title">AI-sammanfattning</string>
+    <string name="ai_summary_switch_title">Skriv om sessionssammanfattningen</string>
+    <string name="ai_summary_switch_summary">En liten modell på den här telefonen skriver om första meningen i sessionssammanfattningen. Rådet och siffrorna kommer alltid från appen.</string>
+    <string name="ai_summary_checking">Kontrollerar modelllistan…</string>
+    <string name="ai_summary_unreachable">Modelllistan kan inte nås. Kontrollera anslutningen och försök igen.</string>
+    <string name="ai_summary_retry">Försök igen</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Ladda ned</string>
+    <string name="ai_summary_resume">Återuppta nedladdning</string>
+    <string name="ai_summary_downloading">Laddar ned %1$d av %2$d MB</string>
+    <string name="ai_summary_cancel">Stoppa</string>
+    <string name="ai_summary_ready">Modellen är klar: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Ta bort modellen</string>
+    <string name="ai_summary_failed">Nedladdningen misslyckades: %1$s</string>
+    <string name="ai_summary_metered_title">Använda mobildata?</string>
+    <string name="ai_summary_metered_message">Modellen är %1$d MB och du har ingen obegränsad anslutning.</string>
+    <string name="ai_summary_delete_title">Ta bort modellen?</string>
+    <string name="ai_summary_delete_message">Det frigör %1$d MB. Du kan ladda ned den igen senare.</string>
+    <string name="ai_summary_footer">Modellen är Qwen3 0.6B från Qwen-teamet (Apache 2.0), nedladdad från github.com/fakhrads/zeroengine-models. Den körs på den här telefonen, på CPU:n, och bara medan en sessionsrapport är öppen. Inget lämnar telefonen.</string>
+    <string name="panel_ai_summary_title">AI-sammanfattning</string>
+    <string name="panel_ai_summary_summary">Valfritt: skriv om sessionssammanfattningen med en liten modell på telefonen</string>
 </resources>

@@ -471,4 +471,47 @@
     <string name="scen_heavy_summary">CPU và GPU không giới hạn đến thân máy 48 °C</string>
     <string name="game_adv_cpu_title">Cấu hình CPU</string>
     <string name="game_adv_footer">Mỗi lựa chọn ở đây chỉ cho trò chơi này và được ưu tiên hơn cấu hình của nó. Cấu hình nhiệt theo ứng dụng và No limits vẫn đứng trước; HUD và Không làm phiền theo thẻ Bảng nếu không đặt ở đây.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s đã được dùng %2$d phút</string>
+    <string name="advisor_app_only">%1$s đã được dùng</string>
+    <string name="advisor_minutes_only">Phiên kéo dài %1$d phút</string>
+    <string name="advisor_session_only">Phiên đã chạy</string>
+    <string name="advisor_profile_heavy">ở hồ sơ Heavy</string>
+    <string name="advisor_profile_balanced">ở hồ sơ Balanced</string>
+    <string name="advisor_profile_other">ở hồ sơ tùy chỉnh</string>
+    <string name="advisor_skin">mặt sau máy lên tới %1$s °C</string>
+    <string name="advisor_skin_unknown">không đọc được nhiệt độ mặt sau</string>
+    <string name="advisor_fps">trung bình %1$d fps</string>
+    <string name="advisor_charge_watts">Đang sạc %1$d W</string>
+    <string name="advisor_charge_only">Đang sạc</string>
+    <string name="advisor_battery">nhiệt độ pin là %1$s °C</string>
+    <string name="advisor_advice_cool_down">Hãy để máy nghỉ một lát: máy đã chạm ngưỡng quá nhiệt</string>
+    <string name="advisor_advice_switch_balanced">Chuyển sang hồ sơ Balanced: Heavy giữ xung CPU cao và nóng hơn</string>
+    <string name="advisor_advice_rest_fps">Hãy để máy nghỉ một lát: tốc độ khung hình giảm vì nhiệt kìm lại</string>
+    <string name="advisor_advice_charge_heat">Bật sạc bypass hoặc tháo ốp khi sạc</string>
+    <string name="advisor_with_advice">Mẹo: %1$s.</string>
+    <string name="advisor_no_change">Không cần thay đổi gì.</string>
+    <string name="advisor_banned_words">mẹo,gợi ý,khuyên</string>
+    <string name="ai_summary_title">Tóm tắt AI</string>
+    <string name="ai_summary_switch_title">Viết lại tóm tắt phiên</string>
+    <string name="ai_summary_switch_summary">Một mô hình nhỏ trên máy này viết lại câu đầu của tóm tắt phiên. Lời khuyên và các con số luôn đến từ ứng dụng.</string>
+    <string name="ai_summary_checking">Đang kiểm tra danh sách mô hình…</string>
+    <string name="ai_summary_unreachable">Không truy cập được danh sách mô hình. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="ai_summary_retry">Thử lại</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Tải xuống</string>
+    <string name="ai_summary_resume">Tiếp tục tải</string>
+    <string name="ai_summary_downloading">Đang tải %1$d trên %2$d MB</string>
+    <string name="ai_summary_cancel">Dừng</string>
+    <string name="ai_summary_ready">Mô hình đã sẵn sàng: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Xóa mô hình</string>
+    <string name="ai_summary_failed">Tải xuống thất bại: %1$s</string>
+    <string name="ai_summary_metered_title">Dùng dữ liệu di động?</string>
+    <string name="ai_summary_metered_message">Mô hình nặng %1$d MB và bạn không dùng kết nối không giới hạn.</string>
+    <string name="ai_summary_delete_title">Xóa mô hình?</string>
+    <string name="ai_summary_delete_message">Giải phóng %1$d MB. Bạn có thể tải lại sau.</string>
+    <string name="ai_summary_footer">Mô hình là Qwen3 0.6B của nhóm Qwen (Apache 2.0), tải từ github.com/fakhrads/zeroengine-models. Nó chạy trên máy này, bằng CPU, và chỉ khi báo cáo phiên đang mở. Không có gì rời khỏi máy.</string>
+    <string name="panel_ai_summary_title">Tóm tắt AI</string>
+    <string name="panel_ai_summary_summary">Tùy chọn: viết lại tóm tắt phiên bằng một mô hình nhỏ trên máy</string>
 </resources>

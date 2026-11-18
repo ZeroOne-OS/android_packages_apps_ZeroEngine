@@ -473,4 +473,47 @@
     <string name="scen_heavy_summary">48 °C gövdeye kadar CPU ve GPU serbest</string>
     <string name="game_adv_cpu_title">CPU profili</string>
     <string name="game_adv_footer">Buradaki her seçim yalnızca bu oyun içindir ve profilinden önce gelir. Uygulama başına ısı profili ve No limits yine önce gelir; burada ayarlanmazsa HUD ve Rahatsız etmeyin Panel sekmesini izler.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s %2$d dk kullanıldı</string>
+    <string name="advisor_app_only">%1$s kullanıldı</string>
+    <string name="advisor_minutes_only">Oturum %1$d dk sürdü</string>
+    <string name="advisor_session_only">Oturum çalıştı</string>
+    <string name="advisor_profile_heavy">Heavy profilinde</string>
+    <string name="advisor_profile_balanced">Balanced profilinde</string>
+    <string name="advisor_profile_other">özel bir profilde</string>
+    <string name="advisor_skin">telefonun arkası %1$s °C\'ye ulaştı</string>
+    <string name="advisor_skin_unknown">arka yüzün sıcaklığı okunamadı</string>
+    <string name="advisor_fps">ortalama %1$d fps</string>
+    <string name="advisor_charge_watts">%1$d W ile şarj oluyor</string>
+    <string name="advisor_charge_only">Şarj oluyor</string>
+    <string name="advisor_battery">pil sıcaklığı %1$s °C</string>
+    <string name="advisor_advice_cool_down">Telefonu biraz dinlendirin: aşırı ısınma sınırına ulaştı</string>
+    <string name="advisor_advice_switch_balanced">Balanced profiline geçin: Heavy CPU hızlarını yüksek tutar ve daha çok ısınır</string>
+    <string name="advisor_advice_rest_fps">Telefonu biraz dinlendirin: ısı frenlediği için kare hızı düştü</string>
+    <string name="advisor_advice_charge_heat">Şarj sırasında bypass şarjı açın veya kılıfı çıkarın</string>
+    <string name="advisor_with_advice">İpucu: %1$s.</string>
+    <string name="advisor_no_change">Değiştirilecek bir şey yok.</string>
+    <string name="advisor_banned_words">ipucu,öneri,tavsiye</string>
+    <string name="ai_summary_title">Yapay zekâ özeti</string>
+    <string name="ai_summary_switch_title">Oturum özetini yeniden yaz</string>
+    <string name="ai_summary_switch_summary">Bu telefondaki küçük bir model, oturum özetinin ilk cümlesini yeniden yazar. Öneri ve sayılar her zaman uygulamadan gelir.</string>
+    <string name="ai_summary_checking">Model listesi denetleniyor…</string>
+    <string name="ai_summary_unreachable">Model listesine ulaşılamıyor. Bağlantıyı kontrol edip yeniden deneyin.</string>
+    <string name="ai_summary_retry">Yeniden dene</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">İndir</string>
+    <string name="ai_summary_resume">İndirmeye devam et</string>
+    <string name="ai_summary_downloading">%2$d MB\'ın %1$d MB\'ı indiriliyor</string>
+    <string name="ai_summary_cancel">Durdur</string>
+    <string name="ai_summary_ready">Model hazır: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Modeli sil</string>
+    <string name="ai_summary_failed">İndirme başarısız: %1$s</string>
+    <string name="ai_summary_metered_title">Mobil veri kullanılsın mı?</string>
+    <string name="ai_summary_metered_message">Model %1$d MB ve sınırsız bir bağlantıda değilsiniz.</string>
+    <string name="ai_summary_delete_title">Model silinsin mi?</string>
+    <string name="ai_summary_delete_message">%1$d MB yer açar. Daha sonra yeniden indirebilirsiniz.</string>
+    <string name="ai_summary_footer">Model, Qwen ekibinin Qwen3 0.6B modelidir (Apache 2.0) ve github.com/fakhrads/zeroengine-models adresinden indirilir. Bu telefonda, CPU üzerinde ve yalnızca bir oturum raporu açıkken çalışır. Telefondan hiçbir şey çıkmaz.</string>
+    <string name="panel_ai_summary_title">Yapay zekâ özeti</string>
+    <string name="panel_ai_summary_summary">İsteğe bağlı: oturum özetini telefondaki küçük bir modelle yeniden yaz</string>
 </resources>

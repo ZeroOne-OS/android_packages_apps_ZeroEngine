@@ -473,4 +473,47 @@
     <string name="scen_heavy_summary">CPU und GPU frei bis 48 °C Gehäuse</string>
     <string name="game_adv_cpu_title">CPU-Profil</string>
     <string name="game_adv_footer">Jede Wahl hier gilt nur für dieses Spiel und geht seinem Profil vor. Ein Thermalprofil pro App und No limits kommen weiterhin zuerst; HUD und Bitte nicht stören folgen dem Panel-Tab, wenn sie hier nicht gesetzt sind.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s wurde %2$d Min. genutzt</string>
+    <string name="advisor_app_only">%1$s wurde genutzt</string>
+    <string name="advisor_minutes_only">Die Sitzung dauerte %1$d Min.</string>
+    <string name="advisor_session_only">Die Sitzung lief</string>
+    <string name="advisor_profile_heavy">im Profil Heavy</string>
+    <string name="advisor_profile_balanced">im Profil Balanced</string>
+    <string name="advisor_profile_other">in einem eigenen Profil</string>
+    <string name="advisor_skin">die Rückseite des Telefons erreichte %1$s °C</string>
+    <string name="advisor_skin_unknown">die Temperatur der Rückseite konnte nicht gelesen werden</string>
+    <string name="advisor_fps">im Schnitt %1$d fps</string>
+    <string name="advisor_charge_watts">Laden mit %1$d W</string>
+    <string name="advisor_charge_only">Laden</string>
+    <string name="advisor_battery">die Akkutemperatur beträgt %1$s °C</string>
+    <string name="advisor_advice_cool_down">Lass das Telefon kurz ruhen: es hat die Überhitzungsgrenze erreicht</string>
+    <string name="advisor_advice_switch_balanced">Wechsle zum Profil Balanced: Heavy hält die CPU-Takte hoch und wird heißer</string>
+    <string name="advisor_advice_rest_fps">Lass das Telefon kurz ruhen: die Bildrate sank, weil Hitze es bremste</string>
+    <string name="advisor_advice_charge_heat">Aktiviere Bypass-Laden oder nimm die Hülle beim Laden ab</string>
+    <string name="advisor_with_advice">Tipp: %1$s.</string>
+    <string name="advisor_no_change">Nichts muss geändert werden.</string>
+    <string name="advisor_banned_words">tipp,empfehl,rat</string>
+    <string name="ai_summary_title">KI-Zusammenfassung</string>
+    <string name="ai_summary_switch_title">Sitzungszusammenfassung umformulieren</string>
+    <string name="ai_summary_switch_summary">Ein kleines Modell auf diesem Telefon formuliert den ersten Satz der Sitzungszusammenfassung um. Rat und Zahlen kommen immer von der App.</string>
+    <string name="ai_summary_checking">Modellliste wird geprüft…</string>
+    <string name="ai_summary_unreachable">Die Modellliste ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="ai_summary_retry">Erneut versuchen</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Herunterladen</string>
+    <string name="ai_summary_resume">Download fortsetzen</string>
+    <string name="ai_summary_downloading">%1$d von %2$d MB werden geladen</string>
+    <string name="ai_summary_cancel">Stopp</string>
+    <string name="ai_summary_ready">Modell bereit: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Modell löschen</string>
+    <string name="ai_summary_failed">Download fehlgeschlagen: %1$s</string>
+    <string name="ai_summary_metered_title">Mobile Daten verwenden?</string>
+    <string name="ai_summary_metered_message">Das Modell ist %1$d MB groß und du bist nicht in einem unbegrenzten Netz.</string>
+    <string name="ai_summary_delete_title">Modell löschen?</string>
+    <string name="ai_summary_delete_message">Das gibt %1$d MB frei. Du kannst es später erneut laden.</string>
+    <string name="ai_summary_footer">Das Modell ist Qwen3 0.6B vom Qwen-Team (Apache 2.0), geladen von github.com/fakhrads/zeroengine-models. Es läuft auf diesem Telefon, auf der CPU, und nur solange ein Sitzungsbericht geöffnet ist. Nichts verlässt das Telefon.</string>
+    <string name="panel_ai_summary_title">KI-Zusammenfassung</string>
+    <string name="panel_ai_summary_summary">Optional: Sitzungszusammenfassung mit einem kleinen Modell auf dem Telefon umformulieren</string>
 </resources>

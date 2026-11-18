@@ -477,4 +477,47 @@
     <string name="scen_heavy_summary">CPU a GPU bez omezení do 48 °C těla</string>
     <string name="game_adv_cpu_title">Profil CPU</string>
     <string name="game_adv_footer">Každá volba zde platí jen pro tuto hru a má přednost před jejím profilem. Teplotní profil aplikace a No limits mají stále přednost; HUD a Nerušit se řídí kartou Panel, pokud je zde nenastavíte.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s se používalo %2$d min</string>
+    <string name="advisor_app_only">%1$s se používalo</string>
+    <string name="advisor_minutes_only">Relace trvala %1$d min</string>
+    <string name="advisor_session_only">Relace probíhala</string>
+    <string name="advisor_profile_heavy">v profilu Heavy</string>
+    <string name="advisor_profile_balanced">v profilu Balanced</string>
+    <string name="advisor_profile_other">ve vlastním profilu</string>
+    <string name="advisor_skin">zadní strana telefonu dosáhla %1$s °C</string>
+    <string name="advisor_skin_unknown">teplotu zadní strany se nepodařilo přečíst</string>
+    <string name="advisor_fps">v průměru %1$d fps</string>
+    <string name="advisor_charge_watts">Nabíjení výkonem %1$d W</string>
+    <string name="advisor_charge_only">Nabíjení</string>
+    <string name="advisor_battery">teplota baterie je %1$s °C</string>
+    <string name="advisor_advice_cool_down">Nechte telefon chvíli odpočinout: dosáhl limitu přehřátí</string>
+    <string name="advisor_advice_switch_balanced">Přepněte na profil Balanced: Heavy drží vysoké takty CPU a víc se zahřívá</string>
+    <string name="advisor_advice_rest_fps">Nechte telefon chvíli odpočinout: snímková frekvence klesla, protože ji brzdilo teplo</string>
+    <string name="advisor_advice_charge_heat">Zapněte bypass nabíjení nebo během nabíjení sundejte pouzdro</string>
+    <string name="advisor_with_advice">Tip: %1$s.</string>
+    <string name="advisor_no_change">Není třeba nic měnit.</string>
+    <string name="advisor_banned_words">tip,rada,doporuč</string>
+    <string name="ai_summary_title">Souhrn od AI</string>
+    <string name="ai_summary_switch_title">Přepsat souhrn relace</string>
+    <string name="ai_summary_switch_summary">Malý model v tomto telefonu přepíše první větu souhrnu relace. Rada a čísla vždy pocházejí z aplikace.</string>
+    <string name="ai_summary_checking">Kontrola seznamu modelů…</string>
+    <string name="ai_summary_unreachable">Seznam modelů není dostupný. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="ai_summary_retry">Zkusit znovu</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Stáhnout</string>
+    <string name="ai_summary_resume">Pokračovat ve stahování</string>
+    <string name="ai_summary_downloading">Stahuje se %1$d z %2$d MB</string>
+    <string name="ai_summary_cancel">Zastavit</string>
+    <string name="ai_summary_ready">Model je připraven: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Smazat model</string>
+    <string name="ai_summary_failed">Stahování se nezdařilo: %1$s</string>
+    <string name="ai_summary_metered_title">Použít mobilní data?</string>
+    <string name="ai_summary_metered_message">Model má %1$d MB a nejste na neomezeném připojení.</string>
+    <string name="ai_summary_delete_title">Smazat model?</string>
+    <string name="ai_summary_delete_message">Uvolní se %1$d MB. Později jej můžete stáhnout znovu.</string>
+    <string name="ai_summary_footer">Model je Qwen3 0.6B od týmu Qwen (Apache 2.0), stažený z github.com/fakhrads/zeroengine-models. Běží v tomto telefonu, na CPU, a jen když je otevřen report relace. Nic neopouští telefon.</string>
+    <string name="panel_ai_summary_title">Souhrn od AI</string>
+    <string name="panel_ai_summary_summary">Volitelné: přepsat souhrn relace malým modelem v telefonu</string>
 </resources>

@@ -473,4 +473,47 @@
     <string name="scen_heavy_summary">बॉडी 48 °C तक CPU और GPU मुक्त</string>
     <string name="game_adv_cpu_title">CPU प्रोफ़ाइल</string>
     <string name="game_adv_footer">यहाँ का हर विकल्प सिर्फ़ इस गेम के लिए है और उसकी प्रोफ़ाइल से ऊपर है। प्रति-ऐप थर्मल प्रोफ़ाइल और No limits फिर भी पहले आते हैं; यहाँ सेट न करने पर HUD और परेशान न करें पैनल टैब का पालन करते हैं।</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s को %2$d मिनट इस्तेमाल किया गया</string>
+    <string name="advisor_app_only">%1$s इस्तेमाल हुआ</string>
+    <string name="advisor_minutes_only">सत्र %1$d मिनट चला</string>
+    <string name="advisor_session_only">सत्र चला</string>
+    <string name="advisor_profile_heavy">Heavy प्रोफ़ाइल पर</string>
+    <string name="advisor_profile_balanced">Balanced प्रोफ़ाइल पर</string>
+    <string name="advisor_profile_other">कस्टम प्रोफ़ाइल पर</string>
+    <string name="advisor_skin">फ़ोन का पिछला हिस्सा %1$s °C तक पहुँचा</string>
+    <string name="advisor_skin_unknown">पिछले हिस्से का तापमान पढ़ा नहीं जा सका</string>
+    <string name="advisor_fps">औसतन %1$d fps</string>
+    <string name="advisor_charge_watts">%1$d W पर चार्ज हो रहा है</string>
+    <string name="advisor_charge_only">चार्ज हो रहा है</string>
+    <string name="advisor_battery">बैटरी का तापमान %1$s °C है</string>
+    <string name="advisor_advice_cool_down">फ़ोन को थोड़ी देर आराम दें: वह ज़्यादा गर्मी की सीमा तक पहुँच गया</string>
+    <string name="advisor_advice_switch_balanced">Balanced प्रोफ़ाइल पर जाएँ: Heavy CPU क्लॉक ऊँचे रखता है और ज़्यादा गर्म होता है</string>
+    <string name="advisor_advice_rest_fps">फ़ोन को थोड़ी देर आराम दें: गर्मी के कारण फ़्रेम रेट गिर गया</string>
+    <string name="advisor_advice_charge_heat">चार्ज करते समय बाइपास चार्जिंग चालू करें या केस हटा दें</string>
+    <string name="advisor_with_advice">सुझाव: %1$s।</string>
+    <string name="advisor_no_change">कुछ बदलने की ज़रूरत नहीं।</string>
+    <string name="advisor_banned_words">सुझाव,सलाह,अनुशंसा</string>
+    <string name="ai_summary_title">AI सारांश</string>
+    <string name="ai_summary_switch_title">सत्र सारांश दोबारा लिखें</string>
+    <string name="ai_summary_switch_summary">इस फ़ोन पर एक छोटा मॉडल सत्र सारांश का पहला वाक्य दोबारा लिखता है। सलाह और संख्याएँ हमेशा ऐप से आती हैं।</string>
+    <string name="ai_summary_checking">मॉडल सूची जाँची जा रही है…</string>
+    <string name="ai_summary_unreachable">मॉडल सूची तक नहीं पहुँचा जा सका। कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="ai_summary_retry">फिर कोशिश करें</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">डाउनलोड करें</string>
+    <string name="ai_summary_resume">डाउनलोड जारी रखें</string>
+    <string name="ai_summary_downloading">%2$d MB में से %1$d MB डाउनलोड हो रहा है</string>
+    <string name="ai_summary_cancel">रोकें</string>
+    <string name="ai_summary_ready">मॉडल तैयार: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">मॉडल हटाएँ</string>
+    <string name="ai_summary_failed">डाउनलोड विफल: %1$s</string>
+    <string name="ai_summary_metered_title">मोबाइल डेटा इस्तेमाल करें?</string>
+    <string name="ai_summary_metered_message">मॉडल %1$d MB का है और आप असीमित कनेक्शन पर नहीं हैं।</string>
+    <string name="ai_summary_delete_title">मॉडल हटाएँ?</string>
+    <string name="ai_summary_delete_message">इससे %1$d MB खाली होंगे। आप इसे बाद में फिर डाउनलोड कर सकते हैं।</string>
+    <string name="ai_summary_footer">मॉडल Qwen टीम का Qwen3 0.6B (Apache 2.0) है, जो github.com/fakhrads/zeroengine-models से डाउनलोड होता है। यह इस फ़ोन पर, CPU पर और केवल तब चलता है जब सत्र रिपोर्ट खुली हो। कुछ भी फ़ोन से बाहर नहीं जाता।</string>
+    <string name="panel_ai_summary_title">AI सारांश</string>
+    <string name="panel_ai_summary_summary">वैकल्पिक: फ़ोन के छोटे मॉडल से सत्र सारांश दोबारा लिखें</string>
 </resources>

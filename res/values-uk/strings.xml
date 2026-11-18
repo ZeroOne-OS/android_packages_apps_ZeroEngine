@@ -477,4 +477,47 @@
     <string name="scen_heavy_summary">CPU і GPU без обмежень до 48 °C корпусу</string>
     <string name="game_adv_cpu_title">Профіль CPU</string>
     <string name="game_adv_footer">Кожен вибір тут лише для цієї гри й важливіший за її профіль. Тепловий профіль застосунку та No limits однаково йдуть першими; HUD і «Не турбувати» слідують вкладці «Панель», якщо їх не задано тут.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s використовувався %2$d хв</string>
+    <string name="advisor_app_only">%1$s використовувався</string>
+    <string name="advisor_minutes_only">Сеанс тривав %1$d хв</string>
+    <string name="advisor_session_only">Сеанс тривав</string>
+    <string name="advisor_profile_heavy">у профілі Heavy</string>
+    <string name="advisor_profile_balanced">у профілі Balanced</string>
+    <string name="advisor_profile_other">у власному профілі</string>
+    <string name="advisor_skin">задня панель телефона нагрілася до %1$s °C</string>
+    <string name="advisor_skin_unknown">не вдалося прочитати температуру задньої панелі</string>
+    <string name="advisor_fps">у середньому %1$d к/с</string>
+    <string name="advisor_charge_watts">Заряджання %1$d Вт</string>
+    <string name="advisor_charge_only">Заряджання</string>
+    <string name="advisor_battery">температура акумулятора %1$s °C</string>
+    <string name="advisor_advice_cool_down">Дайте телефону трохи відпочити: він досяг межі перегріву</string>
+    <string name="advisor_advice_switch_balanced">Перейдіть на профіль Balanced: Heavy тримає високі частоти CPU і сильніше гріється</string>
+    <string name="advisor_advice_rest_fps">Дайте телефону трохи відпочити: частота кадрів впала, поки її стримував нагрів</string>
+    <string name="advisor_advice_charge_heat">Увімкніть bypass-заряджання або зніміть чохол під час заряджання</string>
+    <string name="advisor_with_advice">Порада: %1$s.</string>
+    <string name="advisor_no_change">Нічого змінювати не потрібно.</string>
+    <string name="advisor_banned_words">порад,рекоменд,пропону</string>
+    <string name="ai_summary_title">Підсумок ШІ</string>
+    <string name="ai_summary_switch_title">Переписати підсумок сеансу</string>
+    <string name="ai_summary_switch_summary">Невелика модель на цьому телефоні переписує перше речення підсумку сеансу. Порада й цифри завжди беруться із застосунку.</string>
+    <string name="ai_summary_checking">Перевірка списку моделей…</string>
+    <string name="ai_summary_unreachable">Список моделей недоступний. Перевірте з\'єднання й повторіть.</string>
+    <string name="ai_summary_retry">Спробувати ще раз</string>
+    <string name="ai_summary_model_line">%1$s, %2$d МБ</string>
+    <string name="ai_summary_download">Завантажити</string>
+    <string name="ai_summary_resume">Продовжити завантаження</string>
+    <string name="ai_summary_downloading">Завантаження %1$d із %2$d МБ</string>
+    <string name="ai_summary_cancel">Зупинити</string>
+    <string name="ai_summary_ready">Модель готова: %1$s, %2$d МБ</string>
+    <string name="ai_summary_delete">Видалити модель</string>
+    <string name="ai_summary_failed">Не вдалося завантажити: %1$s</string>
+    <string name="ai_summary_metered_title">Використати мобільні дані?</string>
+    <string name="ai_summary_metered_message">Розмір моделі %1$d МБ, а у вас не безлімітне з\'єднання.</string>
+    <string name="ai_summary_delete_title">Видалити модель?</string>
+    <string name="ai_summary_delete_message">Звільниться %1$d МБ. Пізніше її можна завантажити знову.</string>
+    <string name="ai_summary_footer">Модель — Qwen3 0.6B від команди Qwen (Apache 2.0), завантажена з github.com/fakhrads/zeroengine-models. Вона працює на цьому телефоні, на CPU, і лише поки відкрито звіт про сеанс. Ніщо не залишає телефон.</string>
+    <string name="panel_ai_summary_title">Підсумок ШІ</string>
+    <string name="panel_ai_summary_summary">За бажанням: переписувати підсумок сеансу невеликою моделлю на телефоні</string>
 </resources>

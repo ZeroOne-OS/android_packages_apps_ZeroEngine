@@ -475,4 +475,47 @@
     <string name="scen_heavy_summary">CPU y GPU libres hasta 48 °C de cuerpo</string>
     <string name="game_adv_cpu_title">Perfil de CPU</string>
     <string name="game_adv_footer">Cada opción de aquí es solo para este juego y manda sobre su perfil. El perfil térmico por app y No limits siguen yendo primero; el HUD y No molestar siguen la pestaña Panel si no los fijas aquí.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s se usó %2$d min</string>
+    <string name="advisor_app_only">%1$s se usó</string>
+    <string name="advisor_minutes_only">La sesión duró %1$d min</string>
+    <string name="advisor_session_only">La sesión se ejecutó</string>
+    <string name="advisor_profile_heavy">en el perfil Heavy</string>
+    <string name="advisor_profile_balanced">en el perfil Balanced</string>
+    <string name="advisor_profile_other">en un perfil personalizado</string>
+    <string name="advisor_skin">la parte trasera del teléfono llegó a %1$s °C</string>
+    <string name="advisor_skin_unknown">no se pudo leer la temperatura de la parte trasera</string>
+    <string name="advisor_fps">con una media de %1$d fps</string>
+    <string name="advisor_charge_watts">Cargando a %1$d W</string>
+    <string name="advisor_charge_only">Cargando</string>
+    <string name="advisor_battery">la temperatura de la batería es %1$s °C</string>
+    <string name="advisor_advice_cool_down">Deja descansar el teléfono un rato: alcanzó el límite de sobrecalentamiento</string>
+    <string name="advisor_advice_switch_balanced">Cambia al perfil Balanced: Heavy mantiene altas las frecuencias de la CPU y se calienta más</string>
+    <string name="advisor_advice_rest_fps">Deja descansar el teléfono un rato: la tasa de fotogramas cayó mientras el calor lo frenaba</string>
+    <string name="advisor_advice_charge_heat">Activa la carga bypass o quita la funda mientras carga</string>
+    <string name="advisor_with_advice">Consejo: %1$s.</string>
+    <string name="advisor_no_change">No hace falta cambiar nada.</string>
+    <string name="advisor_banned_words">consejo,sugerenc,recomend</string>
+    <string name="ai_summary_title">Resumen con IA</string>
+    <string name="ai_summary_switch_title">Reescribir el resumen de la sesión</string>
+    <string name="ai_summary_switch_summary">Un modelo pequeño en este teléfono reescribe la primera frase del resumen de la sesión. El consejo y los números siempre vienen de la app.</string>
+    <string name="ai_summary_checking">Comprobando la lista de modelos…</string>
+    <string name="ai_summary_unreachable">No se puede acceder a la lista de modelos. Revisa la conexión e inténtalo de nuevo.</string>
+    <string name="ai_summary_retry">Reintentar</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Descargar</string>
+    <string name="ai_summary_resume">Reanudar descarga</string>
+    <string name="ai_summary_downloading">Descargando %1$d de %2$d MB</string>
+    <string name="ai_summary_cancel">Detener</string>
+    <string name="ai_summary_ready">Modelo listo: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Eliminar modelo</string>
+    <string name="ai_summary_failed">Error en la descarga: %1$s</string>
+    <string name="ai_summary_metered_title">¿Usar datos móviles?</string>
+    <string name="ai_summary_metered_message">El modelo ocupa %1$d MB y no estás en una conexión sin límite.</string>
+    <string name="ai_summary_delete_title">¿Eliminar el modelo?</string>
+    <string name="ai_summary_delete_message">Libera %1$d MB. Puedes descargarlo de nuevo más tarde.</string>
+    <string name="ai_summary_footer">El modelo es Qwen3 0.6B del equipo Qwen (Apache 2.0), descargado de github.com/fakhrads/zeroengine-models. Se ejecuta en este teléfono, en la CPU, y solo mientras un informe de sesión está abierto. Nada sale del teléfono.</string>
+    <string name="panel_ai_summary_title">Resumen con IA</string>
+    <string name="panel_ai_summary_summary">Opcional: reescribir el resumen de la sesión con un modelo pequeño en el teléfono</string>
 </resources>

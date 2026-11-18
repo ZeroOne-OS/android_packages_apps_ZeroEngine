@@ -473,4 +473,47 @@
     <string name="scen_heavy_summary">CPU és GPU szabad 48 °C-os házig</string>
     <string name="game_adv_cpu_title">CPU-profil</string>
     <string name="game_adv_footer">Minden itteni választás csak erre a játékra vonatkozik, és megelőzi a profilját. Az alkalmazásonkénti hőprofil és a No limits továbbra is elsőbbséget élvez; a HUD és a Ne zavarjanak a Panel lapot követi, ha itt nincs beállítva.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">A(z) %1$s %2$d percig volt használatban</string>
+    <string name="advisor_app_only">A(z) %1$s használatban volt</string>
+    <string name="advisor_minutes_only">A munkamenet %1$d percig tartott</string>
+    <string name="advisor_session_only">A munkamenet futott</string>
+    <string name="advisor_profile_heavy">a Heavy profilon</string>
+    <string name="advisor_profile_balanced">a Balanced profilon</string>
+    <string name="advisor_profile_other">egyéni profilon</string>
+    <string name="advisor_skin">a telefon hátulja elérte a(z) %1$s °C-ot</string>
+    <string name="advisor_skin_unknown">a hátoldal hőmérsékletét nem sikerült kiolvasni</string>
+    <string name="advisor_fps">átlagosan %1$d fps</string>
+    <string name="advisor_charge_watts">Töltés %1$d W-tal</string>
+    <string name="advisor_charge_only">Töltés</string>
+    <string name="advisor_battery">az akkumulátor hőmérséklete %1$s °C</string>
+    <string name="advisor_advice_cool_down">Hagyd pihenni a telefont egy kicsit: elérte a túlmelegedési határt</string>
+    <string name="advisor_advice_switch_balanced">Válts a Balanced profilra: a Heavy magasan tartja a CPU órajeleit és jobban melegszik</string>
+    <string name="advisor_advice_rest_fps">Hagyd pihenni a telefont egy kicsit: a képkockasebesség leesett, mert a hő visszafogta</string>
+    <string name="advisor_advice_charge_heat">Kapcsold be a bypass töltést, vagy vedd le a tokot töltés közben</string>
+    <string name="advisor_with_advice">Tipp: %1$s.</string>
+    <string name="advisor_no_change">Nincs mit módosítani.</string>
+    <string name="advisor_banned_words">tipp,tanács,javasol</string>
+    <string name="ai_summary_title">MI-összefoglaló</string>
+    <string name="ai_summary_switch_title">Munkamenet-összefoglaló átfogalmazása</string>
+    <string name="ai_summary_switch_summary">Egy kis modell ezen a telefonon átfogalmazza a munkamenet-összefoglaló első mondatát. A tanács és a számok mindig az alkalmazásból jönnek.</string>
+    <string name="ai_summary_checking">Modelllista ellenőrzése…</string>
+    <string name="ai_summary_unreachable">A modelllista nem érhető el. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
+    <string name="ai_summary_retry">Újra</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Letöltés</string>
+    <string name="ai_summary_resume">Letöltés folytatása</string>
+    <string name="ai_summary_downloading">Letöltés: %1$d / %2$d MB</string>
+    <string name="ai_summary_cancel">Leállítás</string>
+    <string name="ai_summary_ready">A modell kész: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Modell törlése</string>
+    <string name="ai_summary_failed">A letöltés sikertelen: %1$s</string>
+    <string name="ai_summary_metered_title">Mobiladatot használsz?</string>
+    <string name="ai_summary_metered_message">A modell %1$d MB, és nem korlátlan kapcsolaton vagy.</string>
+    <string name="ai_summary_delete_title">Törlöd a modellt?</string>
+    <string name="ai_summary_delete_message">%1$d MB szabadul fel. Később újra letöltheted.</string>
+    <string name="ai_summary_footer">A modell a Qwen csapat Qwen3 0.6B modellje (Apache 2.0), a github.com/fakhrads/zeroengine-models oldalról letöltve. Ezen a telefonon fut, a CPU-n, és csak amíg egy munkamenet-jelentés nyitva van. Semmi sem hagyja el a telefont.</string>
+    <string name="panel_ai_summary_title">MI-összefoglaló</string>
+    <string name="panel_ai_summary_summary">Opcionális: a munkamenet-összefoglaló átfogalmazása egy kis modellel a telefonon</string>
 </resources>

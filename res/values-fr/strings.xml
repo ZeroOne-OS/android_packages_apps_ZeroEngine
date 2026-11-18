@@ -475,4 +475,47 @@
     <string name="scen_heavy_summary">CPU et GPU libres jusqu\'à 48 °C de boîtier</string>
     <string name="game_adv_cpu_title">Profil CPU</string>
     <string name="game_adv_footer">Chaque choix ici vaut pour ce jeu seulement et passe avant son profil. Le profil thermique par appli et No limits restent prioritaires ; le HUD et Ne pas déranger suivent l\'onglet Panneau s\'ils ne sont pas réglés ici.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s a été utilisé %2$d min</string>
+    <string name="advisor_app_only">%1$s a été utilisé</string>
+    <string name="advisor_minutes_only">La session a duré %1$d min</string>
+    <string name="advisor_session_only">La session s\'est déroulée</string>
+    <string name="advisor_profile_heavy">sur le profil Heavy</string>
+    <string name="advisor_profile_balanced">sur le profil Balanced</string>
+    <string name="advisor_profile_other">sur un profil personnalisé</string>
+    <string name="advisor_skin">l\'arrière du téléphone a atteint %1$s °C</string>
+    <string name="advisor_skin_unknown">la température de l\'arrière n\'a pas pu être lue</string>
+    <string name="advisor_fps">avec une moyenne de %1$d fps</string>
+    <string name="advisor_charge_watts">Charge à %1$d W</string>
+    <string name="advisor_charge_only">Charge en cours</string>
+    <string name="advisor_battery">la température de la batterie est de %1$s °C</string>
+    <string name="advisor_advice_cool_down">Laissez le téléphone se reposer un moment : il a atteint la limite de surchauffe</string>
+    <string name="advisor_advice_switch_balanced">Passez au profil Balanced : Heavy garde les fréquences du CPU élevées et chauffe plus</string>
+    <string name="advisor_advice_rest_fps">Laissez le téléphone se reposer un moment : la fréquence d\'images a chuté sous l\'effet de la chaleur</string>
+    <string name="advisor_advice_charge_heat">Activez la charge bypass ou retirez la coque pendant la charge</string>
+    <string name="advisor_with_advice">Conseil : %1$s.</string>
+    <string name="advisor_no_change">Rien à modifier.</string>
+    <string name="advisor_banned_words">conseil,suggest,recommand</string>
+    <string name="ai_summary_title">Résumé IA</string>
+    <string name="ai_summary_switch_title">Reformuler le résumé de session</string>
+    <string name="ai_summary_switch_summary">Un petit modèle sur ce téléphone reformule la première phrase du résumé de session. Le conseil et les chiffres viennent toujours de l\'application.</string>
+    <string name="ai_summary_checking">Vérification de la liste des modèles…</string>
+    <string name="ai_summary_unreachable">Liste des modèles inaccessible. Vérifiez la connexion et réessayez.</string>
+    <string name="ai_summary_retry">Réessayer</string>
+    <string name="ai_summary_model_line">%1$s, %2$d Mo</string>
+    <string name="ai_summary_download">Télécharger</string>
+    <string name="ai_summary_resume">Reprendre le téléchargement</string>
+    <string name="ai_summary_downloading">Téléchargement de %1$d sur %2$d Mo</string>
+    <string name="ai_summary_cancel">Arrêter</string>
+    <string name="ai_summary_ready">Modèle prêt : %1$s, %2$d Mo</string>
+    <string name="ai_summary_delete">Supprimer le modèle</string>
+    <string name="ai_summary_failed">Échec du téléchargement : %1$s</string>
+    <string name="ai_summary_metered_title">Utiliser les données mobiles ?</string>
+    <string name="ai_summary_metered_message">Le modèle fait %1$d Mo et vous n\'êtes pas sur une connexion illimitée.</string>
+    <string name="ai_summary_delete_title">Supprimer le modèle ?</string>
+    <string name="ai_summary_delete_message">Cela libère %1$d Mo. Vous pourrez le retélécharger plus tard.</string>
+    <string name="ai_summary_footer">Le modèle est Qwen3 0.6B de l\'équipe Qwen (Apache 2.0), téléchargé depuis github.com/fakhrads/zeroengine-models. Il s\'exécute sur ce téléphone, sur le CPU, et seulement tant qu\'un rapport de session est ouvert. Rien ne quitte le téléphone.</string>
+    <string name="panel_ai_summary_title">Résumé IA</string>
+    <string name="panel_ai_summary_summary">Optionnel : reformuler le résumé de session avec un petit modèle sur le téléphone</string>
 </resources>

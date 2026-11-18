@@ -473,4 +473,47 @@
     <string name="scen_heavy_summary">Walang limit ang CPU at GPU hanggang 48 °C na katawan</string>
     <string name="game_adv_cpu_title">CPU profile</string>
     <string name="game_adv_footer">Bawat pinili rito ay para lang sa larong ito at nangingibabaw sa profile nito. Nauuna pa rin ang thermal profile kada app at No limits; sinusunod ng HUD at Huwag istorbohin ang tab na Panel kung hindi itinakda rito.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">Ginamit ang %1$s nang %2$d min</string>
+    <string name="advisor_app_only">Ginamit ang %1$s</string>
+    <string name="advisor_minutes_only">Tumagal ang session nang %1$d min</string>
+    <string name="advisor_session_only">Tumakbo ang session</string>
+    <string name="advisor_profile_heavy">sa profile na Heavy</string>
+    <string name="advisor_profile_balanced">sa profile na Balanced</string>
+    <string name="advisor_profile_other">sa custom na profile</string>
+    <string name="advisor_skin">umabot sa %1$s °C ang likod ng telepono</string>
+    <string name="advisor_skin_unknown">hindi nabasa ang temperatura ng likod</string>
+    <string name="advisor_fps">average na %1$d fps</string>
+    <string name="advisor_charge_watts">Nagcha-charge sa %1$d W</string>
+    <string name="advisor_charge_only">Nagcha-charge</string>
+    <string name="advisor_battery">%1$s °C ang temperatura ng baterya</string>
+    <string name="advisor_advice_cool_down">Hayaang magpahinga sandali ang telepono: umabot na ito sa limitasyon ng sobrang init</string>
+    <string name="advisor_advice_switch_balanced">Lumipat sa profile na Balanced: pinapanatili ng Heavy na mataas ang CPU clock at mas umiinit</string>
+    <string name="advisor_advice_rest_fps">Hayaang magpahinga sandali ang telepono: bumaba ang frame rate habang pinipigil ng init</string>
+    <string name="advisor_advice_charge_heat">I-on ang bypass charging o tanggalin ang case habang nagcha-charge</string>
+    <string name="advisor_with_advice">Tip: %1$s.</string>
+    <string name="advisor_no_change">Walang kailangang baguhin.</string>
+    <string name="advisor_banned_words">tip,mungkahi,payo</string>
+    <string name="ai_summary_title">Buod ng AI</string>
+    <string name="ai_summary_switch_title">Isulat muli ang buod ng session</string>
+    <string name="ai_summary_switch_summary">Isinusulat muli ng maliit na model sa teleponong ito ang unang pangungusap ng buod ng session. Ang payo at mga numero ay laging galing sa app.</string>
+    <string name="ai_summary_checking">Sinusuri ang listahan ng model…</string>
+    <string name="ai_summary_unreachable">Hindi maabot ang listahan ng model. Suriin ang koneksyon at subukan muli.</string>
+    <string name="ai_summary_retry">Subukan muli</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">I-download</string>
+    <string name="ai_summary_resume">Ituloy ang download</string>
+    <string name="ai_summary_downloading">Dina-download ang %1$d sa %2$d MB</string>
+    <string name="ai_summary_cancel">Ihinto</string>
+    <string name="ai_summary_ready">Handa na ang model: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Burahin ang model</string>
+    <string name="ai_summary_failed">Nabigo ang download: %1$s</string>
+    <string name="ai_summary_metered_title">Gumamit ng mobile data?</string>
+    <string name="ai_summary_metered_message">%1$d MB ang model at hindi ka nasa walang-limitasyong koneksyon.</string>
+    <string name="ai_summary_delete_title">Burahin ang model?</string>
+    <string name="ai_summary_delete_message">Magbabakante ito ng %1$d MB. Maaari mo itong i-download muli mamaya.</string>
+    <string name="ai_summary_footer">Ang model ay ang Qwen3 0.6B ng Qwen team (Apache 2.0), na-download mula sa github.com/fakhrads/zeroengine-models. Tumatakbo ito sa teleponong ito, sa CPU, at habang bukas lang ang ulat ng session. Walang lumalabas sa telepono.</string>
+    <string name="panel_ai_summary_title">Buod ng AI</string>
+    <string name="panel_ai_summary_summary">Opsyonal: isulat muli ang buod ng session gamit ang maliit na model sa telepono</string>
 </resources>

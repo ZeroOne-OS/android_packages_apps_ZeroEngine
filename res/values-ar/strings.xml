@@ -481,4 +481,47 @@
     <string name="scen_heavy_summary">المعالج ووحدة الرسومات أحرار حتى حرارة هيكل 48 °م</string>
     <string name="game_adv_cpu_title">ملف المعالج</string>
     <string name="game_adv_footer">كل خيار هنا لهذه اللعبة فقط ويتقدم على ملفها. يظل الملف الحراري لكل تطبيق ووضع بلا قيود في المقدمة؛ ويتبع HUD وعدم الإزعاج تبويب اللوحة ما لم يُضبطا هنا.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">تم استخدام %1$s لمدة %2$d دقيقة</string>
+    <string name="advisor_app_only">تم استخدام %1$s</string>
+    <string name="advisor_minutes_only">استمرت الجلسة %1$d دقيقة</string>
+    <string name="advisor_session_only">عملت الجلسة</string>
+    <string name="advisor_profile_heavy">على ملف Heavy</string>
+    <string name="advisor_profile_balanced">على ملف Balanced</string>
+    <string name="advisor_profile_other">على ملف مخصص</string>
+    <string name="advisor_skin">وصل ظهر الهاتف إلى %1$s °م</string>
+    <string name="advisor_skin_unknown">تعذّرت قراءة حرارة الظهر</string>
+    <string name="advisor_fps">بمتوسط %1$d إطارًا في الثانية</string>
+    <string name="advisor_charge_watts">الشحن بقدرة %1$d واط</string>
+    <string name="advisor_charge_only">الشحن</string>
+    <string name="advisor_battery">حرارة البطارية %1$s °م</string>
+    <string name="advisor_advice_cool_down">دع الهاتف يرتاح قليلًا: لقد بلغ حد السخونة الزائدة</string>
+    <string name="advisor_advice_switch_balanced">انتقل إلى ملف Balanced: يُبقي Heavy ترددات المعالج مرتفعة ويسخن أكثر</string>
+    <string name="advisor_advice_rest_fps">دع الهاتف يرتاح قليلًا: انخفض معدل الإطارات بينما كانت الحرارة تكبحه</string>
+    <string name="advisor_advice_charge_heat">فعّل الشحن بالتجاوز أو انزع الغطاء أثناء الشحن</string>
+    <string name="advisor_with_advice">نصيحة: %1$s.</string>
+    <string name="advisor_no_change">لا حاجة لأي تغيير.</string>
+    <string name="advisor_banned_words">نصيحة,اقتراح,يوصى</string>
+    <string name="ai_summary_title">ملخص الذكاء الاصطناعي</string>
+    <string name="ai_summary_switch_title">إعادة صياغة ملخص الجلسة</string>
+    <string name="ai_summary_switch_summary">يعيد نموذج صغير على هذا الهاتف صياغة الجملة الأولى من ملخص الجلسة. النصيحة والأرقام تأتي دائمًا من التطبيق.</string>
+    <string name="ai_summary_checking">جارٍ فحص قائمة النماذج…</string>
+    <string name="ai_summary_unreachable">تعذّر الوصول إلى قائمة النماذج. تحقق من الاتصال وحاول مرة أخرى.</string>
+    <string name="ai_summary_retry">إعادة المحاولة</string>
+    <string name="ai_summary_model_line">%1$s، %2$d م.ب</string>
+    <string name="ai_summary_download">تنزيل</string>
+    <string name="ai_summary_resume">استئناف التنزيل</string>
+    <string name="ai_summary_downloading">جارٍ تنزيل %1$d من %2$d م.ب</string>
+    <string name="ai_summary_cancel">إيقاف</string>
+    <string name="ai_summary_ready">النموذج جاهز: %1$s، %2$d م.ب</string>
+    <string name="ai_summary_delete">حذف النموذج</string>
+    <string name="ai_summary_failed">فشل التنزيل: %1$s</string>
+    <string name="ai_summary_metered_title">استخدام بيانات الجوال؟</string>
+    <string name="ai_summary_metered_message">حجم النموذج %1$d م.ب ولست على اتصال غير محدود.</string>
+    <string name="ai_summary_delete_title">حذف النموذج؟</string>
+    <string name="ai_summary_delete_message">سيحرر %1$d م.ب. يمكنك تنزيله مرة أخرى لاحقًا.</string>
+    <string name="ai_summary_footer">النموذج هو Qwen3 0.6B من فريق Qwen (Apache 2.0)، تم تنزيله من github.com/fakhrads/zeroengine-models. يعمل على هذا الهاتف وعلى المعالج فقط أثناء فتح تقرير الجلسة. لا شيء يغادر الهاتف.</string>
+    <string name="panel_ai_summary_title">ملخص الذكاء الاصطناعي</string>
+    <string name="panel_ai_summary_summary">اختياري: إعادة صياغة ملخص الجلسة بنموذج صغير على الهاتف</string>
 </resources>

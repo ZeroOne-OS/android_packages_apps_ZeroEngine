@@ -473,4 +473,47 @@
     <string name="scen_heavy_summary">CPU en GPU vrij tot 48 °C behuizing</string>
     <string name="game_adv_cpu_title">CPU-profiel</string>
     <string name="game_adv_footer">Elke keuze hier geldt alleen voor deze game en gaat voor op het profiel. Een thermisch profiel per app en No limits gaan nog steeds voor; HUD en Niet storen volgen het tabblad Paneel als ze hier niet zijn ingesteld.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s is %2$d min gebruikt</string>
+    <string name="advisor_app_only">%1$s is gebruikt</string>
+    <string name="advisor_minutes_only">De sessie duurde %1$d min</string>
+    <string name="advisor_session_only">De sessie liep</string>
+    <string name="advisor_profile_heavy">op het profiel Heavy</string>
+    <string name="advisor_profile_balanced">op het profiel Balanced</string>
+    <string name="advisor_profile_other">op een eigen profiel</string>
+    <string name="advisor_skin">de achterkant van de telefoon kwam op %1$s °C</string>
+    <string name="advisor_skin_unknown">de temperatuur van de achterkant kon niet worden gelezen</string>
+    <string name="advisor_fps">gemiddeld %1$d fps</string>
+    <string name="advisor_charge_watts">Laden met %1$d W</string>
+    <string name="advisor_charge_only">Laden</string>
+    <string name="advisor_battery">de batterijtemperatuur is %1$s °C</string>
+    <string name="advisor_advice_cool_down">Laat de telefoon even rusten: hij bereikte de oververhittingsgrens</string>
+    <string name="advisor_advice_switch_balanced">Schakel over naar het profiel Balanced: Heavy houdt de CPU-kloksnelheden hoog en wordt warmer</string>
+    <string name="advisor_advice_rest_fps">Laat de telefoon even rusten: de framerate daalde doordat hitte hem afremde</string>
+    <string name="advisor_advice_charge_heat">Zet bypass-laden aan of haal het hoesje eraf tijdens het laden</string>
+    <string name="advisor_with_advice">Tip: %1$s.</string>
+    <string name="advisor_no_change">Er hoeft niets te veranderen.</string>
+    <string name="advisor_banned_words">tip,advies,aanbeveel</string>
+    <string name="ai_summary_title">AI-samenvatting</string>
+    <string name="ai_summary_switch_title">Sessiesamenvatting herschrijven</string>
+    <string name="ai_summary_switch_summary">Een klein model op deze telefoon herschrijft de eerste zin van de sessiesamenvatting. Het advies en de cijfers komen altijd van de app.</string>
+    <string name="ai_summary_checking">Modellijst controleren…</string>
+    <string name="ai_summary_unreachable">De modellijst is niet bereikbaar. Controleer de verbinding en probeer opnieuw.</string>
+    <string name="ai_summary_retry">Opnieuw proberen</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Downloaden</string>
+    <string name="ai_summary_resume">Download hervatten</string>
+    <string name="ai_summary_downloading">%1$d van %2$d MB downloaden</string>
+    <string name="ai_summary_cancel">Stoppen</string>
+    <string name="ai_summary_ready">Model klaar: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Model verwijderen</string>
+    <string name="ai_summary_failed">Download mislukt: %1$s</string>
+    <string name="ai_summary_metered_title">Mobiele data gebruiken?</string>
+    <string name="ai_summary_metered_message">Het model is %1$d MB en je zit niet op een onbeperkte verbinding.</string>
+    <string name="ai_summary_delete_title">Model verwijderen?</string>
+    <string name="ai_summary_delete_message">Dit maakt %1$d MB vrij. Je kunt het later opnieuw downloaden.</string>
+    <string name="ai_summary_footer">Het model is Qwen3 0.6B van het Qwen-team (Apache 2.0), gedownload van github.com/fakhrads/zeroengine-models. Het draait op deze telefoon, op de CPU, en alleen zolang een sessierapport geopend is. Er verlaat niets de telefoon.</string>
+    <string name="panel_ai_summary_title">AI-samenvatting</string>
+    <string name="panel_ai_summary_summary">Optioneel: de sessiesamenvatting herschrijven met een klein model op de telefoon</string>
 </resources>

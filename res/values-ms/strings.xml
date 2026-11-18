@@ -471,4 +471,47 @@
     <string name="scen_heavy_summary">CPU dan GPU bebas hingga badan 48 °C</string>
     <string name="game_adv_cpu_title">Profil CPU</string>
     <string name="game_adv_footer">Setiap pilihan di sini hanya untuk permainan ini dan mengatasi profilnya. Profil terma setiap apl dan No limits tetap didahulukan; HUD dan Jangan ganggu mengikut tab Panel jika tidak ditetapkan di sini.</string>
+
+    <!-- Session advisor and AI summary -->
+    <string name="advisor_app_minutes">%1$s digunakan selama %2$d min</string>
+    <string name="advisor_app_only">%1$s digunakan</string>
+    <string name="advisor_minutes_only">Sesi berlangsung %1$d min</string>
+    <string name="advisor_session_only">Sesi berjalan</string>
+    <string name="advisor_profile_heavy">pada profil Heavy</string>
+    <string name="advisor_profile_balanced">pada profil Balanced</string>
+    <string name="advisor_profile_other">pada profil tersuai</string>
+    <string name="advisor_skin">bahagian belakang telefon mencecah %1$s °C</string>
+    <string name="advisor_skin_unknown">suhu bahagian belakang tidak dapat dibaca</string>
+    <string name="advisor_fps">purata %1$d fps</string>
+    <string name="advisor_charge_watts">Mengecas pada %1$d W</string>
+    <string name="advisor_charge_only">Mengecas</string>
+    <string name="advisor_battery">suhu bateri ialah %1$s °C</string>
+    <string name="advisor_advice_cool_down">Biarkan telefon berehat seketika: ia mencapai had terlalu panas</string>
+    <string name="advisor_advice_switch_balanced">Tukar ke profil Balanced: Heavy mengekalkan jam CPU tinggi dan lebih panas</string>
+    <string name="advisor_advice_rest_fps">Biarkan telefon berehat seketika: kadar bingkai jatuh kerana dikekang haba</string>
+    <string name="advisor_advice_charge_heat">Hidupkan pengecasan bypass atau tanggalkan casing semasa mengecas</string>
+    <string name="advisor_with_advice">Petua: %1$s.</string>
+    <string name="advisor_no_change">Tiada apa yang perlu diubah.</string>
+    <string name="advisor_banned_words">petua,cadang,nasihat</string>
+    <string name="ai_summary_title">Ringkasan AI</string>
+    <string name="ai_summary_switch_title">Tulis semula ringkasan sesi</string>
+    <string name="ai_summary_switch_summary">Model kecil pada telefon ini menulis semula ayat pertama ringkasan sesi. Nasihat dan nombor sentiasa datang daripada apl.</string>
+    <string name="ai_summary_checking">Menyemak senarai model…</string>
+    <string name="ai_summary_unreachable">Senarai model tidak dapat dicapai. Semak sambungan dan cuba lagi.</string>
+    <string name="ai_summary_retry">Cuba lagi</string>
+    <string name="ai_summary_model_line">%1$s, %2$d MB</string>
+    <string name="ai_summary_download">Muat turun</string>
+    <string name="ai_summary_resume">Sambung muat turun</string>
+    <string name="ai_summary_downloading">Memuat turun %1$d daripada %2$d MB</string>
+    <string name="ai_summary_cancel">Berhenti</string>
+    <string name="ai_summary_ready">Model sedia: %1$s, %2$d MB</string>
+    <string name="ai_summary_delete">Padam model</string>
+    <string name="ai_summary_failed">Muat turun gagal: %1$s</string>
+    <string name="ai_summary_metered_title">Guna data mudah alih?</string>
+    <string name="ai_summary_metered_message">Model ini %1$d MB dan anda tidak berada pada sambungan tanpa had.</string>
+    <string name="ai_summary_delete_title">Padam model?</string>
+    <string name="ai_summary_delete_message">Ini membebaskan %1$d MB. Anda boleh memuat turunnya semula kemudian.</string>
+    <string name="ai_summary_footer">Model ialah Qwen3 0.6B daripada pasukan Qwen (Apache 2.0), dimuat turun dari github.com/fakhrads/zeroengine-models. Ia berjalan pada telefon ini, pada CPU, dan hanya semasa laporan sesi dibuka. Tiada apa yang keluar dari telefon.</string>
+    <string name="panel_ai_summary_title">Ringkasan AI</string>
+    <string name="panel_ai_summary_summary">Pilihan: tulis semula ringkasan sesi dengan model kecil pada telefon</string>
 </resources>
