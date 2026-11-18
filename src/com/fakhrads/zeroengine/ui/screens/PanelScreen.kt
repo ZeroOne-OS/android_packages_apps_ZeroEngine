@@ -5,8 +5,10 @@
 
 package com.fakhrads.zeroengine.ui.screens
 
+import android.content.Intent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Layers
@@ -19,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.danmaku.DanmakuManager
 import com.fakhrads.zeroengine.engine.EnginePrefs
+import com.fakhrads.zeroengine.session.SessionReportActivity
 import com.fakhrads.zeroengine.ui.Routes
 import com.fakhrads.zeroengine.ui.TabNav
 import com.fakhrads.zeroengine.ui.components.Choice
@@ -245,6 +248,17 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                     subtitle = stringResource(R.string.panel_session_history_summary),
                     checked = sessionHistory,
                     onCheckedChange = { prefs.sessionHistory = it },
+                )
+                NavRow(
+                    title = stringResource(R.string.overlay_report_title),
+                    summary = stringResource(R.string.panel_session_history_summary),
+                    icon = Icons.Default.Assessment,
+                    onClick = {
+                        context.startActivity(
+                            Intent(context, SessionReportActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    },
                 )
                 NavRow(
                     title = stringResource(R.string.panel_ai_summary_title),
