@@ -665,4 +665,6 @@
     <string name="device_ai_adv_warm_charging">Hindari penggunaan berat saat fast charging, atau aktifkan Bypass Charging agar baterai tetap adem.</string>
     <string name="device_ai_adv_warm_usage">Belum perlu tindakan khusus; pastikan sirkulasi udara tetap baik jika dipakai cukup lama.</string>
     <string name="device_ai_adv_optimal">Semua metrik berjalan normal dan optimal. Tidak ada pengaturan yang perlu diubah saat ini.</string>
+    <string name="device_ai_home_title">AI Kesehatan Perangkat</string>
+    <string name="device_ai_home_off_summary">Aktifkan untuk melihat kondisi HP dan saran secara langsung</string>
 </resources>

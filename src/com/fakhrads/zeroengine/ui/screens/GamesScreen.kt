@@ -89,6 +89,8 @@ fun GamesScreen(tabs: TabNav, open: (String) -> Unit) {
         currentRoute = tabs.current,
         onNavigate = tabs.navigate
     ) {
+        item { DeviceAiHomeCard(open) }
+
         item {
             HeroCard(
                 title = context.resources.getQuantityString(

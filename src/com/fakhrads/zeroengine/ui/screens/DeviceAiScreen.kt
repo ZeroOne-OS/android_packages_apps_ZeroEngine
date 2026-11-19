@@ -39,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -221,6 +222,128 @@ fun DeviceAiScreen(tabs: TabNav, open: (String) -> Unit) {
     }
 }
 
+/**
+ * Compact AI Device Health card placed on the front page (`GamesScreen`).
+ * Shows live phone condition + actionable advice with an inline on/off toggle; when turned off,
+ * no sensor scan or LiteRT-LM session runs.
+ */
+@Composable
+fun DeviceAiHomeCard(open: (String) -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember { EnginePrefs(context) }
+    val monitor = remember { SystemMonitor(context) }
+    val haptic = rememberHaptic()
+    rememberPrefsVersion()
+
+    var enabled by remember(prefs.homeAiHealth) { mutableStateOf(prefs.homeAiHealth) }
+    val setEnabled: (Boolean) -> Unit = { value ->
+        haptic(if (value) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
+        enabled = value
+        prefs.homeAiHealth = value
+    }
+
+    if (!enabled) {
+        Surface(
+            onClick = { setEnabled(true) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AutoAwesome,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(10.dp).size(22.dp),
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.device_ai_home_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.device_ai_home_off_summary),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = false, onCheckedChange = setEnabled)
+            }
+        }
+        return
+    }
+
+    val aiModelReady = remember(prefs.aiSummary, prefs.aiModelId, prefs.aiModelSize) {
+        AiSummary.modelFile(context, prefs) != null
+    }
+    var scanTrigger by remember { mutableIntStateOf(0) }
+    var scanning by remember { mutableStateOf(true) }
+    var aiThinking by remember { mutableStateOf(false) }
+    var diagnosis by remember { mutableStateOf<DeviceDiagnosis?>(null) }
+
+    val aiSession = remember(aiModelReady) {
+        if (aiModelReady) AiSummary.open(context, prefs, AdvisorWords(context)) else null
+    }
+    DisposableEffect(aiSession) {
+        onDispose { aiSession?.release() }
+    }
+
+    LaunchedEffect(scanTrigger, aiSession) {
+        scanning = true
+        aiThinking = false
+        val sampled = withContext(Dispatchers.IO) {
+            monitor.sample()
+            delay(380L)
+            DeviceFacts.from(monitor.sample(), prefs)
+        }
+        val base = DeviceAdvisor.diagnose(context, sampled)
+        diagnosis = base
+        scanning = false
+
+        val session = aiSession ?: return@LaunchedEffect
+        aiThinking = true
+        val mainHandler = Handler(Looper.getMainLooper())
+        val (sysPrompt, userPrompt) = DeviceAdvisor.buildPrompts(sampled, base)
+        session.submitPrompt(sysPrompt, userPrompt) { reply ->
+            val validated = DeviceAdvisor.validateReword(sampled, reply)
+            mainHandler.post {
+                if (validated != null) {
+                    diagnosis = base.copy(summary = validated, rewordedByAi = true)
+                }
+                aiThinking = false
+            }
+        }
+    }
+
+    DeviceHealthHeroCard(
+        scanning = scanning,
+        aiThinking = aiThinking,
+        diagnosis = diagnosis,
+        onRescan = {
+            haptic(Haptic.CLICK)
+            scanTrigger++
+        },
+        onQuickAction = { route ->
+            haptic(Haptic.CLICK)
+            open(route)
+        },
+        toggleChecked = true,
+        onToggle = setEnabled,
+    )
+}
+
 @Composable
 private fun DeviceHealthHeroCard(
     scanning: Boolean,
@@ -228,6 +351,8 @@ private fun DeviceHealthHeroCard(
     diagnosis: DeviceDiagnosis?,
     onRescan: () -> Unit,
     onQuickAction: (String) -> Unit,
+    toggleChecked: Boolean? = null,
+    onToggle: ((Boolean) -> Unit)? = null,
 ) {
     val status = diagnosis?.status ?: DeviceStatus.OPTIMAL
     val (container, content, accent, icon, titleRes) =
@@ -322,6 +447,9 @@ private fun DeviceHealthHeroCard(
                             color = content.copy(alpha = 0.8f),
                         )
                     }
+                }
+                if (toggleChecked != null && onToggle != null) {
+                    Switch(checked = toggleChecked, onCheckedChange = onToggle)
                 }
             }
 

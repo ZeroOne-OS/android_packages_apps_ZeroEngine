@@ -173,6 +173,11 @@ class EnginePrefs(context: Context) {
         get() = prefs.getString(KEY_FLOATING_APPS, null)?.split(";")?.filter { it.isNotEmpty() }
         set(value) = prefs.edit().putString(KEY_FLOATING_APPS, value?.joinToString(";")).apply()
 
+    /** Whether the live AI device health card is shown on the front (Games) screen. */
+    var homeAiHealth: Boolean
+        get() = prefs.getBoolean(KEY_HOME_AI_HEALTH, true)
+        set(value) = prefs.edit().putBoolean(KEY_HOME_AI_HEALTH, value).apply()
+
     /**
      * Whether the session report may let a downloaded model reword its summary. Off until the user
      * turns it on: nothing is downloaded, loaded or sent anywhere before that.
@@ -450,6 +455,7 @@ class EnginePrefs(context: Context) {
         private const val KEY_HANDLE_Y = "handle_y"
         private const val KEY_FLOATING_APPS = "floating_apps"
         const val KEY_SESSION_HISTORY = "session_history"
+        const val KEY_HOME_AI_HEALTH = "home_ai_health"
         const val KEY_AI_SUMMARY = "ai_summary"
         private const val KEY_AI_MODEL_ID = "ai_model_id"
         private const val KEY_AI_MODEL_SIZE = "ai_model_size"

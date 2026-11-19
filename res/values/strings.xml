@@ -686,4 +686,6 @@
     <string name="device_ai_adv_warm_charging">Avoid heavy gaming while fast charging, or turn on Bypass Charging to keep the battery cool.</string>
     <string name="device_ai_adv_warm_usage">No action needed yet; keep airflow around the phone if you plan a longer session.</string>
     <string name="device_ai_adv_optimal">Everything is running normally. No tuning changes are needed right now.</string>
+    <string name="device_ai_home_title">AI Device Health</string>
+    <string name="device_ai_home_off_summary">Turn on to check live phone condition and recommendations</string>
 </resources>
