@@ -234,10 +234,10 @@ class HeatGuard(
             }
         column.addView(badge, LinearLayout.LayoutParams(dp(84), dp(84)))
 
-        val title =
+        val titleView =
             text(context.getString(R.string.heat_guard_title), 22f, palette.onSurface, bold = true)
                 .apply { letterSpacing = -0.02f }
-        column.addView(title, spaced(12))
+        column.addView(titleView, spaced(12))
 
         val message =
             text(messages.random(), 14.5f, palette.onSurfaceVariant).apply {
