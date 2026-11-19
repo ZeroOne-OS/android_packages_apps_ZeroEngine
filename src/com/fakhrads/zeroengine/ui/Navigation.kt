@@ -68,9 +68,9 @@ private fun rememberTabNav(nav: NavHostController): TabNav {
     val entry by nav.currentBackStackEntryAsState()
     val items = listOf(
         NavItem(Routes.GAMES, Icons.Default.SportsEsports, stringResource(R.string.nav_games)),
-        NavItem(Routes.AI, Icons.Default.AutoAwesome, stringResource(R.string.nav_ai)),
         NavItem(Routes.PANEL, Icons.Default.ViewQuilt, stringResource(R.string.nav_panel)),
         NavItem(Routes.PERFORMANCE, Icons.Default.Speed, stringResource(R.string.nav_device)),
+        NavItem(Routes.AI, Icons.Default.AutoAwesome, stringResource(R.string.nav_ai)),
     )
     return TabNav(items, entry?.destination?.route ?: Routes.GAMES) { route ->
         nav.navigate(route) {

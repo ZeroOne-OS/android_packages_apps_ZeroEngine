@@ -688,4 +688,19 @@
     <string name="device_ai_adv_optimal">Everything is running normally. No tuning changes are needed right now.</string>
     <string name="device_ai_home_title">AI Device Health</string>
     <string name="device_ai_home_off_summary">Turn on to check live phone condition and recommendations</string>
+    <string name="device_ai_chat_title">Ask Device AI</string>
+    <string name="device_ai_chat_hint">Ask about temps, lag, battery, RAM…</string>
+    <string name="device_ai_chat_send">Send</string>
+    <string name="device_ai_chat_welcome">Ask anything about your phone right now — answers use live sensor data.</string>
+    <string name="device_ai_chip_heat">Why is it warm?</string>
+    <string name="device_ai_chip_lag">Check lag &amp; CPU</string>
+    <string name="device_ai_chip_battery">Battery &amp; charging</string>
+    <string name="device_ai_chip_ram">RAM status</string>
+    <string name="device_ai_chat_ans_temp">Temps right now: board %1$s °C, CPU %2$s °C, battery %3$s °C. %4$s</string>
+    <string name="device_ai_chat_ans_perf">CPU load is %1$d%% with max clock at %2$d MHz (%3$d%% of hardware max) and GPU load %4$d%%. %5$s</string>
+    <string name="device_ai_chat_ans_battery">Battery is at %1$d%% (%2$s °C), %3$s. %4$s</string>
+    <string name="device_ai_chat_ans_charging_on">charging at %1$d W</string>
+    <string name="device_ai_chat_ans_charging_off">not charging</string>
+    <string name="device_ai_chat_ans_ram">RAM usage is %1$d%% with %2$d MB available. %3$s</string>
+    <string name="device_ai_chat_ans_general">%1$s %2$s</string>
 </resources>

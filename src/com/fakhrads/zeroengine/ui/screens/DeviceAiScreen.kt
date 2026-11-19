@@ -9,7 +9,9 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,8 +20,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BatteryChargingFull
@@ -31,13 +36,16 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Whatshot
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -46,8 +54,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,6 +89,7 @@ import com.fakhrads.zeroengine.ui.components.rememberHaptic
 import com.fakhrads.zeroengine.ui.rememberPrefsVersion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -172,6 +183,20 @@ fun DeviceAiScreen(tabs: TabNav, open: (String) -> Unit) {
             )
         }
 
+        item {
+            DeviceAiChatCard(
+                monitor = monitor,
+                prefs = prefs,
+                aiSession = aiSession,
+                latestFacts = facts,
+                latestDiagnosis = diagnosis,
+                onTelemetryUpdated = { newFacts, newDiag ->
+                    facts = newFacts
+                    diagnosis = newDiag
+                },
+            )
+        }
+
         facts?.let { live ->
             item {
                 SettingsCard(
@@ -217,6 +242,204 @@ fun DeviceAiScreen(tabs: TabNav, open: (String) -> Unit) {
                     onClick = { open(Routes.MONITOR) },
                 )
                 FooterText(stringResource(R.string.device_ai_footer))
+            }
+        }
+    }
+}
+
+private data class AiChatMessage(
+    val text: String,
+    val fromUser: Boolean,
+    val byModel: Boolean = false,
+)
+
+@Composable
+private fun DeviceAiChatCard(
+    monitor: SystemMonitor,
+    prefs: EnginePrefs,
+    aiSession: AiSummary.Session?,
+    latestFacts: DeviceFacts?,
+    latestDiagnosis: DeviceDiagnosis?,
+    onTelemetryUpdated: (DeviceFacts, DeviceDiagnosis) -> Unit,
+) {
+    val context = LocalContext.current
+    val haptic = rememberHaptic()
+    val scope = rememberCoroutineScope()
+    val messages = remember { mutableStateListOf<AiChatMessage>() }
+    var input by remember { mutableStateOf("") }
+    var thinking by remember { mutableStateOf(false) }
+
+    fun sendQuestion(raw: String) {
+        val question = raw.trim()
+        if (question.isEmpty() || thinking) return
+        haptic(Haptic.CLICK)
+        input = ""
+        messages.add(AiChatMessage(text = question, fromUser = true))
+        thinking = true
+
+        scope.launch {
+            val sampled =
+                withContext(Dispatchers.IO) {
+                    if (latestFacts != null) {
+                        monitor.sample()
+                        delay(200L)
+                        DeviceFacts.from(monitor.sample(), prefs)
+                    } else {
+                        monitor.sample()
+                        delay(350L)
+                        DeviceFacts.from(monitor.sample(), prefs)
+                    }
+                }
+            val base = DeviceAdvisor.diagnose(context, sampled)
+            onTelemetryUpdated(sampled, base)
+
+            val session = aiSession
+            if (session != null) {
+                val mainHandler = Handler(Looper.getMainLooper())
+                val (sysPrompt, userPrompt) = DeviceAdvisor.buildChatPrompts(sampled, base, question)
+                session.submitPrompt(sysPrompt, userPrompt) { reply ->
+                    val clean = DeviceAdvisor.validateChatReply(reply)
+                    val finalReply = clean ?: DeviceAdvisor.answerLocally(context, sampled, base, question)
+                    mainHandler.post {
+                        messages.add(
+                            AiChatMessage(
+                                text = finalReply,
+                                fromUser = false,
+                                byModel = clean != null,
+                            )
+                        )
+                        thinking = false
+                    }
+                }
+            } else {
+                val localReply = DeviceAdvisor.answerLocally(context, sampled, base, question)
+                messages.add(AiChatMessage(text = localReply, fromUser = false, byModel = false))
+                thinking = false
+            }
+        }
+    }
+
+    val quickChips = listOf(
+        stringResource(R.string.device_ai_chip_heat),
+        stringResource(R.string.device_ai_chip_lag),
+        stringResource(R.string.device_ai_chip_battery),
+        stringResource(R.string.device_ai_chip_ram),
+    )
+
+    SettingsCard(
+        title = stringResource(R.string.device_ai_chat_title),
+        icon = Icons.Default.AutoAwesome,
+    ) {
+        if (messages.isEmpty()) {
+            Text(
+                text = stringResource(R.string.device_ai_chat_welcome),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                messages.takeLast(12).forEach { msg ->
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = if (msg.fromUser) Alignment.CenterEnd else Alignment.CenterStart,
+                    ) {
+                        Surface(
+                            modifier = Modifier.widthIn(max = 290.dp),
+                            shape = RoundedCornerShape(
+                                topStart = 18.dp,
+                                topEnd = 18.dp,
+                                bottomStart = if (msg.fromUser) 18.dp else 4.dp,
+                                bottomEnd = if (msg.fromUser) 4.dp else 18.dp,
+                            ),
+                            color = if (msg.fromUser) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHighest
+                            },
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(
+                                    text = msg.text,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = if (msg.fromUser) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                )
+                                if (!msg.fromUser) {
+                                    Text(
+                                        text = stringResource(
+                                            if (msg.byModel) R.string.device_ai_badge_model
+                                            else R.string.device_ai_badge_instant
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (thinking) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(vertical = 4.dp),
+            ) {
+                CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+                Text(
+                    text = stringResource(R.string.device_ai_thinking),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            quickChips.forEach { chip ->
+                AssistChip(
+                    onClick = { sendQuestion(chip) },
+                    enabled = !thinking,
+                    label = { Text(chip) },
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedTextField(
+                value = input,
+                onValueChange = { input = it },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                enabled = !thinking,
+                placeholder = { Text(stringResource(R.string.device_ai_chat_hint)) },
+                shape = RoundedCornerShape(24.dp),
+            )
+            FilledIconButton(
+                onClick = { sendQuestion(input) },
+                enabled = !thinking && input.isNotBlank(),
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.Send,
+                    contentDescription = stringResource(R.string.device_ai_chat_send),
+                )
             }
         }
     }

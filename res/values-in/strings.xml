@@ -667,4 +667,19 @@
     <string name="device_ai_adv_optimal">Semua metrik berjalan normal dan optimal. Tidak ada pengaturan yang perlu diubah saat ini.</string>
     <string name="device_ai_home_title">AI Kesehatan Perangkat</string>
     <string name="device_ai_home_off_summary">Aktifkan untuk melihat kondisi HP dan saran secara langsung</string>
+    <string name="device_ai_chat_title">Tanya AI Perangkat</string>
+    <string name="device_ai_chat_hint">Tanya soal suhu, lag, baterai, RAM…</string>
+    <string name="device_ai_chat_send">Kirim</string>
+    <string name="device_ai_chat_welcome">Tanya apa saja soal kondisi HP kamu sekarang — jawaban berdasarkan data sensor live.</string>
+    <string name="device_ai_chip_heat">Kenapa HP panas?</string>
+    <string name="device_ai_chip_lag">Cek lag &amp; CPU</string>
+    <string name="device_ai_chip_battery">Baterai &amp; charging</string>
+    <string name="device_ai_chip_ram">Status RAM</string>
+    <string name="device_ai_chat_ans_temp">Suhu saat ini: board %1$s °C, CPU %2$s °C, baterai %3$s °C. %4$s</string>
+    <string name="device_ai_chat_ans_perf">Beban CPU %1$d%% dengan clock maks %2$d MHz (%3$d%% dari batas hardware) dan beban GPU %4$d%%. %5$s</string>
+    <string name="device_ai_chat_ans_battery">Baterai di %1$d%% (%2$s °C), %3$s. %4$s</string>
+    <string name="device_ai_chat_ans_charging_on">sedang mengisi %1$d W</string>
+    <string name="device_ai_chat_ans_charging_off">tidak sedang diisi</string>
+    <string name="device_ai_chat_ans_ram">Penggunaan RAM %1$d%% dengan sisa %2$d MB tersedia. %3$s</string>
+    <string name="device_ai_chat_ans_general">%1$s %2$s</string>
 </resources>

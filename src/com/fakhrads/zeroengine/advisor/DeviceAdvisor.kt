@@ -283,4 +283,108 @@ Rules:
         if ((found - allowed).isNotEmpty()) return null
         return if (text.endsWith(".") || text.endsWith("!")) text else "$text."
     }
+
+    /** Builds system + user prompts for interactive device Q&A grounded in live telemetry. */
+    fun buildChatPrompts(f: DeviceFacts, base: DeviceDiagnosis, question: String): Pair<String, String> {
+        val system =
+            """You are ZeroEngine Device AI, an on-device smartphone health assistant.
+Answer the user's question in the EXACT same language as the Question, using ONLY the provided live telemetry and diagnosis.
+Rules:
+1. Keep the answer concise (1 to 3 short sentences), helpful, and conversational. No markdown, no bullet points, no code blocks.
+2. Never invent numbers, specs, or sensor readings that are not in the telemetry below.
+3. Give practical advice based on the live state when relevant."""
+
+        val user =
+            buildString {
+                appendLine("status: ${base.status.name.lowercase(Locale.ROOT)}")
+                appendLine("issue: ${base.issue.name.lowercase(Locale.ROOT)}")
+                f.boardC?.let { appendLine("board_c: ${DeviceFacts.one(it)}") }
+                f.cpuC?.let { appendLine("cpu_c: ${DeviceFacts.one(it)}") }
+                f.batteryC?.let { appendLine("battery_c: ${DeviceFacts.one(it)}") }
+                f.cpuLoadPct?.let { appendLine("cpu_load_pct: $it") }
+                f.cpuCurMhz?.let { appendLine("cpu_cur_mhz: $it") }
+                f.cpuMaxMhz?.let { appendLine("cpu_max_mhz: $it") }
+                f.cpuHwMaxMhz?.let { appendLine("cpu_hw_max_mhz: $it") }
+                f.cpuCapPct?.let { appendLine("cpu_max_cap_pct: $it") }
+                f.gpuLoadPct?.let { appendLine("gpu_load_pct: $it") }
+                f.gpuCurMhz?.let { appendLine("gpu_cur_mhz: $it") }
+                f.ramUsedPct?.let { appendLine("ram_used_pct: $it") }
+                f.ramAvailMb?.let { appendLine("ram_avail_mb: $it") }
+                f.batteryLevel?.let { appendLine("battery_level_pct: $it") }
+                appendLine("charging: ${f.charging}")
+                f.chargeWatts?.let { appendLine("charge_watts: $it") }
+                appendLine("thermal_mode: ${f.thermalMode}")
+                appendLine("kprofiles_mode: ${f.kprofilesMode}")
+                appendLine("diagnosis_summary: ${base.summary}")
+                appendLine("diagnosis_advice: ${base.advice}")
+                appendLine("Question: ${question.trim()}")
+            }
+        return system to user
+    }
+
+    /** Cleans up an on-device model chat reply while rejecting malformed output. */
+    fun validateChatReply(reply: String?): String? {
+        val text =
+            reply
+                ?.trim()
+                ?.replace(Regex("\\s+"), " ")
+                ?.takeIf { it.isNotEmpty() && it.length <= MAX_CHAT_CHARS }
+                ?: return null
+        if (text.any { it == '{' || it == '}' || it == '`' }) return null
+        return text
+    }
+
+    /** Instant telemetry-grounded answer used when the on-device LiteRT-LM model is unavailable. */
+    fun answerLocally(context: Context, f: DeviceFacts, base: DeviceDiagnosis, question: String): String {
+        val q = question.lowercase(Locale.getDefault())
+        val boardStr = f.boardC?.let(DeviceFacts::one) ?: "--"
+        val cpuStr = f.cpuC?.let(DeviceFacts::one) ?: "--"
+        val batStr = f.batteryC?.let(DeviceFacts::one) ?: "--"
+
+        return when {
+            q.containsAny("panas", "suhu", "temp", "heat", "hot", "warm", "hangat", "dingin", "cool", "overheat") ->
+                context.getString(R.string.device_ai_chat_ans_temp, boardStr, cpuStr, batStr, base.advice)
+
+            q.containsAny("lag", "patah", "lemot", "throttl", "cpu", "gpu", "fps", "clock", "mhz", "ghz", "performa", "perf") ->
+                context.getString(
+                    R.string.device_ai_chat_ans_perf,
+                    f.cpuLoadPct ?: 0,
+                    f.cpuMaxMhz ?: 0,
+                    f.cpuCapPct ?: 100,
+                    f.gpuLoadPct ?: 0,
+                    base.advice,
+                )
+
+            q.containsAny("baterai", "batre", "battery", "charg", "cas", "watt", "daya", "bypass") -> {
+                val chargeDesc =
+                    if (f.charging) {
+                        context.getString(R.string.device_ai_chat_ans_charging_on, f.chargeWatts ?: 0)
+                    } else {
+                        context.getString(R.string.device_ai_chat_ans_charging_off)
+                    }
+                context.getString(
+                    R.string.device_ai_chat_ans_battery,
+                    f.batteryLevel ?: 0,
+                    batStr,
+                    chargeDesc,
+                    base.advice,
+                )
+            }
+
+            q.containsAny("ram", "memori", "memory") ->
+                context.getString(
+                    R.string.device_ai_chat_ans_ram,
+                    f.ramUsedPct ?: 0,
+                    f.ramAvailMb ?: 0,
+                    base.advice,
+                )
+
+            else ->
+                context.getString(R.string.device_ai_chat_ans_general, base.summary, base.advice)
+        }
+    }
+
+    private fun String.containsAny(vararg keywords: String): Boolean = keywords.any { contains(it) }
+
+    private const val MAX_CHAT_CHARS = 480
 }
