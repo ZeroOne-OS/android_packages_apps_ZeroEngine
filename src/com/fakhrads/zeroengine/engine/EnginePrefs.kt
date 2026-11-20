@@ -243,10 +243,39 @@ class EnginePrefs(context: Context) {
             edit.apply()
         }
 
-    /** Overheat protection: everything stops while the back of the phone is too hot. */
+    /** Overheat protection: everything stops while the battery is too hot. */
     var heatGuard: Boolean
         get() = prefs.getBoolean(KEY_HEAT_GUARD, true)
         set(value) = prefs.edit().putBoolean(KEY_HEAT_GUARD, value).apply()
+
+    /** Battery temperature (in °C) that triggers HeatGuard. Default 46 °C. */
+    var heatGuardTriggerC: Int
+        get() =
+            prefs.getInt(KEY_HEAT_GUARD_TRIGGER_C, HEAT_GUARD_TRIGGER_DEFAULT)
+                .coerceIn(HEAT_GUARD_TRIGGER_MIN, HEAT_GUARD_TRIGGER_MAX)
+        set(value) {
+            val clamped = value.coerceIn(HEAT_GUARD_TRIGGER_MIN, HEAT_GUARD_TRIGGER_MAX)
+            val edit = prefs.edit().putInt(KEY_HEAT_GUARD_TRIGGER_C, clamped)
+            val currentRelease = prefs.getInt(KEY_HEAT_GUARD_RELEASE_C, HEAT_GUARD_RELEASE_DEFAULT)
+            if (currentRelease >= clamped) {
+                edit.putInt(KEY_HEAT_GUARD_RELEASE_C, (clamped - 1).coerceAtLeast(HEAT_GUARD_RELEASE_MIN))
+            }
+            edit.apply()
+        }
+
+    /** Battery temperature (in °C) where HeatGuard releases the screen. Default 43 °C. */
+    var heatGuardReleaseC: Int
+        get() {
+            val maxRelease = (heatGuardTriggerC - 1).coerceAtLeast(HEAT_GUARD_RELEASE_MIN)
+            return prefs.getInt(KEY_HEAT_GUARD_RELEASE_C, HEAT_GUARD_RELEASE_DEFAULT)
+                .coerceIn(HEAT_GUARD_RELEASE_MIN, maxRelease)
+        }
+        set(value) {
+            val maxRelease = (heatGuardTriggerC - 1).coerceAtLeast(HEAT_GUARD_RELEASE_MIN)
+            prefs.edit()
+                .putInt(KEY_HEAT_GUARD_RELEASE_C, value.coerceIn(HEAT_GUARD_RELEASE_MIN, maxRelease))
+                .apply()
+        }
 
     /** Whether background apps are killed when a game starts. */
     var autoBoost: Boolean
@@ -463,6 +492,15 @@ class EnginePrefs(context: Context) {
         const val KEY_AUTO_BOOST = "auto_boost"
         const val KEY_MOBILE_DATA_ALWAYS_ON = "mobile_data_always_on"
         const val KEY_HEAT_GUARD = "heat_guard"
+        const val KEY_HEAT_GUARD_TRIGGER_C = "heat_guard_trigger_c"
+        const val KEY_HEAT_GUARD_RELEASE_C = "heat_guard_release_c"
+        const val HEAT_GUARD_TRIGGER_DEFAULT = 46
+        const val HEAT_GUARD_RELEASE_DEFAULT = 43
+        const val HEAT_GUARD_TRIGGER_MIN = 38
+        const val HEAT_GUARD_TRIGGER_MAX = 55
+        const val HEAT_GUARD_RELEASE_MIN = 35
+        fun isHeatGuardKey(key: String) =
+            key == KEY_HEAT_GUARD || key == KEY_HEAT_GUARD_TRIGGER_C || key == KEY_HEAT_GUARD_RELEASE_C
         const val KEY_AUTO_BYPASS = "auto_bypass_charging"
         private const val KEY_REFRESH_PREFIX = "refresh_"
 

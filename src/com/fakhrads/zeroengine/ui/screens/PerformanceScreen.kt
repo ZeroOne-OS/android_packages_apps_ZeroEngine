@@ -5,6 +5,11 @@
 
 package com.fakhrads.zeroengine.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Apps
@@ -40,14 +45,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.net.MobileDataAlwaysOn
-import com.fakhrads.zeroengine.overlay.HeatGuard
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.ui.KPROFILES_MODES
@@ -58,6 +64,7 @@ import com.fakhrads.zeroengine.ui.components.Choice
 import com.fakhrads.zeroengine.ui.components.ChoiceList
 import com.fakhrads.zeroengine.ui.components.ConfirmDialog
 import com.fakhrads.zeroengine.ui.components.FooterText
+import com.fakhrads.zeroengine.ui.components.SettingSlider
 import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.HeroCard
 import com.fakhrads.zeroengine.ui.components.HeroStat
@@ -93,6 +100,8 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
     // ZeroEngine's choice, or what the system has while none is made
     val mobileDataOn = prefs.mobileDataAlwaysOn ?: MobileDataAlwaysOn.current(context)
     val heatGuardOn = prefs.heatGuard
+    val heatTrigger = prefs.heatGuardTriggerC
+    val heatRelease = prefs.heatGuardReleaseC
     val thermalMode = prefs.thermalMode
     val appCount = prefs.configuredAppThermalCount()
     val temps = rememberPolled(HERO_REFRESH_MS, Temperatures.Summary(null, null, null)) {
@@ -216,12 +225,34 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
                     title = stringResource(R.string.heat_guard_setting_title),
                     subtitle = stringResource(
                         R.string.heat_guard_setting_summary,
-                        HeatGuard.TRIGGER_C.toInt(),
-                        HeatGuard.RELEASE_C.toInt(),
+                        heatTrigger,
+                        heatRelease,
                     ),
                     checked = heatGuardOn,
                     onCheckedChange = { prefs.heatGuard = it },
                 )
+                AnimatedVisibility(visible = heatGuardOn) {
+                    Column(modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)) {
+                        SettingSlider(
+                            title = stringResource(R.string.heat_guard_trigger_title),
+                            value = heatTrigger,
+                            min = EnginePrefs.HEAT_GUARD_TRIGGER_MIN,
+                            max = EnginePrefs.HEAT_GUARD_TRIGGER_MAX,
+                            onValueChange = { prefs.heatGuardTriggerC = it },
+                            valueLabel = { "$it °C" },
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        val releaseMax = (heatTrigger - 1).coerceAtLeast(EnginePrefs.HEAT_GUARD_RELEASE_MIN)
+                        SettingSlider(
+                            title = stringResource(R.string.heat_guard_release_title),
+                            value = heatRelease.coerceAtMost(releaseMax),
+                            min = EnginePrefs.HEAT_GUARD_RELEASE_MIN,
+                            max = releaseMax,
+                            onValueChange = { prefs.heatGuardReleaseC = it },
+                            valueLabel = { "$it °C" },
+                        )
+                    }
+                }
                 NavRow(
                     title = stringResource(R.string.app_profiles_title),
                     summary = if (appCount > 0) {

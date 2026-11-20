@@ -546,10 +546,16 @@
     <string name="mobile_data_always_on_summary">Data seluler tetap tersambung saat Wi-Fi nyala, supaya pindah lebih cepat saat Wi-Fi putus. Matikan supaya modem istirahat, lebih hemat baterai dan tidak panas</string>
     <string name="mobile_data_always_on_footer">Setelan yang sama dengan di Opsi developer. ZeroEngine menjaga pilihanmu, juga saat Opsi developer dimatikan, yang biasanya menyalakannya lagi.</string>
     <string name="heat_guard_setting_title">Proteksi kepanasan</string>
-    <string name="heat_guard_setting_summary">Kayak HyperOS: mulai %1$d °C di bagian belakang HP, app di depan dibalikin ke home dan layar dikunci sampai di bawah %2$d °C. Nggak pernah muncul saat telepon</string>
+    <string name="heat_guard_setting_summary">Mulai suhu baterai %1$d °C, app di depan dibalikin ke home dan layar dikunci sampai turun ke %2$d °C. Nggak pernah muncul saat telepon</string>
+    <string name="heat_guard_trigger_title">Batas suhu panas (maks)</string>
+    <string name="heat_guard_release_title">Batas suhu aman</string>
     <string name="heat_guard_title">HP lu kepanasan</string>
-    <string name="heat_guard_temp">Sekarang %1$s. Bisa dipakai lagi di bawah %2$s</string>
+    <string name="heat_guard_temp">Baterai %1$s. Bisa dipakai lagi di %2$s</string>
     <string name="heat_guard_emergency">Darurat, tetap pakai</string>
+    <string name="heat_guard_confirm_title">Tetap pakai sekarang?</string>
+    <string name="heat_guard_confirm_body">Suhu baterai masih %1$s. Memakai HP saat kepanasan bisa merusak baterai dan bikin throttle parah. Yakin mau lanjut 2 menit?</string>
+    <string name="heat_guard_confirm_cancel">Batal</string>
+    <string name="heat_guard_confirm_proceed">Ya, darurat</string>
     <string name="heat_guard_snoozed">Oke, 2 menit aja. Jangan lama-lama, masih mateng tuh</string>
     <string-array name="heat_guard_messages">
         <item>Peringatan: HP lu terlalu panas. Daripada jadi bom nuklir, mending dinginin dulu.</item>

@@ -187,7 +187,7 @@ class EngineService : Service() {
                     key != null && key.startsWith(EnginePrefs.PREFIX_APP_THERMAL) -> update()
                     // Through update(), so a game in front keeps the CPU profile of its own profile
                     key == EnginePrefs.KEY_KPROFILES_MODE -> update()
-                    key == EnginePrefs.KEY_HEAT_GUARD -> heatGuard.sync()
+                    key != null && EnginePrefs.isHeatGuardKey(key) -> heatGuard.sync()
                     key == EnginePrefs.KEY_MOBILE_DATA_ALWAYS_ON ->
                         MobileDataAlwaysOn.enforce(this@EngineService, prefs)
                     // A game's own scenario or CPU profile, applied while it is in front

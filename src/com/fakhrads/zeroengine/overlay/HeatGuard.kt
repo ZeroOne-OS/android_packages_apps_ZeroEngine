@@ -7,12 +7,14 @@ package com.fakhrads.zeroengine.overlay
 
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.ColorStateList
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.media.AudioManager
+import android.os.BatteryManager
 import android.os.Handler
 import android.os.PowerManager
 import android.util.Log
@@ -29,21 +31,21 @@ import android.widget.TextView
 import android.widget.Toast
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
-import java.io.File
 import java.util.Locale
 
 /**
- * Overheat protection, as HyperOS has it: when the back of the phone stays at [TRIGGER_C] or
- * more, everything stops. The app in front is sent home, so whatever was heating the phone stops
- * drawing, and a screen covers it until the phone is back under [RELEASE_C].
+ * Overheat protection, as HyperOS has it: when the battery stays at [EnginePrefs.heatGuardTriggerC]
+ * or more, everything stops. The app in front is sent home, so whatever was heating the phone stops
+ * drawing, and a screen covers it until the battery cools down to [EnginePrefs.heatGuardReleaseC].
  *
- * The temperature is the skin sensor (quiet_therm), the one mi_thermald's scenarios step on. The
- * battery temperature stands in on a phone without it. Nothing is shown during a call, ringing
- * included: the screen would cover the call, and a call is not something to stop. An emergency
- * button lifts the screen for [SNOOZE_MS].
+ * The temperature comes directly from the battery sensor (BatteryManager.EXTRA_TEMPERATURE), so
+ * transient SoC/skin spikes do not trigger false alarms while the battery is still cool. Nothing is
+ * shown during a call, ringing included: the screen would cover the call, and a call is not
+ * something to stop. An emergency button asks for confirmation before lifting the screen for
+ * [SNOOZE_MS].
  *
- * The engine thread polls, and only while the screen is on: a read is one sysfs file every
- * [POLL_MS]. The window is added and removed on the main thread.
+ * The engine thread polls, and only while the screen is on. The window is added and removed on the
+ * main thread.
  */
 class HeatGuard(
     private val context: Context,
@@ -54,7 +56,6 @@ class HeatGuard(
     private val power = context.getSystemService(PowerManager::class.java)
     private val audio = context.getSystemService(AudioManager::class.java)
     private val windowManager = context.getSystemService(WindowManager::class.java)
-    private val skinPath: File? by lazy { findSkinZone() }
 
     // Engine thread
     private var running = false
@@ -63,9 +64,12 @@ class HeatGuard(
     private var snoozedUntil = 0L
 
     // Main thread
-    private var screen: View? = null
+    private var screen: FrameLayout? = null
     private var tempText: TextView? = null
     private var coolingBarFill: View? = null
+    private var confirmLayer: View? = null
+    private var confirmBodyText: TextView? = null
+    private var lastCelsius: Float = TRIGGER_C
 
     private val poll =
         object : Runnable {
@@ -75,7 +79,7 @@ class HeatGuard(
             }
         }
 
-    /** Starts or stops the watch to follow the switch; on the engine thread. */
+    /** Starts, stops, or re-evaluates thresholds to follow preferences; on the engine thread. */
     fun sync() {
         val enabled = prefs.heatGuard
         if (enabled && !running) {
@@ -85,6 +89,9 @@ class HeatGuard(
             running = false
             engine.removeCallbacks(poll)
             cool()
+        } else if (enabled && running && hot) {
+            // Thresholds may have been raised while the screen is showing
+            check()
         }
     }
 
@@ -94,23 +101,29 @@ class HeatGuard(
         main.post { hideScreen(animate = false) }
     }
 
+    private fun triggerC(): Float = prefs.heatGuardTriggerC.toFloat()
+
+    private fun releaseC(): Float = prefs.heatGuardReleaseC.toFloat()
+
     private fun check() {
         if (!power.isInteractive) return
-        val celsius = read() ?: return
+        val celsius = readBatteryTemp() ?: return
+        val trigger = triggerC()
+        val release = releaseC()
         if (!hot) {
-            hotReads = if (celsius >= TRIGGER_C) hotReads + 1 else 0
-            if (hotReads >= SUSTAINED_READS) overheat(celsius)
-        } else if (celsius <= RELEASE_C) {
+            hotReads = if (celsius >= trigger) hotReads + 1 else 0
+            if (hotReads >= SUSTAINED_READS) overheat(celsius, trigger, release)
+        } else if (celsius <= release) {
             cool()
         } else {
-            showIfAllowed(celsius, sendHome = false)
+            showIfAllowed(celsius, trigger, release, sendHome = false)
         }
     }
 
-    private fun overheat(celsius: Float) {
+    private fun overheat(celsius: Float, trigger: Float, release: Float) {
         hot = true
-        Log.w(TAG, "Skin at $celsius C, stopping everything until it is under $RELEASE_C C")
-        showIfAllowed(celsius, sendHome = true)
+        Log.w(TAG, "Battery at $celsius C (>= $trigger C), stopping everything until <= $release C")
+        showIfAllowed(celsius, trigger, release, sendHome = true)
     }
 
     private fun cool() {
@@ -121,7 +134,7 @@ class HeatGuard(
         main.post { hideScreen() }
     }
 
-    private fun showIfAllowed(celsius: Float, sendHome: Boolean) {
+    private fun showIfAllowed(celsius: Float, trigger: Float, release: Float, sendHome: Boolean) {
         val blocked = inCall() || android.os.SystemClock.elapsedRealtime() < snoozedUntil
         main.post {
             if (blocked) {
@@ -129,7 +142,7 @@ class HeatGuard(
                 return@post
             }
             if (sendHome || screen == null) goHome()
-            showScreen(celsius)
+            showScreen(celsius, trigger, release)
         }
     }
 
@@ -147,31 +160,26 @@ class HeatGuard(
             .onFailure { Log.w(TAG, "Cannot go home", it) }
     }
 
-    private fun read(): Float? {
-        skinPath?.let { path ->
-            runCatching { path.readText().trim().toInt() / 1000f }.getOrNull()?.let { return it }
-        }
+    /** Reads the battery temperature in Celsius; ignores implausible sensor readings. */
+    private fun readBatteryTemp(): Float? {
         val intent =
-            context.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
                 ?: return null
-        val tenths = intent.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
-        return if (tenths == Int.MIN_VALUE) null else tenths / 10f
+        val tenths = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+        if (tenths == Int.MIN_VALUE) return null
+        val celsius = tenths / 10f
+        return if (celsius > MIN_VALID_C && celsius < MAX_VALID_C) celsius else null
     }
-
-    private fun findSkinZone(): File? =
-        File("/sys/class/thermal").listFiles { f -> f.name.startsWith("thermal_zone") }
-            ?.firstOrNull { zone ->
-                runCatching { File(zone, "type").readText().trim() == SKIN_ZONE }.getOrDefault(false)
-            }
-            ?.let { File(it, "temp") }
 
     // Main thread from here
 
-    private fun showScreen(celsius: Float) {
-        val line = context.getString(R.string.heat_guard_temp, format(celsius), format(RELEASE_C))
+    private fun showScreen(celsius: Float, trigger: Float, release: Float) {
+        lastCelsius = celsius
+        val line = context.getString(R.string.heat_guard_temp, format(celsius), format(release))
         screen?.let {
             tempText?.text = line
-            updateCoolingBar(celsius)
+            updateCoolingBar(celsius, trigger, release)
+            confirmBodyText?.text = context.getString(R.string.heat_guard_confirm_body, format(celsius))
             return
         }
         val palette = OverlayPalette.of(context)
@@ -267,7 +275,10 @@ class HeatGuard(
                     }
                 outlineProvider = ViewOutlineProvider.BACKGROUND
                 clipToOutline = true
-                addView(fill, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, coolingFraction(celsius)))
+                addView(
+                    fill,
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, coolingFraction(celsius, trigger, release)),
+                )
             }
         val statusPill =
             LinearLayout(context).apply {
@@ -311,8 +322,8 @@ class HeatGuard(
                         null,
                     )
                 setOnClickListener {
-                    it.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                    snooze()
+                    it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                    showEmergencyConfirm(palette)
                 }
             }
         column.addView(
@@ -372,21 +383,175 @@ class HeatGuard(
         }
     }
 
-    private fun updateCoolingBar(celsius: Float) {
+    /** Shows an in-overlay confirmation dialog before allowing the 2-minute emergency bypass. */
+    private fun showEmergencyConfirm(palette: OverlayPalette) {
+        val root = screen ?: return
+        if (confirmLayer != null) return
+
+        val dialogWidth = minOf(dp(304), context.resources.displayMetrics.widthPixels - dp(56))
+        val dialogBg =
+            GradientDrawable().apply {
+                cornerRadius = dp(26).toFloat()
+                setColor(palette.shaded(palette.surfaceContainerHigh, 0xFA))
+                setStroke(dp(1), EMBER_PILL_STROKE)
+            }
+
+        val dialogCard =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(dp(22), dp(24), dp(22), dp(20))
+                background = dialogBg
+                elevation = dp(32).toFloat()
+                isClickable = true
+                outlineProvider = ViewOutlineProvider.BACKGROUND
+                clipToOutline = true
+            }
+
+        val confirmTitle =
+            text(context.getString(R.string.heat_guard_confirm_title), 18f, palette.onSurface, bold = true)
+        dialogCard.addView(confirmTitle)
+
+        val confirmBody =
+            text(
+                    context.getString(R.string.heat_guard_confirm_body, format(lastCelsius)),
+                    13.5f,
+                    palette.onSurfaceVariant,
+                )
+                .apply { setLineSpacing(dp(3).toFloat(), 1f) }
+        confirmBodyText = confirmBody
+        dialogCard.addView(confirmBody, spaced(10))
+
+        val cancelBg =
+            GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(palette.shaded(palette.surface, 0xCC))
+                setStroke(dp(1), CARD_STROKE)
+            }
+        val cancelBtn =
+            text(context.getString(R.string.heat_guard_confirm_cancel), 13.5f, palette.onSurface, bold = true).apply {
+                minHeight = dp(44)
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                background =
+                    RippleDrawable(
+                        ColorStateList.valueOf(palette.shaded(palette.onSurface, 0x26)),
+                        cancelBg,
+                        null,
+                    )
+                setOnClickListener {
+                    it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                    dismissEmergencyConfirm()
+                }
+            }
+
+        val proceedBg =
+            GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(EMBER)
+            }
+        val proceedBtn =
+            text(context.getString(R.string.heat_guard_confirm_proceed), 13.5f, 0xFFFFFFFF.toInt(), bold = true).apply {
+                minHeight = dp(44)
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                background =
+                    RippleDrawable(
+                        ColorStateList.valueOf(0x44FFFFFF),
+                        proceedBg,
+                        null,
+                    )
+                setOnClickListener {
+                    it.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                    snooze()
+                }
+            }
+
+        val actions =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                addView(
+                    cancelBtn,
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginEnd = dp(8)
+                    },
+                )
+                addView(
+                    proceedBtn,
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginStart = dp(8)
+                    },
+                )
+            }
+        dialogCard.addView(
+            actions,
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(20) },
+        )
+
+        val backdrop =
+            FrameLayout(context).apply {
+                setBackgroundColor(CONFIRM_SCRIM)
+                isClickable = true
+                alpha = 0f
+                setOnClickListener { dismissEmergencyConfirm() }
+                addView(
+                    dialogCard,
+                    FrameLayout.LayoutParams(dialogWidth, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER),
+                )
+            }
+        dialogCard.scaleX = 0.92f
+        dialogCard.scaleY = 0.92f
+
+        root.addView(
+            backdrop,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+            ),
+        )
+        confirmLayer = backdrop
+        backdrop.animate().alpha(1f).setDuration(160L).start()
+        dialogCard
+            .animate()
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(200L)
+            .setInterpolator(DecelerateInterpolator(2f))
+            .start()
+    }
+
+    private fun dismissEmergencyConfirm() {
+        val layer = confirmLayer ?: return
+        val root = screen
+        confirmLayer = null
+        confirmBodyText = null
+        layer.animate().cancel()
+        layer
+            .animate()
+            .alpha(0f)
+            .setDuration(140L)
+            .withEndAction { root?.removeView(layer) }
+            .start()
+    }
+
+    private fun updateCoolingBar(celsius: Float, trigger: Float, release: Float) {
         val fill = coolingBarFill ?: return
         val lp = fill.layoutParams as? LinearLayout.LayoutParams ?: return
-        lp.weight = coolingFraction(celsius)
+        lp.weight = coolingFraction(celsius, trigger, release)
         fill.layoutParams = lp
     }
 
-    private fun coolingFraction(celsius: Float): Float =
-        ((TRIGGER_C - celsius) / (TRIGGER_C - RELEASE_C)).coerceIn(0.08f, 1f)
+    private fun coolingFraction(celsius: Float, trigger: Float, release: Float): Float {
+        val span = (trigger - release).coerceAtLeast(1f)
+        return ((trigger - celsius) / span).coerceIn(0.08f, 1f)
+    }
 
     private fun hideScreen(animate: Boolean = true) {
         val view = screen ?: return
         screen = null
         tempText = null
         coolingBarFill = null
+        confirmLayer = null
+        confirmBodyText = null
         view.animate().cancel()
         if (!animate || !view.isAttachedToWindow) {
             runCatching { windowManager.removeView(view) }
@@ -425,12 +590,11 @@ class HeatGuard(
 
     companion object {
         private const val TAG = "ZeroEngineHeatGuard"
-        private const val SKIN_ZONE = "quiet_therm"
-        // The back of the phone. A long Mobile Legends match on Balanced peaked at 45.9 C, so a
-        // normal match stays just under it
-        const val TRIGGER_C = 46f
-        const val RELEASE_C = 43f
-        // Three reads in a row, so a short spike from a launch does not stop the phone
+        const val TRIGGER_C = EnginePrefs.HEAT_GUARD_TRIGGER_DEFAULT.toFloat()
+        const val RELEASE_C = EnginePrefs.HEAT_GUARD_RELEASE_DEFAULT.toFloat()
+        private const val MIN_VALID_C = 0f
+        private const val MAX_VALID_C = 100f
+        // Three reads in a row, so a short spike does not stop the phone
         private const val SUSTAINED_READS = 3
         private const val POLL_MS = 5_000L
         private const val SNOOZE_MS = 2 * 60_000L
@@ -439,6 +603,7 @@ class HeatGuard(
         private const val BLUR_RADIUS_DP = 32
         private const val SCRIM_BLUR = 0x8C07090C.toInt()
         private const val SCRIM_SOLID = 0xDC07090C.toInt()
+        private const val CONFIRM_SCRIM = 0x99000000.toInt()
         private const val CARD_ALPHA_BLUR = 0xD8
         private const val CARD_ALPHA_SOLID = 0xF5
         private const val CARD_STROKE = 0x2EFFFFFF
