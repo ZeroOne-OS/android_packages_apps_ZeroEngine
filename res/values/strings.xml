@@ -648,6 +648,17 @@
     <string name="overlay_shape_sharp">Tactical</string>
     <string name="overlay_shape_pill">Soft Pill</string>
     <string name="overlay_opacity_title">Panel solidity</string>
+    <string name="panel_handle_position">Edge position</string>
+    <string name="panel_focus_title">Focus &amp; interruptions</string>
+    <string name="panel_gameplay_title">Gameplay &amp; network</string>
+    <string name="panel_reports_title">Floating apps &amp; reports</string>
+    <string name="panel_preview_label">Live preview</string>
+    <string name="game_display_audio_title">Display &amp; audio</string>
+    <string name="game_overrides_title">Overlay &amp; overrides</string>
+    <string name="game_overrides_summary">Leave on Auto to follow this game\'s profile or the Panel tab. Custom values apply to this game only.</string>
+    <string name="game_override_auto">Auto</string>
+    <string name="game_override_auto_value">Auto · %1$s</string>
+    <string name="game_refresh_auto_short">Auto</string>
 
     <!-- AI Device Health tab -->
     <string name="nav_ai">AI</string>
