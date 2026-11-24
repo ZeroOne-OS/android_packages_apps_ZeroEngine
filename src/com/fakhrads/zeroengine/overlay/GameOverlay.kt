@@ -186,7 +186,7 @@ class GameOverlay(
             override fun run() {
                 panelViews?.let(::updateStats)
                 panelViews?.let(::refreshTiles)
-                refreshMedia()
+                if (!mediaListening && prefs.musicPlayer) startMedia()
                 updateMusic()
                 main.postDelayed(this, TICK_MS)
             }
@@ -377,6 +377,23 @@ class GameOverlay(
 
     // Music
 
+    private var watchedSessions: List<MediaController> = emptyList()
+
+    private val sessionWatchCallback =
+        object : MediaController.Callback() {
+            override fun onPlaybackStateChanged(state: PlaybackState?) {
+                bindMedia(pickSession(watchedSessions))
+            }
+
+            override fun onMetadataChanged(metadata: MediaMetadata?) {
+                bindMedia(pickSession(watchedSessions))
+            }
+
+            override fun onSessionDestroyed() {
+                bindMedia(pickSession(watchedSessions))
+            }
+        }
+
     private val mediaCallback =
         object : MediaController.Callback() {
             override fun onPlaybackStateChanged(state: PlaybackState?) {
@@ -387,8 +404,6 @@ class GameOverlay(
                 updateMusic()
             }
 
-            // The views belong to the panel, not to the session: when the session goes the card
-            // hides itself, and the next refresh finds whatever replaced it.
             override fun onSessionDestroyed() {
                 mediaController?.unregisterCallback(this)
                 mediaController = null
@@ -398,9 +413,16 @@ class GameOverlay(
 
     private val mediaListener =
         MediaSessionManager.OnActiveSessionsChangedListener { controllers ->
-            val picked = pickSession(controllers)
-            main.post { bindMedia(picked) }
+            main.post { watchSessions(controllers) }
         }
+
+    private fun watchSessions(controllers: List<MediaController>?) {
+        watchedSessions.forEach { runCatching { it.unregisterCallback(sessionWatchCallback) } }
+        val next = controllers.orEmpty()
+        watchedSessions = next
+        next.forEach { runCatching { it.registerCallback(sessionWatchCallback, main) } }
+        bindMedia(pickSession(next))
+    }
 
     /**
      * The session to follow, or null when there is nothing worth showing.
@@ -423,24 +445,9 @@ class GameOverlay(
             !controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).isNullOrBlank()
 
     /**
-     * Looks the sessions up again.
-     *
-     * The active sessions listener only fires when the set of sessions changes. A player that was
-     * already open and paused when the game started, and then plays, changes nothing in that set,
-     * so waiting for the listener left the card unbound for good. The panel asks while it is open
-     * instead, which costs one binder call a second.
-     */
-    private fun refreshMedia() {
-        if (!mediaListening || panel == null) return
-        val manager = mediaSessions ?: return
-        val component = ComponentName(context, DanmakuListenerService::class.java)
-        val sessions = runCatching { manager.getActiveSessions(component) }.getOrNull() ?: return
-        bindMedia(pickSession(sessions))
-    }
-
-    /**
      * Sessions are read through the notification listener ZeroEngine already runs, which is the only
-     * route an app holds without MEDIA_CONTENT_CONTROL.
+     * route an app holds without MEDIA_CONTENT_CONTROL. Watching every active session via callback
+     * catches paused players resuming playback immediately without 1 Hz Binder polling.
      */
     private fun startMedia() {
         if (mediaListening) return
@@ -449,7 +456,7 @@ class GameOverlay(
         try {
             manager.addOnActiveSessionsChangedListener(mediaListener, component)
             mediaListening = true
-            bindMedia(pickSession(manager.getActiveSessions(component)))
+            watchSessions(manager.getActiveSessions(component))
         } catch (e: SecurityException) {
             Log.w(TAG, "No access to the media sessions", e)
         } catch (e: RuntimeException) {
@@ -462,6 +469,8 @@ class GameOverlay(
             runCatching { mediaSessions?.removeOnActiveSessionsChangedListener(mediaListener) }
             mediaListening = false
         }
+        watchedSessions.forEach { runCatching { it.unregisterCallback(sessionWatchCallback) } }
+        watchedSessions = emptyList()
         mediaController?.unregisterCallback(mediaCallback)
         mediaController = null
         musicViews = null

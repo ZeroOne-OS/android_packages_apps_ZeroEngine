@@ -21,15 +21,14 @@ class AudioTuning {
     private var bass: BassBoost? = null
 
     /**
-     * Applies one of the named presets. The bands are equalized by index, not by frequency, because
-     * the device decides how many bands it has: this shapes the low end and the presence range
-     * without claiming to be a calibrated curve.
+     * Applies one of the named presets. Relative band curves keep net peak boost modest so they
+     * never digitally clip on session 0 alongside LunarisDolby (hardware DAP + SoundLab), and
+     * Flat detaches cleanly instead of holding idle zero-gain effects on the global output.
      */
     fun attachPreset(preset: String): Boolean =
         when (preset) {
-            PRESET_BASS -> attach(listOf(900, 700, 400, 100, 0, 0), 800)
-            PRESET_VOCAL -> attach(listOf(-300, -100, 300, 600, 500, 200), 0)
-            PRESET_FLAT -> attach(List(6) { 0 }, 0)
+            PRESET_BASS -> attach(listOf(350, 250, 0, -200, -250, -250), 300)
+            PRESET_VOCAL -> attach(listOf(-350, -200, 100, 300, 250, 50), 0)
             else -> {
                 detach()
                 false
@@ -52,15 +51,17 @@ class AudioTuning {
         }
             .onFailure { Log.w(TAG, "Cannot apply the equalizer", it) }
         equalizer = eq
-        bass =
-            runCatching { BassBoost(0, SESSION) }
-                .onSuccess { boost ->
-                    runCatching {
-                        if (boost.strengthSupported) boost.setStrength(bassStrength)
-                        boost.enabled = true
+        if (bassStrength > 0) {
+            bass =
+                runCatching { BassBoost(0, SESSION) }
+                    .onSuccess { boost ->
+                        runCatching {
+                            if (boost.strengthSupported) boost.setStrength(bassStrength)
+                            boost.enabled = true
+                        }
                     }
-                }
-                .getOrNull()
+                    .getOrNull()
+        }
         return true
     }
 

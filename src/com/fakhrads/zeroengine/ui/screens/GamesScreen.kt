@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -83,48 +84,46 @@ fun GamesScreen(tabs: TabNav, open: (String) -> Unit) {
         }
     }
 
+    val list = games
+    val hasGames = !list.isNullOrEmpty()
+
     TabScaffold(
         title = stringResource(R.string.games_category_title),
         navItems = tabs.items,
         currentRoute = tabs.current,
-        onNavigate = tabs.navigate
+        onNavigate = tabs.navigate,
+        actions = {
+            IconButton(onClick = { open(Routes.ADD_GAME) }) {
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_game_title))
+            }
+        }
     ) {
-        item { DeviceAiHomeCard(open) }
-
         item {
             HeroCard(
                 title = context.resources.getQuantityString(
-                    R.plurals.home_games_count, games?.size ?: 0, games?.size ?: 0
+                    R.plurals.home_games_count, list?.size ?: 0, list?.size ?: 0
                 ),
                 subtitle = stringResource(R.string.games_hero_subtitle),
                 icon = Icons.Default.SportsEsports,
-                active = !games.isNullOrEmpty()
+                active = hasGames
             )
         }
 
-        item {
-            SettingsCard(title = stringResource(R.string.games_manage), icon = Icons.Default.AutoAwesome) {
-                SettingSwitch(
-                    title = stringResource(R.string.auto_detect_title),
-                    subtitle = stringResource(R.string.auto_detect_summary),
-                    checked = autoDetect,
-                    onCheckedChange = {
+        if (!hasGames) {
+            item {
+                GamesManageCard(
+                    autoDetect = autoDetect,
+                    onAutoDetectChange = {
                         registry.autoDetect = it
                         autoDetect = it
-                    }
-                )
-                NavRow(
-                    title = stringResource(R.string.add_game_title),
-                    summary = stringResource(R.string.add_game_summary),
-                    icon = Icons.Default.Add,
-                    onClick = { open(Routes.ADD_GAME) }
+                    },
+                    onAddGame = { open(Routes.ADD_GAME) }
                 )
             }
         }
 
         item { SectionTitle(stringResource(R.string.games_list_title), Modifier.padding(top = 4.dp)) }
 
-        val list = games
         when {
             list == null -> item { Loading() }
             list.isEmpty() -> item { FooterText(stringResource(R.string.no_games_summary)) }
@@ -137,6 +136,43 @@ fun GamesScreen(tabs: TabNav, open: (String) -> Unit) {
                 )
             }
         }
+
+        if (hasGames) {
+            item {
+                GamesManageCard(
+                    autoDetect = autoDetect,
+                    onAutoDetectChange = {
+                        registry.autoDetect = it
+                        autoDetect = it
+                    },
+                    onAddGame = { open(Routes.ADD_GAME) }
+                )
+            }
+        }
+
+        item { DeviceAiHomeCard(open) }
+    }
+}
+
+@Composable
+private fun GamesManageCard(
+    autoDetect: Boolean,
+    onAutoDetectChange: (Boolean) -> Unit,
+    onAddGame: () -> Unit,
+) {
+    SettingsCard(title = stringResource(R.string.games_manage), icon = Icons.Default.AutoAwesome) {
+        SettingSwitch(
+            title = stringResource(R.string.auto_detect_title),
+            subtitle = stringResource(R.string.auto_detect_summary),
+            checked = autoDetect,
+            onCheckedChange = onAutoDetectChange,
+        )
+        NavRow(
+            title = stringResource(R.string.add_game_title),
+            summary = stringResource(R.string.add_game_summary),
+            icon = Icons.Default.Add,
+            onClick = onAddGame,
+        )
     }
 }
 

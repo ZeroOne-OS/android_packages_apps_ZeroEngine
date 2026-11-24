@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.engine.EngineService
+import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.ui.AppEntry
 import com.fakhrads.zeroengine.ui.AppIcon
@@ -44,6 +45,7 @@ import com.fakhrads.zeroengine.ui.components.NavRow
 import com.fakhrads.zeroengine.ui.components.SubScaffold
 import com.fakhrads.zeroengine.ui.isThermalBypass
 import com.fakhrads.zeroengine.ui.launchableApps
+import com.fakhrads.zeroengine.ui.profileName
 import com.fakhrads.zeroengine.ui.thermalChoice
 import com.fakhrads.zeroengine.ui.thermalLabel
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +56,7 @@ import kotlinx.coroutines.withContext
 fun AppProfilesScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { EnginePrefs(context) }
+    val registry = remember { GameRegistry(context) }
     var query by remember { mutableStateOf("") }
     // The profile of each app as shown, kept here so a change shows at once
     val profiles = remember { mutableStateMapOf<String, String>() }
@@ -68,8 +71,10 @@ fun AppProfilesScreen(onBack: () -> Unit) {
         profiles.putAll(saved)
         value = list
     }
+    val managedGames = remember(apps) { registry.games() }
     val globalLabel = stringResource(thermalLabel(prefs.thermalMode))
     val followGlobal = stringResource(R.string.app_profile_follow_global, globalLabel)
+    val gamesCategory = stringResource(R.string.games_category_title)
 
     fun apply(app: AppEntry, mode: String) {
         prefs.setAppThermalProfile(app.packageName, mode)
@@ -92,15 +97,22 @@ fun AppProfilesScreen(onBack: () -> Unit) {
             item { Loading() }
         } else {
             val q = query.trim().lowercase()
-            val shown = if (q.isEmpty()) list else list.filter {
-                it.label.lowercase().contains(q) || it.packageName.lowercase().contains(q)
+            val shown = remember(list, q) {
+                if (q.isEmpty()) list else list.filter {
+                    it.label.lowercase().contains(q) || it.packageName.lowercase().contains(q)
+                }
             }
             items(shown, key = { it.packageName }) { app ->
                 val mode = profiles[app.packageName] ?: ThermalScenario.MODE_AUTO
+                val gameProfile = managedGames[app.packageName]
+                val summary = when {
+                    mode != ThermalScenario.MODE_AUTO -> stringResource(thermalLabel(mode))
+                    gameProfile != null -> "$gamesCategory · ${stringResource(profileName(gameProfile))}"
+                    else -> followGlobal
+                }
                 NavRow(
                     title = app.label,
-                    summary = if (mode == ThermalScenario.MODE_AUTO) followGlobal
-                    else stringResource(thermalLabel(mode)),
+                    summary = summary,
                     leading = { AppIcon(app.packageName) },
                     onClick = { picking = app }
                 )

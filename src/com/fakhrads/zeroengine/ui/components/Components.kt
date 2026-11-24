@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +35,8 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -1088,7 +1091,7 @@ fun FloatingNavToolbar(
 }
 
 /** A main screen: big title, a list of cards and the floating toolbar over a fade. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TabScaffold(
     title: String,
@@ -1100,6 +1103,7 @@ fun TabScaffold(
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val cutout = WindowInsets.displayCutout.asPaddingValues()
+    val imeVisible = WindowInsets.isImeVisible
     Scaffold(
         topBar = {
             TopAppBar(
@@ -1121,37 +1125,45 @@ fun TabScaffold(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 136.dp),
+                    .padding(padding)
+                    .imePadding(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 8.dp,
+                    bottom = if (imeVisible) 16.dp else 136.dp
+                ),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 content = content
             )
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(130.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                Color.Transparent,
-                                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f)
+            if (!imeVisible) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(130.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.Transparent,
+                                    MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f)
+                                )
                             )
                         )
-                    )
-            )
-            FloatingNavToolbar(
-                items = navItems,
-                currentRoute = currentRoute,
-                onNavigate = onNavigate,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(
-                        start = cutout.calculateStartPadding(layoutDirection),
-                        end = cutout.calculateEndPadding(layoutDirection),
-                        bottom = padding.calculateBottomPadding()
-                    )
-            )
+                )
+                FloatingNavToolbar(
+                    items = navItems,
+                    currentRoute = currentRoute,
+                    onNavigate = onNavigate,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(
+                            start = cutout.calculateStartPadding(layoutDirection),
+                            end = cutout.calculateEndPadding(layoutDirection),
+                            bottom = padding.calculateBottomPadding()
+                        )
+                )
+            }
         }
     }
 }

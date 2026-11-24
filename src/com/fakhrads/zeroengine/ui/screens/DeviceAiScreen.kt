@@ -235,12 +235,6 @@ fun DeviceAiScreen(tabs: TabNav, open: (String) -> Unit) {
                         }
                     },
                 )
-                NavRow(
-                    title = stringResource(R.string.monitor_title),
-                    summary = stringResource(R.string.monitor_summary),
-                    icon = Icons.Default.Monitor,
-                    onClick = { open(Routes.MONITOR) },
-                )
                 FooterText(stringResource(R.string.device_ai_footer))
             }
         }
