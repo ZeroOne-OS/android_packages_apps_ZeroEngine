@@ -514,4 +514,23 @@
     <string name="ai_summary_footer">模型為 Qwen 團隊的 Qwen3 0.6B（Apache 2.0），從 github.com/fakhrads/zeroengine-models 下載。它在本機 CPU 上執行，且僅在工作階段報告開啟時執行。任何內容都不會離開手機。</string>
     <string name="panel_ai_summary_title">AI 摘要</string>
     <string name="panel_ai_summary_summary">選用：用手機上的小型模型改寫工作階段摘要</string>
+
+    <!-- Unified System Mode & Expert Mode Master Controls -->
+    <string name="system_mode_title">系統模式</string>
+    <string name="system_mode_eco">省電降溫</string>
+    <string name="system_mode_balanced">智慧均衡</string>
+    <string name="system_mode_smooth">Smooth+</string>
+    <string name="system_mode_performance">高效能</string>
+    <string name="system_mode_eco_summary">維持介面流暢的同時實現最涼爽的日常運作與最長續航。</string>
+    <string name="system_mode_balanced_summary">智慧日常預設：自動適配相機、影片、地圖與日常應用。</string>
+    <string name="system_mode_smooth_summary">提供更靈敏的回應與更高溫度餘裕，適合高強度 120 Hz 滑動與多工。</string>
+    <string name="system_mode_performance_summary">在保留小米溫控保護的前提下為高負載應用維持高時脈。</string>
+    <string name="system_mode_footer">適用於日常應用；遊戲仍遵循「遊戲」分頁的獨立設定。開啟專家模式可手動調整溫控、KProfiles 與核心參數。</string>
+    <string name="system_mode_locked_title">目前由專家模式接管</string>
+    <string name="system_mode_open_expert">開啟專家模式</string>
+    <string name="system_mode_disable_expert">關閉</string>
+    <string name="expert_active_hero_subtitle">已啟用溫控、排程器與核心手動控制</string>
+    <string name="expert_master_off_subtitle">打開開關即可解鎖溫控、KProfiles 與核心手動調校</string>
+    <string name="expert_profiles_title">溫控與排程</string>
+    <string name="device_protection_network_title">溫控保護與網路</string>
 </resources>

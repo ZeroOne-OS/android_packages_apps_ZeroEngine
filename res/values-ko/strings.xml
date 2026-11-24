@@ -514,4 +514,23 @@
     <string name="ai_summary_footer">모델은 Qwen 팀의 Qwen3 0.6B(Apache 2.0)이며 github.com/fakhrads/zeroengine-models에서 다운로드합니다. 이 휴대전화의 CPU에서 세션 보고서가 열려 있는 동안에만 실행됩니다. 휴대전화 밖으로 나가는 것은 없습니다.</string>
     <string name="panel_ai_summary_title">AI 요약</string>
     <string name="panel_ai_summary_summary">선택 사항: 휴대전화의 작은 모델로 세션 요약을 다시 씁니다</string>
+
+    <!-- Unified System Mode & Expert Mode Master Controls -->
+    <string name="system_mode_title">시스템 모드</string>
+    <string name="system_mode_eco">에코</string>
+    <string name="system_mode_balanced">균형</string>
+    <string name="system_mode_smooth">Smooth+</string>
+    <string name="system_mode_performance">성능</string>
+    <string name="system_mode_eco_summary">부드러운 UI를 유지하면서 발열을 낮추고 배터리 사용 시간을 극대화합니다.</string>
+    <string name="system_mode_balanced_summary">카메라, 동영상, 지도 및 일상 앱에 자동 적응하는 스마트 기본 모드입니다.</string>
+    <string name="system_mode_smooth_summary">120 Hz 스크롤과 멀티태스킹을 위해 반응성과 발열 여유를 높입니다.</string>
+    <string name="system_mode_performance_summary">발열 보호를 유지하면서 고사양 앱에서 높은 클럭을 지속합니다.</string>
+    <string name="system_mode_footer">일상 앱에 적용되며 게임은 게임 탭의 프로필을 따릅니다. 수동 발열, KProfiles 및 커널 튜닝은 전문가 모드를 켜세요.</string>
+    <string name="system_mode_locked_title">전문가 모드에서 제어 중</string>
+    <string name="system_mode_open_expert">전문가 모드 열기</string>
+    <string name="system_mode_disable_expert">끄기</string>
+    <string name="expert_active_hero_subtitle">발열, 스케줄러 및 커널 수동 제어 활성화됨</string>
+    <string name="expert_master_off_subtitle">스위치를 켜면 수동 발열, KProfiles 및 커널 튜닝이 잠금 해제됩니다</string>
+    <string name="expert_profiles_title">발열 및 스케줄러</string>
+    <string name="device_protection_network_title">보호 및 네트워크</string>
 </resources>

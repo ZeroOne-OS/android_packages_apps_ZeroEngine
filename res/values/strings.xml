@@ -720,4 +720,23 @@
     <string name="device_ai_chat_ans_charging_off">not charging</string>
     <string name="device_ai_chat_ans_ram">RAM usage is %1$d%% with %2$d MB available. %3$s</string>
     <string name="device_ai_chat_ans_general">%1$s %2$s</string>
+
+    <!-- Unified System Mode & Expert Mode Master Controls -->
+    <string name="system_mode_title">System mode</string>
+    <string name="system_mode_eco">Eco</string>
+    <string name="system_mode_balanced">Balanced</string>
+    <string name="system_mode_smooth">Smooth+</string>
+    <string name="system_mode_performance">Performance</string>
+    <string name="system_mode_eco_summary">Coolest daily operation and longest battery life while keeping UI animations fluid.</string>
+    <string name="system_mode_balanced_summary">Smart daily default: adapts automatically to camera, video, maps, and everyday apps.</string>
+    <string name="system_mode_smooth_summary">Extra responsiveness and higher thermal headroom for heavy 120 Hz scrolling and multitasking.</string>
+    <string name="system_mode_performance_summary">Sustained high clocks for demanding apps while keeping Xiaomi thermal protection active.</string>
+    <string name="system_mode_footer">Applies to everyday apps; games still use their own profile in the Games tab. Turn on Expert mode for manual Thermal, KProfiles, and kernel tuning.</string>
+    <string name="system_mode_locked_title">Controlled by Expert mode</string>
+    <string name="system_mode_open_expert">Open Expert mode</string>
+    <string name="system_mode_disable_expert">Turn off</string>
+    <string name="expert_active_hero_subtitle">Manual thermal, scheduler, and kernel control active</string>
+    <string name="expert_master_off_subtitle">Turn on the switch to unlock manual thermal, KProfiles, and kernel tuning</string>
+    <string name="expert_profiles_title">Thermal &amp; scheduler</string>
+    <string name="device_protection_network_title">Protection &amp; network</string>
 </resources>

@@ -121,6 +121,12 @@ fun AppProfilesScreen(onBack: () -> Unit) {
     }
 
     picking?.let { app ->
+        val currentMode = thermalChoice(profiles[app.packageName] ?: ThermalScenario.MODE_AUTO)
+        val allowedModes = if (prefs.globalExpertMode || isThermalBypass(currentMode)) {
+            THERMAL_MODES
+        } else {
+            THERMAL_MODES.filterNot(::isThermalBypass)
+        }
         AlertDialog(
             onDismissRequest = { picking = null },
             icon = { Icon(Icons.Default.Thermostat, contentDescription = null) },
@@ -129,14 +135,14 @@ fun AppProfilesScreen(onBack: () -> Unit) {
                 LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
                     item {
                         ChoiceList(
-                            choices = THERMAL_MODES.map {
+                            choices = allowedModes.map {
                                 Choice(
                                     value = it,
                                     title = if (it == ThermalScenario.MODE_AUTO) followGlobal
                                     else stringResource(thermalLabel(it))
                                 )
                             },
-                            selected = thermalChoice(profiles[app.packageName] ?: ThermalScenario.MODE_AUTO),
+                            selected = currentMode,
                             onSelect = {
                                 if (isThermalBypass(it)) {
                                     confirmBypassFor = app

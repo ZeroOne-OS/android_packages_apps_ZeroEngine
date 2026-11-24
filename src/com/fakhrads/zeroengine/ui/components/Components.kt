@@ -485,6 +485,7 @@ fun NavRow(
     summary: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     icon: ImageVector? = null,
     leading: (@Composable () -> Unit)? = null
 ) {
@@ -494,9 +495,11 @@ fun NavRow(
             haptic(Haptic.CLICK)
             onClick()
         },
+        enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
-            .squishable(scaleDown = 0.97f),
+            .alpha(if (enabled) 1f else 0.5f)
+            .squishable(enabled, scaleDown = 0.97f),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
     ) {

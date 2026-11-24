@@ -518,4 +518,23 @@
     <string name="ai_summary_footer">Le modèle est Qwen3 0.6B de l\'équipe Qwen (Apache 2.0), téléchargé depuis github.com/fakhrads/zeroengine-models. Il s\'exécute sur ce téléphone, sur le CPU, et seulement tant qu\'un rapport de session est ouvert. Rien ne quitte le téléphone.</string>
     <string name="panel_ai_summary_title">Résumé IA</string>
     <string name="panel_ai_summary_summary">Optionnel : reformuler le résumé de session avec un petit modèle sur le téléphone</string>
+
+    <!-- Unified System Mode & Expert Mode Master Controls -->
+    <string name="system_mode_title">Mode système</string>
+    <string name="system_mode_eco">Éco</string>
+    <string name="system_mode_balanced">Équilibré</string>
+    <string name="system_mode_smooth">Smooth+</string>
+    <string name="system_mode_performance">Performance</string>
+    <string name="system_mode_eco_summary">Fonctionnement quotidien le plus frais et autonomie maximale avec une interface fluide.</string>
+    <string name="system_mode_balanced_summary">Réglage intelligent par défaut : s\'adapte à la caméra, la vidéo, la navigation et aux apps.</string>
+    <string name="system_mode_smooth_summary">Réactivité accrue et marge thermique élargie pour le défilement 120 Hz et le multitâche.</string>
+    <string name="system_mode_performance_summary">Fréquences élevées soutenues pour les apps exigeantes tout en gardant la sécurité thermique.</string>
+    <string name="system_mode_footer">S\'applique aux apps du quotidien ; les jeux gardent leur profil dans l\'onglet Jeux. Activez le mode Expert pour régler manuellement thermique, KProfiles et noyau.</string>
+    <string name="system_mode_locked_title">Contrôlé par le mode Expert</string>
+    <string name="system_mode_open_expert">Ouvrir le mode Expert</string>
+    <string name="system_mode_disable_expert">Désactiver</string>
+    <string name="expert_active_hero_subtitle">Contrôle manuel thermique, ordonnanceur et noyau actif</string>
+    <string name="expert_master_off_subtitle">Activez l\'interrupteur pour débloquer les réglages manuels thermique, KProfiles et noyau</string>
+    <string name="expert_profiles_title">Thermique &amp; ordonnanceur</string>
+    <string name="device_protection_network_title">Protection &amp; réseau</string>
 </resources>

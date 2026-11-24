@@ -514,4 +514,23 @@
     <string name="ai_summary_footer">モデルは Qwen チームの Qwen3 0.6B（Apache 2.0）で、github.com/fakhrads/zeroengine-models からダウンロードします。この端末の CPU 上で、セッションレポートを開いている間だけ動作します。端末の外には何も送信されません。</string>
     <string name="panel_ai_summary_title">AI 要約</string>
     <string name="panel_ai_summary_summary">任意: 端末上の小さなモデルでセッション要約を書き直します</string>
+
+    <!-- Unified System Mode & Expert Mode Master Controls -->
+    <string name="system_mode_title">システムモード</string>
+    <string name="system_mode_eco">エコ</string>
+    <string name="system_mode_balanced">バランス</string>
+    <string name="system_mode_smooth">Smooth+</string>
+    <string name="system_mode_performance">パフォーマンス</string>
+    <string name="system_mode_eco_summary">滑らかなUIを保ちながら発熱を抑え、バッテリー持ちを最大化します。</string>
+    <string name="system_mode_balanced_summary">カメラ・動画・地図・日常アプリに自動最適化されるスマートな標準モード。</string>
+    <string name="system_mode_smooth_summary">120 Hzスクロールやマルチタスク向けにレスポンスと温度余裕を高めます。</string>
+    <string name="system_mode_performance_summary">熱保護を維持したまま高負荷アプリ向けに高クロックを持続します。</string>
+    <string name="system_mode_footer">日常アプリに適用されます（ゲームはゲームタブのプロファイルを使用）。手動のサーマル・KProfiles・カーネル調整にはエキスパートモードをオンにしてください。</string>
+    <string name="system_mode_locked_title">エキスパートモードで制御中</string>
+    <string name="system_mode_open_expert">エキスパートモードを開く</string>
+    <string name="system_mode_disable_expert">オフにする</string>
+    <string name="expert_active_hero_subtitle">サーマル・スケジューラ・カーネルの手動制御が有効です</string>
+    <string name="expert_master_off_subtitle">スイッチをオンにするとサーマル、KProfiles、カーネルの手動調整が有効になります</string>
+    <string name="expert_profiles_title">サーマル &amp; スケジューラ</string>
+    <string name="device_protection_network_title">保護 &amp; ネットワーク</string>
 </resources>

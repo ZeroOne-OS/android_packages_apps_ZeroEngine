@@ -514,4 +514,23 @@
     <string name="ai_summary_footer">Model ialah Qwen3 0.6B daripada pasukan Qwen (Apache 2.0), dimuat turun dari github.com/fakhrads/zeroengine-models. Ia berjalan pada telefon ini, pada CPU, dan hanya semasa laporan sesi dibuka. Tiada apa yang keluar dari telefon.</string>
     <string name="panel_ai_summary_title">Ringkasan AI</string>
     <string name="panel_ai_summary_summary">Pilihan: tulis semula ringkasan sesi dengan model kecil pada telefon</string>
+
+    <!-- Unified System Mode & Expert Mode Master Controls -->
+    <string name="system_mode_title">Mod sistem</string>
+    <string name="system_mode_eco">Jimat</string>
+    <string name="system_mode_balanced">Seimbang</string>
+    <string name="system_mode_smooth">Smooth+</string>
+    <string name="system_mode_performance">Prestasi</string>
+    <string name="system_mode_eco_summary">Operasi harian paling sejuk dan hayat bateri paling lama dengan animasi kekal lancar.</string>
+    <string name="system_mode_balanced_summary">Lalai pintar harian: menyesuaikan secara automatik untuk kamera, video, peta dan aplikasi.</string>
+    <string name="system_mode_smooth_summary">Respons tambahan dan ruang haba lebih luas untuk tatalan berat 120 Hz dan multitugas.</string>
+    <string name="system_mode_performance_summary">Jam tinggi berterusan untuk aplikasi berat sambil mengekalkan perlindungan haba Xiaomi.</string>
+    <string name="system_mode_footer">Digunakan pada aplikasi harian; permainan masih mengikut profil dalam tab Permainan. Hidupkan mod Pakar untuk kawalan manual Haba, KProfiles dan kernel.</string>
+    <string name="system_mode_locked_title">Dikawal oleh mod Pakar</string>
+    <string name="system_mode_open_expert">Buka mod Pakar</string>
+    <string name="system_mode_disable_expert">Matikan</string>
+    <string name="expert_active_hero_subtitle">Kawalan manual haba, penjadual dan kernel aktif</string>
+    <string name="expert_master_off_subtitle">Hidupkan suis untuk membuka penalaan manual haba, KProfiles dan kernel</string>
+    <string name="expert_profiles_title">Haba &amp; penjadual</string>
+    <string name="device_protection_network_title">Perlindungan &amp; rangkaian</string>
 </resources>

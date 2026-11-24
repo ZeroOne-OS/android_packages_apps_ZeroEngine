@@ -518,4 +518,23 @@
     <string name="ai_summary_footer">O modelo é o Qwen3 0.6B da equipe Qwen (Apache 2.0), baixado de github.com/fakhrads/zeroengine-models. Ele roda neste celular, na CPU, e só enquanto um relatório de sessão está aberto. Nada sai do celular.</string>
     <string name="panel_ai_summary_title">Resumo com IA</string>
     <string name="panel_ai_summary_summary">Opcional: reescrever o resumo da sessão com um modelo pequeno no celular</string>
+
+    <!-- Unified System Mode & Expert Mode Master Controls -->
+    <string name="system_mode_title">Modo do sistema</string>
+    <string name="system_mode_eco">Eco</string>
+    <string name="system_mode_balanced">Equilibrado</string>
+    <string name="system_mode_smooth">Smooth+</string>
+    <string name="system_mode_performance">Desempenho</string>
+    <string name="system_mode_eco_summary">Operação diária mais fria e maior duração de bateria com animações fluidas.</string>
+    <string name="system_mode_balanced_summary">Padrão inteligente diário: adapta-se automaticamente a câmera, vídeo, mapas e apps.</string>
+    <string name="system_mode_smooth_summary">Resposta extra e maior margem térmica para rolagem intensa em 120 Hz e multitarefa.</string>
+    <string name="system_mode_performance_summary">Clocks altos sustentados para apps pesados mantendo a proteção térmica ativa.</string>
+    <string name="system_mode_footer">Aplica-se a apps do dia a dia; os jogos continuam usando o perfil da aba Jogos. Ative o modo Especialista para controle manual térmico, KProfiles e kernel.</string>
+    <string name="system_mode_locked_title">Controlado pelo modo Especialista</string>
+    <string name="system_mode_open_expert">Abrir modo Especialista</string>
+    <string name="system_mode_disable_expert">Desativar</string>
+    <string name="expert_active_hero_subtitle">Controle manual térmico, agendador e kernel ativo</string>
+    <string name="expert_master_off_subtitle">Ative a chave para liberar o ajuste manual térmico, KProfiles e kernel</string>
+    <string name="expert_profiles_title">Térmico e agendador</string>
+    <string name="device_protection_network_title">Proteção e rede</string>
 </resources>

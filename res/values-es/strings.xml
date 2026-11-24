@@ -518,4 +518,23 @@
     <string name="ai_summary_footer">El modelo es Qwen3 0.6B del equipo Qwen (Apache 2.0), descargado de github.com/fakhrads/zeroengine-models. Se ejecuta en este teléfono, en la CPU, y solo mientras un informe de sesión está abierto. Nada sale del teléfono.</string>
     <string name="panel_ai_summary_title">Resumen con IA</string>
     <string name="panel_ai_summary_summary">Opcional: reescribir el resumen de la sesión con un modelo pequeño en el teléfono</string>
+
+    <!-- Unified System Mode & Expert Mode Master Controls -->
+    <string name="system_mode_title">Modo del sistema</string>
+    <string name="system_mode_eco">Eco</string>
+    <string name="system_mode_balanced">Equilibrado</string>
+    <string name="system_mode_smooth">Smooth+</string>
+    <string name="system_mode_performance">Rendimiento</string>
+    <string name="system_mode_eco_summary">Uso diario más fresco y mayor duración de batería manteniendo animaciones fluidas.</string>
+    <string name="system_mode_balanced_summary">Ajuste inteligente diario: se adapta automáticamente a cámara, vídeo, mapas y apps cotidianas.</string>
+    <string name="system_mode_smooth_summary">Mayor respuesta y margen térmico más amplio para desplazamiento intenso a 120 Hz y multitarea.</string>
+    <string name="system_mode_performance_summary">Frecuencias altas sostenidas para apps exigentes manteniendo activa la protección térmica.</string>
+    <string name="system_mode_footer">Se aplica a las apps cotidianas; los juegos siguen usando su perfil en la pestaña Juegos. Activa el modo Experto para ajustar manualmente temperatura, KProfiles y kernel.</string>
+    <string name="system_mode_locked_title">Controlado por el modo Experto</string>
+    <string name="system_mode_open_expert">Abrir modo Experto</string>
+    <string name="system_mode_disable_expert">Desactivar</string>
+    <string name="expert_active_hero_subtitle">Control manual térmico, del planificador y del kernel activo</string>
+    <string name="expert_master_off_subtitle">Activa el interruptor para desbloquear el ajuste manual térmico, KProfiles y kernel</string>
+    <string name="expert_profiles_title">Térmica y planificador</string>
+    <string name="device_protection_network_title">Protección y red</string>
 </resources>

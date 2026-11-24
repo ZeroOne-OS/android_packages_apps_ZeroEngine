@@ -524,4 +524,23 @@
     <string name="ai_summary_footer">النموذج هو Qwen3 0.6B من فريق Qwen (Apache 2.0)، تم تنزيله من github.com/fakhrads/zeroengine-models. يعمل على هذا الهاتف وعلى المعالج فقط أثناء فتح تقرير الجلسة. لا شيء يغادر الهاتف.</string>
     <string name="panel_ai_summary_title">ملخص الذكاء الاصطناعي</string>
     <string name="panel_ai_summary_summary">اختياري: إعادة صياغة ملخص الجلسة بنموذج صغير على الهاتف</string>
+
+    <!-- Unified System Mode & Expert Mode Master Controls -->
+    <string name="system_mode_title">وضع النظام</string>
+    <string name="system_mode_eco">توفير</string>
+    <string name="system_mode_balanced">متوازن</string>
+    <string name="system_mode_smooth">Smooth+</string>
+    <string name="system_mode_performance">الأداء</string>
+    <string name="system_mode_eco_summary">أبرد تشغيل يومي وأطول عمر للبطارية مع الحفاظ على سلاسة الواجهة.</string>
+    <string name="system_mode_balanced_summary">الإعداد اليومي الذكي: يتكيف تلقائيًا مع الكاميرا والفيديو والخرائط والتطبيقات اليومية.</string>
+    <string name="system_mode_smooth_summary">استجابة إضافية وهامش حراري أعلى للتمرير الثقيل بتردد 120 هرتز وتعدد المهام.</string>
+    <string name="system_mode_performance_summary">ترددات عالية مستدامة للتطبيقات المتطلبة مع بقاء حماية شاومي الحرارية نشطة.</string>
+    <string name="system_mode_footer">ينطبق على التطبيقات اليومية؛ تظل الألعاب تستخدم ملفها الخاص في تبويب الألعاب. فعّل الوضع المتقدم للتحكم اليدوي بالحرارة وKProfiles والنواة.</string>
+    <string name="system_mode_locked_title">يُدار بواسطة الوضع المتقدم</string>
+    <string name="system_mode_open_expert">فتح الوضع المتقدم</string>
+    <string name="system_mode_disable_expert">إيقاف</string>
+    <string name="expert_active_hero_subtitle">التحكم اليدوي بالحرارة والجدولة والنواة نشط</string>
+    <string name="expert_master_off_subtitle">فعّل المفتاح لفتح الضبط اليدوي للحرارة وKProfiles والنواة</string>
+    <string name="expert_profiles_title">الحرارة والجدولة</string>
+    <string name="device_protection_network_title">الحماية والشبكة</string>
 </resources>

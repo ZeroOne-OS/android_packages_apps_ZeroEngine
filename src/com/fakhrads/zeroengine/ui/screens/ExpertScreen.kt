@@ -12,15 +12,26 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.AutoMode
+import androidx.compose.material.icons.filled.Balance
+import androidx.compose.material.icons.filled.BatteryFull
+import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.NetworkCheck
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Rocket
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.SdStorage
+import androidx.compose.material.icons.filled.Thermostat
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,24 +46,40 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
+import com.fakhrads.zeroengine.engine.EnginePrefs
+import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.monitor.SystemMonitor
+import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.tuning.KernelTweaks
 import com.fakhrads.zeroengine.tuning.KernelTweaks.Group
 import com.fakhrads.zeroengine.tuning.KernelTweaks.Kind
 import com.fakhrads.zeroengine.tuning.KernelTweaks.Knob
+import com.fakhrads.zeroengine.ui.KPROFILES_MODES
+import com.fakhrads.zeroengine.ui.THERMAL_MODES
 import com.fakhrads.zeroengine.ui.components.Choice
+import com.fakhrads.zeroengine.ui.components.ChoiceBottomSheet
 import com.fakhrads.zeroengine.ui.components.ChoiceList
 import com.fakhrads.zeroengine.ui.components.ConfirmDialog
 import com.fakhrads.zeroengine.ui.components.FooterText
+import com.fakhrads.zeroengine.ui.components.HeroCard
 import com.fakhrads.zeroengine.ui.components.NavRow
+import com.fakhrads.zeroengine.ui.components.PickerRow
 import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.SettingsCard
 import com.fakhrads.zeroengine.ui.components.SubScaffold
+import com.fakhrads.zeroengine.ui.isThermalBypass
+import com.fakhrads.zeroengine.ui.kprofilesLabel
+import com.fakhrads.zeroengine.ui.kprofilesSummary
+import com.fakhrads.zeroengine.ui.rememberPrefsVersion
+import com.fakhrads.zeroengine.ui.thermalChoice
+import com.fakhrads.zeroengine.ui.thermalLabel
+import com.fakhrads.zeroengine.ui.thermalSummary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -65,17 +92,35 @@ private val TIMED_KINDS = setOf(Kind.MIN_FREQ, Kind.MAX_FREQ)
 /** What the kernel has now and what Expert mode chose, read off the main thread. */
 private data class KnobState(val knob: Knob, val current: String?, val chosen: String?, val writable: Boolean)
 
-/** CPU, GPU, storage and network knobs of the kernel; see KernelTweaks. */
+private enum class ExpertProfileSheet { THERMAL, KPROFILES }
+
+/**
+ * Expert mode: master toggle that locks out the unified everyday presets on the Device tab and
+ * exposes independent Thermal Scenario + KProfiles selection alongside per-cluster CPU/GPU/IO/TCP
+ * kernel knobs.
+ */
 @Composable
 fun ExpertScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    val prefs = remember { EnginePrefs(context) }
     val scope = rememberCoroutineScope()
+    rememberPrefsVersion()
+
+    val expertActive = prefs.globalExpertMode
+    val thermalAvailable = remember { ThermalScenario.isAvailable() }
+    val kpAvailable = remember { KProfiles.isAvailable() }
+    val thermalMode = prefs.thermalMode
+    val bypassActive = isThermalBypass(thermalMode)
+    val kpMode = if (bypassActive) KProfiles.MODE_ULTRA_HIGH_PERFORMANCE else prefs.kprofilesMode
+
     var round by remember { mutableIntStateOf(0) }
     var states by remember { mutableStateOf<List<KnobState>>(emptyList()) }
     var applyAtBoot by remember { mutableStateOf(KernelTweaks.applyAtBoot(context)) }
     var guardTripped by remember { mutableStateOf(KernelTweaks.guardTripped(context)) }
     var fullRange by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf<KnobState?>(null) }
+    var profileSheet by remember { mutableStateOf<ExpertProfileSheet?>(null) }
+    var confirmBypass by remember { mutableStateOf(false) }
     // A pinning governor waiting for its warning to be accepted
     var pinning by remember { mutableStateOf<Pair<Knob, String>?>(null) }
     var info by remember { mutableStateOf<Pair<Kind, List<String>>?>(null) }
@@ -86,18 +131,19 @@ fun ExpertScreen(onBack: () -> Unit) {
     var keepSeconds by remember { mutableIntStateOf(KEEP_SECONDS) }
     val failed = stringResource(R.string.expert_failed)
 
-    LaunchedEffect(round) {
+    LaunchedEffect(round, thermalMode) {
         withContext(Dispatchers.IO) {
             val read = KernelTweaks.knobs().map {
                 val chosen = KernelTweaks.chosen(context, it)
-                // A knob without a node is what ZeroEngine holds
                 val current = if (it.readable) it.current() else chosen ?: it.reset
                 KnobState(it, current, chosen, it.writable())
             }
             val full = KernelTweaks.fullRange(context)
+            val boot = KernelTweaks.applyAtBoot(context)
             withContext(Dispatchers.Main) {
                 states = read
                 fullRange = full
+                applyAtBoot = boot
             }
         }
     }
@@ -107,8 +153,6 @@ fun ExpertScreen(onBack: () -> Unit) {
         scope.launch {
             val ok = withContext(Dispatchers.IO) { KernelTweaks.set(context, knob, value) }
             if (!ok) Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
-            // A frequency limit can leave the phone too slow to reach this screen again: it goes
-            // back by itself unless it is kept
             if (ok && knob.kind in TIMED_KINDS) {
                 keepSeconds = KEEP_SECONDS
                 keeping = knob to previous
@@ -134,10 +178,44 @@ fun ExpertScreen(onBack: () -> Unit) {
         if (keeping === pending) undo(pending.first, pending.second)
     }
 
+    val controlsModifier = Modifier.alpha(if (expertActive) 1f else 0.5f)
+
     SubScaffold(title = stringResource(R.string.expert_title), onBack = onBack) {
+        item {
+            HeroCard(
+                title = stringResource(R.string.expert_title),
+                subtitle = stringResource(
+                    if (expertActive) R.string.expert_active_hero_subtitle
+                    else R.string.expert_master_off_subtitle
+                ),
+                icon = Icons.Default.Science,
+                active = expertActive,
+                checked = expertActive,
+                onCheckedChange = { enabled ->
+                    if (enabled) {
+                        prefs.globalExpertMode = true
+                    } else {
+                        scope.launch {
+                            withContext(Dispatchers.IO) { prefs.disableExpertMode(context) }
+                            round++
+                        }
+                    }
+                },
+                chips = if (expertActive) {
+                    listOf(
+                        Icons.Default.Thermostat to stringResource(thermalLabel(thermalMode)),
+                        Icons.Default.Memory to stringResource(
+                            R.string.hero_chip_kprofiles,
+                            stringResource(kprofilesLabel(kpMode))
+                        ),
+                    )
+                } else {
+                    emptyList()
+                }
+            )
+        }
+
         if (guardTripped) item {
-            // The boot guard turned apply at boot off by itself; say so once, instead of a switch
-            // that is just off the next time the screen opens
             SettingsCard(title = stringResource(R.string.expert_guard_title), icon = Icons.Default.Warning) {
                 FooterText(stringResource(R.string.expert_guard_message))
                 TextButton(
@@ -150,15 +228,48 @@ fun ExpertScreen(onBack: () -> Unit) {
                 }
             }
         }
+
+        // Independent Thermal Scenario & KProfiles Picker Card
         item {
-            // A row, not the hero: writing kernel values on every boot is the riskiest choice here
-            SettingsCard(title = stringResource(R.string.expert_apply_boot_title), icon = Icons.Default.Science) {
+            SettingsCard(
+                title = stringResource(R.string.expert_profiles_title),
+                icon = Icons.Default.Tune,
+                modifier = controlsModifier
+            ) {
+                PickerRow(
+                    title = stringResource(R.string.thermal_category_title),
+                    valueText = stringResource(thermalLabel(thermalMode)),
+                    icon = Icons.Default.Thermostat,
+                    isCustomized = thermalChoice(thermalMode) != ThermalScenario.MODE_AUTO,
+                    enabled = expertActive && thermalAvailable,
+                    onClick = { profileSheet = ExpertProfileSheet.THERMAL }
+                )
+                PickerRow(
+                    title = stringResource(R.string.kprofiles_category_title),
+                    valueText = stringResource(kprofilesLabel(kpMode)),
+                    subtitle = if (bypassActive) stringResource(R.string.overlay_source_override) else null,
+                    icon = Icons.Default.Memory,
+                    isCustomized = kpMode != KProfiles.MODE_BALANCED,
+                    enabled = expertActive && kpAvailable && !bypassActive,
+                    onClick = { profileSheet = ExpertProfileSheet.KPROFILES }
+                )
+                FooterText(stringResource(R.string.kprofiles_mode_footer))
+            }
+        }
+
+        item {
+            SettingsCard(
+                title = stringResource(R.string.expert_apply_boot_title),
+                icon = Icons.Default.Science,
+                modifier = controlsModifier
+            ) {
                 SettingSwitch(
                     title = stringResource(R.string.expert_apply_boot_title),
                     subtitle = stringResource(
                         if (applyAtBoot) R.string.expert_apply_boot_on else R.string.expert_apply_boot_off
                     ),
                     checked = applyAtBoot,
+                    enabled = expertActive,
                     onCheckedChange = {
                         applyAtBoot = it
                         KernelTweaks.setApplyAtBoot(context, it)
@@ -170,15 +281,20 @@ fun ExpertScreen(onBack: () -> Unit) {
                 )
             }
         }
+
         item {
-            SettingsCard(title = stringResource(R.string.expert_full_range_title), icon = Icons.Default.Warning) {
+            SettingsCard(
+                title = stringResource(R.string.expert_full_range_title),
+                icon = Icons.Default.Warning,
+                modifier = controlsModifier
+            ) {
                 SettingSwitch(
                     title = stringResource(R.string.expert_full_range_title),
                     subtitle = stringResource(
                         if (fullRange) R.string.expert_full_range_on else R.string.expert_full_range_off
                     ),
                     checked = fullRange,
-                    // Turning it on opens a warning first, and the switch must not show it on yet
+                    enabled = expertActive,
                     optimistic = false,
                     onCheckedChange = {
                         if (it) {
@@ -193,33 +309,111 @@ fun ExpertScreen(onBack: () -> Unit) {
                 )
             }
         }
+
         Group.entries.forEach { group ->
             val inGroup = states.filter { it.knob.group == group }
             if (inGroup.isEmpty()) return@forEach
-            // One card per CPU cluster, one for each other group
             inGroup.groupBy { it.knob.cpus }.forEach { (cpus, cardStates) ->
                 item {
-                    SettingsCard(title = groupTitle(group, cpus), icon = groupIcon(group)) {
+                    SettingsCard(
+                        title = groupTitle(group, cpus),
+                        icon = groupIcon(group),
+                        modifier = controlsModifier
+                    ) {
                         cardStates.forEach { state ->
                             NavRow(
                                 title = kindTitle(state.knob.kind),
                                 summary = summary(state),
-                                onClick = { if (state.writable) picking = state }
+                                enabled = expertActive && state.writable,
+                                onClick = { if (expertActive && state.writable) picking = state }
                             )
                         }
                     }
                 }
             }
         }
+
         item {
             NavRow(
                 title = stringResource(R.string.expert_reset),
                 summary = stringResource(R.string.expert_reset_summary),
                 icon = Icons.Default.RestartAlt,
-                onClick = { confirmReset = true }
+                enabled = expertActive,
+                modifier = controlsModifier,
+                onClick = { if (expertActive) confirmReset = true }
             )
         }
         item { FooterText(stringResource(R.string.expert_footer)) }
+    }
+
+    when (profileSheet) {
+        ExpertProfileSheet.THERMAL -> {
+            ChoiceBottomSheet(
+                title = stringResource(R.string.thermal_category_title),
+                choices = THERMAL_MODES.map {
+                    Choice(
+                        value = it,
+                        title = stringResource(thermalLabel(it)),
+                        summary = stringResource(thermalSummary(it)),
+                        icon = when (it) {
+                            ThermalScenario.MODE_ULTRA_COOL -> Icons.Default.AcUnit
+                            ThermalScenario.MODE_NORMAL -> Icons.Default.BatteryFull
+                            ThermalScenario.MODE_NORMAL_PLUS -> Icons.Default.WbSunny
+                            ThermalScenario.MODE_PERFORMANCE -> Icons.Default.Whatshot
+                            ThermalScenario.MODE_BYPASS -> Icons.Default.Warning
+                            else -> Icons.Default.AutoMode
+                        }
+                    )
+                },
+                selected = thermalChoice(thermalMode),
+                onSelect = { chosen ->
+                    if (isThermalBypass(chosen)) {
+                        confirmBypass = true
+                    } else {
+                        prefs.thermalMode = chosen
+                    }
+                },
+                onDismiss = { profileSheet = null }
+            )
+        }
+        ExpertProfileSheet.KPROFILES -> {
+            ChoiceBottomSheet(
+                title = stringResource(R.string.kprofiles_category_title),
+                choices = KPROFILES_MODES.map {
+                    Choice(
+                        value = it,
+                        title = stringResource(kprofilesLabel(it)),
+                        summary = stringResource(kprofilesSummary(it)),
+                        icon = when (it) {
+                            KProfiles.MODE_COOL_BATTERY -> Icons.Default.AcUnit
+                            KProfiles.MODE_BATTERY -> Icons.Default.BatterySaver
+                            KProfiles.MODE_BALANCED -> Icons.Default.Balance
+                            KProfiles.MODE_HIGH_PERFORMANCE -> Icons.Default.Bolt
+                            KProfiles.MODE_ULTRA_HIGH_PERFORMANCE -> Icons.Default.Rocket
+                            else -> Icons.Default.PowerSettingsNew
+                        }
+                    )
+                },
+                selected = kpMode,
+                onSelect = { prefs.kprofilesMode = it },
+                onDismiss = { profileSheet = null }
+            )
+        }
+        null -> {}
+    }
+
+    if (confirmBypass) {
+        ConfirmDialog(
+            title = stringResource(R.string.thermal_nolimits_title),
+            message = stringResource(R.string.thermal_nolimits_message),
+            icon = Icons.Default.Warning,
+            confirmLabel = stringResource(R.string.thermal_nolimits_confirm),
+            onConfirm = {
+                prefs.thermalMode = ThermalScenario.MODE_BYPASS
+                confirmBypass = false
+            },
+            onDismiss = { confirmBypass = false }
+        )
     }
 
     picking?.let { state ->

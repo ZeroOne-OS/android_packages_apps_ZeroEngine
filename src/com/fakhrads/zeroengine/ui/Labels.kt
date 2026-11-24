@@ -9,6 +9,7 @@ import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.Profile
 import com.fakhrads.zeroengine.kprofiles.KProfiles
+import com.fakhrads.zeroengine.thermal.SystemMode
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 
 /** The KProfiles modes in the order they are offered. */
@@ -100,4 +101,20 @@ fun profileSummary(profile: Profile) =
         Profile.PERFORMANCE -> R.string.profile_performance_summary
         Profile.BALANCED -> R.string.profile_balanced_summary
         Profile.BATTERY -> R.string.profile_battery_summary
+    }
+
+fun systemModeLabel(mode: SystemMode) =
+    when (mode) {
+        SystemMode.ECO -> R.string.system_mode_eco
+        SystemMode.BALANCED -> R.string.system_mode_balanced
+        SystemMode.SMOOTH -> R.string.system_mode_smooth
+        SystemMode.PERFORMANCE -> R.string.system_mode_performance
+    }
+
+fun systemModeSummary(mode: SystemMode) =
+    when (mode) {
+        SystemMode.ECO -> R.string.system_mode_eco_summary
+        SystemMode.BALANCED -> R.string.system_mode_balanced_summary
+        SystemMode.SMOOTH -> R.string.system_mode_smooth_summary
+        SystemMode.PERFORMANCE -> R.string.system_mode_performance_summary
     }

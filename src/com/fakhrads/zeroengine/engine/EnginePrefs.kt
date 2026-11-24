@@ -8,8 +8,10 @@ package com.fakhrads.zeroengine.engine
 import android.content.Context
 import android.content.SharedPreferences
 import com.fakhrads.zeroengine.kprofiles.KProfiles
+import com.fakhrads.zeroengine.thermal.SystemMode
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.touch.Touch
+import com.fakhrads.zeroengine.tuning.KernelTweaks
 
 /** ZeroEngine's own settings. The games and their profiles are in GameRegistry. */
 class EnginePrefs(context: Context) {
@@ -25,6 +27,39 @@ class EnginePrefs(context: Context) {
     var kprofilesMode: String
         get() = prefs.getString(KEY_KPROFILES_MODE, KProfiles.MODE_BALANCED)!!
         set(value) = prefs.edit().putString(KEY_KPROFILES_MODE, value).apply()
+
+    /** Whether Expert mode owns manual Thermal/KProfiles and low-level kernel tweaks. */
+    var globalExpertMode: Boolean
+        get() = prefs.getBoolean(KEY_GLOBAL_EXPERT, false)
+        set(value) = prefs.edit().putBoolean(KEY_GLOBAL_EXPERT, value).apply()
+
+    /** The unified everyday mode chosen on the Device tab when [globalExpertMode] is off. */
+    val systemMode: SystemMode
+        get() =
+            SystemMode.fromId(prefs.getString(KEY_SYSTEM_MODE, null))
+                ?: SystemMode.infer(thermalMode, kprofilesMode)
+
+    /** Applies a unified [SystemMode] by writing its paired thermal and KProfiles values together. */
+    fun selectSystemMode(mode: SystemMode) {
+        prefs.edit()
+            .putString(KEY_SYSTEM_MODE, mode.id)
+            .putString(KEY_THERMAL_MODE, mode.thermalMode)
+            .putString(KEY_KPROFILES_MODE, mode.kprofilesMode)
+            .apply()
+    }
+
+    /** Turns Expert mode off, resets low-level kernel knobs, and restores [systemMode]. */
+    fun disableExpertMode(context: Context) {
+        val target = systemMode
+        KernelTweaks.setApplyAtBoot(context, false)
+        KernelTweaks.resetAll(context)
+        prefs.edit()
+            .putBoolean(KEY_GLOBAL_EXPERT, false)
+            .putString(KEY_SYSTEM_MODE, target.id)
+            .putString(KEY_THERMAL_MODE, target.thermalMode)
+            .putString(KEY_KPROFILES_MODE, target.kprofilesMode)
+            .apply()
+    }
 
     /**
      * The KProfiles modes were renumbered (1 Battery, 2 Balanced, 3 Performance became 2, 3, 4),
@@ -434,6 +469,8 @@ class EnginePrefs(context: Context) {
         private fun gameDndKey(pkg: String) = "game_dnd_$pkg"
         const val KEY_THERMAL_MODE = "thermal_mode"
         const val KEY_KPROFILES_MODE = "kprofiles_mode"
+        const val KEY_SYSTEM_MODE = "system_mode"
+        const val KEY_GLOBAL_EXPERT = "global_expert_mode"
         private const val KEY_KPROFILES_SCHEME = "kprofiles_scheme"
         private const val KPROFILES_SCHEME = 2
         private const val KEY_SCANNED = "scanned"

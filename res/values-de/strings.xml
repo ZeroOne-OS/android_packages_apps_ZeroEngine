@@ -516,4 +516,23 @@
     <string name="ai_summary_footer">Das Modell ist Qwen3 0.6B vom Qwen-Team (Apache 2.0), geladen von github.com/fakhrads/zeroengine-models. Es läuft auf diesem Telefon, auf der CPU, und nur solange ein Sitzungsbericht geöffnet ist. Nichts verlässt das Telefon.</string>
     <string name="panel_ai_summary_title">KI-Zusammenfassung</string>
     <string name="panel_ai_summary_summary">Optional: Sitzungszusammenfassung mit einem kleinen Modell auf dem Telefon umformulieren</string>
+
+    <!-- Unified System Mode & Expert Mode Master Controls -->
+    <string name="system_mode_title">Systemmodus</string>
+    <string name="system_mode_eco">Eco</string>
+    <string name="system_mode_balanced">Ausgewogen</string>
+    <string name="system_mode_smooth">Smooth+</string>
+    <string name="system_mode_performance">Leistung</string>
+    <string name="system_mode_eco_summary">Kühlster Alltagsbetrieb und längste Akkulaufzeit bei flüssigen Animationen.</string>
+    <string name="system_mode_balanced_summary">Intelligenter Standard: passt sich automatisch an Kamera, Video, Karten und Alltags-Apps an.</string>
+    <string name="system_mode_smooth_summary">Mehr Reaktionsfreude und höherer Temperaturspielraum für intensives 120-Hz-Scrollen.</string>
+    <string name="system_mode_performance_summary">Dauerhaft hohe Taktraten für anspruchsvolle Apps bei aktivem Xiaomi-Temperaturschutz.</string>
+    <string name="system_mode_footer">Gilt für Alltags-Apps; Spiele nutzen weiterhin ihr Profil im Tab Spiele. Aktiviere den Expertenmodus für manuelle Thermal-, KProfiles- und Kernel-Steuerung.</string>
+    <string name="system_mode_locked_title">Vom Expertenmodus gesteuert</string>
+    <string name="system_mode_open_expert">Expertenmodus öffnen</string>
+    <string name="system_mode_disable_expert">Ausschalten</string>
+    <string name="expert_active_hero_subtitle">Manuelle Thermal-, Scheduler- und Kernel-Steuerung aktiv</string>
+    <string name="expert_master_off_subtitle">Schalter aktivieren, um manuelle Thermal-, KProfiles- und Kernel-Optionen freizuschalten</string>
+    <string name="expert_profiles_title">Thermik &amp; Scheduler</string>
+    <string name="device_protection_network_title">Schutz &amp; Netzwerk</string>
 </resources>

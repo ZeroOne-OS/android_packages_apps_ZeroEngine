@@ -699,4 +699,23 @@
     <string name="device_ai_chat_ans_charging_off">tidak sedang diisi</string>
     <string name="device_ai_chat_ans_ram">Penggunaan RAM %1$d%% dengan sisa %2$d MB tersedia. %3$s</string>
     <string name="device_ai_chat_ans_general">%1$s %2$s</string>
+
+    <!-- Unified System Mode & Expert Mode Master Controls -->
+    <string name="system_mode_title">Mode sistem</string>
+    <string name="system_mode_eco">Hemat</string>
+    <string name="system_mode_balanced">Seimbang</string>
+    <string name="system_mode_smooth">Smooth+</string>
+    <string name="system_mode_performance">Performa</string>
+    <string name="system_mode_eco_summary">Suhu harian paling adem dan baterai paling awet dengan animasi antarmuka tetap halus.</string>
+    <string name="system_mode_balanced_summary">Setelan pintar harian: otomatis menyesuaikan kamera, video, peta, dan aplikasi sehari-hari.</string>
+    <string name="system_mode_smooth_summary">Responsivitas ekstra dan batas suhu lebih longgar untuk scroll berat 120 Hz dan multitasking.</string>
+    <string name="system_mode_performance_summary">Clock tinggi stabil untuk aplikasi berat dengan proteksi termal Xiaomi tetap aktif.</string>
+    <string name="system_mode_footer">Berlaku untuk aplikasi harian; game tetap mengikuti profilnya di tab Game. Aktifkan Mode Expert untuk kontrol manual Termal, KProfiles, dan kernel.</string>
+    <string name="system_mode_locked_title">Dikendalikan oleh Mode Expert</string>
+    <string name="system_mode_open_expert">Buka Mode Expert</string>
+    <string name="system_mode_disable_expert">Matikan</string>
+    <string name="expert_active_hero_subtitle">Kontrol manual termal, penjadwal, dan kernel aktif</string>
+    <string name="expert_master_off_subtitle">Nyalakan sakelar untuk membuka pengaturan manual termal, KProfiles, dan kernel</string>
+    <string name="expert_profiles_title">Termal &amp; penjadwal</string>
+    <string name="device_protection_network_title">Proteksi &amp; jaringan</string>
 </resources>

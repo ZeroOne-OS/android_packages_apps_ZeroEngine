@@ -516,4 +516,23 @@
     <string name="ai_summary_footer">Model, Qwen ekibinin Qwen3 0.6B modelidir (Apache 2.0) ve github.com/fakhrads/zeroengine-models adresinden indirilir. Bu telefonda, CPU üzerinde ve yalnızca bir oturum raporu açıkken çalışır. Telefondan hiçbir şey çıkmaz.</string>
     <string name="panel_ai_summary_title">Yapay zekâ özeti</string>
     <string name="panel_ai_summary_summary">İsteğe bağlı: oturum özetini telefondaki küçük bir modelle yeniden yaz</string>
+
+    <!-- Unified System Mode & Expert Mode Master Controls -->
+    <string name="system_mode_title">Sistem modu</string>
+    <string name="system_mode_eco">Eko</string>
+    <string name="system_mode_balanced">Dengeli</string>
+    <string name="system_mode_smooth">Smooth+</string>
+    <string name="system_mode_performance">Performans</string>
+    <string name="system_mode_eco_summary">Akıcı arayüzü korurken en serin günlük kullanım ve en uzun pil ömrü.</string>
+    <string name="system_mode_balanced_summary">Akıllı günlük varsayılan: kamera, video, harita ve günlük uygulamalara uyum sağlar.</string>
+    <string name="system_mode_smooth_summary">Yoğun 120 Hz kaydırma ve çoklu görev için ekstra tepkisellik ve termal pay.</string>
+    <string name="system_mode_performance_summary">Xiaomi termal koruması açık kalırken yoğun uygulamalar için yüksek saat hızları.</string>
+    <string name="system_mode_footer">Günlük uygulamalara uygulanır; oyunlar Oyunlar sekmesindeki kendi profilini kullanır. Manuel Termal, KProfiles ve çekirdek ayarı için Uzman modunu açın.</string>
+    <string name="system_mode_locked_title">Uzman modu tarafından yönetiliyor</string>
+    <string name="system_mode_open_expert">Uzman modunu aç</string>
+    <string name="system_mode_disable_expert">Kapat</string>
+    <string name="expert_active_hero_subtitle">Manuel termal, zamanlayıcı ve çekirdek kontrolü etkin</string>
+    <string name="expert_master_off_subtitle">Manuel termal, KProfiles ve çekirdek ayarlarını açmak için anahtarı etkinleştirin</string>
+    <string name="expert_profiles_title">Termal ve zamanlayıcı</string>
+    <string name="device_protection_network_title">Koruma ve ağ</string>
 </resources>

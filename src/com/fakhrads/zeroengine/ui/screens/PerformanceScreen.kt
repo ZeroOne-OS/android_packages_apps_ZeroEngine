@@ -6,109 +6,144 @@
 package com.fakhrads.zeroengine.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.AutoMode
 import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Rocket
 import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.SignalCellularAlt
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.net.MobileDataAlwaysOn
+import com.fakhrads.zeroengine.thermal.SystemMode
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.thermal.ThermalScenario
-import com.fakhrads.zeroengine.ui.KPROFILES_MODES
 import com.fakhrads.zeroengine.ui.Routes
 import com.fakhrads.zeroengine.ui.TabNav
-import com.fakhrads.zeroengine.ui.THERMAL_MODES
-import com.fakhrads.zeroengine.ui.components.Choice
-import com.fakhrads.zeroengine.ui.components.ChoiceList
-import com.fakhrads.zeroengine.ui.components.ConfirmDialog
 import com.fakhrads.zeroengine.ui.components.FooterText
-import com.fakhrads.zeroengine.ui.components.SettingSlider
-import com.fakhrads.zeroengine.ui.components.SettingSwitch
+import com.fakhrads.zeroengine.ui.components.Haptic
 import com.fakhrads.zeroengine.ui.components.HeroCard
 import com.fakhrads.zeroengine.ui.components.HeroStat
 import com.fakhrads.zeroengine.ui.components.NavRow
+import com.fakhrads.zeroengine.ui.components.SettingSlider
+import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.SettingsCard
 import com.fakhrads.zeroengine.ui.components.TabScaffold
+import com.fakhrads.zeroengine.ui.components.rememberHaptic
+import com.fakhrads.zeroengine.ui.components.squishable
 import com.fakhrads.zeroengine.ui.isThermalBypass
 import com.fakhrads.zeroengine.ui.kprofilesLabel
-import com.fakhrads.zeroengine.ui.kprofilesSummary
 import com.fakhrads.zeroengine.ui.rememberPolled
 import com.fakhrads.zeroengine.ui.rememberPrefsVersion
-import com.fakhrads.zeroengine.ui.thermalChoice
+import com.fakhrads.zeroengine.ui.systemModeLabel
+import com.fakhrads.zeroengine.ui.systemModeSummary
 import com.fakhrads.zeroengine.ui.thermalLabel
-import com.fakhrads.zeroengine.ui.thermalSummary
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val HERO_REFRESH_MS = 3000L
 
+private fun systemModeIcon(mode: SystemMode): ImageVector =
+    when (mode) {
+        SystemMode.ECO -> Icons.Default.BatterySaver
+        SystemMode.BALANCED -> Icons.Default.Balance
+        SystemMode.SMOOTH -> Icons.Default.Bolt
+        SystemMode.PERFORMANCE -> Icons.Default.Rocket
+    }
+
 /**
- * The Device tab: what the phone runs now (CPU profile, thermal mode, temperatures), the defaults
- * for apps that are not games, and the tools that look at or tune the device. It took in Home's
- * status card and shortcuts and the Charging tab.
+ * The Device tab: unified everyday system mode (Eco, Balanced, Smooth+, Performance) with automatic
+ * lockout when Expert mode takes manual control, overheat protection, network, and device tools.
  */
 @Composable
 fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { EnginePrefs(context) }
-    // The engine writes the kernel nodes when these settings change
+    val scope = rememberCoroutineScope()
     rememberPrefsVersion()
+
     val kpAvailable = remember { KProfiles.isAvailable() }
     val thermalAvailable = remember { ThermalScenario.isAvailable() }
-    var confirmBypass by remember { mutableStateOf(false) }
-    val kpMode = prefs.kprofilesMode
-    // ZeroEngine's choice, or what the system has while none is made
+    val expertActive = prefs.globalExpertMode
+    val sysMode = prefs.systemMode
+    val thermalMode = prefs.thermalMode
+    val kpMode = if (isThermalBypass(thermalMode)) {
+        KProfiles.MODE_ULTRA_HIGH_PERFORMANCE
+    } else {
+        prefs.kprofilesMode
+    }
     val mobileDataOn = prefs.mobileDataAlwaysOn ?: MobileDataAlwaysOn.current(context)
     val heatGuardOn = prefs.heatGuard
     val heatTrigger = prefs.heatGuardTriggerC
     val heatRelease = prefs.heatGuardReleaseC
-    val thermalMode = prefs.thermalMode
     val appCount = prefs.configuredAppThermalCount()
     val temps = rememberPolled(HERO_REFRESH_MS, Temperatures.Summary(null, null, null)) {
         Temperatures.summary(context.applicationContext)
     }
     val unknown = stringResource(R.string.temp_unknown)
     var menu by remember { mutableStateOf(false) }
+
+    val effectiveStatusText = stringResource(
+        R.string.overlay_effective,
+        stringResource(thermalLabel(thermalMode)),
+        stringResource(kprofilesLabel(kpMode)),
+    )
 
     TabScaffold(
         title = stringResource(R.string.nav_device),
@@ -144,13 +179,14 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
     ) {
         item {
             HeroCard(
-                // The thermal mode can pick the CPU profile; the card shows the one in effect
                 title = stringResource(
-                    kprofilesLabel(KProfiles.forThermalMode(thermalMode) ?: kpMode)
+                    if (expertActive) R.string.expert_title else systemModeLabel(sysMode)
                 ),
-                subtitle = stringResource(R.string.hero_status_subtitle),
-                icon = Icons.Default.Speed,
-                active = kpMode != KProfiles.MODE_DISABLED,
+                subtitle = stringResource(
+                    if (expertActive) R.string.expert_active_hero_subtitle else R.string.hero_status_subtitle
+                ),
+                icon = if (expertActive) Icons.Default.Science else systemModeIcon(sysMode),
+                active = expertActive || kpMode != KProfiles.MODE_DISABLED,
                 stats = listOf(
                     HeroStat(stringResource(R.string.hero_stat_battery), Temperatures.format(temps.battery, unknown)),
                     HeroStat(stringResource(R.string.hero_stat_board), Temperatures.format(temps.board, unknown)),
@@ -158,6 +194,7 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
                 ),
                 chips = listOf(
                     Icons.Default.Thermostat to stringResource(thermalLabel(thermalMode)),
+                    Icons.Default.Memory to stringResource(R.string.hero_chip_kprofiles, stringResource(kprofilesLabel(kpMode))),
                     Icons.Default.Apps to if (appCount > 0) {
                         pluralStringResource(R.plurals.app_profiles_summary, appCount, appCount)
                     } else {
@@ -167,60 +204,120 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
             )
         }
 
+        // 1. Unified System Mode (2x2 Grid) + Expert Mode Lockout & Entry
         item {
-            SettingsCard(title = stringResource(R.string.kprofiles_category_title), icon = Icons.Default.Memory) {
-                ChoiceList(
-                    choices = KPROFILES_MODES.map {
-                        Choice(
-                            value = it,
-                            title = stringResource(kprofilesLabel(it)),
-                            summary = stringResource(kprofilesSummary(it)),
-                            icon = when (it) {
-                                KProfiles.MODE_COOL_BATTERY -> Icons.Default.AcUnit
-                                KProfiles.MODE_BATTERY -> Icons.Default.BatterySaver
-                                KProfiles.MODE_BALANCED -> Icons.Default.Balance
-                                KProfiles.MODE_HIGH_PERFORMANCE -> Icons.Default.Bolt
-                                KProfiles.MODE_ULTRA_HIGH_PERFORMANCE -> Icons.Default.Rocket
-                                else -> Icons.Default.PowerSettingsNew
-                            }
-                        )
-                    },
-                    selected = kpMode,
-                    enabled = kpAvailable,
-                    onSelect = { prefs.kprofilesMode = it }
+            SettingsCard(title = stringResource(R.string.system_mode_title), icon = Icons.Default.Speed) {
+                val modesEnabled = !expertActive && (kpAvailable || thermalAvailable)
+                SystemModeGrid(
+                    selected = sysMode,
+                    enabled = modesEnabled,
+                    onSelect = { prefs.selectSystemMode(it) }
                 )
-                FooterText(
-                    stringResource(
-                        if (kpAvailable) R.string.kprofiles_mode_footer else R.string.kprofiles_unavailable_summary
+
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .alpha(if (expertActive) 0.5f else 1f)
+                ) {
+                    Text(
+                        text = stringResource(systemModeSummary(sysMode)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                     )
+                }
+
+                AnimatedVisibility(visible = expertActive) {
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.75f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.Science,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.system_mode_locked_title),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                                    )
+                                    Text(
+                                        text = effectiveStatusText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+                                    )
+                                }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                FilledTonalButton(
+                                    onClick = { open(Routes.EXPERT) },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(stringResource(R.string.system_mode_open_expert))
+                                }
+                                TextButton(
+                                    onClick = {
+                                        scope.launch {
+                                            withContext(Dispatchers.IO) { prefs.disableExpertMode(context) }
+                                        }
+                                    }
+                                ) {
+                                    Text(stringResource(R.string.system_mode_disable_expert))
+                                }
+                            }
+                        }
+                    }
+                }
+
+                NavRow(
+                    title = stringResource(R.string.app_profiles_title),
+                    summary = if (appCount > 0) {
+                        pluralStringResource(R.plurals.app_profiles_summary, appCount, appCount)
+                    } else {
+                        stringResource(R.string.app_profiles_summary_none)
+                    },
+                    icon = Icons.Default.Apps,
+                    onClick = { open(Routes.APP_PROFILES) }
                 )
+
+                NavRow(
+                    title = stringResource(R.string.expert_title),
+                    summary = if (expertActive) effectiveStatusText else stringResource(R.string.expert_summary),
+                    icon = Icons.Default.Science,
+                    onClick = { open(Routes.EXPERT) }
+                )
+
+                if (!thermalAvailable && !kpAvailable) {
+                    FooterText(stringResource(R.string.thermal_unavailable_summary))
+                } else {
+                    FooterText(stringResource(R.string.system_mode_footer))
+                }
             }
         }
 
+        // 2. Thermal Safety & Connectivity
         item {
-            SettingsCard(title = stringResource(R.string.thermal_category_title), icon = Icons.Default.Thermostat) {
-                ChoiceList(
-                    choices = THERMAL_MODES.map {
-                        Choice(
-                            value = it,
-                            title = stringResource(thermalLabel(it)),
-                            summary = stringResource(thermalSummary(it)),
-                            icon = when (it) {
-                                ThermalScenario.MODE_ULTRA_COOL -> Icons.Default.AcUnit
-                                ThermalScenario.MODE_NORMAL -> Icons.Default.BatteryFull
-                                ThermalScenario.MODE_NORMAL_PLUS -> Icons.Default.WbSunny
-                                ThermalScenario.MODE_PERFORMANCE -> Icons.Default.Whatshot
-                                ThermalScenario.MODE_BYPASS -> Icons.Default.Warning
-                                else -> Icons.Default.AutoMode
-                            }
-                        )
-                    },
-                    selected = thermalChoice(thermalMode),
-                    enabled = thermalAvailable,
-                    onSelect = {
-                        if (isThermalBypass(it)) confirmBypass = true else prefs.thermalMode = it
-                    }
-                )
+            SettingsCard(
+                title = stringResource(R.string.device_protection_network_title),
+                icon = Icons.Default.Security
+            ) {
                 SettingSwitch(
                     title = stringResource(R.string.heat_guard_setting_title),
                     subtitle = stringResource(
@@ -232,7 +329,7 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
                     onCheckedChange = { prefs.heatGuard = it },
                 )
                 AnimatedVisibility(visible = heatGuardOn) {
-                    Column(modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)) {
+                    Column(modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)) {
                         SettingSlider(
                             title = stringResource(R.string.heat_guard_trigger_title),
                             value = heatTrigger,
@@ -253,26 +350,7 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
                         )
                     }
                 }
-                NavRow(
-                    title = stringResource(R.string.app_profiles_title),
-                    summary = if (appCount > 0) {
-                        pluralStringResource(R.plurals.app_profiles_summary, appCount, appCount)
-                    } else {
-                        stringResource(R.string.app_profiles_summary_none)
-                    },
-                    icon = Icons.Default.Apps,
-                    onClick = { open(Routes.APP_PROFILES) }
-                )
-                FooterText(
-                    stringResource(
-                        if (thermalAvailable) R.string.thermal_mode_footer else R.string.thermal_unavailable_summary
-                    )
-                )
-            }
-        }
 
-        item {
-            SettingsCard(title = stringResource(R.string.network_category_title), icon = Icons.Default.SignalCellularAlt) {
                 SettingSwitch(
                     title = stringResource(R.string.mobile_data_always_on_title),
                     subtitle = stringResource(R.string.mobile_data_always_on_summary),
@@ -283,6 +361,7 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
             }
         }
 
+        // 3. Hardware & Telemetry Tools
         item {
             SettingsCard(title = stringResource(R.string.overlay_tools), icon = Icons.Default.Monitor) {
                 NavRow(
@@ -309,27 +388,99 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
                     icon = Icons.Default.WaterDrop,
                     onClick = { open(Routes.WET_TOUCH) }
                 )
-                NavRow(
-                    title = stringResource(R.string.expert_title),
-                    summary = stringResource(R.string.expert_summary),
-                    icon = Icons.Default.Science,
-                    onClick = { open(Routes.EXPERT) }
-                )
             }
         }
     }
+}
 
-    if (confirmBypass) {
-        ConfirmDialog(
-            title = stringResource(R.string.thermal_nolimits_title),
-            message = stringResource(R.string.thermal_nolimits_message),
-            icon = Icons.Default.Warning,
-            confirmLabel = stringResource(R.string.thermal_nolimits_confirm),
-            onConfirm = {
-                prefs.thermalMode = ThermalScenario.MODE_BYPASS
-                confirmBypass = false
-            },
-            onDismiss = { confirmBypass = false }
-        )
+@Composable
+private fun SystemModeGrid(
+    selected: SystemMode,
+    enabled: Boolean,
+    onSelect: (SystemMode) -> Unit,
+) {
+    val haptic = rememberHaptic()
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .alpha(if (enabled) 1f else 0.45f),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        SystemMode.entries.chunked(2).forEach { pair ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                pair.forEach { mode ->
+                    val isSelected = mode == selected
+                    val bg by animateColorAsState(
+                        if (isSelected) colors.primaryContainer
+                        else colors.surfaceVariant.copy(alpha = 0.6f),
+                        label = "sysmode_bg"
+                    )
+                    Surface(
+                        onClick = {
+                            if (!isSelected) {
+                                haptic(Haptic.CLICK)
+                                onSelect(mode)
+                            }
+                        },
+                        enabled = enabled,
+                        modifier = Modifier
+                            .weight(1f)
+                            .squishable(enabled, scaleDown = 0.95f),
+                        shape = MaterialTheme.shapes.large,
+                        color = bg,
+                        border = if (isSelected) BorderStroke(1.5.dp, colors.primary) else null
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (isSelected) colors.primary
+                                            else colors.onSurfaceVariant.copy(alpha = 0.12f)
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = systemModeIcon(mode),
+                                        contentDescription = null,
+                                        tint = if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        tint = colors.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = stringResource(systemModeLabel(mode)),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                color = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }

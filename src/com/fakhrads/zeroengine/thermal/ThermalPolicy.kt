@@ -74,7 +74,7 @@ object ThermalPolicy {
             global != ThermalScenario.MODE_AUTO ->
                 Effective(
                     ThermalScenario.modeToScenario(global, interactive),
-                    KProfiles.forThermalMode(global) ?: kprofiles,
+                    kprofiles,
                     global,
                     Source.GLOBAL
                 )
