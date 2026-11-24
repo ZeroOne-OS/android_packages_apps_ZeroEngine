@@ -46,6 +46,7 @@ import com.fakhrads.zeroengine.ui.components.SubScaffold
 import com.fakhrads.zeroengine.ui.isThermalBypass
 import com.fakhrads.zeroengine.ui.launchableApps
 import com.fakhrads.zeroengine.ui.profileName
+import com.fakhrads.zeroengine.ui.systemModeLabel
 import com.fakhrads.zeroengine.ui.thermalChoice
 import com.fakhrads.zeroengine.ui.thermalLabel
 import kotlinx.coroutines.Dispatchers
@@ -72,9 +73,20 @@ fun AppProfilesScreen(onBack: () -> Unit) {
         value = list
     }
     val managedGames = remember(apps) { registry.games() }
-    val globalLabel = stringResource(thermalLabel(prefs.thermalMode))
+    val globalLabel = if (prefs.globalExpertMode) {
+        stringResource(thermalLabel(prefs.thermalMode))
+    } else {
+        stringResource(systemModeLabel(prefs.systemMode))
+    }
     val followGlobal = stringResource(R.string.app_profile_follow_global, globalLabel)
     val gamesCategory = stringResource(R.string.games_category_title)
+    val q = query.trim().lowercase()
+    val shown = remember(apps, q) {
+        val list = apps ?: emptyList()
+        if (q.isEmpty()) list else list.filter {
+            it.label.lowercase().contains(q) || it.packageName.lowercase().contains(q)
+        }
+    }
 
     fun apply(app: AppEntry, mode: String) {
         prefs.setAppThermalProfile(app.packageName, mode)
@@ -92,16 +104,9 @@ fun AppProfilesScreen(onBack: () -> Unit) {
         },
         header = { SearchField(query) { query = it } }
     ) {
-        val list = apps
-        if (list == null) {
+        if (apps == null) {
             item { Loading() }
         } else {
-            val q = query.trim().lowercase()
-            val shown = remember(list, q) {
-                if (q.isEmpty()) list else list.filter {
-                    it.label.lowercase().contains(q) || it.packageName.lowercase().contains(q)
-                }
-            }
             items(shown, key = { it.packageName }) { app ->
                 val mode = profiles[app.packageName] ?: ThermalScenario.MODE_AUTO
                 val gameProfile = managedGames[app.packageName]
