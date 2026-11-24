@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Rocket
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Security
@@ -50,6 +51,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,16 +72,20 @@ import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.net.MobileDataAlwaysOn
+import com.fakhrads.zeroengine.net.TcpCongestion
 import com.fakhrads.zeroengine.thermal.SystemMode
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.ui.Routes
 import com.fakhrads.zeroengine.ui.TabNav
+import com.fakhrads.zeroengine.ui.components.Choice
+import com.fakhrads.zeroengine.ui.components.ChoiceBottomSheet
 import com.fakhrads.zeroengine.ui.components.FooterText
 import com.fakhrads.zeroengine.ui.components.Haptic
 import com.fakhrads.zeroengine.ui.components.HeroCard
 import com.fakhrads.zeroengine.ui.components.HeroStat
 import com.fakhrads.zeroengine.ui.components.NavRow
+import com.fakhrads.zeroengine.ui.components.PickerRow
 import com.fakhrads.zeroengine.ui.components.SettingSlider
 import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.SettingsCard
@@ -138,6 +144,17 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
     }
     val unknown = stringResource(R.string.temp_unknown)
     var menu by remember { mutableStateOf(false) }
+    var tcpChoices by remember { mutableStateOf<List<String>>(emptyList()) }
+    var tcpCurrent by remember { mutableStateOf(prefs.tcpCongestion ?: "bbr") }
+    var tcpSheetOpen by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        val (avail, cur) = withContext(Dispatchers.IO) {
+            TcpCongestion.available() to (TcpCongestion.current() ?: prefs.tcpCongestion ?: "bbr")
+        }
+        tcpChoices = avail
+        tcpCurrent = cur
+    }
 
     val effectiveStatusText = stringResource(
         R.string.overlay_effective,
@@ -351,6 +368,16 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
                     }
                 }
 
+                if (tcpChoices.size >= 2) {
+                    PickerRow(
+                        title = stringResource(R.string.expert_tcp),
+                        valueText = TcpCongestion.displayName(tcpCurrent),
+                        icon = Icons.Default.NetworkCheck,
+                        isCustomized = prefs.tcpCongestion != null && tcpCurrent != "bbr",
+                        onClick = { tcpSheetOpen = true },
+                    )
+                }
+
                 SettingSwitch(
                     title = stringResource(R.string.mobile_data_always_on_title),
                     subtitle = stringResource(R.string.mobile_data_always_on_summary),
@@ -390,6 +417,33 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
                 )
             }
         }
+    }
+
+    if (tcpSheetOpen && tcpChoices.isNotEmpty()) {
+        ChoiceBottomSheet(
+            title = stringResource(R.string.expert_tcp),
+            choices = tcpChoices.map { algo ->
+                Choice(
+                    value = algo,
+                    title = TcpCongestion.displayName(algo),
+                    summary = TcpCongestion.descriptionRes(algo)?.let { stringResource(it) },
+                    icon = Icons.Default.NetworkCheck,
+                )
+            },
+            selected = tcpCurrent,
+            onSelect = { chosen ->
+                scope.launch {
+                    val actual = withContext(Dispatchers.IO) {
+                        TcpCongestion.select(context, chosen)
+                        // Give init a brief moment to write /proc/sys/net/ipv4/tcp_congestion_control
+                        kotlinx.coroutines.delay(80)
+                        TcpCongestion.current() ?: chosen
+                    }
+                    tcpCurrent = actual
+                }
+            },
+            onDismiss = { tcpSheetOpen = false },
+        )
     }
 }
 

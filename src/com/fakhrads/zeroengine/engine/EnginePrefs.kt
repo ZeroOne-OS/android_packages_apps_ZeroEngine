@@ -110,6 +110,15 @@ class EnginePrefs(context: Context) {
         get() = prefs.getString(KEY_PING_HOST, DEFAULT_PING_HOST) ?: DEFAULT_PING_HOST
         set(value) = prefs.edit().putString(KEY_PING_HOST, value.trim()).apply()
 
+    /** Chosen TCP congestion control algorithm ("bbr", "cubic", ...), or null for kernel default. */
+    var tcpCongestion: String?
+        get() = prefs.getString(KEY_TCP_CC, null)
+        set(value) {
+            prefs.edit().apply {
+                if (value.isNullOrBlank()) remove(KEY_TCP_CC) else putString(KEY_TCP_CC, value)
+            }.apply()
+        }
+
     /** Whether the connection figures are measured and shown in a notification while playing. */
     var networkNotice: Boolean
         get() = prefs.getBoolean(KEY_NETWORK_NOTICE, true)
@@ -528,6 +537,7 @@ class EnginePrefs(context: Context) {
         const val KEY_REFRESH_PER_GAME = "refresh_per_game"
         const val KEY_AUTO_BOOST = "auto_boost"
         const val KEY_MOBILE_DATA_ALWAYS_ON = "mobile_data_always_on"
+        const val KEY_TCP_CC = "tcp_cc"
         const val KEY_HEAT_GUARD = "heat_guard"
         const val KEY_HEAT_GUARD_TRIGGER_C = "heat_guard_trigger_c"
         const val KEY_HEAT_GUARD_RELEASE_C = "heat_guard_release_c"

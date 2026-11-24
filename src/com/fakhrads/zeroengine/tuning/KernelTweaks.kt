@@ -149,8 +149,8 @@ object KernelTweaks {
             reset ?: prefs.getString(ORIG_PREFIX + key, null)
     }
 
-    /** The knobs this kernel has, that ZeroEngine can read. */
-    fun knobs(): List<Knob> = cpuKnobs() + schedulerKnobs() + gpuKnobs() + storageKnobs() + networkKnobs()
+    /** The knobs this kernel has, that ZeroEngine can read. TCP lives on the main Device tab. */
+    fun knobs(): List<Knob> = cpuKnobs() + schedulerKnobs() + gpuKnobs() + storageKnobs()
 
     // WALT sched_boost through perfd, see SchedBoost: 0 hands it back to perfd's own hints.
     // system_app cannot read /proc/sys/walt, and the value there mixes in perfd's own boosts.

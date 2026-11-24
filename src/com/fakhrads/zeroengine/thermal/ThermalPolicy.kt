@@ -113,7 +113,7 @@ object ThermalPolicy {
                 )
             Profile.BALANCED ->
                 Effective(
-                    ThermalScenario.NORMAL,
+                    ThermalScenario.STRICT_GAME,
                     KProfiles.MODE_BALANCED,
                     ThermalScenario.MODE_NORMAL,
                     Source.GAME

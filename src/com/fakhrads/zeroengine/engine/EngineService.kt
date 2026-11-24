@@ -721,12 +721,12 @@ class EngineService : Service() {
         Touch.setPanelOrientation(current)
     }
 
-    /** Adds the games installed before ZeroEngine, once. */
+    /** Adds the games installed before ZeroEngine, once. Heavy (48 C) stays strictly manual. */
     private fun scanOnce() {
         if (prefs.scanned) return
         val found = detector.installedGames().filter { !registry.isGame(it) && !registry.isDenied(it) }
         found.forEach { pkg ->
-            registry.put(pkg, if (detector.isHeavyGame(pkg)) Profile.HEAVY else Profile.DEFAULT)
+            registry.put(pkg, Profile.DEFAULT)
         }
         Log.i(TAG, "Scan added ${found.size} games")
         prefs.scanned = true
@@ -736,7 +736,7 @@ class EngineService : Service() {
     private fun onPackageAdded(pkg: String) {
         if (!registry.autoDetect || registry.isGame(pkg) || registry.isDenied(pkg)) return
         if (detector.isGame(pkg)) {
-            registry.put(pkg, if (detector.isHeavyGame(pkg)) Profile.HEAVY else Profile.DEFAULT)
+            registry.put(pkg, Profile.DEFAULT)
             gameModes.configure(pkg)
         }
     }

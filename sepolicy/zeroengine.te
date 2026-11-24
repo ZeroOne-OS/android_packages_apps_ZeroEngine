@@ -39,6 +39,7 @@ allow system_app sysfs_devices_system_cpu:file w_file_perms;
 allow system_app vendor_sysfs_kgsl:file w_file_perms;
 r_dir_file(system_app, vendor_sysfs_sd)
 allow system_app vendor_sysfs_sd:file w_file_perms;
+r_dir_file(system_app, proc_net)
 # No rule for /proc/net/{tcp,tcp6,udp,udp6}. Reading them is
 #   neverallow { appdomain -shell } proc_net_tcp_udp:file *;
 # in private/app.te, and system_app is one of the app domains it names. A neverallow is a build time
