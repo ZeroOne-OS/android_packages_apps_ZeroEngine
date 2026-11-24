@@ -33,17 +33,35 @@ object SchedBoost {
         Executors.newSingleThreadScheduledExecutor { r ->
             Thread(r, "ZeroEngineSchedBoost").apply { isDaemon = true }
         }
+    private var manualHeld = false
+    private var gameHeavyHeld = false
     private var held = false
     private var renewal: ScheduledFuture<*>? = null
 
     fun isSupported(): Boolean = RomPlatform.perfSchedBoostSupported()
 
+    /** Manual Expert-mode toggle (KernelTweaks). */
     @Synchronized
     fun set(enabled: Boolean): Boolean {
+        manualHeld = enabled
+        return syncLocked()
+    }
+
+    /** Automatic hold while a Heavy-profile game is active in the foreground. */
+    @Synchronized
+    fun setGameHeavy(enabled: Boolean): Boolean {
+        if (gameHeavyHeld == enabled) return true
+        gameHeavyHeld = enabled
+        return syncLocked()
+    }
+
+    private fun syncLocked(): Boolean {
+        val want = manualHeld || gameHeavyHeld
+        if (want == held) return true
         renewal?.cancel(false)
         renewal = null
         held = false
-        if (!enabled) return RomPlatform.perfSchedBoost(false, 0)
+        if (!want) return RomPlatform.perfSchedBoost(false, 0)
         if (!RomPlatform.perfSchedBoost(true, LOCK_MS)) return false
         held = true
         renewal =

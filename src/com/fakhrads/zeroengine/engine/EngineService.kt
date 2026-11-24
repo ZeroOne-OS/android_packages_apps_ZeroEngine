@@ -47,6 +47,7 @@ import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.wifi.WifiPowerSave
 import com.fakhrads.zeroengine.touch.Touch
 import com.fakhrads.zeroengine.tuning.KernelTweaks
+import com.fakhrads.zeroengine.tuning.SchedBoost
 
 /**
  * Follows the foreground app and sets the thermal scenario for it, and while a game is in front
@@ -371,6 +372,7 @@ class EngineService : Service() {
             ThermalScenario.apply(ThermalScenario.NORMAL)
             // With no engine to follow the foreground, the CPU profile is the one the user set
             KProfiles.setMode(prefs.kprofilesMode)
+            if (SchedBoost.isSupported()) SchedBoost.setGameHeavy(false)
             // After leaveGame, which hands the session its last write: shut down first, the
             // session thread dropped that write and the game's row stayed unfinished
             session.shutdown()
@@ -422,6 +424,9 @@ class EngineService : Service() {
         )
         ThermalScenario.apply(effective.scenario)
         KProfiles.setMode(effective.kprofiles)
+        if (SchedBoost.isSupported()) {
+            SchedBoost.setGameHeavy(awake && game != null && profile == Profile.HEAVY)
+        }
 
         if (game != activeGame) {
             if (game == null && !awake && activeGame != null) {
@@ -719,7 +724,9 @@ class EngineService : Service() {
     private fun scanOnce() {
         if (prefs.scanned) return
         val found = detector.installedGames().filter { !registry.isGame(it) && !registry.isDenied(it) }
-        found.forEach { registry.put(it, Profile.DEFAULT) }
+        found.forEach { pkg ->
+            registry.put(pkg, if (detector.isHeavyGame(pkg)) Profile.HEAVY else Profile.DEFAULT)
+        }
         Log.i(TAG, "Scan added ${found.size} games")
         prefs.scanned = true
     }
@@ -728,7 +735,7 @@ class EngineService : Service() {
     private fun onPackageAdded(pkg: String) {
         if (!registry.autoDetect || registry.isGame(pkg) || registry.isDenied(pkg)) return
         if (detector.isGame(pkg)) {
-            registry.put(pkg, Profile.DEFAULT)
+            registry.put(pkg, if (detector.isHeavyGame(pkg)) Profile.HEAVY else Profile.DEFAULT)
             gameModes.configure(pkg)
         }
     }
