@@ -357,13 +357,16 @@ fun ExpertScreen(onBack: () -> Unit) {
     }
 }
 
-/** Sched boost values are numbers; everything else shows the kernel's own name. */
+/** Sched boost values are numbers and bbr runs BBRv3; everything else shows the kernel's own name. */
 @Composable
 private fun choiceTitle(kind: Kind, label: String): String =
-    if (kind != Kind.SCHED_BOOST) label
-    else when (label) {
-        "0" -> stringResource(R.string.expert_sched_boost_off)
-        "1" -> stringResource(R.string.expert_sched_boost_full)
+    when {
+        kind == Kind.SCHED_BOOST -> when (label) {
+            "0" -> stringResource(R.string.expert_sched_boost_off)
+            "1" -> stringResource(R.string.expert_sched_boost_full)
+            else -> label
+        }
+        kind == Kind.TCP && label == "bbr" -> "BBRv3"
         else -> label
     }
 

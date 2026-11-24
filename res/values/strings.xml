@@ -385,7 +385,7 @@
     <string name="info_bfq">Fair queueing per app: shares storage time so one heavy writer cannot starve the others. Smooth under heavy background work, but costs more CPU and peak speed on UFS.\nRecommended: if big downloads or installs make the phone stutter.</string>
     <string name="info_none">No scheduler: requests go straight to the storage, which has its own queue. Lowest overhead and the best benchmark numbers, but heavy writes can delay the app in front.\nRecommended: benchmarks, or if you want raw speed.</string>
     <string name="info_cubic">The Linux default. Grows the sending window with a cubic curve and backs off when packets are lost. Works well on most Wi-Fi and mobile networks.\nRecommended: keep it unless you have a reason to change.</string>
-    <string name="info_bbr">Google BBR. Models the real bandwidth and delay of the path instead of waiting for packet loss, so it keeps speed on lossy or far links and keeps queues short.\nRecommended: worth trying on unstable mobile data or far servers. It can take more of the link than other users on the same network.</string>
+    <string name="info_bbr">Google BBRv3. Models the real bandwidth and round-trip delay of the path while reacting to ECN and packet loss, keeping latency low, queues short, and coexistence fair with CUBIC/Reno flows.\nRecommended: default and best choice for gaming, unstable mobile data, and distant servers.</string>
     <string name="info_reno">The classic loss based algorithm. The oldest and usually slower than cubic on fast networks.\nRecommended: compatibility tests only.</string>
     <string name="monitor_graph_title">Load, last 2 minutes</string>
     <string name="monitor_cpu">CPU</string>

@@ -314,7 +314,7 @@
     <string name="info_bfq">Hàng đợi công bằng theo ứng dụng: chia thời gian bộ nhớ để một ứng dụng ghi nặng không làm các ứng dụng khác chờ mãi. Mượt khi có tác vụ nền nặng, nhưng tốn CPU hơn và giảm tốc độ đỉnh trên UFS.\nKhuyên dùng: nếu tải xuống hoặc cài đặt lớn làm máy giật.</string>
     <string name="info_none">Không có bộ lập lịch: yêu cầu đi thẳng tới bộ nhớ, vốn có hàng đợi riêng. Tốn ít nhất và điểm benchmark cao nhất, nhưng ghi nặng có thể làm chậm ứng dụng phía trước.\nKhuyên dùng: benchmark, hoặc nếu bạn muốn tốc độ thô.</string>
     <string name="info_cubic">Mặc định của Linux. Mở rộng cửa sổ gửi theo đường cong bậc ba và lùi lại khi mất gói. Hoạt động tốt trên hầu hết mạng Wi-Fi và di động.\nKhuyên dùng: giữ nguyên trừ khi bạn có lý do để đổi.</string>
-    <string name="info_bbr">Google BBR. Mô hình hóa băng thông và độ trễ thực của đường truyền thay vì chờ mất gói, nên giữ được tốc độ trên đường truyền hay mất gói hoặc ở xa và giữ hàng đợi ngắn.\nKhuyên dùng: đáng thử khi dữ liệu di động chập chờn hoặc máy chủ ở xa. Có thể chiếm nhiều đường truyền hơn người dùng khác trong cùng mạng.</string>
+    <string name="info_bbr">Google BBRv3. Mô hình hóa băng thông và độ trễ thực của đường truyền thay vì chờ mất gói, nên giữ được tốc độ trên đường truyền hay mất gói hoặc ở xa và giữ hàng đợi ngắn.\nKhuyên dùng: đáng thử khi dữ liệu di động chập chờn hoặc máy chủ ở xa. Có thể chiếm nhiều đường truyền hơn người dùng khác trong cùng mạng.</string>
     <string name="info_reno">Thuật toán dựa trên mất gói cổ điển. Lâu đời nhất và thường chậm hơn cubic trên mạng nhanh.\nKhuyên dùng: chỉ để thử tương thích.</string>
     <string name="monitor_graph_title">Tải, 2 phút qua</string>
     <string name="monitor_power">Công suất</string>

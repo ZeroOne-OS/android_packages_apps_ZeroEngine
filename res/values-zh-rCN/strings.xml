@@ -314,7 +314,7 @@
     <string name="info_bfq">按应用公平排队：分配存储时间，避免一个大量写入的应用拖垮其他应用。后台重负载时依然流畅，但在 UFS 上会消耗更多 CPU 并降低峰值速度。\n建议：如果大文件下载或安装导致手机卡顿。</string>
     <string name="info_none">无调度器：请求直接发送到自带队列的存储。开销最低，跑分最高，但大量写入可能拖慢前台应用。\n建议：跑分，或追求原始速度时。</string>
     <string name="info_cubic">Linux 默认算法。以三次曲线扩大发送窗口，丢包时回退。在大多数 Wi-Fi 和移动网络上表现良好。\n建议：没有理由更改就保持此项。</string>
-    <string name="info_bbr">Google BBR。对路径的实际带宽和延迟建模，而不是等待丢包，因此在丢包多或远距离链路上也能保持速度，并保持较短的队列。\n建议：在不稳定的移动数据或远距离服务器上值得一试。它可能比同一网络中的其他用户占用更多带宽。</string>
+    <string name="info_bbr">Google BBRv3。对路径的实际带宽和延迟建模，而不是等待丢包，因此在丢包多或远距离链路上也能保持速度，并保持较短的队列。\n建议：在不稳定的移动数据或远距离服务器上值得一试。它可能比同一网络中的其他用户占用更多带宽。</string>
     <string name="info_reno">经典的基于丢包的算法。最古老，在高速网络上通常比 cubic 慢。\n建议：仅用于兼容性测试。</string>
     <string name="monitor_graph_title">负载，最近 2 分钟</string>
     <string name="monitor_power">功率</string>

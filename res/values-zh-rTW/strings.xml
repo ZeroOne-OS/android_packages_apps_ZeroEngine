@@ -314,7 +314,7 @@
     <string name="info_bfq">依應用程式公平排隊：分配儲存時間，避免一個大量寫入的應用程式拖垮其他應用程式。背景繁重工作時依然流暢，但在 UFS 上會消耗更多 CPU 並降低峰值速度。\n建議：如果大型下載或安裝導致手機卡頓。</string>
     <string name="info_none">無排程器：要求直接傳送到自帶佇列的儲存空間。負擔最低，跑分最高，但大量寫入可能拖慢前景應用程式。\n建議：跑分，或追求原始速度時。</string>
     <string name="info_cubic">Linux 預設演算法。以三次曲線擴大傳送視窗，遺失封包時退讓。在大多數 Wi-Fi 和行動網路上表現良好。\n建議：沒有理由變更就維持此項。</string>
-    <string name="info_bbr">Google BBR。對路徑的實際頻寬和延遲建模，而不是等待封包遺失，因此在遺失多或遠距離的連線上也能維持速度，並保持較短的佇列。\n建議：在不穩定的行動數據或遠距離伺服器上值得一試。它可能比同一網路中的其他使用者佔用更多頻寬。</string>
+    <string name="info_bbr">Google BBRv3。對路徑的實際頻寬和延遲建模，而不是等待封包遺失，因此在遺失多或遠距離的連線上也能維持速度，並保持較短的佇列。\n建議：在不穩定的行動數據或遠距離伺服器上值得一試。它可能比同一網路中的其他使用者佔用更多頻寬。</string>
     <string name="info_reno">經典的以封包遺失為基礎的演算法。最古老，在高速網路上通常比 cubic 慢。\n建議：僅用於相容性測試。</string>
     <string name="monitor_graph_title">負載，最近 2 分鐘</string>
     <string name="monitor_power">功率</string>
