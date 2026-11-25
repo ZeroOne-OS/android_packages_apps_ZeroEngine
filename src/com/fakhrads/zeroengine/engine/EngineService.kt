@@ -229,7 +229,10 @@ class EngineService : Service() {
     private val displayListener =
         object : DisplayManager.DisplayListener {
             override fun onDisplayChanged(displayId: Int) {
-                if (displayId == Display.DEFAULT_DISPLAY && (touchActive || highRateEverywhere)) {
+                if (displayId == Display.DEFAULT_DISPLAY) {
+                    // Always keep the touch driver's panel orientation synced, including when a
+                    // landscape game exits back to portrait (otherwise landscape corner/edge grip
+                    // zones stay active on portrait screens).
                     updateRotation()
                 }
             }
@@ -343,6 +346,8 @@ class EngineService : Service() {
             // says, so both are set to that before a game can come in front.
             Touch.setGameMode(highRateEverywhere)
             reportRate = highRateEverywhere
+            rotation = -1
+            updateRotation()
             MobileDataAlwaysOn.enforce(this, prefs)
             heatGuard.sync()
             scanOnce()
@@ -663,20 +668,30 @@ class EngineService : Service() {
     private fun setTouch(enabled: Boolean) {
         if (enabled == touchActive) return
         touchActive = enabled
-        // Game mode sets the report rate with it, so it is sent again after the game
-        reportRate = null
         if (enabled) {
+            // Outside game mode xiaomi_touch_mode initializes GET_CUR_VALUE to 0; fall back to
+            // each filter's default so leaving a game never writes 0 over UP_THRESHOLD/filters.
             savedTuning =
-                (Touch.TUNING.keys + Touch.EXPERT_MODE)
-                    .mapNotNull { mode -> Touch.queryMode(mode).cur?.let { mode to it } }
-                    .toMap()
+                Touch.TUNING.entries.associate { (mode, range) ->
+                    val cur = Touch.queryMode(mode).cur
+                    mode to (cur?.takeIf { it > 0 } ?: range.def)
+                }
             Touch.setGameMode(true)
+            // setGameMode(true) already calls setSuperReport(true); record it so applyReportRate()
+            // does not issue a duplicate THP_REPORT_RATE SPI write holding ts->lock.
+            reportRate = true
             rotation = -1
             updateRotation()
         } else {
-            if (!highRateEverywhere) Touch.setGameMode(false)
+            if (!highRateEverywhere) {
+                Touch.setGameMode(false)
+                reportRate = false
+            }
+            Touch.setTuning(Touch.EXPERT_MODE, 0)
             savedTuning.forEach { (mode, value) -> Touch.setTuning(mode, value) }
             savedTuning = emptyMap()
+            rotation = -1
+            updateRotation()
         }
     }
 
