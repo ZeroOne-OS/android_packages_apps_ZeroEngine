@@ -669,12 +669,13 @@ class EngineService : Service() {
         if (enabled == touchActive) return
         touchActive = enabled
         if (enabled) {
-            // Outside game mode xiaomi_touch_mode initializes GET_CUR_VALUE to 0; fall back to
-            // each filter's default so leaving a game never writes 0 over UP_THRESHOLD/filters.
+            // 0 is a real value for every filter, but all of them reading 0 means the driver has
+            // none yet: then, and for a filter it does not report, leaving restores the default.
+            val current = Touch.TUNING.keys.associateWith { Touch.queryMode(it).cur }
+            val unset = current.values.all { it == null || it == 0 }
             savedTuning =
                 Touch.TUNING.entries.associate { (mode, range) ->
-                    val cur = Touch.queryMode(mode).cur
-                    mode to (cur?.takeIf { it > 0 } ?: range.def)
+                    mode to (current[mode]?.takeUnless { unset } ?: range.def)
                 }
             Touch.setGameMode(true)
             // setGameMode(true) already calls setSuperReport(true); record it so applyReportRate()
