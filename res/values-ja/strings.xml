@@ -211,7 +211,7 @@
     <string name="kprofiles_summary_balanced">クロックをハードウェアの V/F の膝点（1.05 V 未満）に保ちます</string>
     <string name="kprofiles_summary_high_performance">クロック上限を外します</string>
     <string name="kprofiles_summary_ultra_performance">強力なタッチブーストを加え、処理をすぐに大コアへ移します</string>
-    <string name="thermal_summary_auto">アプリ別: カメラ、動画、地図は専用、それ以外はノーマル</string>
+    <string name="thermal_summary_auto">アプリ別: カメラは専用、それ以外はノーマル</string>
     <string name="thermal_summary_ultra_cool">最も低い温度上限で、発熱が最小</string>
     <string name="thermal_summary_normal">日常の効率重視でバランス</string>
     <string name="thermal_summary_normal_plus">表面温度に余裕を持たせ、SNS をカクつきなく</string>
@@ -522,7 +522,7 @@
     <string name="system_mode_smooth">Smooth+</string>
     <string name="system_mode_performance">パフォーマンス</string>
     <string name="system_mode_eco_summary">滑らかなUIを保ちながら発熱を抑え、バッテリー持ちを最大化します。</string>
-    <string name="system_mode_balanced_summary">カメラ・動画・地図・日常アプリに自動最適化されるスマートな標準モード。</string>
+    <string name="system_mode_balanced_summary">カメラ・日常アプリに自動最適化されるスマートな標準モード。</string>
     <string name="system_mode_smooth_summary">120 Hzスクロールやマルチタスク向けにレスポンスと温度余裕を高めます。</string>
     <string name="system_mode_performance_summary">熱保護を維持したまま高負荷アプリ向けに高クロックを持続します。</string>
     <string name="system_mode_footer">日常アプリに適用されます（ゲームはゲームタブのプロファイルを使用）。手動のサーマル・KProfiles・カーネル調整にはエキスパートモードをオンにしてください。</string>

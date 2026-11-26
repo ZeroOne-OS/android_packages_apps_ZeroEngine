@@ -217,7 +217,7 @@
     <string name="kprofiles_summary_balanced">Trzyma taktowanie na kolanie V/F sprzętu (poniżej 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Znosi limity taktowania</string>
     <string name="kprofiles_summary_ultra_performance">Dodaje agresywne przyspieszenie dotyku i od razu przenosi pracę na duże rdzenie</string>
-    <string name="thermal_summary_auto">Wg aplikacji: aparat, wideo i mapy mają własny, reszta Normalny</string>
+    <string name="thermal_summary_auto">Wg aplikacji: aparat ma własny, reszta Normalny</string>
     <string name="thermal_summary_ultra_cool">Najniższy próg temperatury, najmniej ciepła</string>
     <string name="thermal_summary_normal">Zrównoważony dla codziennej wydajności</string>
     <string name="thermal_summary_normal_plus">Więcej zapasu obudowy dla płynnych mediów społecznościowych</string>

@@ -273,7 +273,7 @@
     <string name="kprofiles_summary_balanced">Holds the clocks at the hardware V/F knee (below 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Uncaps the clocks</string>
     <string name="kprofiles_summary_ultra_performance">Adds aggressive touch boost and moves work to the big cores at once</string>
-    <string name="thermal_summary_auto">By app: camera, video and maps get their own, the rest Normal</string>
+    <string name="thermal_summary_auto">By app: the camera gets its own, the rest Normal</string>
     <string name="thermal_summary_ultra_cool">Lowest thermal ceiling, the least heat</string>
     <string name="thermal_summary_normal">Balanced for daily efficiency</string>
     <string name="thermal_summary_normal_plus">More skin headroom for stutter-free social media</string>
@@ -728,7 +728,7 @@
     <string name="system_mode_smooth">Smooth+</string>
     <string name="system_mode_performance">Performance</string>
     <string name="system_mode_eco_summary">Coolest daily operation and longest battery life while keeping UI animations fluid.</string>
-    <string name="system_mode_balanced_summary">Smart daily default: adapts automatically to camera, video, maps, and everyday apps.</string>
+    <string name="system_mode_balanced_summary">Smart daily default: adapts automatically to the camera and everyday apps.</string>
     <string name="system_mode_smooth_summary">Extra responsiveness and higher thermal headroom for heavy 120 Hz scrolling and multitasking.</string>
     <string name="system_mode_performance_summary">Sustained high clocks for demanding apps while keeping Xiaomi thermal protection active.</string>
     <string name="system_mode_footer">Applies to everyday apps; games still use their own profile in the Games tab. Turn on Expert mode for manual Thermal, KProfiles, and kernel tuning.</string>

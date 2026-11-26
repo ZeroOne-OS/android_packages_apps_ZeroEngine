@@ -213,7 +213,7 @@
     <string name="kprofiles_summary_balanced">Houdt de kloks op het V/F-knikpunt van de hardware (onder 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Heft de kloklimieten op</string>
     <string name="kprofiles_summary_ultra_performance">Voegt agressieve aanraakboost toe en verplaatst werk meteen naar de grote kernen</string>
-    <string name="thermal_summary_auto">Per app: camera, video en kaarten krijgen een eigen, de rest Normaal</string>
+    <string name="thermal_summary_auto">Per app: de camera krijgt een eigen, de rest Normaal</string>
     <string name="thermal_summary_ultra_cool">Laagste temperatuurplafond, de minste warmte</string>
     <string name="thermal_summary_normal">Gebalanceerd voor dagelijkse efficiëntie</string>
     <string name="thermal_summary_normal_plus">Meer behuizingsruimte voor sociale media zonder haperingen</string>

@@ -211,7 +211,7 @@
     <string name="kprofiles_summary_balanced">Menahan jam pada lutut V/F perkakasan (di bawah 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Membuang had jam</string>
     <string name="kprofiles_summary_ultra_performance">Menambah rangsangan sentuhan agresif dan memindahkan kerja ke teras besar serta-merta</string>
-    <string name="thermal_summary_auto">Ikut apl: kamera, video dan peta mendapat profil sendiri, selebihnya Biasa</string>
+    <string name="thermal_summary_auto">Ikut apl: kamera mendapat profil sendiri, selebihnya Biasa</string>
     <string name="thermal_summary_ultra_cool">Siling haba terendah, haba paling sedikit</string>
     <string name="thermal_summary_normal">Seimbang untuk kecekapan harian</string>
     <string name="thermal_summary_normal_plus">Lebih ruang suhu badan untuk media sosial tanpa tersekat-sekat</string>
@@ -522,7 +522,7 @@
     <string name="system_mode_smooth">Smooth+</string>
     <string name="system_mode_performance">Prestasi</string>
     <string name="system_mode_eco_summary">Operasi harian paling sejuk dan hayat bateri paling lama dengan animasi kekal lancar.</string>
-    <string name="system_mode_balanced_summary">Lalai pintar harian: menyesuaikan secara automatik untuk kamera, video, peta dan aplikasi.</string>
+    <string name="system_mode_balanced_summary">Lalai pintar harian: menyesuaikan secara automatik untuk kamera dan aplikasi.</string>
     <string name="system_mode_smooth_summary">Respons tambahan dan ruang haba lebih luas untuk tatalan berat 120 Hz dan multitugas.</string>
     <string name="system_mode_performance_summary">Jam tinggi berterusan untuk aplikasi berat sambil mengekalkan perlindungan haba Xiaomi.</string>
     <string name="system_mode_footer">Digunakan pada aplikasi harian; permainan masih mengikut profil dalam tab Permainan. Hidupkan mod Pakar untuk kawalan manual Haba, KProfiles dan kernel.</string>

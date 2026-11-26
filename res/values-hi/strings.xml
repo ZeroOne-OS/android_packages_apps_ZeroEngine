@@ -213,7 +213,7 @@
     <string name="kprofiles_summary_balanced">क्लॉक को हार्डवेयर के V/F मोड़ पर रखता है (1.05 V से नीचे)</string>
     <string name="kprofiles_summary_high_performance">क्लॉक सीमा हटाता है</string>
     <string name="kprofiles_summary_ultra_performance">तेज़ टच बूस्ट जोड़ता है और काम तुरंत बड़े कोर पर भेजता है</string>
-    <string name="thermal_summary_auto">हर ऐप के हिसाब से: कैमरा, वीडियो और मैप की अपनी, बाकी सामान्य</string>
+    <string name="thermal_summary_auto">हर ऐप के हिसाब से: कैमरा की अपनी, बाकी सामान्य</string>
     <string name="thermal_summary_ultra_cool">सबसे कम थर्मल सीमा, सबसे कम गर्मी</string>
     <string name="thermal_summary_normal">रोज़ की दक्षता के लिए संतुलित</string>
     <string name="thermal_summary_normal_plus">बिना अटके सोशल मीडिया के लिए बॉडी में ज़्यादा गुंजाइश</string>

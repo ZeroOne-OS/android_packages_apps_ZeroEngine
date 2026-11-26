@@ -439,7 +439,7 @@
     <string name="kprofiles_summary_balanced">Menahan clock di titik tekuk V/F hardware (di bawah 1,05 V)</string>
     <string name="kprofiles_summary_high_performance">Melepas batas clock</string>
     <string name="kprofiles_summary_ultra_performance">Menambah touch boost agresif dan langsung memindahkan kerja ke core besar</string>
-    <string name="thermal_summary_auto">Per aplikasi: kamera, video, dan peta punya profil sendiri, sisanya Normal</string>
+    <string name="thermal_summary_auto">Per aplikasi: kamera punya profil sendiri, sisanya Normal</string>
     <string name="thermal_summary_ultra_cool">Batas termal paling rendah, paling sedikit panas</string>
     <string name="thermal_summary_normal">Seimbang untuk efisiensi harian</string>
     <string name="thermal_summary_normal_plus">Ruang suhu bodi lebih lega untuk media sosial tanpa patah-patah</string>
@@ -707,7 +707,7 @@
     <string name="system_mode_smooth">Smooth+</string>
     <string name="system_mode_performance">Performa</string>
     <string name="system_mode_eco_summary">Suhu harian paling adem dan baterai paling awet dengan animasi antarmuka tetap halus.</string>
-    <string name="system_mode_balanced_summary">Setelan pintar harian: otomatis menyesuaikan kamera, video, peta, dan aplikasi sehari-hari.</string>
+    <string name="system_mode_balanced_summary">Setelan pintar harian: otomatis menyesuaikan kamera dan aplikasi sehari-hari.</string>
     <string name="system_mode_smooth_summary">Responsivitas ekstra dan batas suhu lebih longgar untuk scroll berat 120 Hz dan multitasking.</string>
     <string name="system_mode_performance_summary">Clock tinggi stabil untuk aplikasi berat dengan proteksi termal Xiaomi tetap aktif.</string>
     <string name="system_mode_footer">Berlaku untuk aplikasi harian; game tetap mengikuti profilnya di tab Game. Aktifkan Mode Expert untuk kontrol manual Termal, KProfiles, dan kernel.</string>

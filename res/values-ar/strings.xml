@@ -221,7 +221,7 @@
     <string name="kprofiles_summary_balanced">يثبّت الترددات عند نقطة انحناء V/F للعتاد (أقل من 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">يرفع حدود التردد</string>
     <string name="kprofiles_summary_ultra_performance">يضيف تعزيز لمس قويًا وينقل العمل فورًا إلى الأنوية الكبيرة</string>
-    <string name="thermal_summary_auto">حسب التطبيق: للكاميرا والفيديو والخرائط ملفاتها، والباقي عادي</string>
+    <string name="thermal_summary_auto">حسب التطبيق: للكاميرا ملفها، والباقي عادي</string>
     <string name="thermal_summary_ultra_cool">أدنى سقف حراري، أقل سخونة</string>
     <string name="thermal_summary_normal">متوازن للكفاءة اليومية</string>
     <string name="thermal_summary_normal_plus">هامش أكبر للهيكل لوسائل تواصل دون تقطيع</string>
@@ -532,7 +532,7 @@
     <string name="system_mode_smooth">Smooth+</string>
     <string name="system_mode_performance">الأداء</string>
     <string name="system_mode_eco_summary">أبرد تشغيل يومي وأطول عمر للبطارية مع الحفاظ على سلاسة الواجهة.</string>
-    <string name="system_mode_balanced_summary">الإعداد اليومي الذكي: يتكيف تلقائيًا مع الكاميرا والفيديو والخرائط والتطبيقات اليومية.</string>
+    <string name="system_mode_balanced_summary">الإعداد اليومي الذكي: يتكيف تلقائيًا مع الكاميرا والتطبيقات اليومية.</string>
     <string name="system_mode_smooth_summary">استجابة إضافية وهامش حراري أعلى للتمرير الثقيل بتردد 120 هرتز وتعدد المهام.</string>
     <string name="system_mode_performance_summary">ترددات عالية مستدامة للتطبيقات المتطلبة مع بقاء حماية شاومي الحرارية نشطة.</string>
     <string name="system_mode_footer">ينطبق على التطبيقات اليومية؛ تظل الألعاب تستخدم ملفها الخاص في تبويب الألعاب. فعّل الوضع المتقدم للتحكم اليدوي بالحرارة وKProfiles والنواة.</string>

@@ -211,7 +211,7 @@
     <string name="kprofiles_summary_balanced">将频率保持在硬件 V/F 拐点（低于 1.05 V）</string>
     <string name="kprofiles_summary_high_performance">解除频率上限</string>
     <string name="kprofiles_summary_ultra_performance">加入激进的触控加速，并立即将任务移到大核</string>
-    <string name="thermal_summary_auto">按应用：相机、视频和地图有专属配置，其余为普通</string>
+    <string name="thermal_summary_auto">按应用：相机有专属配置，其余为普通</string>
     <string name="thermal_summary_ultra_cool">最低温度上限，发热最少</string>
     <string name="thermal_summary_normal">兼顾日常能效</string>
     <string name="thermal_summary_normal_plus">更多机身余量，刷社交媒体不卡顿</string>
@@ -522,7 +522,7 @@
     <string name="system_mode_smooth">Smooth+</string>
     <string name="system_mode_performance">高性能</string>
     <string name="system_mode_eco_summary">保持界面流畅的同时实现最凉爽的日常运行与最长续航。</string>
-    <string name="system_mode_balanced_summary">智能日常默认：自动适配相机、视频、导航与日常应用。</string>
+    <string name="system_mode_balanced_summary">智能日常默认：自动适配相机与日常应用。</string>
     <string name="system_mode_smooth_summary">提供更积极的响应与更高温度余量，适合高强度 120 Hz 滑动与多任务。</string>
     <string name="system_mode_performance_summary">在保留小米温控保护的前提下为重负载应用维持高频输出。</string>
     <string name="system_mode_footer">适用于日常应用；游戏仍遵循“游戏”页中的独立配置。开启专家模式可手动调节温控、KProfiles 与内核参数。</string>

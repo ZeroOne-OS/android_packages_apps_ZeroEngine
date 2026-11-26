@@ -215,7 +215,7 @@
     <string name="kprofiles_summary_balanced">Maintient les fréquences au coude V/F du matériel (sous 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Lève les plafonds d\'horloge</string>
     <string name="kprofiles_summary_ultra_performance">Ajoute un boost tactile agressif et déplace aussitôt le travail sur les gros cœurs</string>
-    <string name="thermal_summary_auto">Par appli : caméra, vidéo et cartes ont le leur, le reste Normal</string>
+    <string name="thermal_summary_auto">Par appli : la caméra a le sien, le reste Normal</string>
     <string name="thermal_summary_ultra_cool">Le plafond thermique le plus bas, le moins de chaleur</string>
     <string name="thermal_summary_normal">Équilibré pour l\'efficacité au quotidien</string>
     <string name="thermal_summary_normal_plus">Plus de marge en surface pour des réseaux sociaux sans saccades</string>
@@ -526,7 +526,7 @@
     <string name="system_mode_smooth">Smooth+</string>
     <string name="system_mode_performance">Performance</string>
     <string name="system_mode_eco_summary">Fonctionnement quotidien le plus frais et autonomie maximale avec une interface fluide.</string>
-    <string name="system_mode_balanced_summary">Réglage intelligent par défaut : s\'adapte à la caméra, la vidéo, la navigation et aux apps.</string>
+    <string name="system_mode_balanced_summary">Réglage intelligent par défaut : s\'adapte à la caméra et aux apps.</string>
     <string name="system_mode_smooth_summary">Réactivité accrue et marge thermique élargie pour le défilement 120 Hz et le multitâche.</string>
     <string name="system_mode_performance_summary">Fréquences élevées soutenues pour les apps exigeantes tout en gardant la sécurité thermique.</string>
     <string name="system_mode_footer">S\'applique aux apps du quotidien ; les jeux gardent leur profil dans l\'onglet Jeux. Activez le mode Expert pour régler manuellement thermique, KProfiles et noyau.</string>

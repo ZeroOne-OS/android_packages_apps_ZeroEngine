@@ -217,7 +217,7 @@
     <string name="kprofiles_summary_balanced">Drží takt v kolenu V/F hardwaru (pod 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Ruší limity taktu</string>
     <string name="kprofiles_summary_ultra_performance">Přidává agresivní posílení dotyku a hned přesouvá práci na velká jádra</string>
-    <string name="thermal_summary_auto">Podle aplikace: fotoaparát, video a mapy mají vlastní, zbytek Normální</string>
+    <string name="thermal_summary_auto">Podle aplikace: fotoaparát má vlastní, zbytek Normální</string>
     <string name="thermal_summary_ultra_cool">Nejnižší teplotní strop, nejmenší zahřívání</string>
     <string name="thermal_summary_normal">Vyvážený pro každodenní efektivitu</string>
     <string name="thermal_summary_normal_plus">Víc prostoru pro povrch pro sociální sítě bez zasekávání</string>

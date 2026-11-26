@@ -213,7 +213,7 @@
     <string name="kprofiles_summary_balanced">Az órajelet a hardver V/F-töréspontján tartja (1.05 V alatt)</string>
     <string name="kprofiles_summary_high_performance">Feloldja az órajelkorlátokat</string>
     <string name="kprofiles_summary_ultra_performance">Agresszív érintési gyorsítást ad, és a munkát azonnal a nagy magokra teszi</string>
-    <string name="thermal_summary_auto">Alkalmazásonként: a kamera, a videó és a térkép sajátot kap, a többi Normál</string>
+    <string name="thermal_summary_auto">Alkalmazásonként: a kamera sajátot kap, a többi Normál</string>
     <string name="thermal_summary_ultra_cool">A legalacsonyabb hőplafon, a legkevesebb hő</string>
     <string name="thermal_summary_normal">Kiegyensúlyozott a napi hatékonyságért</string>
     <string name="thermal_summary_normal_plus">Több háztartalék az akadásmentes közösségi médiához</string>

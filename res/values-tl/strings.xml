@@ -213,7 +213,7 @@
     <string name="kprofiles_summary_balanced">Pinapanatili ang clock sa V/F knee ng hardware (sa ilalim ng 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Inaalis ang mga limitasyon ng clock</string>
     <string name="kprofiles_summary_ultra_performance">Nagdadagdag ng agresibong touch boost at agad inililipat ang trabaho sa malalaking core</string>
-    <string name="thermal_summary_auto">Bawat app: may sarili ang camera, video at mapa, Normal ang iba</string>
+    <string name="thermal_summary_auto">Bawat app: may sarili ang camera, Normal ang iba</string>
     <string name="thermal_summary_ultra_cool">Pinakamababang thermal ceiling, pinakakaunting init</string>
     <string name="thermal_summary_normal">Balanse para sa pang-araw-araw na kahusayan</string>
     <string name="thermal_summary_normal_plus">Mas maraming palugit sa katawan para sa social media na walang pag-utal</string>

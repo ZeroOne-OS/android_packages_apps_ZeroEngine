@@ -217,7 +217,7 @@
     <string name="kprofiles_summary_balanced">Тримає частоти в точці перегину V/F (нижче 1.05 В)</string>
     <string name="kprofiles_summary_high_performance">Знімає обмеження частот</string>
     <string name="kprofiles_summary_ultra_performance">Додає агресивний буст дотику й одразу переносить роботу на великі ядра</string>
-    <string name="thermal_summary_auto">За застосунком: камера, відео й карти мають свій, решта Звичайний</string>
+    <string name="thermal_summary_auto">За застосунком: камера має свій, решта Звичайний</string>
     <string name="thermal_summary_ultra_cool">Найнижчий тепловий поріг, мінімум нагріву</string>
     <string name="thermal_summary_normal">Баланс для щоденної ефективності</string>
     <string name="thermal_summary_normal_plus">Більше запасу корпусу для соцмереж без підвисань</string>

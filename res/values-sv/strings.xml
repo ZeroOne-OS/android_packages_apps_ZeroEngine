@@ -213,7 +213,7 @@
     <string name="kprofiles_summary_balanced">Håller klockorna vid hårdvarans V/F-knä (under 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Tar bort klockgränserna</string>
     <string name="kprofiles_summary_ultra_performance">Lägger till aggressiv pekboost och flyttar arbete till de stora kärnorna direkt</string>
-    <string name="thermal_summary_auto">Per app: kamera, video och kartor får en egen, resten Normal</string>
+    <string name="thermal_summary_auto">Per app: kameran får en egen, resten Normal</string>
     <string name="thermal_summary_ultra_cool">Lägsta värmetaket, minst värme</string>
     <string name="thermal_summary_normal">Balanserad för daglig effektivitet</string>
     <string name="thermal_summary_normal_plus">Mer höljesmarginal för sociala medier utan hack</string>

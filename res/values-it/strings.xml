@@ -215,7 +215,7 @@
     <string name="kprofiles_summary_balanced">Mantiene i clock al ginocchio V/F dell\'hardware (sotto 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Toglie i limiti di clock</string>
     <string name="kprofiles_summary_ultra_performance">Aggiunge un boost al tocco aggressivo e sposta subito il lavoro sui core grandi</string>
-    <string name="thermal_summary_auto">Per app: fotocamera, video e mappe hanno il loro, il resto Normale</string>
+    <string name="thermal_summary_auto">Per app: la fotocamera ha il suo, il resto Normale</string>
     <string name="thermal_summary_ultra_cool">Il limite termico più basso, il minimo calore</string>
     <string name="thermal_summary_normal">Bilanciato per l\'efficienza quotidiana</string>
     <string name="thermal_summary_normal_plus">Più margine sulla scocca per social senza scatti</string>

@@ -217,7 +217,7 @@
     <string name="kprofiles_summary_balanced">Держит частоты в точке перегиба V/F (ниже 1.05 В)</string>
     <string name="kprofiles_summary_high_performance">Снимает ограничения частот</string>
     <string name="kprofiles_summary_ultra_performance">Добавляет агрессивный буст при касании и сразу переносит работу на большие ядра</string>
-    <string name="thermal_summary_auto">По приложению: камера, видео и карты получают свой, остальные — Обычный</string>
+    <string name="thermal_summary_auto">По приложению: камера получает свой, остальные — Обычный</string>
     <string name="thermal_summary_ultra_cool">Самый низкий тепловой потолок, минимум нагрева</string>
     <string name="thermal_summary_normal">Баланс для повседневной эффективности</string>
     <string name="thermal_summary_normal_plus">Больше запаса по корпусу для соцсетей без подтормаживаний</string>
@@ -528,7 +528,7 @@
     <string name="system_mode_smooth">Smooth+</string>
     <string name="system_mode_performance">Производительность</string>
     <string name="system_mode_eco_summary">Минимальный нагрев и максимальное время работы при плавных анимациях.</string>
-    <string name="system_mode_balanced_summary">Умный режим по умолчанию: адаптируется под камеру, видео, карты и обычные приложения.</string>
+    <string name="system_mode_balanced_summary">Умный режим по умолчанию: адаптируется под камеру и обычные приложения.</string>
     <string name="system_mode_smooth_summary">Повышенная отзывчивость и тепловой запас для активной прокрутки 120 Гц и многозадачности.</string>
     <string name="system_mode_performance_summary">Высокие частоты для тяжёлых задач при сохранении тепловой защиты Xiaomi.</string>
     <string name="system_mode_footer">Действует для повседневных приложений; игры используют свой профиль на вкладке Игры. Включите режим Эксперта для ручной настройки термопрофиля, KProfiles и ядра.</string>

@@ -213,7 +213,7 @@
     <string name="kprofiles_summary_balanced">Saatleri donanımın V/F dirsek noktasında tutar (1.05 V altı)</string>
     <string name="kprofiles_summary_high_performance">Saat sınırlarını kaldırır</string>
     <string name="kprofiles_summary_ultra_performance">Agresif dokunma artışı ekler ve işi hemen büyük çekirdeklere taşır</string>
-    <string name="thermal_summary_auto">Uygulamaya göre: kamera, video ve haritalar kendi profilini alır, gerisi Normal</string>
+    <string name="thermal_summary_auto">Uygulamaya göre: kamera kendi profilini alır, gerisi Normal</string>
     <string name="thermal_summary_ultra_cool">En düşük sıcaklık tavanı, en az ısı</string>
     <string name="thermal_summary_normal">Günlük verimlilik için dengeli</string>
     <string name="thermal_summary_normal_plus">Takılmasız sosyal medya için daha fazla yüzey payı</string>
@@ -524,7 +524,7 @@
     <string name="system_mode_smooth">Smooth+</string>
     <string name="system_mode_performance">Performans</string>
     <string name="system_mode_eco_summary">Akıcı arayüzü korurken en serin günlük kullanım ve en uzun pil ömrü.</string>
-    <string name="system_mode_balanced_summary">Akıllı günlük varsayılan: kamera, video, harita ve günlük uygulamalara uyum sağlar.</string>
+    <string name="system_mode_balanced_summary">Akıllı günlük varsayılan: kamera ve günlük uygulamalara uyum sağlar.</string>
     <string name="system_mode_smooth_summary">Yoğun 120 Hz kaydırma ve çoklu görev için ekstra tepkisellik ve termal pay.</string>
     <string name="system_mode_performance_summary">Xiaomi termal koruması açık kalırken yoğun uygulamalar için yüksek saat hızları.</string>
     <string name="system_mode_footer">Günlük uygulamalara uygulanır; oyunlar Oyunlar sekmesindeki kendi profilini kullanır. Manuel Termal, KProfiles ve çekirdek ayarı için Uzman modunu açın.</string>

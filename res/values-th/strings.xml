@@ -211,7 +211,7 @@
     <string name="kprofiles_summary_balanced">คงสัญญาณนาฬิกาไว้ที่จุดหัก V/F ของฮาร์ดแวร์ (ต่ำกว่า 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">ปลดเพดานสัญญาณนาฬิกา</string>
     <string name="kprofiles_summary_ultra_performance">เพิ่มบูสต์การสัมผัสแบบดุดันและย้ายงานไปคอร์ใหญ่ทันที</string>
-    <string name="thermal_summary_auto">ตามแอป: กล้อง วิดีโอ และแผนที่มีโปรไฟล์ของตัวเอง ที่เหลือเป็นปกติ</string>
+    <string name="thermal_summary_auto">ตามแอป: กล้องมีโปรไฟล์ของตัวเอง ที่เหลือเป็นปกติ</string>
     <string name="thermal_summary_ultra_cool">เพดานความร้อนต่ำที่สุด ร้อนน้อยที่สุด</string>
     <string name="thermal_summary_normal">สมดุลสำหรับประสิทธิภาพประจำวัน</string>
     <string name="thermal_summary_normal_plus">ระยะตัวเครื่องมากขึ้นสำหรับโซเชียลมีเดียที่ไม่สะดุด</string>

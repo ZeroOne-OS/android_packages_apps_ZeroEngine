@@ -213,7 +213,7 @@
     <string name="kprofiles_summary_balanced">ক্লক হার্ডওয়্যারের V/F বাঁকে রাখে (1.05 V-এর নিচে)</string>
     <string name="kprofiles_summary_high_performance">ক্লক সীমা তুলে দেয়</string>
     <string name="kprofiles_summary_ultra_performance">জোরালো টাচ বুস্ট যোগ করে এবং কাজ সঙ্গে সঙ্গে বড় কোরে পাঠায়</string>
-    <string name="thermal_summary_auto">অ্যাপ অনুযায়ী: ক্যামেরা, ভিডিও ও ম্যাপের নিজস্ব, বাকিগুলো সাধারণ</string>
+    <string name="thermal_summary_auto">অ্যাপ অনুযায়ী: ক্যামেরার নিজস্ব, বাকিগুলো সাধারণ</string>
     <string name="thermal_summary_ultra_cool">সবচেয়ে কম থার্মাল সীমা, সবচেয়ে কম গরম</string>
     <string name="thermal_summary_normal">দৈনন্দিন দক্ষতার জন্য ভারসাম্যপূর্ণ</string>
     <string name="thermal_summary_normal_plus">আটকানো ছাড়া সোশ্যাল মিডিয়ার জন্য বডিতে বেশি জায়গা</string>

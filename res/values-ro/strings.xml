@@ -215,7 +215,7 @@
     <string name="kprofiles_summary_balanced">Ține tactul la genunchiul V/F al hardware-ului (sub 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Elimină limitele de tact</string>
     <string name="kprofiles_summary_ultra_performance">Adaugă boost tactil agresiv și mută imediat munca pe nucleele mari</string>
-    <string name="thermal_summary_auto">Pe aplicație: camera, video și hărțile au propriul profil, restul Normal</string>
+    <string name="thermal_summary_auto">Pe aplicație: camera are propriul profil, restul Normal</string>
     <string name="thermal_summary_ultra_cool">Cel mai jos plafon termic, cea mai puțină căldură</string>
     <string name="thermal_summary_normal">Echilibrat pentru eficiența zilnică</string>
     <string name="thermal_summary_normal_plus">Mai multă marjă pentru carcasă pentru rețele sociale fără sacadări</string>

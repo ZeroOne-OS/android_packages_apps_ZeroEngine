@@ -211,7 +211,7 @@
     <string name="kprofiles_summary_balanced">Giữ xung nhịp ở điểm gãy V/F của phần cứng (dưới 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Bỏ giới hạn xung nhịp</string>
     <string name="kprofiles_summary_ultra_performance">Thêm tăng tốc cảm ứng mạnh và chuyển ngay tác vụ sang nhân lớn</string>
-    <string name="thermal_summary_auto">Theo ứng dụng: máy ảnh, video và bản đồ có hồ sơ riêng, còn lại Bình thường</string>
+    <string name="thermal_summary_auto">Theo ứng dụng: máy ảnh có hồ sơ riêng, còn lại Bình thường</string>
     <string name="thermal_summary_ultra_cool">Trần nhiệt thấp nhất, ít nóng nhất</string>
     <string name="thermal_summary_normal">Cân bằng cho hiệu quả hằng ngày</string>
     <string name="thermal_summary_normal_plus">Thêm dư địa vỏ máy để lướt mạng xã hội không giật</string>

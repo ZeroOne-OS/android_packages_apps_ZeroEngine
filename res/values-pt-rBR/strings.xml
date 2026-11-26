@@ -215,7 +215,7 @@
     <string name="kprofiles_summary_balanced">Mantém os clocks no joelho V/F do hardware (abaixo de 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Remove os limites de clock</string>
     <string name="kprofiles_summary_ultra_performance">Adiciona impulso de toque agressivo e move o trabalho para os núcleos grandes na hora</string>
-    <string name="thermal_summary_auto">Por app: câmera, vídeo e mapas têm o seu, o resto Normal</string>
+    <string name="thermal_summary_auto">Por app: a câmera tem o seu, o resto Normal</string>
     <string name="thermal_summary_ultra_cool">O teto térmico mais baixo, o menor calor</string>
     <string name="thermal_summary_normal">Equilibrado para a eficiência diária</string>
     <string name="thermal_summary_normal_plus">Mais margem na carcaça para redes sociais sem travadas</string>
@@ -526,7 +526,7 @@
     <string name="system_mode_smooth">Smooth+</string>
     <string name="system_mode_performance">Desempenho</string>
     <string name="system_mode_eco_summary">Operação diária mais fria e maior duração de bateria com animações fluidas.</string>
-    <string name="system_mode_balanced_summary">Padrão inteligente diário: adapta-se automaticamente a câmera, vídeo, mapas e apps.</string>
+    <string name="system_mode_balanced_summary">Padrão inteligente diário: adapta-se automaticamente à câmera e aos apps.</string>
     <string name="system_mode_smooth_summary">Resposta extra e maior margem térmica para rolagem intensa em 120 Hz e multitarefa.</string>
     <string name="system_mode_performance_summary">Clocks altos sustentados para apps pesados mantendo a proteção térmica ativa.</string>
     <string name="system_mode_footer">Aplica-se a apps do dia a dia; os jogos continuam usando o perfil da aba Jogos. Ative o modo Especialista para controle manual térmico, KProfiles e kernel.</string>

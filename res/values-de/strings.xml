@@ -213,7 +213,7 @@
     <string name="kprofiles_summary_balanced">Hält den Takt am V/F-Knickpunkt der Hardware (unter 1.05 V)</string>
     <string name="kprofiles_summary_high_performance">Hebt die Taktgrenzen auf</string>
     <string name="kprofiles_summary_ultra_performance">Fügt aggressiven Touch-Boost hinzu und verlagert Arbeit sofort auf die großen Kerne</string>
-    <string name="thermal_summary_auto">Pro App: Kamera, Video und Karten bekommen ein eigenes, der Rest Normal</string>
+    <string name="thermal_summary_auto">Pro App: Die Kamera bekommt ein eigenes, der Rest Normal</string>
     <string name="thermal_summary_ultra_cool">Niedrigste Temperaturgrenze, am wenigsten Wärme</string>
     <string name="thermal_summary_normal">Ausgewogen für tägliche Effizienz</string>
     <string name="thermal_summary_normal_plus">Mehr Gehäusespielraum für ruckelfreie soziale Medien</string>
@@ -524,7 +524,7 @@
     <string name="system_mode_smooth">Smooth+</string>
     <string name="system_mode_performance">Leistung</string>
     <string name="system_mode_eco_summary">Kühlster Alltagsbetrieb und längste Akkulaufzeit bei flüssigen Animationen.</string>
-    <string name="system_mode_balanced_summary">Intelligenter Standard: passt sich automatisch an Kamera, Video, Karten und Alltags-Apps an.</string>
+    <string name="system_mode_balanced_summary">Intelligenter Standard: passt sich automatisch an Kamera und Alltags-Apps an.</string>
     <string name="system_mode_smooth_summary">Mehr Reaktionsfreude und höherer Temperaturspielraum für intensives 120-Hz-Scrollen.</string>
     <string name="system_mode_performance_summary">Dauerhaft hohe Taktraten für anspruchsvolle Apps bei aktivem Xiaomi-Temperaturschutz.</string>
     <string name="system_mode_footer">Gilt für Alltags-Apps; Spiele nutzen weiterhin ihr Profil im Tab Spiele. Aktiviere den Expertenmodus für manuelle Thermal-, KProfiles- und Kernel-Steuerung.</string>

@@ -7,7 +7,6 @@ package com.fakhrads.zeroengine.thermal
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.provider.MediaStore
 import android.util.Log
@@ -77,25 +76,20 @@ object ThermalScenario {
         }
 
     /**
-     * The scenario Automatic picks for [pkg] by its kind: camera, video and maps get their own,
-     * everything else is Normal. A game's profile and the per-app profile come before this, in
-     * [ThermalPolicy].
+     * The scenario Automatic picks for [pkg] by its kind: the camera gets its own, everything else
+     * is Normal. A game's profile and the per-app profile come before this, in [ThermalPolicy].
+     *
+     * Video and maps apps used to get the video and navigation scenarios, but those were applied
+     * for as long as the app was in front, not only while a video played or a route was followed.
+     * They are the strictest scenarios and the thermal break daemon gives them no touch boost, so
+     * scrolling a video feed, panning a map or pulling the shade down over either ran on the
+     * coolest limits. Playback is decoded in hardware and stays light without touches, and Normal
+     * still drops the boost on a long touch. Ultra Cool, chosen by hand, keeps the video scenario.
      */
     fun forApp(context: Context, pkg: String?): Int {
         if (pkg == null) return NORMAL
         if (pkg in cameraPackages(context)) return CAMERA
-        val info =
-            try {
-                context.packageManager.getApplicationInfo(pkg, 0)
-            } catch (e: PackageManager.NameNotFoundException) {
-                return NORMAL
-            }
-        // A CATEGORY_GAME app that is not in the game list was removed from it by the user
-        return when (info.category) {
-            ApplicationInfo.CATEGORY_VIDEO -> VIDEO
-            ApplicationInfo.CATEGORY_MAPS -> NAVIGATION
-            else -> NORMAL
-        }
+        return NORMAL
     }
 
     /**
