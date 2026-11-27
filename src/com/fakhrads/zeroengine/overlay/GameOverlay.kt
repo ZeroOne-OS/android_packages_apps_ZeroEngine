@@ -163,6 +163,9 @@ class GameOverlay(
     private var mediaListening = false
 
     private var fps = 0f
+    // What the counter last drew, and when; see onFps
+    private var shownFps = -1
+    private var shownFpsAt = 0L
 
     // The last minute of frames, so the panel can show the shape of the session, not only a number
     private val fpsHistory = FloatArray(HISTORY_SIZE)
@@ -2699,6 +2702,8 @@ class GameOverlay(
             true
         }
         railFps = value
+        shownFps = -1 // draw the current rate on the next reading
+        shownFpsAt = 0L
         return box
     }
 
@@ -2882,6 +2887,8 @@ class GameOverlay(
         if (add(capsule, params)) {
             fpsView = capsule
             fpsValue = value
+            shownFps = -1 // draw the current rate on the next reading
+            shownFpsAt = 0L
         }
     }
 
@@ -2899,6 +2906,17 @@ class GameOverlay(
         if (game == null) return
         fps = value
         recordFps(value)
+        // The frame rate comes about 4 times a second. Each redraw of the counter gives the
+        // overlay window a new buffer, and over a game that took the display hardware past its
+        // layer budget: SurfaceFlinger composed every layer above the game on the GPU, 4 times
+        // a second, waiting 3-8 ms each time for the GPU the game was using. So the counter
+        // redraws at most once a second, and only when the number shown changes; the samples
+        // above still take every reading.
+        val rounded = value.roundToInt()
+        val now = SystemClock.uptimeMillis()
+        if (rounded == shownFps || now - shownFpsAt < FPS_REDRAW_MS) return
+        shownFps = rounded
+        shownFpsAt = now
         val health = (value / targetHz).coerceIn(0f, 1f)
         handle?.health = health
         fpsValue?.text = value.roundToInt().toString()
@@ -3462,6 +3480,7 @@ class GameOverlay(
         private const val TAG = "ZeroEngineOverlay"
         private const val DASH = "–"
         private const val TICK_MS = 1000L
+        private const val FPS_REDRAW_MS = 1000L
         // A tapped tile keeps what the tap showed this long, while the setting it flips settles
         private const val TILE_SETTLE_MS = 1500L
         private const val SCREENSHOT_DELAY_MS = 300L
