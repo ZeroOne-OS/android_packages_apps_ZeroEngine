@@ -5,6 +5,7 @@
 
 package com.fakhrads.zeroengine.engine
 
+import android.app.AlarmManager
 import android.app.KeyguardManager
 import android.app.Service
 import android.content.BroadcastReceiver
@@ -19,6 +20,7 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import android.view.Display
 import android.view.WindowManager
@@ -127,6 +129,10 @@ class EngineService : Service() {
             updateFpsFeed()
         }
     }
+    // An alarm, not a handler delay: handler time stops in deep sleep, so a phone locked in a game
+    // and left overnight kept what the game holds (the bypass charging hold among them) until
+    // SUSPEND_MS of awake time had added up, often the next morning.
+    private val leaveSuspendedAlarm = AlarmManager.OnAlarmListener { leaveSuspended.run() }
     private var touchActive = false
     // The report rate last sent to the touch driver; null when the driver's state is not known
     private var reportRate: Boolean? = null
@@ -513,7 +519,13 @@ class EngineService : Service() {
         if (suspended) return
         suspended = true
         Log.i(TAG, "Set $activeGame aside")
-        handler.postDelayed(leaveSuspended, SUSPEND_MS)
+        getSystemService(AlarmManager::class.java)?.setExact(
+            AlarmManager.ELAPSED_REALTIME_WAKEUP,
+            SystemClock.elapsedRealtime() + SUSPEND_MS,
+            "$TAG:leaveSuspended",
+            leaveSuspendedAlarm,
+            handler,
+        )
         main.removeCallbacks(noticeTick)
         main.post {
             NetworkNotice.hide(this)
@@ -527,7 +539,7 @@ class EngineService : Service() {
     private fun resumeGame(task: Int) {
         val game = activeGame ?: return
         suspended = false
-        handler.removeCallbacks(leaveSuspended)
+        getSystemService(AlarmManager::class.java)?.cancel(leaveSuspendedAlarm)
         Log.i(TAG, "Back to $game")
         activeTask = task
         main.post { tools.resumeLocks() }
@@ -537,8 +549,10 @@ class EngineService : Service() {
     }
 
     private fun leaveGame() {
-        suspended = false
-        handler.removeCallbacks(leaveSuspended)
+        if (suspended) {
+            suspended = false
+            getSystemService(AlarmManager::class.java)?.cancel(leaveSuspendedAlarm)
+        }
         val game = activeGame ?: return
         Log.i(TAG, "Left $game")
         activeGame = null
