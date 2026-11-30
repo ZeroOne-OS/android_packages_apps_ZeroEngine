@@ -12,7 +12,7 @@ import com.fakhrads.zeroengine.games.GameSpoof
 
 /**
  * What ZeroEngine takes from the ROM, on one without Lineage settings or a ROM's game hooks:
- * nothing. The same object as platform/evo and platform/derp; Android.bp picks one.
+ * nothing. The same object as platform/evo and platform/zeroone; Android.bp picks one.
  */
 object RomPlatform {
     val highTouchPollingRateUri: Uri? = null

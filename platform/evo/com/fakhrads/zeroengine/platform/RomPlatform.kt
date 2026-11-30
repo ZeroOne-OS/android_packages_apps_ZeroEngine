@@ -17,7 +17,7 @@ import org.json.JSONObject
 
 /**
  * What ZeroEngine takes from the ROM, on Evolution X: Lineage settings, Axion's edge swipe lock
- * and Axion's game props spoof. platform/derp and platform/aosp have the same object for the
+ * and Axion's game props spoof. platform/zeroone and platform/aosp have the same object for the
  * other ROMs; Android.bp picks one.
  */
 object RomPlatform {

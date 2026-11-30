@@ -23,9 +23,9 @@ android_app {
     certificate: "platform",
     srcs: [
         "src/**/*.kt",
-        // What it takes from the ROM: platform/evo (Lineage SDK, Axion hooks), platform/derp
-        // (Lineage SDK) or platform/aosp
-        "platform/derp/**/*.kt",
+        // What it takes from the ROM: platform/zeroone (Lineage SDK, CLO's BoostFramework),
+        // platform/evo (Lineage SDK, Axion hooks) or platform/aosp
+        "platform/zeroone/**/*.kt",
     ],
     resource_dirs: ["res"],
     // LiteRT-LM 0.19 is built with Kotlin 2.4, this tree has 2.2
@@ -68,7 +68,7 @@ android_app {
         "kotlinx-coroutines-android",
         "kotlinx-coroutines-core",
         "ZeroEngine-litertlm",
-        // platform/derp
+        // platform/zeroone
         "org.lineageos.platform.internal",
         "//device/xiaomi/onyx:vendor.xiaomi.hw.touchfeature-V1-java",
     ],
