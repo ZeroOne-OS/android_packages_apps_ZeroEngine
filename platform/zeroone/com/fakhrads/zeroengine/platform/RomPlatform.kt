@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.res.Resources
 import android.net.Uri
 import android.os.ServiceManager
+import android.os.UserHandle
 import android.provider.Settings
 import android.util.BoostFramework
 import android.util.Log
@@ -17,12 +18,9 @@ import com.fakhrads.zeroengine.games.GameSpoof
 import lineageos.providers.LineageSettings
 
 /**
- * What ZeroEngine takes from the ROM, on ZeroOne OS (LineageOS base): Lineage settings, CLO's
- * BoostFramework and the framework's per-app device spoof (PerAppsPropsUtils). The same object as
- * platform/evo and platform/aosp; Android.bp picks one.
- *
- * Not on this ROM (yet): DerpFest's window manager gesture lock, so that reports "not supported"
- * and the app hides it.
+ * What ZeroEngine takes from the ROM, on ZeroOne OS: Lineage settings, the window manager gesture
+ * lock, CLO's BoostFramework and the framework's per-app device spoof (PerAppsPropsUtils). The same
+ * object as platform/evo and platform/aosp; Android.bp picks one.
  */
 object RomPlatform {
     private const val TAG = "ZeroEngineRom"
@@ -38,12 +36,18 @@ object RomPlatform {
             0,
         ) == 1
 
-    /** No window manager gesture lock on this ROM. */
-    val gestureLockSetting: String? = null
+    /**
+     * The window manager (InsetsPolicy) keeps the system bars from sliding in on an edge swipe while
+     * this system setting is 1 and shows a "gestures locked" toast instead.
+     */
+    val gestureLockSetting: String? = Settings.System.LOCK_GESTURE_STATUS
 
-    fun gestureLock(resolver: ContentResolver): Int = 0
+    fun gestureLock(resolver: ContentResolver): Int =
+        Settings.System.getIntForUser(resolver, Settings.System.LOCK_GESTURE_STATUS, 0, UserHandle.USER_CURRENT)
 
-    fun setGestureLock(resolver: ContentResolver, value: Int) {}
+    fun setGestureLock(resolver: ContentResolver, value: Int) {
+        Settings.System.putIntForUser(resolver, Settings.System.LOCK_GESTURE_STATUS, value, UserHandle.USER_CURRENT)
+    }
 
     /** Whether the ROM can show a game another phone ([spoofedDevice], [spoofDevice]). */
     const val gamePropsSpoof: Boolean = true
