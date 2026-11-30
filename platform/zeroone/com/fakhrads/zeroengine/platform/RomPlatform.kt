@@ -10,17 +10,19 @@ import android.content.Context
 import android.content.res.Resources
 import android.net.Uri
 import android.os.ServiceManager
+import android.provider.Settings
 import android.util.BoostFramework
 import android.util.Log
 import com.fakhrads.zeroengine.games.GameSpoof
 import lineageos.providers.LineageSettings
 
 /**
- * What ZeroEngine takes from the ROM, on ZeroOne OS (LineageOS base): Lineage settings and CLO's
- * BoostFramework. The same object as platform/evo and platform/aosp; Android.bp picks one.
+ * What ZeroEngine takes from the ROM, on ZeroOne OS (LineageOS base): Lineage settings, CLO's
+ * BoostFramework and the framework's per-app device spoof (PerAppsPropsUtils). The same object as
+ * platform/evo and platform/aosp; Android.bp picks one.
  *
- * Not on this ROM (yet): a gesture lock in the window manager and a per-app device spoof in the
- * framework (DerpFest had both), so those report "not supported" and the app hides them.
+ * Not on this ROM (yet): DerpFest's window manager gesture lock, so that reports "not supported"
+ * and the app hides it.
  */
 object RomPlatform {
     private const val TAG = "ZeroEngineRom"
@@ -43,15 +45,78 @@ object RomPlatform {
 
     fun setGestureLock(resolver: ContentResolver, value: Int) {}
 
-    /** No per-game Build spoofing in the framework of this ROM. */
-    const val gamePropsSpoof: Boolean = false
+    /** Whether the ROM can show a game another phone ([spoofedDevice], [spoofDevice]). */
+    const val gamePropsSpoof: Boolean = true
 
+    /** The framework's per-app spoof (PerAppsPropsUtils) sets the phone (brand, model, ...), not the CPU. */
     const val spoofsSoc: Boolean = false
 
-    fun spoofedDevice(context: Context, pkg: String, devices: List<GameSpoof.Device>): GameSpoof.Device? =
-        null
+    /*
+     * PerAppsPropsUtils (framework) reads Settings.Secure per_apps_device_spoof when an app's
+     * process starts, "pkg:PROFILE,pkg:PROFILE", and sets the Build fields of its built-in profile.
+     * Spoof settings keep every entry in per_apps_device_spoof_cache as well and empty the live
+     * list while per_apps_device_spoof_enabled is 0 (on when unset). Writes here
+     * follow the same rules and keep the entries they do not touch.
+     */
+    private const val SPOOFED_APPS = "per_apps_device_spoof"
+    private const val SPOOFED_APPS_CACHE = "per_apps_device_spoof_cache"
+    private const val SPOOFED_APPS_ENABLED = "per_apps_device_spoof_enabled"
 
-    fun spoofDevice(context: Context, pkg: String, device: GameSpoof.Device?): Boolean = false
+    // Our phones by the framework's built-in profile of the same phone (PerAppsPropsUtils)
+    private val PROFILES =
+        mapOf(
+            "rog9p" to "ROG9P",
+            "rm10p" to "RM10P",
+            "s25u" to "S25U",
+            "op13" to "OP13",
+            "mi14p" to "MI14P",
+            "bs4" to "BS4C",
+        )
+
+    private fun readMap(resolver: ContentResolver, key: String): LinkedHashMap<String, String> {
+        val map = linkedMapOf<String, String>()
+        val stored = runCatching { Settings.Secure.getString(resolver, key) }.getOrNull() ?: return map
+        stored.split(",").forEach { entry ->
+            val parts = entry.split(":")
+            if (parts.size == 2 && parts[0].isNotBlank() && parts[1].isNotBlank()) map[parts[0]] = parts[1]
+        }
+        return map
+    }
+
+    private fun writeMap(resolver: ContentResolver, key: String, map: Map<String, String>): Boolean =
+        Settings.Secure.putString(resolver, key, map.entries.joinToString(",") { "${it.key}:${it.value}" })
+
+    private fun spoofEnabled(resolver: ContentResolver): Boolean =
+        Settings.Secure.getInt(resolver, SPOOFED_APPS_ENABLED, 1) == 1
+
+    /** The phone [pkg] sees now, or null for none of [devices] (its own, or another profile). */
+    fun spoofedDevice(context: Context, pkg: String, devices: List<GameSpoof.Device>): GameSpoof.Device? {
+        val resolver = context.contentResolver
+        if (!spoofEnabled(resolver)) return null
+        val profile = readMap(resolver, SPOOFED_APPS)[pkg] ?: return null
+        val id = PROFILES.entries.firstOrNull { it.value == profile }?.key ?: return null
+        return devices.firstOrNull { it.id == id }
+    }
+
+    /** Shows [device] to [pkg] (null shows it this phone again); false when it cannot be written. */
+    fun spoofDevice(context: Context, pkg: String, device: GameSpoof.Device?): Boolean {
+        val resolver = context.contentResolver
+        val profile = device?.let { PROFILES[it.id] ?: return false }
+        return runCatching {
+                val cache = readMap(resolver, SPOOFED_APPS_CACHE)
+                // Entries only in the live list (written before the cache existed) are kept too
+                readMap(resolver, SPOOFED_APPS).forEach { (key, value) -> cache.putIfAbsent(key, value) }
+                if (profile == null) cache.remove(pkg) else cache[pkg] = profile
+                // A phone picked here has to apply; the master switch is only turned on, never off
+                if (profile != null && !spoofEnabled(resolver)) {
+                    Settings.Secure.putInt(resolver, SPOOFED_APPS_ENABLED, 1)
+                }
+                val live = if (spoofEnabled(resolver)) cache else emptyMap()
+                writeMap(resolver, SPOOFED_APPS_CACHE, cache) && writeMap(resolver, SPOOFED_APPS, live)
+            }
+            .onFailure { Log.e(TAG, "Cannot write $SPOOFED_APPS", it) }
+            .getOrDefault(false)
+    }
 
     /*
      * WALT sched_boost through perfd: a BoostFramework perf lock on resource 0x40C00000, perfd's
