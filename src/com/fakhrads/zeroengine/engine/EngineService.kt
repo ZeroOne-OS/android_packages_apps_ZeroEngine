@@ -43,7 +43,7 @@ import com.fakhrads.zeroengine.overlay.GameOverlay
 import com.fakhrads.zeroengine.overlay.HeatGuard
 import com.fakhrads.zeroengine.overlay.NetworkNotice
 import com.fakhrads.zeroengine.overlay.GameTools
-import com.fakhrads.zeroengine.thermal.GameHeatStep
+import com.fakhrads.zeroengine.thermal.GameSkinLoop
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.thermal.ThermalPolicy
 import com.fakhrads.zeroengine.thermal.ThermalScenario
@@ -74,7 +74,7 @@ class EngineService : Service() {
     private lateinit var highRateObserver: ContentObserver
     private lateinit var mobileDataObserver: ContentObserver
     private lateinit var heatGuard: HeatGuard
-    private lateinit var heatStep: GameHeatStep
+    private lateinit var skinLoop: GameSkinLoop
     private lateinit var videoCall: VideoCallWatcher
     private val main = Handler(Looper.getMainLooper())
 
@@ -288,7 +288,9 @@ class EngineService : Service() {
         // Apply at boot's trial, when the ZeroEngine that started it died before it was over
         KernelTweaks.resumeTrial(this)
         heatGuard = HeatGuard(windowContext, prefs, handler, main)
-        heatStep = GameHeatStep(handler) { update() }
+        skinLoop = GameSkinLoop(this, handler)
+        // Limits a ZeroEngine that died in a game left applied, before anything new is applied
+        handler.post { skinLoop.repair() }
         videoCall = VideoCallWatcher(this, handler) { update() }
         overlay = GameOverlay(windowContext, prefs, registry, tools, floating, tuning)
         DanmakuManager.init(windowContext)
@@ -388,7 +390,7 @@ class EngineService : Service() {
             leaveGame()
             updateFpsFeed()
             if (!highRateEverywhere) Touch.setSuperReport(false)
-            heatStep.track(null)
+            skinLoop.track(null)
             videoCall.stop()
             ThermalScenario.apply(ThermalScenario.NORMAL)
             // With no engine to follow the foreground, the CPU profile is the one the user set
@@ -431,7 +433,6 @@ class EngineService : Service() {
         val game = pkg?.takeIf { profile != null }
         val task = top?.taskId ?: -1
         val appThermal = pkg?.let { prefs.appThermalProfile(it) } ?: ThermalScenario.MODE_AUTO
-        heatStep.track(game?.takeIf { profile == Profile.BALANCED || profile == Profile.BATTERY })
 
         // One place decides, and the screens ask the same one: the most specific setting wins
         val effective = ThermalPolicy.resolve(
@@ -445,10 +446,17 @@ class EngineService : Service() {
             interactive = power.isInteractive,
             gameScenario = game?.let(prefs::gameScenario) ?: EnginePrefs.FOLLOW,
             gameKprofiles = game?.let(prefs::gameKprofiles),
-            heatLevel = GameHeatStep.levelFor(game),
         )
         ThermalScenario.apply(effective.scenario)
         KProfiles.setMode(effective.kprofiles)
+        // A Balanced or Battery game held at a skin temperature, unless Ultra Performance or the
+        // app's own thermal profile decides instead
+        skinLoop.track(
+            game?.takeIf {
+                effective.source == ThermalPolicy.Source.GAME &&
+                    (profile == Profile.BALANCED || profile == Profile.BATTERY)
+            }
+        )
         if (SchedBoost.isSupported()) {
             SchedBoost.setGameHeavy(awake && game != null && profile == Profile.HEAVY)
         }

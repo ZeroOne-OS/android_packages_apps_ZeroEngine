@@ -52,7 +52,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.fakhrads.zeroengine.thermal.ThermalPolicy
-import com.fakhrads.zeroengine.thermal.GameHeatStep
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.ui.kprofilesLabel
 import com.fakhrads.zeroengine.ui.thermalLabel
@@ -1056,7 +1055,6 @@ class GameOverlay(
                     interactive = true,
                     gameScenario = prefs.gameScenario(pkg),
                     gameKprofiles = prefs.gameKprofiles(pkg),
-                    heatLevel = GameHeatStep.levelFor(pkg),
                 )
             var summary =
                 context.getString(
