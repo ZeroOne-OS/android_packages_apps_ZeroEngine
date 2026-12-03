@@ -52,6 +52,7 @@ object ThermalPolicy {
         interactive: Boolean,
         gameScenario: Int = EnginePrefs.FOLLOW,
         gameKprofiles: String? = null,
+        heatLevel: Int = 0,
     ): Effective =
         when {
             isBypass(global) ->
@@ -70,7 +71,14 @@ object ThermalPolicy {
                     app,
                     Source.APP
                 )
-            profile != null -> withGameSettings(forProfile(profile), gameScenario, gameKprofiles)
+            profile != null ->
+                tighten(
+                    withGameSettings(forProfile(profile), gameScenario, gameKprofiles),
+                    profile,
+                    heatLevel,
+                    gameScenario,
+                    gameKprofiles,
+                )
             global != ThermalScenario.MODE_AUTO ->
                 Effective(
                     ThermalScenario.modeToScenario(global, interactive),
@@ -93,6 +101,35 @@ object ThermalPolicy {
         }
         if (kprofiles != null) out = out.copy(kprofiles = kprofiles)
         return out
+    }
+
+    /**
+     * A Balanced or Battery game while the back of the phone is warm, see [GameHeatStep]: a
+     * stricter scenario at each [heatLevel], and a lower CPU profile. A scenario or CPU profile
+     * chosen in the game's advanced settings is kept.
+     */
+    private fun tighten(
+        base: Effective,
+        profile: Profile,
+        heatLevel: Int,
+        gameScenario: Int,
+        gameKprofiles: String?,
+    ): Effective {
+        if (heatLevel <= 0) return base
+        val scenario =
+            when (profile) {
+                Profile.BALANCED ->
+                    if (heatLevel >= 2) ThermalScenario.VIDEO else ThermalScenario.NORMAL
+                Profile.BATTERY -> ThermalScenario.VIDEO
+                else -> return base
+            }
+        val kprofiles =
+            if (heatLevel >= 2 || profile == Profile.BATTERY) KProfiles.MODE_COOL_BATTERY
+            else KProfiles.MODE_BATTERY
+        return base.copy(
+            scenario = if (gameScenario == EnginePrefs.FOLLOW) scenario else base.scenario,
+            kprofiles = gameKprofiles ?: kprofiles,
+        )
     }
 
     private fun forProfile(profile: Profile): Effective =
