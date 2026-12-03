@@ -34,6 +34,9 @@ object ThermalScenario {
     const val NO_LIMITS = 6
     const val NAVIGATION = 10
     const val VIDEO = 11
+    // videochat: Xiaomi's scenario for a video call (SMART_CHG_SCENE_VIDEOCHAT in the charging
+    // driver), see VideoCallWatcher
+    const val VIDEOCHAT = 14
     const val CAMERA = 15
     // tgame: Xiaomi's game scenario that lets the CPU run free up to a 43.5 °C body. mgame (19),
     // used before, caps gold and prime from 36 °C, which a game reaches in minutes; both keep

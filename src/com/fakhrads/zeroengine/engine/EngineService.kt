@@ -47,6 +47,7 @@ import com.fakhrads.zeroengine.thermal.GameHeatStep
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.thermal.ThermalPolicy
 import com.fakhrads.zeroengine.thermal.ThermalScenario
+import com.fakhrads.zeroengine.thermal.VideoCallWatcher
 import com.fakhrads.zeroengine.wifi.WifiPowerSave
 import com.fakhrads.zeroengine.touch.Touch
 import com.fakhrads.zeroengine.tuning.KernelTweaks
@@ -74,6 +75,7 @@ class EngineService : Service() {
     private lateinit var mobileDataObserver: ContentObserver
     private lateinit var heatGuard: HeatGuard
     private lateinit var heatStep: GameHeatStep
+    private lateinit var videoCall: VideoCallWatcher
     private val main = Handler(Looper.getMainLooper())
 
     /**
@@ -287,6 +289,7 @@ class EngineService : Service() {
         KernelTweaks.resumeTrial(this)
         heatGuard = HeatGuard(windowContext, prefs, handler, main)
         heatStep = GameHeatStep(handler) { update() }
+        videoCall = VideoCallWatcher(this, handler) { update() }
         overlay = GameOverlay(windowContext, prefs, registry, tools, floating, tuning)
         DanmakuManager.init(windowContext)
         // A heads-up setting an earlier run suppressed and never put back
@@ -363,6 +366,7 @@ class EngineService : Service() {
             registry.games().keys.forEach(gameModes::configure)
         }
         watcher.start()
+        videoCall.start()
         Log.i(TAG, "Started")
     }
 
@@ -385,6 +389,7 @@ class EngineService : Service() {
             updateFpsFeed()
             if (!highRateEverywhere) Touch.setSuperReport(false)
             heatStep.track(null)
+            videoCall.stop()
             ThermalScenario.apply(ThermalScenario.NORMAL)
             // With no engine to follow the foreground, the CPU profile is the one the user set
             KProfiles.setMode(prefs.kprofilesMode)
@@ -434,7 +439,9 @@ class EngineService : Service() {
             app = appThermal,
             profile = profile,
             kprofiles = prefs.kprofilesMode,
-            autoScenario = ThermalScenario.forApp(this, pkg),
+            // A video call wherever it is, in front or in picture in picture
+            autoScenario =
+                if (videoCall.active) ThermalScenario.VIDEOCHAT else ThermalScenario.forApp(this, pkg),
             interactive = power.isInteractive,
             gameScenario = game?.let(prefs::gameScenario) ?: EnginePrefs.FOLLOW,
             gameKprofiles = game?.let(prefs::gameKprofiles),
