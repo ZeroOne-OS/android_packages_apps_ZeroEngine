@@ -296,10 +296,21 @@
     <string name="charging_toggle_failed">Could not change charging control</string>
     <string name="charging_summary_smart">The battery charges up to %1$d%%, then the phone runs from the charger. Charging resumes at %2$d%%.</string>
     <string name="charging_summary_bypass" formatted="false">The battery stops charging at its current level and the phone runs straight from the charger, for gaming or recording while plugged in. If the phone needs more power than the charger gives, the battery tops up again once it is 3% lower.</string>
-    <string name="charging_category_bypass_mode">Charging mode</string>
+    <string name="charging_category_bypass_mode">Battery protection</string>
     <string name="charging_mode_off">Off</string>
-    <string name="charging_summary_off">The battery charges as usual. The fast charging limits below still apply.</string>
+    <string name="charging_summary_off">Charge normally to 100%. The fast charging mode above still applies.</string>
+    <string name="charging_smart_limit_title">Charge up to</string>
     <string name="charging_category_fast_charging">Fast charging</string>
+    <string name="charging_fast_adaptive_title">Adaptive fast charging</string>
+    <string name="charging_fast_adaptive_summary">Smart thermal charging (Cool Charging built-in). Dynamically tunes speed to keep battery under 42 °C.</string>
+    <string name="charging_fast_adaptive_limiting">Thermal control active · limiting to ~%1$d W to stay under 42 °C</string>
+    <string name="charging_fast_adaptive_cooling">Cooling active · paused at 42 °C, resumes at 40.8 °C</string>
+    <string name="charging_fast_adaptive_chip">Adaptive ≤42°C</string>
+    <string name="charging_fast_adaptive_paused_chip">Cooling · 42°C limit</string>
+    <string name="charging_fast_full_title">Full speed fast charging</string>
+    <string name="charging_fast_full_summary">Maximum charging speed without software thermal slowdown</string>
+    <string name="charging_fast_full_chip">Full speed</string>
+    <string name="charging_temp_paused">Paused, battery hot</string>
     <string name="charging_cool_title">Cool charging</string>
     <string name="charging_cool_summary">Slows fast charging once the battery passes 40 °C, so it stays around 42 °C. Charging takes a little longer when the phone is warm.</string>
     <string name="charging_limit_off_title">Full speed</string>
@@ -316,7 +327,7 @@
     <string name="charging_hero_stat_board">Board</string>
     <string name="charging_hero_charging_title">Charging at %1$.1f W</string>
     <string name="charging_hero_charging_detail">%1$.2f V · %2$.2f A</string>
-    <string name="charging_footer">Bypass turns itself off after a reboot. While it holds, the battery is not charged and the charger keeps running the phone at its full input power; Settings &gt; Battery &gt; Charging control is not used.\n\nThe power limit stays on after a reboot. It caps the power going into the battery, so the charger itself draws a little more. Overheating protection can still slow charging down further.\n\nCool charging steps the current down from 40 °C (10 A, then 7 A at 41 °C, 4.5 A at 42 °C and 2.5 A from 43 °C) and lifts the limit again as the battery cools.</string>
+    <string name="charging_footer">Adaptive fast charging combines smart thermal control with Cool Charging: it charges at full speed while cool, predicts fast temperature rise from 38 °C, tapers current smoothly, and holds a hard 42 °C ceiling (pausing battery charge briefly if needed while running the phone from the charger).\n\nLimit power caps charging power at your chosen wattage and stays active after a reboot. Full speed lifts software limits for maximum charging speed.\n\nSmart mode stays on after a reboot; Bypass mode turns itself off while running the phone directly from the charger.</string>
 
     <!-- System monitor -->
     <string name="monitor_title">System monitor</string>

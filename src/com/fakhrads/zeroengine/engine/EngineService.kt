@@ -149,7 +149,10 @@ class EngineService : Service() {
 
     private val screenReceiver =
         object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) = watcher.schedule()
+            override fun onReceive(context: Context, intent: Intent) {
+                watcher.schedule()
+                heatGuard.onScreenChanged(power.isInteractive)
+            }
         }
 
     private val packageReceiver =
@@ -287,7 +290,7 @@ class EngineService : Service() {
         handler.post { tuning.repairLeaked() }
         // Apply at boot's trial, when the ZeroEngine that started it died before it was over
         KernelTweaks.resumeTrial(this)
-        heatGuard = HeatGuard(windowContext, prefs, handler, main)
+        heatGuard = HeatGuard(applicationContext, windowContext, prefs, handler, main)
         skinLoop = GameSkinLoop(this, handler)
         // Limits a ZeroEngine that died in a game left applied, before anything new is applied
         handler.post { skinLoop.repair() }
@@ -403,6 +406,11 @@ class EngineService : Service() {
         thread.quitSafely()
         main.post { overlay.hide() }
         super.onDestroy()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        handler.post { heatGuard.sync() }
+        return START_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

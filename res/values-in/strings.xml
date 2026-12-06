@@ -460,10 +460,21 @@
     <string name="charging_toggle_failed">Gagal mengubah kontrol pengisian daya</string>
     <string name="charging_summary_smart">Baterai diisi sampai %1$d%%, lalu HP berjalan dari charger. Pengisian lanjut lagi di %2$d%%.</string>
     <string name="charging_summary_bypass" formatted="false">Baterai berhenti diisi di level saat ini dan HP berjalan langsung dari charger, cocok untuk main game atau merekam video sambil dicas. Kalau HP butuh daya lebih besar dari charger, baterai diisi lagi setelah turun 3%.</string>
-    <string name="charging_category_bypass_mode">Mode pengisian</string>
+    <string name="charging_category_bypass_mode">Proteksi baterai</string>
     <string name="charging_mode_off">Mati</string>
-    <string name="charging_summary_off">Baterai diisi seperti biasa. Batas pengisian cepat di bawah tetap berlaku.</string>
+    <string name="charging_summary_off">Isi daya normal sampai 100%. Mode pengisian cepat di atas tetap berlaku.</string>
+    <string name="charging_smart_limit_title">Isi sampai</string>
     <string name="charging_category_fast_charging">Pengisian cepat</string>
+    <string name="charging_fast_adaptive_title">Adaptive fast charging</string>
+    <string name="charging_fast_adaptive_summary">Pengisian pintar gabungan Cool Charging. Mengatur arus secara adaptif agar suhu baterai tidak melebihi 42 °C.</string>
+    <string name="charging_fast_adaptive_limiting">Kontrol panas aktif · membatasi ke ~%1$d W agar tetap di bawah 42 °C</string>
+    <string name="charging_fast_adaptive_cooling">Pendinginan aktif · jeda di 42 °C, lanjut lagi di 40,8 °C</string>
+    <string name="charging_fast_adaptive_chip">Adaptif ≤42°C</string>
+    <string name="charging_fast_adaptive_paused_chip">Pendinginan · batas 42°C</string>
+    <string name="charging_fast_full_title">Full speed fast charging</string>
+    <string name="charging_fast_full_summary">Kecepatan pengisian maksimal tanpa pembatasan termal software</string>
+    <string name="charging_fast_full_chip">Kecepatan penuh</string>
+    <string name="charging_temp_paused">Dijeda, baterai panas</string>
     <string name="charging_cool_title">Pengisian dingin</string>
     <string name="charging_cool_summary">Memperlambat pengisian cepat begitu suhu baterai melewati 40 °C, supaya tetap di sekitar 42 °C. Pengisian sedikit lebih lama saat HP hangat.</string>
     <string name="charging_limit_off_title">Kecepatan penuh</string>
@@ -480,7 +491,7 @@
     <string name="charging_hero_stat_board">Board</string>
     <string name="charging_hero_charging_title">Mengisi %1$.1f W</string>
     <string name="charging_hero_charging_detail">%1$.2f V · %2$.2f A</string>
-    <string name="charging_footer">Bypass otomatis mati setelah reboot. Selama menahan, baterai tidak diisi dan charger tetap menyuplai HP dengan daya input penuh; Setelan &gt; Baterai &gt; Kontrol pengisian daya tidak dipakai.\n\nBatas daya tetap aktif setelah reboot. Yang dibatasi adalah daya yang masuk ke baterai, jadi daya dari charger sedikit lebih besar. Proteksi panas tetap bisa memperlambat pengisian lebih jauh.\n\nPengisian dingin menurunkan arus bertahap mulai 40 °C (10 A, lalu 7 A di 41 °C, 4,5 A di 42 °C dan 2,5 A mulai 43 °C) dan melepas batasnya lagi saat baterai mendingin.</string>
+    <string name="charging_footer">Adaptive fast charging menggabungkan kontrol termal pintar dengan Cool Charging: mengisi penuh saat dingin, memprediksi kenaikan suhu mulai 38 °C, menurunkan arus secara halus, dan menahan batas keras 42 °C (menjeda pengisian baterai sementara sambil tetap menyuplai HP dari charger).\n\nBatasi daya membatasi watt masuk ke baterai sesuai pilihanmu dan tetap aktif setelah reboot. Full speed melepas batas software untuk kecepatan maksimal.\n\nMode Smart tetap aktif setelah reboot; mode Bypass otomatis mati dan menjalankan HP langsung dari charger.</string>
     <string name="overlay_hud">HUD</string>
     <string name="overlay_hud_off">Mati</string>
     <string name="overlay_group_capture">Rekam</string>

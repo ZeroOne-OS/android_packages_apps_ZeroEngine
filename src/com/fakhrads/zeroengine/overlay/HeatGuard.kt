@@ -5,6 +5,7 @@
 
 package com.fakhrads.zeroengine.overlay
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -17,6 +18,7 @@ import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
@@ -31,6 +33,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
+import java.io.File
 import java.util.Locale
 
 /**
@@ -48,20 +51,23 @@ import java.util.Locale
  * main thread.
  */
 class HeatGuard(
+    private val appContext: Context,
     private val context: Context,
     private val prefs: EnginePrefs,
     private val engine: Handler,
     private val main: Handler,
 ) {
-    private val power = context.getSystemService(PowerManager::class.java)
-    private val audio = context.getSystemService(AudioManager::class.java)
+    private val power = appContext.getSystemService(PowerManager::class.java)
+    private val audio = appContext.getSystemService(AudioManager::class.java)
     private val windowManager = context.getSystemService(WindowManager::class.java)
 
     // Engine thread
     private var running = false
+    private var receiverRegistered = false
     private var hotReads = 0
     private var hot = false
     private var snoozedUntil = 0L
+    private var lastBroadcastTemp: Float? = null
 
     // Main thread
     private var screen: FrameLayout? = null
@@ -71,10 +77,20 @@ class HeatGuard(
     private var confirmBodyText: TextView? = null
     private var lastCelsius: Float = TRIGGER_C
 
+    private val batteryReceiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                parseBatteryIntent(intent)?.let { lastBroadcastTemp = it }
+                if (running) check()
+            }
+        }
+
     private val poll =
         object : Runnable {
             override fun run() {
-                check()
+                if (!running) return
+                runCatching { check() }
+                    .onFailure { Log.e(TAG, "HeatGuard check failed", it) }
                 engine.postDelayed(this, POLL_MS)
             }
         }
@@ -84,21 +100,60 @@ class HeatGuard(
         val enabled = prefs.heatGuard
         if (enabled && !running) {
             running = true
+            registerBatteryReceiver()
+            engine.removeCallbacks(poll)
             engine.post(poll)
         } else if (!enabled && running) {
             running = false
+            unregisterBatteryReceiver()
             engine.removeCallbacks(poll)
             cool()
-        } else if (enabled && running && hot) {
-            // Thresholds may have been raised while the screen is showing
-            check()
+        } else if (enabled && running) {
+            // Thresholds may have been raised or lowered; clear snooze and re-evaluate at once
+            snoozedUntil = 0L
+            runCatching { check() }
+                .onFailure { Log.e(TAG, "HeatGuard sync check failed", it) }
         }
+    }
+
+    /** Re-evaluates immediately when the screen turns on, or hides stale overlay when screen turns off. */
+    fun onScreenChanged(interactive: Boolean) {
+        if (!running) return
+        if (!interactive) {
+            main.post { hideScreen(animate = false) }
+            return
+        }
+        runCatching { check() }
+            .onFailure { Log.e(TAG, "HeatGuard screen-on check failed", it) }
     }
 
     fun stop() {
         running = false
+        unregisterBatteryReceiver()
         engine.removeCallbacks(poll)
         main.post { hideScreen(animate = false) }
+    }
+
+    private fun registerBatteryReceiver() {
+        if (receiverRegistered) return
+        runCatching {
+            val sticky =
+                appContext.registerReceiver(
+                    batteryReceiver,
+                    IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+                    null,
+                    engine,
+                    Context.RECEIVER_NOT_EXPORTED,
+                )
+            parseBatteryIntent(sticky)?.let { lastBroadcastTemp = it }
+            receiverRegistered = true
+        }.onFailure { Log.w(TAG, "Cannot register battery receiver", it) }
+    }
+
+    private fun unregisterBatteryReceiver() {
+        if (!receiverRegistered) return
+        receiverRegistered = false
+        runCatching { appContext.unregisterReceiver(batteryReceiver) }
     }
 
     private fun triggerC(): Float = prefs.heatGuardTriggerC.toFloat()
@@ -106,10 +161,14 @@ class HeatGuard(
     private fun releaseC(): Float = prefs.heatGuardReleaseC.toFloat()
 
     private fun check() {
-        if (!power.isInteractive) return
         val celsius = readBatteryTemp() ?: return
         val trigger = triggerC()
         val release = releaseC()
+        if (!power.isInteractive) {
+            // Keep tracking cooldown while asleep; if already cool, release state cleanly
+            if (hot && celsius <= release) cool()
+            return
+        }
         if (!hot) {
             hotReads = if (celsius >= trigger) hotReads + 1 else 0
             if (hotReads >= SUSTAINED_READS) overheat(celsius, trigger, release)
@@ -135,7 +194,7 @@ class HeatGuard(
     }
 
     private fun showIfAllowed(celsius: Float, trigger: Float, release: Float, sendHome: Boolean) {
-        val blocked = inCall() || android.os.SystemClock.elapsedRealtime() < snoozedUntil
+        val blocked = inCall() || SystemClock.elapsedRealtime() < snoozedUntil
         main.post {
             if (blocked) {
                 hideScreen()
@@ -146,12 +205,16 @@ class HeatGuard(
         }
     }
 
-    // Any mode but normal is a call: ringing, a phone call, a VoIP or video call
-    private fun inCall(): Boolean = audio.mode != AudioManager.MODE_NORMAL
+    // Only pause during an actual phone call or ringing; do not let game voice chat (MODE_IN_COMMUNICATION)
+    // silently disable overheat protection.
+    private fun inCall(): Boolean {
+        val mode = audio?.mode ?: AudioManager.MODE_NORMAL
+        return mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_RINGTONE
+    }
 
     private fun goHome() {
         runCatching {
-            context.startActivity(
+            appContext.startActivity(
                 Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_HOME)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -160,16 +223,34 @@ class HeatGuard(
             .onFailure { Log.w(TAG, "Cannot go home", it) }
     }
 
-    /** Reads the battery temperature in Celsius; ignores implausible sensor readings. */
+    /** Reads the battery temperature in Celsius from sticky/live broadcast, with direct sysfs fallback. */
     private fun readBatteryTemp(): Float? {
-        val intent =
-            context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-                ?: return null
+        val sticky =
+            runCatching {
+                appContext.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            }.getOrNull()
+        parseBatteryIntent(sticky)?.let {
+            lastBroadcastTemp = it
+            return it
+        }
+        readBatteryTempSysfs()?.let { return it }
+        return lastBroadcastTemp
+    }
+
+    private fun parseBatteryIntent(intent: Intent?): Float? {
+        intent ?: return null
         val tenths = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
         if (tenths == Int.MIN_VALUE) return null
         val celsius = tenths / 10f
         return if (celsius > MIN_VALID_C && celsius < MAX_VALID_C) celsius else null
     }
+
+    private fun readBatteryTempSysfs(): Float? =
+        runCatching {
+            val tenths = File(BATTERY_TEMP_SYSFS).readText().trim().toInt()
+            val celsius = tenths / 10f
+            if (celsius > MIN_VALID_C && celsius < MAX_VALID_C) celsius else null
+        }.getOrNull()
 
     // Main thread from here
 
@@ -347,22 +428,26 @@ class HeatGuard(
         column.scaleY = 0.93f
         column.translationY = dp(14).toFloat()
 
+        val flags =
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                if (blurEnabled) WindowManager.LayoutParams.FLAG_BLUR_BEHIND else 0
         val params =
             WindowManager.LayoutParams(
                     WindowManager.LayoutParams.MATCH_PARENT,
                     WindowManager.LayoutParams.MATCH_PARENT,
                     WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-                        WindowManager.LayoutParams.FLAG_BLUR_BEHIND,
+                    flags,
                     PixelFormat.TRANSLUCENT,
                 )
                 .apply {
                     layoutInDisplayCutoutMode =
                         WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                    blurBehindRadius = dp(BLUR_RADIUS_DP)
+                    if (blurEnabled) blurBehindRadius = dp(BLUR_RADIUS_DP)
                     title = "ZeroEngine heat guard"
+                    // Trusted system overlay so Settings/secure windows cannot hide overheat protection
+                    setTrustedOverlay()
                 }
         try {
             windowManager.addView(root, params)
@@ -594,9 +679,10 @@ class HeatGuard(
         const val RELEASE_C = EnginePrefs.HEAT_GUARD_RELEASE_DEFAULT.toFloat()
         private const val MIN_VALID_C = 0f
         private const val MAX_VALID_C = 100f
-        // Three reads in a row, so a short spike does not stop the phone
-        private const val SUSTAINED_READS = 3
-        private const val POLL_MS = 5_000L
+        private const val BATTERY_TEMP_SYSFS = "/sys/class/power_supply/battery/temp"
+        // Two consecutive reads confirm overheat within ~3–6 s without false single-sample spikes
+        private const val SUSTAINED_READS = 2
+        private const val POLL_MS = 3_000L
         private const val SNOOZE_MS = 2 * 60_000L
 
         // Frosted glass backdrop and warm thermal accents

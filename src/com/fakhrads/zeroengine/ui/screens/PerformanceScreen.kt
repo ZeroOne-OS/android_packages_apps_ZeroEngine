@@ -70,6 +70,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
+import com.fakhrads.zeroengine.engine.EngineService
 import com.fakhrads.zeroengine.kprofiles.KProfiles
 import com.fakhrads.zeroengine.net.MobileDataAlwaysOn
 import com.fakhrads.zeroengine.net.TcpCongestion
@@ -343,7 +344,10 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
                         heatRelease,
                     ),
                     checked = heatGuardOn,
-                    onCheckedChange = { prefs.heatGuard = it },
+                    onCheckedChange = { enabled ->
+                        prefs.heatGuard = enabled
+                        if (enabled) EngineService.start(context)
+                    },
                 )
                 AnimatedVisibility(visible = heatGuardOn) {
                     Column(modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)) {
