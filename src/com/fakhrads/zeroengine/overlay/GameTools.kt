@@ -16,6 +16,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.WindowManager
 import com.android.internal.util.ScreenshotHelper
+import com.fakhrads.zeroengine.danmaku.DanmakuManager
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.platform.RomPlatform
 import java.io.File
@@ -44,7 +45,10 @@ class GameTools(private val context: Context, private val handler: Handler) {
         get() = notifications.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
 
     fun setDnd(on: Boolean) {
-        if (on == dndOn) return
+        if (on == dndOn) {
+            DanmakuManager.get()?.onDndChanged(on)
+            return
+        }
         if (on) {
             if (dndBefore == null) {
                 dndBefore = notifications.currentInterruptionFilter
@@ -56,6 +60,7 @@ class GameTools(private val context: Context, private val handler: Handler) {
             dndBefore = null
             remember(KEY_DND_BEFORE, null)
         }
+        DanmakuManager.get()?.onDndChanged(on)
     }
 
     /** Puts do not disturb back the way it was, when ZeroEngine turned it on. */
@@ -64,6 +69,7 @@ class GameTools(private val context: Context, private val handler: Handler) {
         dndBefore = null
         if (dndOn) notifications.setInterruptionFilter(before)
         remember(KEY_DND_BEFORE, null)
+        DanmakuManager.get()?.onDndChanged(false)
     }
 
     /**

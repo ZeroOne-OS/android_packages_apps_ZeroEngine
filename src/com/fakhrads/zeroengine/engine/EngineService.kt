@@ -209,7 +209,9 @@ class EngineService : Service() {
                     key != null && EnginePrefs.isGameThermalKey(key) -> update()
                     // The HUD, global or the game's own, follows at once over a game
                     key != null && EnginePrefs.isHudKey(key) -> main.post { overlay.syncCounters() }
-                    key == EnginePrefs.KEY_DANMAKU -> DanmakuManager.get()?.syncListener()
+                    key == EnginePrefs.KEY_DANMAKU -> DanmakuManager.get()?.syncState()
+                    key == EnginePrefs.KEY_BLOCK_HEADSUP ->
+                        DanmakuManager.get()?.syncHeadsUpSuppression()
                     key == EnginePrefs.KEY_OVERLAY -> {
                         if (!suspended) activeGame?.let(::showOverlay)
                         updateFpsFeed()

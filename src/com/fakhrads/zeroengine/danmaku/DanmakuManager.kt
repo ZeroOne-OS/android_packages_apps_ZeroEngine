@@ -5,6 +5,7 @@
 
 package com.fakhrads.zeroengine.danmaku
 
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.graphics.PixelFormat
@@ -19,11 +20,13 @@ import com.fakhrads.zeroengine.engine.EnginePrefs
 class DanmakuManager private constructor(private val context: Context) {
 
     private val windowManager = context.getSystemService(WindowManager::class.java)
+    private val notifications = context.getSystemService(NotificationManager::class.java)
     private val main = Handler(Looper.getMainLooper())
     private val prefs = EnginePrefs(context)
 
     private var danmakuView: DanmakuView? = null
     @Volatile private var isGameActive = false
+    @Volatile private var dndOverrideActive = false
     private var activeGamePkg: String? = null
 
     companion object {
@@ -112,9 +115,7 @@ class DanmakuManager private constructor(private val context: Context) {
             activeGamePkg = pkg
             NotificationRules.applyPrefs(prefs, pkg)
 
-            if (prefs.blockHeadsUp || prefs.danmakuEnabled) {
-                suppressHeadsUp(true)
-            }
+            suppressHeadsUp(shouldSuppressHeadsUp())
 
             if (prefs.danmakuEnabled) {
                 attachOverlay()
@@ -126,6 +127,7 @@ class DanmakuManager private constructor(private val context: Context) {
     fun onGameLeft() {
         main.post {
             isGameActive = false
+            dndOverrideActive = false
             activeGamePkg = null
             NotificationRules.clear()
             suppressHeadsUp(false)
@@ -136,17 +138,46 @@ class DanmakuManager private constructor(private val context: Context) {
 
     fun setDanmakuEnabled(enabled: Boolean) {
         prefs.danmakuEnabled = enabled
+        syncState()
+    }
+
+    fun syncState() {
         main.post {
             if (isGameActive) {
-                if (enabled) {
+                if (prefs.danmakuEnabled) {
                     attachOverlay()
                 } else {
                     detachOverlay()
                 }
+                suppressHeadsUp(shouldSuppressHeadsUp())
             }
             syncListener()
         }
     }
+
+    fun syncHeadsUpSuppression() {
+        main.post {
+            suppressHeadsUp(shouldSuppressHeadsUp())
+        }
+    }
+
+    fun onDndChanged(active: Boolean) {
+        main.post {
+            dndOverrideActive = active
+            if (isGameActive) {
+                suppressHeadsUp(shouldSuppressHeadsUp())
+            }
+        }
+    }
+
+    private fun isSystemDndActive(): Boolean =
+        notifications?.currentInterruptionFilter?.let {
+            it != NotificationManager.INTERRUPTION_FILTER_ALL
+        } == true
+
+    private fun shouldSuppressHeadsUp(): Boolean =
+        isGameActive &&
+            (prefs.blockHeadsUp || prefs.danmakuEnabled || dndOverrideActive || isSystemDndActive())
 
     fun postNotification(pkg: String, title: String, text: String) {
         if (!isGameActive || !prefs.danmakuEnabled) return
@@ -164,11 +195,14 @@ class DanmakuManager private constructor(private val context: Context) {
             val cr = context.contentResolver
             if (suppress) {
                 // Only the first suppression records the value: a second one would record our own 0
+                val current = Settings.Global.getInt(cr, HEADS_UP, 1)
                 if (prefs.headsUpBefore == null) {
-                    prefs.headsUpBefore = Settings.Global.getInt(cr, HEADS_UP, 1)
+                    prefs.headsUpBefore = current
                 }
-                Settings.Global.putInt(cr, HEADS_UP, 0)
-                Log.i(TAG, "Heads-up notifications suppressed (was ${prefs.headsUpBefore})")
+                if (current != 0) {
+                    Settings.Global.putInt(cr, HEADS_UP, 0)
+                    Log.i(TAG, "Heads-up notifications suppressed (was ${prefs.headsUpBefore})")
+                }
             } else {
                 // Nothing recorded means nothing was suppressed, so there is nothing to put back:
                 // writing a default here used to turn heads-up on for someone who had it off

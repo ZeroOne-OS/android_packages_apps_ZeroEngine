@@ -290,7 +290,10 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                     title = stringResource(R.string.home_block_headsup),
                     subtitle = stringResource(R.string.block_headsup_summary),
                     checked = blockHeadsUp,
-                    onCheckedChange = { prefs.blockHeadsUp = it },
+                    onCheckedChange = {
+                        prefs.blockHeadsUp = it
+                        DanmakuManager.get()?.syncHeadsUpSuppression()
+                    },
                 )
                 SettingSwitch(
                     title = stringResource(R.string.overlay_lock_status_bar),
@@ -310,7 +313,7 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                     checked = danmakuEnabled,
                     onCheckedChange = {
                         prefs.danmakuEnabled = it
-                        DanmakuManager.get()?.syncListener()
+                        DanmakuManager.get()?.syncState()
                     },
                 )
             }
