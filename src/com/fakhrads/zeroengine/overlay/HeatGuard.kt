@@ -576,6 +576,10 @@ class HeatGuard(
             FrameLayout(context).apply {
                 setBackgroundColor(CONFIRM_SCRIM)
                 isClickable = true
+                // Lift entire confirm layer above the main card (elevation 24dp) so ViewGroup
+                // Z-ordering draws the scrim and dialogCard cleanly in front of column.
+                elevation = dp(40).toFloat()
+                outlineProvider = null
                 alpha = 0f
                 setOnClickListener { dismissEmergencyConfirm() }
                 addView(
@@ -593,6 +597,7 @@ class HeatGuard(
                 FrameLayout.LayoutParams.MATCH_PARENT,
             ),
         )
+        backdrop.bringToFront()
         confirmLayer = backdrop
         backdrop.animate().alpha(1f).setDuration(160L).start()
         dialogCard
