@@ -1,0 +1,27 @@
+# ZeroEngine runs as the system uid (system_app), like GameSpace did: the framework only lets
+# system or SystemUI start tasks that stay on top, which floating windows over a game need.
+#
+# This folder holds what every device needs, with platform types only. sepolicy/qcom adds the
+# Qualcomm nodes (BOARD_USES_QCOM_HARDWARE); a device's own nodes (its touch HAL, thermal
+# scenarios, fuel gauge, KProfiles) are labeled and granted in its own tree. The POCO F7 does it in
+# device/xiaomi/onyx/sepolicy/vendor/zeroengine.te.
+
+# The board temperature the game panel shows
+allow system_app sysfs_thermal:dir search;
+allow system_app sysfs_thermal:file r_file_perms;
+
+# System monitor: CPU load from /proc/stat (cpufreq, the DDR clock and meminfo are readable already)
+allow system_app proc_stat:file r_file_perms;
+
+# Expert mode: CPU governors and frequency limits (the device's init hands them to the system
+# user), and the TCP congestion control list (writing it is init.zeroengine.rc's job)
+allow system_app sysfs_devices_system_cpu:file w_file_perms;
+r_dir_file(system_app, proc_net)
+# No rule for /proc/net/{tcp,tcp6,udp,udp6}. Reading them is
+#   neverallow { appdomain -shell } proc_net_tcp_udp:file *;
+# in private/app.te, and system_app is one of the app domains it names. A neverallow is a build time
+# assertion, so any rule granting it fails the build instead of taking effect: an `allow` here broke
+# sepolicy_neverallows. There is nothing to grant, and the ping no longer asks.
+
+# Expert mode sched boost: the power HAL's extension (IPowerExt) holds ZEROENGINE_SCHED_BOOST
+hal_client_domain(system_app, hal_power)

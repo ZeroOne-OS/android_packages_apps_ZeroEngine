@@ -1,0 +1,15 @@
+# Qualcomm nodes, with the types of device/qcom/sepolicy_vndr. Included when
+# BOARD_USES_QCOM_HARDWARE is true (BoardConfig.mk).
+
+# Touch game mode and tuning through the touch driver's nodes, when there is no touch HAL
+allow system_app vendor_sysfs_touch:file rw_file_perms;
+
+# System monitor: the GPU clock and load from kgsl
+r_dir_file(system_app, vendor_sysfs_kgsl)
+allow system_app vendor_sysfs_kgsl_gpuclk:file r_file_perms;
+
+# Expert mode: the GPU devfreq governor and limits, the UFS I/O scheduler and read-ahead (the
+# device's init hands them to the system user; the device labels nodes without a label)
+allow system_app vendor_sysfs_kgsl:file w_file_perms;
+r_dir_file(system_app, vendor_sysfs_sd)
+allow system_app vendor_sysfs_sd:file w_file_perms;
