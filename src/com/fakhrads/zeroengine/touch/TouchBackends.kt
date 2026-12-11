@@ -7,10 +7,11 @@ package com.fakhrads.zeroengine.touch
 
 import android.os.Binder
 import android.os.IBinder
+import android.os.Parcel
+import android.os.RemoteException
 import android.os.ServiceManager
 import android.util.Log
 import java.io.File
-import vendor.xiaomi.hw.touchfeature.ITouchFeature
 
 enum class Backend {
     HAL,
@@ -41,7 +42,7 @@ object HalBackend : TouchBackend {
 
     override val id = Backend.HAL
 
-    @Volatile private var service: ITouchFeature? = null
+    @Volatile private var service: TouchFeatureProxy? = null
 
     private val deathRecipient =
         IBinder.DeathRecipient {
@@ -52,14 +53,16 @@ object HalBackend : TouchBackend {
         }
 
     @Synchronized
-    private fun service(): ITouchFeature? =
+    private fun service(): TouchFeatureProxy? =
         service
             ?: runCatching {
-                    val name = "${ITouchFeature.DESCRIPTOR}/default"
-                    val binder = Binder.allowBlocking(ServiceManager.waitForDeclaredService(name))
-                    ITouchFeature.Stub.asInterface(binder).apply {
-                        asBinder().linkToDeath(deathRecipient, 0)
-                    }
+                    val name = "${TouchFeatureProxy.DESCRIPTOR}/default"
+                    // Not declared on a phone without the HAL: no service, quietly
+                    val declared = ServiceManager.waitForDeclaredService(name)
+                        ?: return@runCatching null
+                    val binder = Binder.allowBlocking(declared)
+                    binder.linkToDeath(deathRecipient, 0)
+                    TouchFeatureProxy(binder)
                 }
                 .onSuccess { service = it }
                 .onFailure { e -> Log.e(TAG, "Cannot get the touchfeature service", e) }
@@ -75,7 +78,7 @@ object HalBackend : TouchBackend {
 
     override fun queryMode(mode: Int): ModeQuery {
         val hal = service()
-        fun <T> ask(block: (ITouchFeature) -> T): T? =
+        fun <T> ask(block: (TouchFeatureProxy) -> T): T? =
             hal?.let { runCatching { block(it) }.getOrNull() }
         return ModeQuery(
             cur = ask { it.getModeCurValue(TOUCH_ID, mode) },
@@ -84,6 +87,60 @@ object HalBackend : TouchBackend {
             max = ask { it.getModeMaxValue(TOUCH_ID, mode) },
             values = ask { it.getModeValue(TOUCH_ID, mode).toList() },
         )
+    }
+}
+
+/**
+ * A client of Xiaomi's touchfeature HAL (vendor.xiaomi.hw.touchfeature.ITouchFeature, V1, VINTF
+ * stable), written out instead of the generated Java stub: that stub came from the onyx device
+ * tree, so ZeroEngine did not build in any other device's tree. Only the calls the engine makes.
+ * The transaction codes are the method order of the frozen V1 interface
+ * (aidl_api/vendor.xiaomi.hw.touchfeature/1/vendor/xiaomi/hw/touchfeature/ITouchFeature.aidl);
+ * V1 is frozen, so they do not move.
+ */
+class TouchFeatureProxy(private val remote: IBinder) {
+
+    fun getModeCurValue(type: Int, mode: Int): Int = callInt(TX_GET_MODE_CUR_VALUE, type, mode)
+
+    fun getModeDefaultValue(type: Int, mode: Int): Int = callInt(TX_GET_MODE_DEFAULT_VALUE, type, mode)
+
+    fun getModeMaxValue(type: Int, mode: Int): Int = callInt(TX_GET_MODE_MAX_VALUE, type, mode)
+
+    fun getModeMinValue(type: Int, mode: Int): Int = callInt(TX_GET_MODE_MIN_VALUE, type, mode)
+
+    fun getModeValue(type: Int, mode: Int): IntArray =
+        call(TX_GET_MODE_VALUE, intArrayOf(type, mode)) { it.createIntArray() ?: IntArray(0) }
+
+    fun setModeValue(type: Int, mode: Int, value: Int): Int =
+        callInt(TX_SET_MODE_VALUE, type, mode, value)
+
+    private fun callInt(code: Int, vararg args: Int): Int = call(code, args) { it.readInt() }
+
+    private fun <T> call(code: Int, args: IntArray, read: (Parcel) -> T): T {
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        try {
+            data.writeInterfaceToken(DESCRIPTOR)
+            args.forEach(data::writeInt)
+            if (!remote.transact(code, data, reply, 0)) {
+                throw RemoteException("$DESCRIPTOR did not take transaction $code")
+            }
+            reply.readException()
+            return read(reply)
+        } finally {
+            reply.recycle()
+            data.recycle()
+        }
+    }
+
+    companion object {
+        const val DESCRIPTOR = "vendor.xiaomi.hw.touchfeature.ITouchFeature"
+        private const val TX_GET_MODE_CUR_VALUE = IBinder.FIRST_CALL_TRANSACTION + 0
+        private const val TX_GET_MODE_DEFAULT_VALUE = IBinder.FIRST_CALL_TRANSACTION + 1
+        private const val TX_GET_MODE_MAX_VALUE = IBinder.FIRST_CALL_TRANSACTION + 2
+        private const val TX_GET_MODE_MIN_VALUE = IBinder.FIRST_CALL_TRANSACTION + 3
+        private const val TX_GET_MODE_VALUE = IBinder.FIRST_CALL_TRANSACTION + 4
+        private const val TX_SET_MODE_VALUE = IBinder.FIRST_CALL_TRANSACTION + 8
     }
 }
 

@@ -70,7 +70,6 @@ android_app {
         "ZeroEngine-litertlm",
         // platform/zeroone
         "org.lineageos.platform.internal",
-        "//device/xiaomi/onyx:vendor.xiaomi.hw.touchfeature-V1-java",
     ],
 }
 
