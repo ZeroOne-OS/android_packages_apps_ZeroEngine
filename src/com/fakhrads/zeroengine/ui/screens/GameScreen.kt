@@ -368,14 +368,17 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                 )
 
                 Spacer(Modifier.height(2.dp))
-                PickerRow(
-                    title = stringResource(R.string.game_adv_scenario_title),
-                    valueText = thermalRowValue,
-                    icon = Icons.Default.Thermostat,
-                    isCustomized = gameScenario != EnginePrefs.FOLLOW,
-                    enabled = !overridden,
-                    onClick = { activeSheet = GameSheet.THERMAL }
-                )
+                // Only a device whose device.json lists thermal scenarios has them
+                if (remember { ThermalScenario.isAvailable() }) {
+                    PickerRow(
+                        title = stringResource(R.string.game_adv_scenario_title),
+                        valueText = thermalRowValue,
+                        icon = Icons.Default.Thermostat,
+                        isCustomized = gameScenario != EnginePrefs.FOLLOW,
+                        enabled = !overridden,
+                        onClick = { activeSheet = GameSheet.THERMAL }
+                    )
+                }
                 PickerRow(
                     title = stringResource(R.string.game_adv_cpu_title),
                     valueText = cpuRowValue,
@@ -482,7 +485,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                         stringResource(R.string.profile_heavy),
                         stringResource(R.string.scen_heavy_summary),
                     ),
-                ),
+                ).filter { it.value == EnginePrefs.FOLLOW || ThermalScenario.supports(it.value) },
                 selected = gameScenario,
                 onSelect = { prefs.setGameScenario(pkg, it) },
                 onDismiss = { activeSheet = null }

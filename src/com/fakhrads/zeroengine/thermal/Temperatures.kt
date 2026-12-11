@@ -13,6 +13,7 @@ import android.os.IThermalService
 import android.os.ServiceManager
 import android.util.Log
 import com.fakhrads.zeroengine.R
+import com.fakhrads.zeroengine.device.DeviceConfig
 import java.io.File
 import java.util.Locale
 
@@ -26,8 +27,6 @@ object Temperatures {
     private const val TAG = "ZeroEngineTemps"
     private const val THERMAL_DIR = "/sys/class/thermal"
     private const val POWER_SUPPLY_DIR = "/sys/class/power_supply"
-    private const val SKIN_ZONE = "quiet_therm"
-    private const val BOARD_TEMP = "/sys/devices/virtual/thermal/thermal_message/board_sensor_temp"
 
     // Values outside this range are an unplugged or disabled sensor, not a temperature
     private const val MIN_CELSIUS = 0f
@@ -89,12 +88,16 @@ object Temperatures {
         return if (tenths == Int.MIN_VALUE) null else valid(tenths / 10f)
     }
 
-    /** The skin sensor zone (quiet_therm), the back of the phone: what HeatGuard and the thermal scenarios follow. */
+    /**
+     * The skin sensor zone (thermal.skin_zone in device.json, quiet_therm on the POCO F7), the back
+     * of the phone. Without one in the config the skin temperature is unknown.
+     */
     private val skinNode: File? by lazy {
+        val skinZone = DeviceConfig.skinZone ?: return@lazy null
         File(THERMAL_DIR)
             .listFiles { f -> f.name.startsWith("thermal_zone") }
             ?.firstOrNull { zone ->
-                runCatching { File(zone, "type").readText().trim() == SKIN_ZONE }.getOrDefault(false)
+                runCatching { File(zone, "type").readText().trim() == skinZone }.getOrDefault(false)
             }
             ?.let { File(it, "temp") }
     }
@@ -106,7 +109,7 @@ object Temperatures {
         }
 
     private fun board(onDenied: () -> Unit): Float? =
-        readInt(BOARD_TEMP, onDenied)?.let { valid(it / 1000f) }
+        readInt(DeviceConfig.boardTempPath, onDenied)?.let { valid(it / 1000f) }
 
     /** Millidegrees in nearly every zone; a zone that already reports degrees is kept as it is. */
     private fun readZones(out: MutableList<Reading>): Int {

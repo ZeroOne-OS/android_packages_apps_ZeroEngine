@@ -9,6 +9,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.SystemClock
 import android.util.Log
+import com.fakhrads.zeroengine.device.DeviceConfig
 import java.io.File
 import kotlin.math.pow
 
@@ -25,11 +26,13 @@ import kotlin.math.pow
  *    on clocks that give little;
  *  - a cluster follows output^exponent, so the prime cluster comes down first and the little
  *    cluster last;
- *  - from [EMERGENCY_MC] every cluster goes to its emergency floor at once.
- * Target, floors, ceilings and exponents are the SKIN_BALANCED_GAMING values of
- * github.com/Yasvara/android_hardware_xiaomi_thermal (src/ss.rs, by IRedDragonICY). The GPU floor
- * is the 644 MHz the power HAL holds while SurfaceFlinger blurs, which KernelTweaks also keeps as
- * the lowest safe GPU maximum, instead of Yasvara's 515 MHz.
+ *  - from the emergency temperature every cluster goes to its emergency floor at once.
+ * Target, policies, floors, ceilings, exponents and the GPU range come from device.json
+ * (game_skin_loop, see [DeviceConfig]); a device without that block has no loop, and its games
+ * run on the scenario and KProfiles alone. The POCO F7 values are the SKIN_BALANCED_GAMING ones of
+ * github.com/Yasvara/android_hardware_xiaomi_thermal (src/ss.rs, by IRedDragonICY), with the GPU
+ * floor at the 644 MHz the power HAL holds while SurfaceFlinger blurs, which KernelTweaks also
+ * keeps as the lowest safe GPU maximum, instead of Yasvara's 515 MHz.
  *
  * The caps are added limits: scaling_max_freq and kgsl max_clock_mhz are requests of their own,
  * and the kernel takes the tightest of them, mi_thermald's included. What a node held before is
@@ -43,6 +46,7 @@ class GameSkinLoop(context: Context, private val handler: Handler) {
         context.createDeviceProtectedStorageContext()
             .getSharedPreferences(STORE, Context.MODE_PRIVATE)
 
+    private val config = DeviceConfig.gameSkinLoop
     private val clusters: List<Cluster> by lazy(::findClusters)
     private val gpu: Gpu? by lazy(::findGpu)
 
@@ -61,7 +65,7 @@ class GameSkinLoop(context: Context, private val handler: Handler) {
 
     /** Follows [game], the Balanced or Battery game being played, or null when there is none. */
     fun track(game: String?) {
-        if (game == pkg) return
+        if (config == null || game == pkg) return
         handler.removeCallbacks(poll)
         pkg = game
         if (game == null) {
@@ -83,13 +87,14 @@ class GameSkinLoop(context: Context, private val handler: Handler) {
     }
 
     private fun tick() {
+        val cfg = config ?: return
         if (pkg == null) return
         val skin = VirtualSkin.readMilliC() ?: return
         val now = SystemClock.elapsedRealtime()
         val dt = if (lastTick == 0L) POLL_MS / 1000.0 else ((now - lastTick) / 1000.0).coerceIn(0.1, 10.0)
         lastTick = now
-        val out = controller.update(skin, TARGET_MC, dt)
-        val emergency = skin >= EMERGENCY_MC
+        val out = controller.update(skin, cfg.targetMc, dt)
+        val emergency = skin >= cfg.emergencyMc
 
         clusters.forEach { cluster ->
             val position = if (out >= 1.0) 1.0 else if (out <= 0.0) 0.0 else out.pow(cluster.exponent)
@@ -101,7 +106,7 @@ class GameSkinLoop(context: Context, private val handler: Handler) {
         if (kotlin.math.abs(out - loggedOutput) >= 0.1 || (out == 1.0) != (loggedOutput == 1.0)) {
             loggedOutput = out
             Log.i(TAG, "Skin %.1f °C (target %.1f) -> output %.2f%s".format(
-                skin / 1000.0, TARGET_MC / 1000.0, out, if (emergency) ", emergency floors" else ""))
+                skin / 1000.0, cfg.targetMc / 1000.0, out, if (emergency) ", emergency floors" else ""))
         }
     }
 
@@ -161,27 +166,30 @@ class GameSkinLoop(context: Context, private val handler: Handler) {
     }
 
     private fun findClusters(): List<Cluster> =
-        POLICIES.mapIndexedNotNull { i, policy ->
-            val dir = "$CPUFREQ/policy$policy"
+        config?.clusters.orEmpty().mapNotNull { c ->
+            val dir = "$CPUFREQ/policy${c.policy}"
             val steps =
                 (words("$dir/scaling_available_frequencies") + words("$dir/scaling_boost_frequencies"))
                     .mapNotNull { it.toLongOrNull() }
                     .distinct()
                     .sorted()
-            if (steps.isEmpty() || read("$dir/scaling_max_freq") == null) return@mapIndexedNotNull null
+            if (steps.isEmpty() || read("$dir/scaling_max_freq") == null) return@mapNotNull null
             val top = steps.last()
             fun step(khz: Long) = steps.lastOrNull { it <= khz } ?: steps.first()
             Cluster(
                 node = "$dir/scaling_max_freq",
                 steps = steps,
-                floor = step(FLOORS_KHZ[i]),
-                ceiling = step(minOf(CEILINGS_KHZ[i], top)),
-                exponent = EXPONENTS[i],
-                emergency = step(EMERGENCY_KHZ[i]),
+                floor = step(c.floorKhz),
+                ceiling = step(minOf(c.ceilingKhz, top)),
+                exponent = c.exponent,
+                emergency = step(c.emergencyKhz),
             )
         }
 
     private fun findGpu(): Gpu? {
+        val cfg = config ?: return null
+        val floorMhz = cfg.gpuFloorMhz ?: return null
+        val ceilingMhz = cfg.gpuCeilingMhz ?: return null
         val levels =
             words("$GPU_DIR/gpu_available_frequencies")
                 .mapNotNull { it.toLongOrNull()?.div(1_000_000) }
@@ -190,8 +198,8 @@ class GameSkinLoop(context: Context, private val handler: Handler) {
         if (levels.isEmpty() || read("$GPU_DIR/max_clock_mhz") == null) return null
         fun level(mhz: Long) = levels.lastOrNull { it <= mhz } ?: levels.first()
         // The floor is the lowest level at or above the blur floor
-        val floor = levels.firstOrNull { it >= GPU_FLOOR_MHZ } ?: levels.last()
-        return Gpu("$GPU_DIR/max_clock_mhz", levels, floor, maxOf(floor, level(GPU_CEILING_MHZ)))
+        val floor = levels.firstOrNull { it >= floorMhz } ?: levels.last()
+        return Gpu("$GPU_DIR/max_clock_mhz", levels, floor, maxOf(floor, level(ceilingMhz)))
     }
 
     private fun words(path: String): List<String> =
@@ -206,19 +214,5 @@ class GameSkinLoop(context: Context, private val handler: Handler) {
 
         const val CPUFREQ = "/sys/devices/system/cpu/cpufreq"
         const val GPU_DIR = "/sys/class/kgsl/kgsl-3d0"
-
-        // VIRTUAL-SENSOR0, see VirtualSkin
-        const val TARGET_MC = 39_000L
-        const val EMERGENCY_MC = 50_000L
-
-        // Little, mid (cpu2-4), mid (cpu5-6), prime
-        val POLICIES = listOf(0, 2, 5, 7)
-        val FLOORS_KHZ = listOf(1_075_200L, 1_190_400L, 1_190_400L, 1_094_400L)
-        val CEILINGS_KHZ = listOf(1_900_800L, 2_323_200L, 2_323_200L, 2_169_600L)
-        val EXPONENTS = listOf(0.45, 0.80, 0.95, 1.50)
-        val EMERGENCY_KHZ = listOf(1_075_200L, 940_800L, 940_800L, 787_200L)
-
-        const val GPU_FLOOR_MHZ = 644L
-        const val GPU_CEILING_MHZ = 965L
     }
 }

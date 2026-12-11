@@ -10,20 +10,24 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.MediaStore
 import android.util.Log
+import com.fakhrads.zeroengine.device.DeviceConfig
+import com.fakhrads.zeroengine.device.ScenarioName
 import java.io.File
 
 /**
  * Picks the mi_thermald scenario for the foreground app by writing thermal_message/sconfig.
  *
- * The numbers are the stock HyperOS scenarios (PowerKeeper CollectionData scenario map); the
- * limits behind them are Xiaomi's own thermal configs, and mi_thermald keeps enforcing them. The
- * device's thermal break daemon also reads the scenario: it lifts the limits of normal and game
- * while the screen is touched.
+ * The constants below are ZeroEngine's own keys for the scenarios, kept as the stock HyperOS
+ * numbers of the POCO F7 (PowerKeeper CollectionData scenario map) because a game's own scenario
+ * is saved under them. What is written is the device's number for that scenario, from
+ * device.json (thermal.scenarios, see [DeviceConfig]): Xiaomi numbers them per device in its
+ * thermal-engine configs. Without that block, or without its node, thermal scenarios are off and
+ * their settings hidden. The limits behind a scenario are Xiaomi's own thermal configs, and
+ * mi_thermald keeps enforcing them; on the POCO F7 the thermal break daemon also reads the
+ * scenario and lifts the limits of normal and game while the screen is touched.
  */
 object ThermalScenario {
     private const val TAG = "ZeroEngineThermal"
-    // Real path: the /sys/class/thermal link would need read access to more sysfs_thermal
-    private const val SCONFIG = "/sys/devices/virtual/thermal/thermal_message/sconfig"
 
     const val NORMAL = 0
     // per-normal: Xiaomi's normal scenario with its Performance mode on (thermal-per-normal.conf,
@@ -63,7 +67,38 @@ object ThermalScenario {
     @Volatile private var cameraPackages: Set<String>? = null
     private var written: Int? = null
 
-    fun isAvailable() = File(SCONFIG).canWrite()
+    private val NAMES =
+        mapOf(
+            NORMAL to ScenarioName.NORMAL,
+            NORMAL_PLUS to ScenarioName.NORMAL_PLUS,
+            NO_LIMITS to ScenarioName.NO_LIMITS,
+            NAVIGATION to ScenarioName.NAVIGATION,
+            VIDEO to ScenarioName.VIDEO,
+            VIDEOCHAT to ScenarioName.VIDEOCHAT,
+            CAMERA to ScenarioName.CAMERA,
+            GAME to ScenarioName.GAME,
+            STRICT_GAME to ScenarioName.STRICT_GAME,
+            HEAVY_GAME to ScenarioName.HEAVY_GAME,
+        )
+
+    private val config get() = DeviceConfig.thermal
+
+    /** The device has thermal scenarios and ZeroEngine may write them. */
+    fun isAvailable(): Boolean {
+        val node = config?.node ?: return false
+        return runCatching { File(node).canWrite() }.getOrDefault(false)
+    }
+
+    /** The device has [scenario] (one of the constants above). */
+    fun supports(scenario: Int): Boolean = deviceValue(scenario) != null
+
+    /**
+     * The device's number for [scenario]. A scenario the device does not list falls back to its
+     * normal one: a game asking for a heavy scenario on a device without it plays on normal limits.
+     */
+    private fun deviceValue(scenario: Int): Int? = NAMES[scenario]?.let { config?.values?.get(it) }
+
+    private fun resolve(scenario: Int): Int? = deviceValue(scenario) ?: deviceValue(NORMAL)
 
     /** Maps a named [mode] string to the corresponding sconfig integer value. */
     fun modeToScenario(mode: String, interactive: Boolean = true): Int =
@@ -110,17 +145,19 @@ object ThermalScenario {
      * was already set. The cache only decides when the node cannot be read.
      */
     fun apply(scenario: Int) {
-        val current = runCatching { File(SCONFIG).readText().trim().toInt() }.getOrNull()
-        if (current == scenario || (current == null && scenario == written)) {
-            written = scenario
+        val node = config?.node ?: return
+        val value = resolve(scenario) ?: return
+        val current = runCatching { File(node).readText().trim().toInt() }.getOrNull()
+        if (current == value || (current == null && value == written)) {
+            written = value
             return
         }
         try {
-            File(SCONFIG).writeText(scenario.toString())
-            written = scenario
-            Log.i(TAG, "sconfig $scenario")
+            File(node).writeText(value.toString())
+            written = value
+            Log.i(TAG, "sconfig $value" + if (value != deviceValue(scenario)) " (for $scenario)" else "")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to write sconfig $scenario", e)
+            Log.e(TAG, "Failed to write sconfig $value", e)
         }
     }
 

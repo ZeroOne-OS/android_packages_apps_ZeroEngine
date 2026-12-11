@@ -11,6 +11,7 @@ import android.os.Parcel
 import android.os.RemoteException
 import android.os.ServiceManager
 import android.util.Log
+import com.fakhrads.zeroengine.device.DeviceConfig
 import java.io.File
 
 enum class Backend {
@@ -149,15 +150,19 @@ class TouchFeatureProxy(private val remote: IBinder) {
     }
 }
 
-/** The touch driver's own nodes, for when the HAL is missing. */
+/**
+ * The touch driver's own nodes, for when the HAL is missing: Xiaomi's touch class, or the
+ * directory and report rate node touch.sysfs_dir and touch.report_rate_node in device.json name.
+ */
 object SysfsBackend : TouchBackend {
 
     private const val TAG = "ZeroEngineTouchSysfs"
 
-    private const val BASE = "/sys/class/touch/touch_dev"
-    private const val NODE_FILTERS = "$BASE/touch_filters"
-    private const val NODE_GAME_MODE = "$BASE/game_mode"
-    private const val NODE_SAMPLE_RATE = "$BASE/bump_sample_rate"
+    private val BASE = DeviceConfig.touch?.sysfsDir ?: "/sys/class/touch/touch_dev"
+    private val NODE_FILTERS = "$BASE/touch_filters"
+    private val NODE_GAME_MODE = "$BASE/game_mode"
+    private val NODE_SAMPLE_RATE = "$BASE/bump_sample_rate"
+    private val NODE_REPORT_RATE = DeviceConfig.touch?.reportRateNode ?: "/proc/xm_htc_report_rate"
 
     // Mode -> filter index in touch_filters
     private val FILTERS =
@@ -183,7 +188,7 @@ object SysfsBackend : TouchBackend {
         when (mode) {
             Touch.GAME_MODE -> write(NODE_GAME_MODE, value.toString())
             Touch.SUPER_REPORT -> write(NODE_SAMPLE_RATE, value.toString())
-            Touch.THP_REPORT_RATE -> write("/proc/xm_htc_report_rate", value.toString())
+            Touch.THP_REPORT_RATE -> write(NODE_REPORT_RATE, value.toString())
             else -> {
                 val filter = FILTERS[mode]
                 if (filter == null) {

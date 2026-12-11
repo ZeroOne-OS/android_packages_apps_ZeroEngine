@@ -17,6 +17,7 @@ import android.util.Log
 import android.view.WindowManager
 import com.android.internal.util.ScreenshotHelper
 import com.fakhrads.zeroengine.danmaku.DanmakuManager
+import com.fakhrads.zeroengine.device.DeviceConfig
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.platform.RomPlatform
 import java.io.File
@@ -266,10 +267,10 @@ class GameTools(private val context: Context, private val handler: Handler) {
     /** The board temperature the thermal engine and the touch boost go by, in degrees Celsius. */
     fun boardTemperature(): Float? =
         try {
-            File(BOARD_TEMP).readText().trim().toInt() / 1000f
+            File(DeviceConfig.boardTempPath).readText().trim().toInt() / 1000f
         } catch (e: Exception) {
             // Once: a node that is missing stays missing, and this is asked every few seconds
-            if (!boardTempWarned) Log.w(TAG, "Cannot read $BOARD_TEMP: ${e.message}")
+            if (!boardTempWarned) Log.w(TAG, "Cannot read ${DeviceConfig.boardTempPath}: ${e.message}")
             boardTempWarned = true
             null
         }
@@ -282,6 +283,5 @@ class GameTools(private val context: Context, private val handler: Handler) {
         private const val KEY_DND_BEFORE = "dnd_before"
         private const val KEY_BRIGHTNESS_BEFORE = "brightness_mode_before"
         private const val NOT_LOCKED = -1
-        private const val BOARD_TEMP = "/sys/devices/virtual/thermal/thermal_message/board_sensor_temp"
     }
 }

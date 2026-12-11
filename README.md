@@ -1,7 +1,8 @@
 # ZeroEngine
 
-Game engine settings for the POCO F7 / Redmi Turbo 4 Pro (onyx) on Evolution X. It replaces GameSpace and
-NotGameTurbo.
+Game engine settings for ZeroOne OS, first written for the POCO F7 / Redmi Turbo 4 Pro (onyx). It
+replaces GameSpace and NotGameTurbo. The numbers below are the POCO F7's: another device gives its
+own in a device config (see [docs/device-config.md](docs/device-config.md)).
 
 - **Games**: the list the framework already reads (`gamespace_game_list`). Installed games are
   added once, new installs too: apps that declare themselves as games, use Play Games Services or
@@ -39,7 +40,9 @@ NotGameTurbo.
 - **Polling rate test** and a debug view of the touch modes.
 
 Build it in the tree: include `zeroengine.mk` from the device makefile and `BoardConfig.mk` from
-the board config.
+the board config, and install the device's `device.json` to `/product/etc/zeroengine/`
+([docs/device-config.md](docs/device-config.md)). Without it ZeroEngine runs on what sysfs tells
+and leaves the Xiaomi thermal scenarios and the game skin loop off.
 
 ## Credits
 

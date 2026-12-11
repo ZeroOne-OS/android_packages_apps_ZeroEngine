@@ -57,6 +57,7 @@ import com.fakhrads.zeroengine.advisor.Advisor
 import com.fakhrads.zeroengine.advisor.AdvisorWords
 import com.fakhrads.zeroengine.advisor.Kind
 import com.fakhrads.zeroengine.advisor.SessionFacts
+import com.fakhrads.zeroengine.device.DeviceConfig
 import com.fakhrads.zeroengine.ui.components.Choice
 import com.fakhrads.zeroengine.ui.components.ChoiceList
 import com.fakhrads.zeroengine.ui.components.FooterText
@@ -80,7 +81,6 @@ private const val MODE_OFF = -1
 
 // The USB node is in tenths of a degree, the board node in thousandths
 private const val USB_TEMP = "/sys/class/power_supply/usb/temp"
-private const val BOARD_TEMP = "/sys/devices/virtual/thermal/thermal_message/board_sensor_temp"
 
 /** A live reading of the battery and the charger. */
 data class ChargingReading(
@@ -107,7 +107,7 @@ private fun read(context: Context): ChargingReading {
         amps = if (microAmps == Int.MIN_VALUE) 0.0 else Math.abs(microAmps) / 1e6,
         batteryTemp = if (tempTenths > 0) tempTenths / 10.0 else Double.NaN,
         usbTemp = readTemp(USB_TEMP, 10.0),
-        boardTemp = readTemp(BOARD_TEMP, 1000.0)
+        boardTemp = readTemp(DeviceConfig.boardTempPath, 1000.0)
     )
 }
 

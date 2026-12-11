@@ -10,6 +10,7 @@ import android.content.SharedPreferences
 import android.os.SystemProperties
 import android.provider.Settings
 import android.util.Log
+import com.fakhrads.zeroengine.device.DeviceConfig
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import java.io.File
@@ -68,12 +69,23 @@ object KernelTweaks {
 
     private const val CPUFREQ = "/sys/devices/system/cpu/cpufreq"
     private const val GPU_DEVFREQ = "/sys/class/kgsl/kgsl-3d0/devfreq"
-    // onyx has no kgsl devfreq class: the GPU takes its limits as clock levels in MHz instead, and a
+    // The POCO F7 has no kgsl devfreq class: the GPU takes its limits as clock levels in MHz instead, and a
     // level has to be one of the power levels exactly. min_clock_mhz is the node the power HAL
     // already writes while SurfaceFlinger blurs, max_clock_mhz the ceiling next to it.
     private const val GPU_CLOCK = "/sys/class/kgsl/kgsl-3d0"
     private const val GPU_LEVELS_HZ = "$GPU_CLOCK/gpu_available_frequencies"
-    private const val BLOCK = "/sys/block/sda/queue"
+    /**
+     * The queue of the block device Expert mode tunes: storage.block in device.json, else the first
+     * UFS, eMMC or NVMe disk the kernel lists (sda before sdb).
+     */
+    private val BLOCK: String by lazy {
+        val disk = Regex("sd[a-z]+|mmcblk\\d+|nvme\\d+n\\d+")
+        val name =
+            DeviceConfig.block
+                ?: File("/sys/block").list()?.filter { disk.matches(it) }?.sorted()?.firstOrNull()
+                ?: "sda"
+        "/sys/block/$name/queue"
+    }
     private const val TCP_AVAILABLE = "/proc/sys/net/ipv4/tcp_available_congestion_control"
     private const val TCP_CURRENT = "/proc/sys/net/ipv4/tcp_congestion_control"
     private const val PROP_TCP = "sys.zeroengine.tcp_cc"
@@ -83,12 +95,28 @@ object KernelTweaks {
     // Governors that hold one frequency whatever the load
     val PINNING_GOVERNORS = setOf("performance", "powersave", "userspace")
 
-    // kernel/sched/walt/cpufreq_walt.c: KProfiles Cool Battery (1) and Battery (2) caps, kHz
-    private fun coolBatteryCap(cpu: Int) = when { cpu >= 7 -> 1209600L; cpu >= 2 -> 1478400L; else -> 1248000L }
-    private fun batteryCap(cpu: Int) = when { cpu >= 7 -> 1478400L; cpu >= 2 -> 1824000L; else -> 1516800L }
+    /**
+     * The highest CPU minimum Expert mode offers for the cluster starting at [cpu]: limits.cpu in
+     * device.json (on the POCO F7 the KProfiles Battery cap of kernel/sched/walt/cpufreq_walt.c),
+     * else 60 % of the cluster's top frequency [topKhz].
+     */
+    private fun minFreqAtMost(cpu: Int, topKhz: Long?): Long =
+        DeviceConfig.cpuLimit(cpu)?.minFreqAtMostKhz ?: topKhz?.let { it * 6 / 10 } ?: Long.MAX_VALUE
 
-    // configs/power/powerhint.json GPUMinFreq: the kgsl floor while SurfaceFlinger blurs, Hz
-    private const val GPU_BLUR_FLOOR_HZ = 644_000_000L
+    /**
+     * The lowest CPU maximum Expert mode offers: limits.cpu in device.json (on the POCO F7 the
+     * KProfiles Cool Battery cap), else half the cluster's top frequency.
+     */
+    private fun maxFreqAtLeast(cpu: Int, topKhz: Long?): Long =
+        DeviceConfig.cpuLimit(cpu)?.maxFreqAtLeastKhz ?: topKhz?.let { it / 2 } ?: 0L
+
+    /**
+     * The GPU floor in MHz that no GPU maximum may go under: limits.gpu_floor_mhz in device.json
+     * (on the POCO F7 the kgsl floor the power HAL holds while SurfaceFlinger blurs), else the
+     * middle one of the GPU's [levelsMhz].
+     */
+    private fun gpuFloorMhz(levelsMhz: List<Long>): Long =
+        DeviceConfig.gpuFloorMhz ?: levelsMhz.sorted().getOrNull(levelsMhz.size / 2) ?: 0L
 
     enum class Group { CPU, SCHEDULER, GPU, STORAGE, NETWORK }
 
@@ -179,13 +207,14 @@ object KernelTweaks {
                 .sortedBy { it.toLongOrNull() }
             val min = read("$dir/cpuinfo_min_freq")?.trim()
             val max = read("$dir/cpuinfo_max_freq")?.trim()
+            val top = freqs.mapNotNull { it.toLongOrNull() }.maxOrNull() ?: max?.toLongOrNull()
             listOfNotNull(
                 knob("${id}_governor", Group.CPU, Kind.GOVERNOR, cpus, governors,
                     "$dir/scaling_governor", null),
                 knob("${id}_min", Group.CPU, Kind.MIN_FREQ, cpus, freqs, "$dir/scaling_min_freq", min,
-                    atMost(batteryCap(first))),
+                    atMost(minFreqAtMost(first, top))),
                 knob("${id}_max", Group.CPU, Kind.MAX_FREQ, cpus, freqs, "$dir/scaling_max_freq", max,
-                    atLeast(coolBatteryCap(first))),
+                    atLeast(maxFreqAtLeast(first, top))),
             )
         }
     }
@@ -194,14 +223,15 @@ object KernelTweaks {
         val devfreq = words(read("$GPU_DEVFREQ/available_frequencies"))
         if (devfreq.isEmpty()) return gpuClockKnobs()
         val freqs = devfreq.sortedBy { it.toLongOrNull() }
+        val floorHz = gpuFloorMhz(freqs.mapNotNull { it.toLongOrNull()?.div(1_000_000) }) * 1_000_000
         return listOfNotNull(
             knob("gpu_governor", Group.GPU, Kind.GOVERNOR, null,
                 words(read("$GPU_DEVFREQ/available_governors")), "$GPU_DEVFREQ/governor", null),
             // 0 drops ZeroEngine's request: devfreq goes back to the full range
             knob("gpu_min", Group.GPU, Kind.MIN_FREQ, null, freqs, "$GPU_DEVFREQ/min_freq", "0",
-                atMost(GPU_BLUR_FLOOR_HZ)),
+                atMost(floorHz)),
             knob("gpu_max", Group.GPU, Kind.MAX_FREQ, null, freqs, "$GPU_DEVFREQ/max_freq", "0",
-                atLeast(GPU_BLUR_FLOOR_HZ)),
+                atLeast(floorHz)),
         )
     }
 
@@ -216,7 +246,7 @@ object KernelTweaks {
                 (it / 1_000_000).toString()
             }.distinct()
         if (levels.isEmpty()) return emptyList()
-        val floorMhz = GPU_BLUR_FLOOR_HZ / 1_000_000
+        val floorMhz = gpuFloorMhz(levels.mapNotNull { it.toLongOrNull() })
         return listOfNotNull(
             knob("gpu_min", Group.GPU, Kind.MIN_FREQ, null, levels, "$GPU_CLOCK/min_clock_mhz", null,
                 atMost(floorMhz)),
