@@ -49,6 +49,21 @@ object RomPlatform {
         Settings.System.putIntForUser(resolver, Settings.System.LOCK_GESTURE_STATUS, value, UserHandle.USER_CURRENT)
     }
 
+    /*
+     * The framework's auto-brightness (AutomaticBrightnessController, MiuiAmbientPolicy) keeps
+     * the darker front-sensor samples out while this secure setting is 1: for a minute after a
+     * game starts and for three after the last touch over the sensor, as HyperOS does in games.
+     * Nothing else sets it on ZeroOne OS, so the engine does for the game in front.
+     */
+    private const val GAME_SCENE = "ax_gaming_mode_active"
+
+    fun setGameScene(resolver: ContentResolver, active: Boolean) {
+        runCatching {
+            Settings.Secure.putIntForUser(resolver, GAME_SCENE, if (active) 1 else 0, UserHandle.USER_CURRENT)
+        }
+            .onFailure { Log.e(TAG, "Cannot write $GAME_SCENE", it) }
+    }
+
     /** Whether the ROM can show a game another phone ([spoofedDevice], [spoofDevice]). */
     const val gamePropsSpoof: Boolean = true
 

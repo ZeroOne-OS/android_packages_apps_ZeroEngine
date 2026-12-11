@@ -25,6 +25,9 @@ object RomPlatform {
 
     fun setGestureLock(resolver: ContentResolver, value: Int) {}
 
+    /** No game scene in this ROM's auto-brightness. */
+    fun setGameScene(resolver: ContentResolver, active: Boolean) {}
+
     /** No per-game Build spoofing in the framework of this ROM. */
     const val gamePropsSpoof: Boolean = false
 

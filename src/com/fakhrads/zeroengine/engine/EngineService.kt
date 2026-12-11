@@ -126,11 +126,15 @@ class EngineService : Service() {
     private var activeGame: String? = null
     // The game is set aside, not left, while the screen is off or locked, see suspendGame()
     @Volatile private var suspended = false
+    // The game scene last told to auto-brightness; null until the first update writes it, which
+    // also clears a 1 left behind by an engine that died in a game
+    private var gameScene: Boolean? = null
     private val leaveSuspended = Runnable {
         if (suspended) {
             leaveGame()
             applyReportRate()
             updateFpsFeed()
+            syncGameScene()
         }
     }
     // An alarm, not a handler delay: handler time stops in deep sleep, so a phone locked in a game
@@ -374,6 +378,7 @@ class EngineService : Service() {
         }
         watcher.start()
         videoCall.start()
+        handler.post { syncGameScene() }
         Log.i(TAG, "Started")
     }
 
@@ -394,6 +399,7 @@ class EngineService : Service() {
         handler.post {
             leaveGame()
             updateFpsFeed()
+            syncGameScene(false)
             if (!highRateEverywhere) Touch.setSuperReport(false)
             skinLoop.track(null)
             videoCall.stop()
@@ -497,6 +503,14 @@ class EngineService : Service() {
         // Cheap when nothing failed: a flag
         tuning.retryBypassRelease()
         applyReportRate()
+        syncGameScene()
+    }
+
+    /** Auto-brightness's game scene follows the game being played, not one set aside. */
+    private fun syncGameScene(active: Boolean = activeGame != null && !suspended) {
+        if (gameScene == active) return
+        gameScene = active
+        RomPlatform.setGameScene(contentResolver, active)
     }
 
     /**
@@ -793,7 +807,7 @@ class EngineService : Service() {
         prefs.scanned = true
     }
 
-    // The framework adds new CATEGORY_GAME installs; this covers the games found by their engine
+    // New installs: CATEGORY_GAME apps and the games found by their engine (GameDetector)
     private fun onPackageAdded(pkg: String) {
         if (!registry.autoDetect || registry.isGame(pkg) || registry.isDenied(pkg)) return
         if (detector.isGame(pkg)) {

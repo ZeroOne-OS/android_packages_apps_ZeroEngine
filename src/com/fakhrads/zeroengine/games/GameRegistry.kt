@@ -26,7 +26,7 @@ enum class Profile(val gameMode: Int, val listCode: Int = gameMode) {
     BATTERY(GameManager.GAME_MODE_BATTERY);
 
     companion object {
-        /** New games start here; the framework adds installed games with this mode too. */
+        /** New games start here, the ones the engine adds by itself too. */
         val DEFAULT = BALANCED
 
         fun fromListCode(code: Int) = entries.firstOrNull { it.listCode == code } ?: DEFAULT
@@ -34,9 +34,10 @@ enum class Profile(val gameMode: Int, val listCode: Int = gameMode) {
 }
 
 /**
- * The games and their profiles, kept in the settings GameSpace used. The framework reads them:
- * GameManagerService treats these apps as games (the GAME power mode, game modes), and its
- * GameSpaceService adds new installs of CATEGORY_GAME apps unless they are on the denied list.
+ * The games and their profiles, kept in the settings GameSpace used. On ZeroOne OS the engine
+ * itself adds new installs that look like games (EngineService) unless they are on the denied
+ * list, and SystemUI reads the list to hold back heads-up notifications in games; the framework
+ * has no GameSpaceService of its own.
  */
 class GameRegistry(context: Context) {
 
@@ -73,7 +74,7 @@ class GameRegistry(context: Context) {
         if (pkg !in denied) write(KEY_DENIED_LIST, (denied + pkg).joinToString(";"))
     }
 
-    /** Whether new installs that look like games are added (the framework's switch too). */
+    /** Whether new installs that look like games are added (EngineService). */
     var autoDetect: Boolean
         get() = Settings.System.getInt(resolver, KEY_AUTO_DETECT, 1) != 0
         set(value) {
@@ -109,7 +110,7 @@ class GameRegistry(context: Context) {
 
         private val PACKAGE = Regex("[a-zA-Z0-9_.]+")
 
-        // Same format and checks as the framework's GameListManager: pkg=mode;pkg=mode
+        // Same format as GameSpace used and SystemUI parses: pkg=mode;pkg=mode
         private fun parse(raw: String?): Map<String, Int> {
             if (raw.isNullOrEmpty()) return emptyMap()
             return raw.split(";")

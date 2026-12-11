@@ -47,6 +47,9 @@ object RomPlatform {
         Settings.Secure.putIntForUser(resolver, "ax_gaming_gesture_lock", value, UserHandle.USER_CURRENT)
     }
 
+    /** Axion's own GameSpaceService sets ax_gaming_mode_active for its game list. */
+    fun setGameScene(resolver: ContentResolver, active: Boolean) {}
+
     /** Whether the ROM can show a game another phone ([spoofedDevice], [spoofDevice]). */
     const val gamePropsSpoof: Boolean = true
 
