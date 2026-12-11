@@ -70,6 +70,11 @@ object HalBackend : TouchBackend {
 
     override fun isAvailable() = service() != null
 
+    /** Whether the device declares the HAL at all (its VINTF manifest), running or not. */
+    fun isDeclared(): Boolean =
+        runCatching { ServiceManager.isDeclared("${TouchFeatureProxy.DESCRIPTOR}/default") }
+            .getOrDefault(false)
+
     override fun setModeValue(mode: Int, value: Int) {
         val hal = service() ?: return
         runCatching { hal.setModeValue(TOUCH_ID, mode, value) }

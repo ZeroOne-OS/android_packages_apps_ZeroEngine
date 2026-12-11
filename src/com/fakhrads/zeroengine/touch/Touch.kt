@@ -77,6 +77,13 @@ object Touch {
 
     fun isAvailable(backend: Backend) = backendFor(backend).isAvailable()
 
+    /**
+     * Whether the device has a touch backend at all: the HAL declared, or the driver's nodes.
+     * False on a phone without Xiaomi's touch driver, where the touch settings have nothing to
+     * talk to and a failed backend is not an error to report.
+     */
+    fun deviceSupported() = HalBackend.isDeclared() || SysfsBackend.isAvailable()
+
     fun alternativesTo(backend: Backend) = backends.map { it.id }.filter { it != backend }
 
     /** Game mode also turns on the high report rate, through setSuperReport. */

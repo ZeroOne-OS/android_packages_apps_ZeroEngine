@@ -60,6 +60,8 @@ class MainActivity : ComponentActivity() {
 
     private fun checkTouch() {
         Thread {
+                // A phone without any touch backend has no touch error to show
+                if (!Touch.deviceSupported()) return@Thread
                 val backend = Touch.backend
                 val available = Touch.isAvailable()
                 val alternative =
