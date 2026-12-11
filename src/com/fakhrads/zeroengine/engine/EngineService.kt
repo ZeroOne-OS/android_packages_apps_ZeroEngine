@@ -51,7 +51,6 @@ import com.fakhrads.zeroengine.thermal.VideoCallWatcher
 import com.fakhrads.zeroengine.wifi.WifiPowerSave
 import com.fakhrads.zeroengine.touch.Touch
 import com.fakhrads.zeroengine.tuning.KernelTweaks
-import com.fakhrads.zeroengine.tuning.SchedBoost
 
 /**
  * Follows the foreground app and sets the thermal scenario for it, and while a game is in front
@@ -406,7 +405,6 @@ class EngineService : Service() {
             ThermalScenario.apply(ThermalScenario.NORMAL)
             // With no engine to follow the foreground, the CPU profile is the one the user set
             KProfiles.setMode(prefs.kprofilesMode)
-            if (SchedBoost.isSupported()) SchedBoost.setGameHeavy(false)
             // After leaveGame, which hands the session its last write: shut down first, the
             // session thread dropped that write and the game's row stayed unfinished
             session.shutdown()
@@ -473,9 +471,6 @@ class EngineService : Service() {
                     (profile == Profile.BALANCED || profile == Profile.BATTERY)
             }
         )
-        if (SchedBoost.isSupported()) {
-            SchedBoost.setGameHeavy(awake && game != null && profile == Profile.HEAVY)
-        }
 
         if (game != activeGame) {
             if (game == null && !awake && activeGame != null) {

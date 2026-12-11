@@ -12,6 +12,13 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 /**
+ * The Expert-mode sched_boost: WALT full throttle while the user holds it. Games do not get it by
+ * themselves (Heavy held it until 2026-12): any sched_boost turns off WALT's auto pipeline
+ * (pipeline.c, find_heaviest_topapp), the one QAPE's game profiles turn on, so it took the game's
+ * main thread off its own prime core and put every task in the system on the big cores instead.
+ * The same goes for /proc/sys/walt/input_boost/sched_boost_on_input, 0 on onyx: above 0, every
+ * touch under KProfiles 4 or 5 (Performance, Heavy) would take a sched_boost (input-boost.c).
+ *
  * WALT sched_boost through perfd, not the sysctl: perfd writes sched_boost for its own hints
  * (launch, scroll) and puts 0 back when they end, and 0 clears every boost in WALT, so a value
  * written next to it would not last past the next touch. A perf lock on sched_boost
@@ -34,7 +41,6 @@ object SchedBoost {
             Thread(r, "ZeroEngineSchedBoost").apply { isDaemon = true }
         }
     private var manualHeld = false
-    private var gameHeavyHeld = false
     private var held = false
     private var renewal: ScheduledFuture<*>? = null
 
@@ -47,16 +53,8 @@ object SchedBoost {
         return syncLocked()
     }
 
-    /** Automatic hold while a Heavy-profile game is active in the foreground. */
-    @Synchronized
-    fun setGameHeavy(enabled: Boolean): Boolean {
-        if (gameHeavyHeld == enabled) return true
-        gameHeavyHeld = enabled
-        return syncLocked()
-    }
-
     private fun syncLocked(): Boolean {
-        val want = manualHeld || gameHeavyHeld
+        val want = manualHeld
         if (want == held) return true
         renewal?.cancel(false)
         renewal = null
