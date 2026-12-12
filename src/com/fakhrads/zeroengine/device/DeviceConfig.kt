@@ -97,6 +97,12 @@ object DeviceConfig {
         private set
     var touch: Touch? = null
         private set
+    /** Features explicitly disabled/hidden by the device tree's device.json. */
+    var disabledFeatures: Set<String> = emptySet()
+        private set
+
+    /** True when the device tree explicitly disabled [feature] (see [FeatureName]). */
+    fun isFeatureDisabled(feature: String): Boolean = feature in disabledFeatures
 
     init {
         load()
@@ -123,6 +129,7 @@ object DeviceConfig {
         section("touch") {
             touch = root.optJSONObject("touch")?.let { Touch(it.string("sysfs_dir"), it.string("report_rate_node")) }
         }
+        section("disabled_features") { parseDisabledFeatures(root.optJSONArray("disabled_features")) }
         source = file.path
         Log.i(TAG, "Read ${file.path} (device ${root.optString("device", "?")})")
     }
@@ -191,6 +198,18 @@ object DeviceConfig {
         gpuFloorMhz = o.optLong("gpu_floor_mhz").takeIf { it > 0 }
     }
 
+    private fun parseDisabledFeatures(a: JSONArray?) {
+        if (a == null) return
+        val names = linkedSetOf<String>()
+        for (i in 0 until a.length()) {
+            val raw = a.optString(i, "").trim().lowercase()
+            if (raw.isNotEmpty()) names += raw
+        }
+        val unknown = names - FeatureName.ALL
+        if (unknown.isNotEmpty()) Log.w(TAG, "Unknown disabled_features entries: $unknown")
+        disabledFeatures = names.filterTo(linkedSetOf()) { it in FeatureName.ALL }
+    }
+
     /** The limits of the cluster whose first CPU is [cpu], or null when the config has none. */
     fun cpuLimit(cpu: Int): CpuLimit? = cpuLimits.lastOrNull { it.firstCpu <= cpu }
 
@@ -215,4 +234,28 @@ object ScenarioName {
 
     val ALL =
         setOf(NORMAL, NORMAL_PLUS, NO_LIMITS, NAVIGATION, VIDEO, VIDEOCHAT, CAMERA, GAME, STRICT_GAME, HEAVY_GAME)
+}
+
+/** Feature keys device.json's disabled_features array accepts. */
+object FeatureName {
+    const val TCP = "tcp"
+    const val KPROFILES = "kprofiles"
+    const val THERMAL = "thermal"
+    const val BYPASS_CHARGING = "bypass_charging"
+    const val WET_TOUCH = "wet_touch"
+    const val EXPERT = "expert"
+    const val HEAT_GUARD = "heat_guard"
+    const val MOBILE_DATA_ALWAYS_ON = "mobile_data_always_on"
+
+    val ALL =
+        setOf(
+            TCP,
+            KPROFILES,
+            THERMAL,
+            BYPASS_CHARGING,
+            WET_TOUCH,
+            EXPERT,
+            HEAT_GUARD,
+            MOBILE_DATA_ALWAYS_ON,
+        )
 }

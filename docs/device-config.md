@@ -30,6 +30,9 @@ The POCO F7 file is `device/xiaomi/onyx/configs/zeroengine/device.json`.
 | Expert mode GPU limits | The floor is the middle GPU level |
 | Expert mode storage | The first `sd*`, `mmcblk*` or `nvme*n*` disk |
 | Touch driver nodes (when there is no touch HAL) | Xiaomi's `/sys/class/touch/touch_dev` and `/proc/xm_htc_report_rate`, used only when they exist |
+| TCP congestion control (BBR / CUBIC) | Shown only when the kernel exposes at least 2 algorithms in `/proc/sys/net/ipv4/tcp_available_congestion_control` |
+| Bypass Charging | Shown only when `BypassCharging` (`dev.fakhrads.bypasscharging.control`) is installed |
+| Wet touch rejection | Shown only when Xiaomi's `touchfeature` HAL is declared |
 
 ## Schema (version 1)
 
@@ -57,7 +60,8 @@ The POCO F7 file is `device/xiaomi/onyx/configs/zeroengine/device.json`.
     "gpu_floor_mhz": 644
   },
   "storage": { "block": "sda" },
-  "touch": { "sysfs_dir": "/sys/class/touch/touch_dev", "report_rate_node": "/proc/xm_htc_report_rate" }
+  "touch": { "sysfs_dir": "/sys/class/touch/touch_dev", "report_rate_node": "/proc/xm_htc_report_rate" },
+  "disabled_features": ["tcp", "wet_touch"]
 }
 ```
 
@@ -126,3 +130,19 @@ device's sepolicy.
 
 The touch driver's nodes, used only when the device has no `vendor.xiaomi.hw.touchfeature` HAL.
 `sysfs_dir` has to hold `touch_filters`, `game_mode` and `bump_sample_rate` like Xiaomi's driver.
+
+### disabled_features
+
+Optional list of feature keys to force-disable and hide in the UI even if the underlying sysfs node,
+HAL, or companion app is present on the device. Unknown entries are logged and ignored.
+
+| Key | Effect |
+|---|---|
+| `tcp` | Hides TCP congestion control (BBR/CUBIC) picker and skips boot restore |
+| `kprofiles` | Treats KProfiles as unavailable |
+| `thermal` | Treats thermal scenarios as unavailable |
+| `bypass_charging` | Hides Bypass Charging / Battery Hold entries |
+| `wet_touch` | Hides Wet touch rejection settings |
+| `expert` | Hides Expert mode entry |
+| `heat_guard` | Hides Heat Guard controls |
+| `mobile_data_always_on` | Hides Mobile data always on toggle |

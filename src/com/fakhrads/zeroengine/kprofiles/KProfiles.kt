@@ -6,6 +6,8 @@
 package com.fakhrads.zeroengine.kprofiles
 
 import android.util.Log
+import com.fakhrads.zeroengine.device.DeviceConfig
+import com.fakhrads.zeroengine.device.FeatureName
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import java.io.File
 
@@ -47,6 +49,7 @@ object KProfiles {
         }
 
     fun isAvailable(): Boolean {
+        if (DeviceConfig.isFeatureDisabled(FeatureName.KPROFILES)) return false
         val file = File(NODE_KP_MODE)
         return file.exists() && file.canWrite()
     }

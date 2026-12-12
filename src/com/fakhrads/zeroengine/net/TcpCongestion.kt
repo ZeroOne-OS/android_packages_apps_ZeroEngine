@@ -9,6 +9,8 @@ import android.content.Context
 import android.os.SystemProperties
 import android.util.Log
 import com.fakhrads.zeroengine.R
+import com.fakhrads.zeroengine.device.DeviceConfig
+import com.fakhrads.zeroengine.device.FeatureName
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import java.io.File
 
@@ -24,6 +26,7 @@ object TcpCongestion {
 
     /** Algorithms offered by the running kernel, putting `bbr` (BBRv3) and `cubic` first. */
     fun available(): List<String> {
+        if (DeviceConfig.isFeatureDisabled(FeatureName.TCP)) return emptyList()
         val raw = runCatching { File(TCP_AVAILABLE).readText() }.getOrNull() ?: return emptyList()
         val list = raw.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.distinct()
         return list.sortedBy {
@@ -54,6 +57,7 @@ object TcpCongestion {
 
     /** Re-applies the user's saved TCP congestion control choice on boot. */
     fun restore(prefs: EnginePrefs) {
+        if (DeviceConfig.isFeatureDisabled(FeatureName.TCP)) return
         val saved = prefs.tcpCongestion ?: return
         val avail = available()
         if (avail.isNotEmpty() && saved !in avail) return

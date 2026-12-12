@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.provider.MediaStore
 import android.util.Log
 import com.fakhrads.zeroengine.device.DeviceConfig
+import com.fakhrads.zeroengine.device.FeatureName
 import com.fakhrads.zeroengine.device.ScenarioName
 import java.io.File
 
@@ -85,6 +86,7 @@ object ThermalScenario {
 
     /** The device has thermal scenarios and ZeroEngine may write them. */
     fun isAvailable(): Boolean {
+        if (DeviceConfig.isFeatureDisabled(FeatureName.THERMAL)) return false
         val node = config?.node ?: return false
         return runCatching { File(node).canWrite() }.getOrDefault(false)
     }

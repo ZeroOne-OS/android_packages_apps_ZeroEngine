@@ -62,6 +62,7 @@ import com.fakhrads.zeroengine.overlay.OverlayPalette
 import com.fakhrads.zeroengine.session.SessionReportActivity
 import com.fakhrads.zeroengine.ui.Routes
 import com.fakhrads.zeroengine.ui.TabNav
+import com.fakhrads.zeroengine.ui.charging.ProviderChargingControl
 import com.fakhrads.zeroengine.ui.components.Choice
 import com.fakhrads.zeroengine.ui.components.FooterText
 import com.fakhrads.zeroengine.ui.components.Haptic
@@ -343,12 +344,14 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                     checked = refreshRatePerGame,
                     onCheckedChange = { prefs.refreshRatePerGame = it },
                 )
-                SettingSwitch(
-                    title = stringResource(R.string.panel_battery_hold_title),
-                    subtitle = stringResource(R.string.panel_battery_hold_summary),
-                    checked = autoBypassCharging,
-                    onCheckedChange = { prefs.autoBypassCharging = it },
-                )
+                if (remember { ProviderChargingControl.isAvailable(context) }) {
+                    SettingSwitch(
+                        title = stringResource(R.string.panel_battery_hold_title),
+                        subtitle = stringResource(R.string.panel_battery_hold_summary),
+                        checked = autoBypassCharging,
+                        onCheckedChange = { prefs.autoBypassCharging = it },
+                    )
+                }
                 SettingSwitch(
                     title = stringResource(R.string.panel_network_notice_title),
                     subtitle = stringResource(R.string.panel_network_notice_summary, pingHost),

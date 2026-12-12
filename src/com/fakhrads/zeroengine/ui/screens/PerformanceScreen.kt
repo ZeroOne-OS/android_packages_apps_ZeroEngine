@@ -69,6 +69,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
+import com.fakhrads.zeroengine.device.DeviceConfig
+import com.fakhrads.zeroengine.device.FeatureName
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.engine.EngineService
 import com.fakhrads.zeroengine.kprofiles.KProfiles
@@ -77,8 +79,10 @@ import com.fakhrads.zeroengine.net.TcpCongestion
 import com.fakhrads.zeroengine.thermal.SystemMode
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.thermal.ThermalScenario
+import com.fakhrads.zeroengine.touch.Waterproof
 import com.fakhrads.zeroengine.ui.Routes
 import com.fakhrads.zeroengine.ui.TabNav
+import com.fakhrads.zeroengine.ui.charging.ProviderChargingControl
 import com.fakhrads.zeroengine.ui.components.Choice
 import com.fakhrads.zeroengine.ui.components.ChoiceBottomSheet
 import com.fakhrads.zeroengine.ui.components.FooterText
@@ -127,7 +131,12 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
 
     val kpAvailable = remember { KProfiles.isAvailable() }
     val thermalAvailable = remember { ThermalScenario.isAvailable() }
-    val expertActive = prefs.globalExpertMode
+    val chargingAvailable = remember { ProviderChargingControl.isAvailable(context) }
+    val wetTouchAvailable = remember { Waterproof.isAvailable() }
+    val expertAvailable = remember { !DeviceConfig.isFeatureDisabled(FeatureName.EXPERT) }
+    val heatGuardAvailable = remember { !DeviceConfig.isFeatureDisabled(FeatureName.HEAT_GUARD) }
+    val mobileDataAvailable = remember { !DeviceConfig.isFeatureDisabled(FeatureName.MOBILE_DATA_ALWAYS_ON) }
+    val expertActive = expertAvailable && prefs.globalExpertMode
     val sysMode = prefs.systemMode
     val thermalMode = prefs.thermalMode
     val kpMode = if (isThermalBypass(thermalMode)) {
@@ -146,12 +155,14 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
     val unknown = stringResource(R.string.temp_unknown)
     var menu by remember { mutableStateOf(false) }
     var tcpChoices by remember { mutableStateOf<List<String>>(emptyList()) }
-    var tcpCurrent by remember { mutableStateOf(prefs.tcpCongestion ?: "bbr") }
+    var tcpCurrent by remember { mutableStateOf(prefs.tcpCongestion ?: "") }
     var tcpSheetOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         val (avail, cur) = withContext(Dispatchers.IO) {
-            TcpCongestion.available() to (TcpCongestion.current() ?: prefs.tcpCongestion ?: "bbr")
+            val a = TcpCongestion.available()
+            val c = TcpCongestion.current() ?: prefs.tcpCongestion ?: a.firstOrNull() ?: ""
+            a to c
         }
         tcpChoices = avail
         tcpCurrent = cur
@@ -315,12 +326,14 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
                     onClick = { open(Routes.APP_PROFILES) }
                 )
 
-                NavRow(
-                    title = stringResource(R.string.expert_title),
-                    summary = if (expertActive) effectiveStatusText else stringResource(R.string.expert_summary),
-                    icon = Icons.Default.Science,
-                    onClick = { open(Routes.EXPERT) }
-                )
+                if (expertAvailable) {
+                    NavRow(
+                        title = stringResource(R.string.expert_title),
+                        summary = if (expertActive) effectiveStatusText else stringResource(R.string.expert_summary),
+                        icon = Icons.Default.Science,
+                        onClick = { open(Routes.EXPERT) }
+                    )
+                }
 
                 if (!thermalAvailable && !kpAvailable) {
                     FooterText(stringResource(R.string.thermal_unavailable_summary))
@@ -331,64 +344,70 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
         }
 
         // 2. Thermal Safety & Connectivity
-        item {
-            SettingsCard(
-                title = stringResource(R.string.device_protection_network_title),
-                icon = Icons.Default.Security
-            ) {
-                SettingSwitch(
-                    title = stringResource(R.string.heat_guard_setting_title),
-                    subtitle = stringResource(
-                        R.string.heat_guard_setting_summary,
-                        heatTrigger,
-                        heatRelease,
-                    ),
-                    checked = heatGuardOn,
-                    onCheckedChange = { enabled ->
-                        prefs.heatGuard = enabled
-                        if (enabled) EngineService.start(context)
-                    },
-                )
-                AnimatedVisibility(visible = heatGuardOn) {
-                    Column(modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)) {
-                        SettingSlider(
-                            title = stringResource(R.string.heat_guard_trigger_title),
-                            value = heatTrigger,
-                            min = EnginePrefs.HEAT_GUARD_TRIGGER_MIN,
-                            max = EnginePrefs.HEAT_GUARD_TRIGGER_MAX,
-                            onValueChange = { prefs.heatGuardTriggerC = it },
-                            valueLabel = { "$it °C" },
+        if (heatGuardAvailable || tcpChoices.size >= 2 || mobileDataAvailable) {
+            item {
+                SettingsCard(
+                    title = stringResource(R.string.device_protection_network_title),
+                    icon = Icons.Default.Security
+                ) {
+                    if (heatGuardAvailable) {
+                        SettingSwitch(
+                            title = stringResource(R.string.heat_guard_setting_title),
+                            subtitle = stringResource(
+                                R.string.heat_guard_setting_summary,
+                                heatTrigger,
+                                heatRelease,
+                            ),
+                            checked = heatGuardOn,
+                            onCheckedChange = { enabled ->
+                                prefs.heatGuard = enabled
+                                if (enabled) EngineService.start(context)
+                            },
                         )
-                        Spacer(Modifier.height(4.dp))
-                        val releaseMax = (heatTrigger - 1).coerceAtLeast(EnginePrefs.HEAT_GUARD_RELEASE_MIN)
-                        SettingSlider(
-                            title = stringResource(R.string.heat_guard_release_title),
-                            value = heatRelease.coerceAtMost(releaseMax),
-                            min = EnginePrefs.HEAT_GUARD_RELEASE_MIN,
-                            max = releaseMax,
-                            onValueChange = { prefs.heatGuardReleaseC = it },
-                            valueLabel = { "$it °C" },
+                        AnimatedVisibility(visible = heatGuardOn) {
+                            Column(modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)) {
+                                SettingSlider(
+                                    title = stringResource(R.string.heat_guard_trigger_title),
+                                    value = heatTrigger,
+                                    min = EnginePrefs.HEAT_GUARD_TRIGGER_MIN,
+                                    max = EnginePrefs.HEAT_GUARD_TRIGGER_MAX,
+                                    onValueChange = { prefs.heatGuardTriggerC = it },
+                                    valueLabel = { "$it °C" },
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                val releaseMax = (heatTrigger - 1).coerceAtLeast(EnginePrefs.HEAT_GUARD_RELEASE_MIN)
+                                SettingSlider(
+                                    title = stringResource(R.string.heat_guard_release_title),
+                                    value = heatRelease.coerceAtMost(releaseMax),
+                                    min = EnginePrefs.HEAT_GUARD_RELEASE_MIN,
+                                    max = releaseMax,
+                                    onValueChange = { prefs.heatGuardReleaseC = it },
+                                    valueLabel = { "$it °C" },
+                                )
+                            }
+                        }
+                    }
+
+                    if (tcpChoices.size >= 2) {
+                        PickerRow(
+                            title = stringResource(R.string.expert_tcp),
+                            valueText = TcpCongestion.displayName(tcpCurrent),
+                            icon = Icons.Default.NetworkCheck,
+                            isCustomized = prefs.tcpCongestion != null && tcpCurrent != tcpChoices.firstOrNull(),
+                            onClick = { tcpSheetOpen = true },
                         )
                     }
-                }
 
-                if (tcpChoices.size >= 2) {
-                    PickerRow(
-                        title = stringResource(R.string.expert_tcp),
-                        valueText = TcpCongestion.displayName(tcpCurrent),
-                        icon = Icons.Default.NetworkCheck,
-                        isCustomized = prefs.tcpCongestion != null && tcpCurrent != "bbr",
-                        onClick = { tcpSheetOpen = true },
-                    )
+                    if (mobileDataAvailable) {
+                        SettingSwitch(
+                            title = stringResource(R.string.mobile_data_always_on_title),
+                            subtitle = stringResource(R.string.mobile_data_always_on_summary),
+                            checked = mobileDataOn,
+                            onCheckedChange = { prefs.mobileDataAlwaysOn = it },
+                        )
+                        FooterText(stringResource(R.string.mobile_data_always_on_footer))
+                    }
                 }
-
-                SettingSwitch(
-                    title = stringResource(R.string.mobile_data_always_on_title),
-                    subtitle = stringResource(R.string.mobile_data_always_on_summary),
-                    checked = mobileDataOn,
-                    onCheckedChange = { prefs.mobileDataAlwaysOn = it },
-                )
-                FooterText(stringResource(R.string.mobile_data_always_on_footer))
             }
         }
 
@@ -407,18 +426,22 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
                     icon = Icons.Default.Whatshot,
                     onClick = { open(Routes.TEMPERATURES) }
                 )
-                NavRow(
-                    title = stringResource(R.string.nav_charging),
-                    summary = stringResource(R.string.bypass_charging_link_summary),
-                    icon = Icons.Default.BatteryChargingFull,
-                    onClick = { open(Routes.CHARGING) }
-                )
-                NavRow(
-                    title = stringResource(R.string.touch_settings_title),
-                    summary = stringResource(R.string.touch_settings_summary),
-                    icon = Icons.Default.WaterDrop,
-                    onClick = { open(Routes.WET_TOUCH) }
-                )
+                if (chargingAvailable) {
+                    NavRow(
+                        title = stringResource(R.string.nav_charging),
+                        summary = stringResource(R.string.bypass_charging_link_summary),
+                        icon = Icons.Default.BatteryChargingFull,
+                        onClick = { open(Routes.CHARGING) }
+                    )
+                }
+                if (wetTouchAvailable) {
+                    NavRow(
+                        title = stringResource(R.string.touch_settings_title),
+                        summary = stringResource(R.string.touch_settings_summary),
+                        icon = Icons.Default.WaterDrop,
+                        onClick = { open(Routes.WET_TOUCH) }
+                    )
+                }
             }
         }
     }

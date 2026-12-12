@@ -7,6 +7,8 @@ package com.fakhrads.zeroengine.touch
 
 import android.os.SystemProperties
 import android.util.Log
+import com.fakhrads.zeroengine.device.DeviceConfig
+import com.fakhrads.zeroengine.device.FeatureName
 
 /**
  * Wet touch rejection of the THP algorithm. It follows persist.vendor.hostprocess.waterproof, but
@@ -27,6 +29,9 @@ object Waterproof {
 
     // The user's choice; the device tree mirrors it to the vendor property. Stock has it on.
     private const val PROP = "persist.sys.touch.waterproof"
+
+    fun isAvailable(): Boolean =
+        !DeviceConfig.isFeatureDisabled(FeatureName.WET_TOUCH) && HalBackend.isDeclared()
 
     fun isEnabled(): Boolean = SystemProperties.getBoolean(PROP, true)
 

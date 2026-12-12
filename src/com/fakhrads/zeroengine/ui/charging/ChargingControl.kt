@@ -9,6 +9,8 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import com.fakhrads.zeroengine.device.DeviceConfig
+import com.fakhrads.zeroengine.device.FeatureName
 
 /** What the charging page shows; the limits come from BypassCharging, not from here. */
 data class ChargingState(
@@ -153,13 +155,22 @@ class ProviderChargingControl(context: Context) : ChargingControl {
             null
         }
 
-    private companion object {
-        const val TAG = "ZeroEngineCharging"
-        const val UNREACHABLE = "BypassCharging did not answer"
-        const val UNKNOWN = "unknown error"
+    companion object {
+        private const val TAG = "ZeroEngineCharging"
+        private const val UNREACHABLE = "BypassCharging did not answer"
+        private const val UNKNOWN = "unknown error"
 
         // The contract of dev.fakhrads.bypasscharging.ControlProvider
-        val URI: Uri = Uri.parse("content://dev.fakhrads.bypasscharging.control")
+        private const val AUTHORITY = "dev.fakhrads.bypasscharging.control"
+        private val URI: Uri = Uri.parse("content://$AUTHORITY")
+
+        /** True when BypassCharging is installed and not disabled by device.json. */
+        fun isAvailable(context: Context): Boolean {
+            if (DeviceConfig.isFeatureDisabled(FeatureName.BYPASS_CHARGING)) return false
+            return runCatching {
+                context.packageManager.resolveContentProvider(AUTHORITY, 0) != null
+            }.getOrDefault(false)
+        }
         const val METHOD_STATE = "state"
         const val METHOD_SET_BYPASS = "set_bypass"
         const val METHOD_SET_GAME_HOLD = "set_game_hold"
