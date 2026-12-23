@@ -767,4 +767,23 @@
     <string name="overlay_afk_slide_unlock">Geser kanan untuk buka</string>
     <string name="overlay_report_share_card">Bagikan Kartu Benchmark (PNG)</string>
     <string name="overlay_report_share_failed">Gagal mengekspor kartu benchmark</string>
+
+    <!-- Frame generation (native/zeroframe) -->
+    <string name="frame_title">Frame generation</string>
+    <string name="frame_switch">Bikin frame tambahan di antara frame game</string>
+    <string name="frame_summary">Game 60 fps bisa kelihatan kayak 120, game 30 fps kayak 60</string>
+    <string name="frame_competitive">Nggak tersedia di sini: game lawan pemain lain bisa nganggep ini cheat, dan responsnya jadi sedikit lebih lambat</string>
+    <string name="frame_footer">Jalan di game yang pakai OpenGL; di game Vulkan nggak ada yang berubah. Cuma nyala kalau memang membantu, dan istirahat sendiri kalau HP panas, baterai tinggal sedikit, atau Penghemat Baterai nyala. Penghitung FPS ikut ngitung frame tambahan.</string>
+    <string name="frame_confirm_title">Nyalakan frame generation?</string>
+    <string name="frame_confirm_message">Game-nya ditutup sekarang, dan fitur ini jalan waktu dibuka lagi.\n\nRespons kontrol jadi sedikit lebih lambat, sekitar satu frame.\n\nGame online bisa tahu ada yang ditambahin ke dalamnya. Anti-cheat-nya bisa nganggep itu cheat dan nge-ban akun kamu. Pakai di game offline, atau tanggung sendiri risikonya.</string>
+    <string name="frame_confirm_ok">Nyalakan</string>
+    <string name="frame_apart_title">Tombol tetap stabil</string>
+    <string name="frame_apart_summary">Tombol dan teks game nggak ikut digambar ulang, di game yang tombolnya bisa dipisahin</string>
+    <string name="frame_sign_title">Tandai kalau lagi jalan</string>
+    <string name="frame_sign_summary">Kotak hijau kecil di pojok selama frame tambahan dibuat</string>
+    <string name="overlay_frames">Frame generation</string>
+    <string name="frame_held_hot">Frame generation istirahat: HP lagi panas</string>
+    <string name="frame_held_saver">Frame generation istirahat: Penghemat Baterai nyala</string>
+    <string name="frame_held_battery">Frame generation istirahat: baterai tinggal sedikit</string>
+    <string name="frame_off_crashed">Frame generation dimatikan buat game ini: udah dua kali crash</string>
 </resources>

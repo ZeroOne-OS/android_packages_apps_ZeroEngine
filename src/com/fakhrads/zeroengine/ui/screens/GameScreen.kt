@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.BatterySaver
+import androidx.compose.material.icons.filled.AutoAwesomeMotion
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DisplaySettings
 import androidx.compose.material.icons.filled.Memory
@@ -62,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
+import com.fakhrads.zeroengine.games.FrameGeneration
 import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.games.GameSpoof
@@ -155,6 +157,10 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
     var resetVersion by remember { mutableIntStateOf(0) }
     var confirmReset by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf(false) }
+    var confirmFrames by remember { mutableStateOf(false) }
+    var framesOn by remember(pkg) { mutableStateOf(FrameGeneration.isOn(context, pkg)) }
+    val framesApart = remember(pkg, prefsVersion) { prefs.frameControlsApart(pkg) }
+    val framesSign = remember(pkg, prefsVersion) { prefs.frameSign(pkg) }
     var activeSheet by remember { mutableStateOf<GameSheet?>(null) }
 
     val rateChoices = remember(context) { refreshChoices(context) }
@@ -341,6 +347,53 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                         isCustomized = spoof.isNotEmpty(),
                         onClick = { activeSheet = GameSheet.SPOOF }
                     )
+                }
+            }
+        }
+
+        // Frame generation, where the ROM has it
+        if (FrameGeneration.isAvailable()) {
+            item(key = "frames") {
+                val competitive = FrameGeneration.isCompetitive(pkg)
+                SettingsCard(
+                    title = stringResource(R.string.frame_title),
+                    icon = Icons.Default.AutoAwesomeMotion
+                ) {
+                    SettingSwitch(
+                        title = stringResource(R.string.frame_switch),
+                        subtitle = stringResource(
+                            if (competitive) R.string.frame_competitive else R.string.frame_summary
+                        ),
+                        checked = framesOn && !competitive,
+                        enabled = !competitive,
+                        // Turning it on asks first
+                        optimistic = false,
+                        onCheckedChange = { on ->
+                            if (on) {
+                                confirmFrames = true
+                            } else {
+                                FrameGeneration.set(context, pkg, on = false)
+                                framesOn = FrameGeneration.isOn(context, pkg)
+                            }
+                        }
+                    )
+                    AnimatedVisibility(visible = framesOn && !competitive) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            SettingSwitch(
+                                title = stringResource(R.string.frame_apart_title),
+                                subtitle = stringResource(R.string.frame_apart_summary),
+                                checked = framesApart,
+                                onCheckedChange = { prefs.setFrameControlsApart(pkg, it) }
+                            )
+                            SettingSwitch(
+                                title = stringResource(R.string.frame_sign_title),
+                                subtitle = stringResource(R.string.frame_sign_summary),
+                                checked = framesSign,
+                                onCheckedChange = { prefs.setFrameSign(pkg, it) }
+                            )
+                        }
+                    }
+                    if (!competitive) FooterText(stringResource(R.string.frame_footer))
                 }
             }
         }
@@ -588,6 +641,20 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
             onDismiss = { confirmReset = false }
         )
     }
+    if (confirmFrames) {
+        ConfirmDialog(
+            title = stringResource(R.string.frame_confirm_title),
+            message = stringResource(R.string.frame_confirm_message),
+            icon = Icons.Default.AutoAwesomeMotion,
+            confirmLabel = stringResource(R.string.frame_confirm_ok),
+            onConfirm = {
+                confirmFrames = false
+                FrameGeneration.set(context, pkg, on = true)
+                framesOn = FrameGeneration.isOn(context, pkg)
+            },
+            onDismiss = { confirmFrames = false }
+        )
+    }
     if (confirmRemove) {
         ConfirmDialog(
             title = stringResource(R.string.remove_game_title),
@@ -596,6 +663,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
             confirmLabel = stringResource(R.string.remove_game_confirm),
             onConfirm = {
                 confirmRemove = false
+                FrameGeneration.set(context, pkg, on = false)
                 registry.remove(pkg)
                 onBack()
             },

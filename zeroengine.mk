@@ -10,3 +10,12 @@ PRODUCT_PACKAGES += \
 # only does them in its own process while zeroengined is down.
 PRODUCT_PACKAGES += \
     zeroengined
+
+# Frame generation (native/zeroframe), off unless the device asks for it before this is inherited:
+#   IS_DEVICE_SUPPORT_ZEROFRAME := true
+# It takes a GPU with room to spare. Without the switch the library is not in the
+# image and ZeroEngine shows nothing of it.
+ifeq ($(IS_DEVICE_SUPPORT_ZEROFRAME),true)
+PRODUCT_PACKAGES += \
+    libzeroframe
+endif

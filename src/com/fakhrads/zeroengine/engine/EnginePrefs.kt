@@ -337,6 +337,29 @@ class EnginePrefs(context: Context) {
     fun setResolutionScale(pkg: String, scale: Float) =
         prefs.edit().putFloat(scaleKey(pkg), scale).apply()
 
+    /** Frame generation in [pkg]: whether its buttons are kept apart from the moving picture. */
+    fun frameControlsApart(pkg: String): Boolean = prefs.getBoolean(frameApartKey(pkg), true)
+
+    fun setFrameControlsApart(pkg: String, on: Boolean) =
+        prefs.edit().putBoolean(frameApartKey(pkg), on).apply()
+
+    /** Whether a small square in the corner shows that frames are being made. */
+    fun frameSign(pkg: String): Boolean = prefs.getBoolean(frameSignKey(pkg), false)
+
+    fun setFrameSign(pkg: String, on: Boolean) =
+        prefs.edit().putBoolean(frameSignKey(pkg), on).apply()
+
+    /** Crashes of [pkg] with frame generation on, and since when they are looked for. */
+    fun frameCrashes(pkg: String): Int = prefs.getInt("$KEY_FRAME_CRASHES$pkg", 0)
+
+    fun frameCrashes(pkg: String, count: Int) =
+        prefs.edit().apply { if (count == 0) remove("$KEY_FRAME_CRASHES$pkg") else putInt("$KEY_FRAME_CRASHES$pkg", count) }.apply()
+
+    fun frameWatchSince(pkg: String): Long = prefs.getLong("$KEY_FRAME_SINCE$pkg", 0L)
+
+    fun startFrameWatch(pkg: String) =
+        prefs.edit().putLong("$KEY_FRAME_SINCE$pkg", System.currentTimeMillis()).apply()
+
     /** The audio preset [pkg] wants: off, bass, vocal, footsteps or flat. */
     fun audioPreset(pkg: String): String = prefs.getString(presetKey(pkg), AUDIO_OFF) ?: AUDIO_OFF
 
@@ -629,6 +652,16 @@ class EnginePrefs(context: Context) {
         fun refreshKey(pkg: String) = "$KEY_REFRESH_PREFIX$pkg"
         private const val KEY_ALLOW_PREFIX = "notif_allow_"
         private const val KEY_SCALE_PREFIX = "res_scale_"
+        private const val KEY_FRAME_APART = "frame_apart_"
+        private const val KEY_FRAME_SIGN = "frame_sign_"
+        private const val KEY_FRAME_CRASHES = "frame_crashes_"
+        private const val KEY_FRAME_SINCE = "frame_since_"
+
+        private fun frameApartKey(pkg: String) = "$KEY_FRAME_APART$pkg"
+
+        private fun frameSignKey(pkg: String) = "$KEY_FRAME_SIGN$pkg"
+
+        fun isFrameKey(key: String) = key.startsWith(KEY_FRAME_APART) || key.startsWith(KEY_FRAME_SIGN)
         private const val KEY_PRESET_PREFIX = "audio_preset_"
 
         private fun allowKey(pkg: String) = "$KEY_ALLOW_PREFIX$pkg"

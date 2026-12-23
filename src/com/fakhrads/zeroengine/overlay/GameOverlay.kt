@@ -68,6 +68,8 @@ import com.fakhrads.zeroengine.session.SessionReportActivity
 import com.fakhrads.zeroengine.engine.EnginePrefs
 import com.fakhrads.zeroengine.floating.FloatingTask
 import com.fakhrads.zeroengine.floating.FloatingWindows
+import com.fakhrads.zeroengine.games.FrameGeneration
+import com.fakhrads.zeroengine.games.FrameGenerationRun
 import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.games.Profile
@@ -100,6 +102,9 @@ class GameOverlay(
     private val floating: FloatingWindows,
     private val tuning: GameTuning,
 ) {
+    /** The frame generation tile was tapped; the engine passes it on to the game. */
+    var onFramesPaused: () -> Unit = {}
+
     private val windowManager = context.getSystemService(WindowManager::class.java)
     private val main = Handler(Looper.getMainLooper())
     private val density = context.resources.displayMetrics.density
@@ -2466,7 +2471,13 @@ class GameOverlay(
      * which fill when they are on. The HUD and the audio preset are segmented controls above.
      */
     private fun toolTiles(pkg: String): List<Tile> =
-        listOf(
+        listOfNotNull(
+            // Only in a game it is on for: to see the difference, or to rest it for a fight
+            if (!FrameGeneration.isOn(context, pkg)) null
+            else Tile(R.drawable.ic_overlay_frames, R.string.overlay_frames, { !FrameGenerationRun.paused }, group = ToolGroup.GAME) {
+                FrameGenerationRun.paused = !FrameGenerationRun.paused
+                onFramesPaused()
+            },
             Tile(R.drawable.ic_overlay_screenshot, R.string.overlay_screenshot, { false }, group = ToolGroup.CAPTURE, action = true) {
                 closePanel()
                 main.postDelayed({ tools.takeScreenshot() }, SCREENSHOT_DELAY_MS)

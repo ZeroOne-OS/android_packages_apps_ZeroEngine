@@ -50,6 +50,9 @@ object RomPlatform {
     /** Axion's own GameSpaceService sets ax_gaming_mode_active for its game list. */
     fun setGameScene(resolver: ContentResolver, active: Boolean) {}
 
+    /** Frame generation needs changes to the framework that only ZeroOne OS has. */
+    const val frameGeneration: Boolean = false
+
     /** Whether the ROM can show a game another phone ([spoofedDevice], [spoofDevice]). */
     const val gamePropsSpoof: Boolean = true
 

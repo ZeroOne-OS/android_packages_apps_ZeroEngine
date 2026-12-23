@@ -788,4 +788,23 @@
     <string name="overlay_afk_slide_unlock">Slide right to unlock</string>
     <string name="overlay_report_share_card">Share Benchmark Card (PNG)</string>
     <string name="overlay_report_share_failed">Could not export benchmark card</string>
+
+    <!-- Frame generation (native/zeroframe) -->
+    <string name="frame_title">Frame generation</string>
+    <string name="frame_switch">Make frames between the game\'s own</string>
+    <string name="frame_summary">A 60 fps game can look like 120, a 30 fps game like 60</string>
+    <string name="frame_competitive">Not offered here: games against other players can take it for a cheat, and it adds a little delay</string>
+    <string name="frame_footer">Works in games that draw with OpenGL; in a Vulkan game nothing changes. It only starts when it helps, and rests by itself when the phone is hot, low on battery or in Battery Saver. The FPS counter counts the made frames too.</string>
+    <string name="frame_confirm_title">Turn on frame generation?</string>
+    <string name="frame_confirm_message">The game closes now and uses it the next time you open it.\n\nControls react a little later, by about one frame.\n\nAn online game can see that something was added to it. Its anti-cheat may take that for a cheat and ban your account. Use it in offline games, or at your own risk.</string>
+    <string name="frame_confirm_ok">Turn on</string>
+    <string name="frame_apart_title">Keep buttons steady</string>
+    <string name="frame_apart_summary">Leaves the game\'s buttons and texts out of the made picture, in games where they can be told apart</string>
+    <string name="frame_sign_title">Show when it works</string>
+    <string name="frame_sign_summary">A small green square in the corner while frames are being made</string>
+    <string name="overlay_frames">Frame generation</string>
+    <string name="frame_held_hot">Frame generation is resting: the phone is hot</string>
+    <string name="frame_held_saver">Frame generation is resting: Battery Saver is on</string>
+    <string name="frame_held_battery">Frame generation is resting: the battery is low</string>
+    <string name="frame_off_crashed">Frame generation was turned off for this game: it crashed twice</string>
 </resources>

@@ -65,6 +65,9 @@ object RomPlatform {
             .onFailure { Log.e(TAG, "Cannot write $GAME_SCENE", it) }
     }
 
+    /** The framework loads ZeroFrame (native/zeroframe) into the games on ZeroEngine's list. */
+    const val frameGeneration: Boolean = true
+
     /** Whether the ROM can show a game another phone ([spoofedDevice], [spoofDevice]). */
     const val gamePropsSpoof: Boolean = true
 

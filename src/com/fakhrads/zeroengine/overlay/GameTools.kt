@@ -264,6 +264,10 @@ class GameTools(private val context: Context, private val handler: Handler) {
         return level * 100 / scale to temperature / 10f
     }
 
+    fun isCharging(): Boolean =
+        (context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            ?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+
     /** The board temperature the thermal engine and the touch boost go by, in degrees Celsius. */
     fun boardTemperature(): Float? =
         try {

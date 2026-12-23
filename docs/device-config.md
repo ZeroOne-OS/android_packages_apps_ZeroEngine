@@ -32,6 +32,7 @@ The POCO F7 file is `device/xiaomi/onyx/configs/zeroengine/device.json`.
 | Touch driver nodes (when there is no touch HAL) | Xiaomi's `/sys/class/touch/touch_dev` and `/proc/xm_htc_report_rate`, used only when they exist |
 | TCP congestion control (BBR / CUBIC) | Shown only when the kernel exposes at least 2 algorithms in `/proc/sys/net/ipv4/tcp_available_congestion_control` |
 | Bypass Charging | Shown only when `BypassCharging` (`dev.fakhrads.bypasscharging.control`) is installed |
+| Frame generation (`native/zeroframe`) | Not in this file: off and hidden unless the product sets `IS_DEVICE_SUPPORT_ZEROFRAME := true` before it inherits `zeroengine.mk` |
 | Wet touch rejection | Shown only when Xiaomi's `touchfeature` HAL is declared |
 
 ## Schema (version 1)

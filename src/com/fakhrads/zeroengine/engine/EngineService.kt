@@ -30,6 +30,8 @@ import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.capture.ReplayEngine
 import com.fakhrads.zeroengine.danmaku.DanmakuManager
 import com.fakhrads.zeroengine.floating.FloatingWindows
+import com.fakhrads.zeroengine.games.FrameGeneration
+import com.fakhrads.zeroengine.games.FrameGenerationRun
 import com.fakhrads.zeroengine.games.GameDetector
 import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
@@ -51,6 +53,7 @@ import com.fakhrads.zeroengine.thermal.VideoCallWatcher
 import com.fakhrads.zeroengine.wifi.WifiPowerSave
 import com.fakhrads.zeroengine.touch.Touch
 import com.fakhrads.zeroengine.tuning.KernelTweaks
+import kotlin.math.roundToInt
 
 /**
  * Follows the foreground app and sets the thermal scenario for it, and while a game is in front
@@ -117,6 +120,7 @@ class EngineService : Service() {
     private lateinit var overlay: GameOverlay
     private lateinit var session: SessionRecorder
     private lateinit var tuning: GameTuning
+    private lateinit var frames: FrameGenerationRun
     // The profile the running game was last tuned for, so a change mid game is noticed
     private var appliedProfile: Profile? = null
 
@@ -210,6 +214,7 @@ class EngineService : Service() {
                         MobileDataAlwaysOn.enforce(this@EngineService, prefs)
                     // A game's own scenario or CPU profile, applied while it is in front
                     key != null && EnginePrefs.isGameThermalKey(key) -> update()
+                    key != null && EnginePrefs.isFrameKey(key) -> frames.sync()
                     // The HUD, global or the game's own, follows at once over a game
                     key != null && EnginePrefs.isHudKey(key) -> main.post { overlay.syncCounters() }
                     key == EnginePrefs.KEY_DANMAKU -> DanmakuManager.get()?.syncState()
@@ -290,6 +295,8 @@ class EngineService : Service() {
         floating.enableFreeform()
         session = SessionRecorder(this)
         tuning = GameTuning(this, prefs)
+        frames = FrameGenerationRun(this, prefs, handler) { notice -> main.post { tellFrames(notice) } }
+        handler.post { frames.reset() }
         // First on the engine thread, ahead of anything that could tune a game: what an engine
         // that died in a game left applied is put back before a new snapshot is taken of it.
         handler.post { tuning.repairLeaked() }
@@ -302,6 +309,7 @@ class EngineService : Service() {
         handler.post { skinLoop.repair() }
         videoCall = VideoCallWatcher(this, handler) { update() }
         overlay = GameOverlay(windowContext, prefs, registry, tools, floating, tuning)
+        overlay.onFramesPaused = { handler.post { frames.sync() } }
         DanmakuManager.init(windowContext)
         // A heads-up setting an earlier run suppressed and never put back
         DanmakuManager.get()?.restoreStaleHeadsUp()
@@ -507,6 +515,7 @@ class EngineService : Service() {
             appliedProfile = profile
             tuning.reapply(game)
             GameMetrics.targetHz = tuning.frameTarget(game)
+            frames.display(tuning.displayRate(game).roundToInt())
         }
         // Cheap when nothing failed: a flag
         tuning.retryBypassRelease()
@@ -553,6 +562,7 @@ class EngineService : Service() {
         tuning.apply(pkg)
         appliedProfile = registry.profile(pkg)
         GameMetrics.targetHz = tuning.frameTarget(pkg)
+        frames.enter(pkg, tuning.displayRate(pkg).roundToInt())
         if (prefs.wifiLowLatency) WifiPowerSave.apply(this, true)
         if (prefs.sessionHistory) session.start(pkg, appliedProfile?.name)
         DanmakuManager.get()?.onGameEntered(pkg)
@@ -615,6 +625,7 @@ class EngineService : Service() {
         // steps before it. They used to come first, so one of them failing skipped the heads-up
         // restore, the danmaku listener release, the overlay and the DND and lock restore.
         try {
+            frames.leave()
             setTouch(false)
             val stats = GameMetrics.summary(GameMetrics.targetHz)
             session.stop(
@@ -664,7 +675,7 @@ class EngineService : Service() {
      */
     private fun updateFpsFeed() {
         val wanted =
-            if (activeGame != null && !suspended && (prefs.overlayEnabled || prefs.sessionHistory)) {
+            if (activeGame != null && !suspended && (prefs.overlayEnabled || prefs.sessionHistory || frames.active)) {
                 activeTask
             } else {
                 -1
@@ -693,6 +704,7 @@ class EngineService : Service() {
             fpsBattery = tools.battery()?.first ?: fpsBattery
             fpsBoardTemp = tools.boardTemperature()
             fpsSkinTemp = Temperatures.skin()
+            frames.check(fpsSkinTemp, fpsBattery, tools.isCharging())
         }
         session.note(
             fps = value,
@@ -830,6 +842,18 @@ class EngineService : Service() {
 
     private fun onPackageRemoved(pkg: String) {
         prefs.setAppThermalProfile(pkg, ThermalScenario.MODE_AUTO)
+        FrameGeneration.set(this, pkg, on = false, stop = false)
+    }
+
+    private fun tellFrames(notice: FrameGenerationRun.Notice) {
+        val text =
+            when (notice) {
+                FrameGenerationRun.Notice.HOT -> R.string.frame_held_hot
+                FrameGenerationRun.Notice.SAVER -> R.string.frame_held_saver
+                FrameGenerationRun.Notice.LOW_BATTERY -> R.string.frame_held_battery
+                FrameGenerationRun.Notice.CRASHED -> R.string.frame_off_crashed
+            }
+        Toast.makeText(overlayContext, text, Toast.LENGTH_LONG).show()
     }
 
     companion object {

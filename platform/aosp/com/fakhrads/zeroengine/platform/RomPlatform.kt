@@ -28,6 +28,9 @@ object RomPlatform {
     /** No game scene in this ROM's auto-brightness. */
     fun setGameScene(resolver: ContentResolver, active: Boolean) {}
 
+    /** Frame generation needs changes to the framework that only ZeroOne OS has. */
+    const val frameGeneration: Boolean = false
+
     /** No per-game Build spoofing in the framework of this ROM. */
     const val gamePropsSpoof: Boolean = false
 

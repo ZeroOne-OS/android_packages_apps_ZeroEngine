@@ -15,6 +15,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.Display
 import com.fakhrads.zeroengine.audio.AudioTuning
+import com.fakhrads.zeroengine.games.FrameGeneration
 import com.fakhrads.zeroengine.games.GameModes
 import com.fakhrads.zeroengine.games.GameRegistry
 import com.fakhrads.zeroengine.games.Profile
@@ -163,7 +164,8 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
         // same answer everywhere. Performance is the one that must not be held back.
         val step = when (profile) {
             Profile.BATTERY -> BATTERY_HZ
-            Profile.BALANCED -> BALANCED_HZ
+            // Made frames need the whole panel: 60 shown as 120
+            Profile.BALANCED -> if (FrameGeneration.isOn(app, pkg)) 0f else BALANCED_HZ
             else -> 0f
         }
         // Only a rate this panel actually has; a device without a 90 Hz mode keeps "follow system"
@@ -177,12 +179,15 @@ class GameTuning(context: Context, private val prefs: EnginePrefs) {
      * life of the process, so a 60 fps Battery game counted every second as a drop under 120.
      */
     fun frameTarget(pkg: String): Float {
-        val rate = gameRate(pkg).takeIf { it > 0f } ?: panelRate()
+        val rate = displayRate(pkg)
         val cap =
             if (registry.profile(pkg)?.gameMode == GameManager.GAME_MODE_BATTERY) GameModes.BATTERY_FPS.toFloat()
             else Float.MAX_VALUE
         return minOf(rate, cap)
     }
+
+    /** The highest rate the panel runs at while [pkg] is in front. */
+    fun displayRate(pkg: String): Float = gameRate(pkg).takeIf { it > 0f } ?: panelRate()
 
     /** The highest rate the panel runs at with no game holding it: the peak setting, or its top mode. */
     private fun panelRate(): Float {
