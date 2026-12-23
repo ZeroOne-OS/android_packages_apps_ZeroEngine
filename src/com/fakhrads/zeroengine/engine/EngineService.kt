@@ -46,7 +46,7 @@ import com.fakhrads.zeroengine.overlay.HeatGuard
 import com.fakhrads.zeroengine.overlay.NetworkNotice
 import com.fakhrads.zeroengine.overlay.GameTools
 import com.fakhrads.zeroengine.thermal.GameSkinLoop
-import com.fakhrads.zeroengine.thermal.Temperatures
+import com.fakhrads.zeroengine.thermal.VirtualSkin
 import com.fakhrads.zeroengine.thermal.ThermalPolicy
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.thermal.VideoCallWatcher
@@ -112,6 +112,7 @@ class EngineService : Service() {
     private var fpsBattery = 0
     private var fpsBoardTemp: Float? = null
     private var fpsSkinTemp: Float? = null
+    private var fpsCharging = false
     private val fpsCallback =
         object : TaskFpsCallback() {
             override fun onFpsReported(fps: Float) = onFps(fps)
@@ -703,8 +704,12 @@ class EngineService : Service() {
         if (fpsNotes++ % SLOW_READ_EVERY == 0) {
             fpsBattery = tools.battery()?.first ?: fpsBattery
             fpsBoardTemp = tools.boardTemperature()
-            fpsSkinTemp = Temperatures.skin()
-            frames.check(fpsSkinTemp, fpsBattery, tools.isCharging())
+            // What the hand feels. The skin zone alone sits next to the chips, about 6 °C hotter:
+            // it called every longer game overheated and would rest the frame generation early
+            fpsSkinTemp = VirtualSkin.readMilliC()?.let { it / 1000f }
+            fpsCharging = tools.isCharging()
+            frames.check(fpsSkinTemp, fpsBattery, fpsCharging)
+            GameMetrics.noteCpuLimits()
         }
         session.note(
             fps = value,
@@ -716,10 +721,7 @@ class EngineService : Service() {
             boardTemp = fpsBoardTemp,
             skinTemp = fpsSkinTemp,
             battery = sampled?.battery?.level ?: fpsBattery,
-        )
-        GameMetrics.noteClusterCap(
-            sampled?.clusters?.mapNotNull { it.maxKhz }?.minOrNull(),
-            sampled?.clusters?.mapNotNull { it.hwMaxKhz }?.minOrNull(),
+            charging = fpsCharging,
         )
         main.post { overlay.onFps(value) }
     }

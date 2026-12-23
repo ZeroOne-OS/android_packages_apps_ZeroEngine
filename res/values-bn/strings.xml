@@ -372,7 +372,7 @@
     <string name="overlay_report_frames">গড় %1$d, 1%% low-এ %2$d</string>
     <string name="overlay_report_drops">%1$dটি ড্রপ, %2$dটি থ্রটল ঘটনা</string>
     <string name="overlay_report_length">%1$d মিনিট খেলা হয়েছে</string>
-    <string name="overlay_report_heat">CPU সর্বোচ্চ %1$.1f C, বোর্ড %2$.1f C</string>
+    <string name="overlay_report_heat">CPU সর্বোচ্চ %1$.1f °C, বোর্ড %2$.1f °C</string>
     <string name="overlay_report_drain">ঘণ্টায় প্রায় %1$.1f%% খরচ</string>
     <string name="game_tuning_title">গেমভিত্তিক টিউনিং</string>
     <string name="game_refresh_title">রিফ্রেশ রেট</string>

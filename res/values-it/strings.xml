@@ -374,7 +374,7 @@
     <string name="overlay_report_frames">%1$d di media, %2$d all\'1%% low</string>
     <string name="overlay_report_drops">%1$d cali, %2$d eventi di throttling</string>
     <string name="overlay_report_length">%1$d minuti giocati</string>
-    <string name="overlay_report_heat">CPU al massimo a %1$.1f C, scheda %2$.1f C</string>
+    <string name="overlay_report_heat">CPU al massimo a %1$.1f °C, scheda %2$.1f °C</string>
     <string name="overlay_report_drain">Consumo di circa %1$.1f%% all\'ora</string>
     <string name="game_tuning_title">Regolazione per gioco</string>
     <string name="game_refresh_title">Frequenza di aggiornamento</string>

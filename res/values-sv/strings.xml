@@ -372,7 +372,7 @@
     <string name="overlay_report_frames">%1$d i snitt, %2$d på 1%% low</string>
     <string name="overlay_report_drops">%1$d tapp, %2$d strypningar</string>
     <string name="overlay_report_length">%1$d minuter spelade</string>
-    <string name="overlay_report_heat">CPU nådde %1$.1f C, kretskort %2$.1f C</string>
+    <string name="overlay_report_heat">CPU nådde %1$.1f °C, kretskort %2$.1f °C</string>
     <string name="overlay_report_drain">Förbrukade cirka %1$.1f%% per timme</string>
     <string name="game_tuning_title">Justering per spel</string>
     <string name="game_refresh_title">Uppdateringsfrekvens</string>

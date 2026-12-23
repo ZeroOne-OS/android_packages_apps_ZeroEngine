@@ -374,7 +374,7 @@
     <string name="overlay_report_frames">%1$d en moyenne, %2$d en 1%% low</string>
     <string name="overlay_report_drops">%1$d chutes, %2$d bridages</string>
     <string name="overlay_report_length">%1$d minutes de jeu</string>
-    <string name="overlay_report_heat">CPU au plus haut à %1$.1f C, carte %2$.1f C</string>
+    <string name="overlay_report_heat">CPU au plus haut à %1$.1f °C, carte %2$.1f °C</string>
     <string name="overlay_report_drain">Environ %1$.1f%% consommés par heure</string>
     <string name="game_tuning_title">Réglages par jeu</string>
     <string name="game_refresh_title">Fréquence d\'affichage</string>

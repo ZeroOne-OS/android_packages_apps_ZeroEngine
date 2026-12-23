@@ -469,7 +469,7 @@
     <string name="overlay_report_frames">%1$d average, %2$d on the 1%% low</string>
     <string name="overlay_report_drops">%1$d drops, %2$d throttle events</string>
     <string name="overlay_report_length">%1$d minutes played</string>
-    <string name="overlay_report_heat">CPU peaked at %1$.1f C, board %2$.1f C</string>
+    <string name="overlay_report_heat">CPU peaked at %1$.1f °C, board %2$.1f °C</string>
     <string name="overlay_report_drain">Drained about %1$.1f%% per hour</string>
     <string name="game_tuning_title">Per game tuning</string>
     <string name="game_refresh_title">Refresh rate</string>

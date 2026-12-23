@@ -370,7 +370,7 @@
     <string name="overlay_report_frames">평균 %1$d, 1%% Low %2$d</string>
     <string name="overlay_report_drops">프레임 드롭 %1$d회, 스로틀링 %2$d회</string>
     <string name="overlay_report_length">%1$d분 플레이</string>
-    <string name="overlay_report_heat">CPU 최고 %1$.1f C, 보드 %2$.1f C</string>
+    <string name="overlay_report_heat">CPU 최고 %1$.1f °C, 보드 %2$.1f °C</string>
     <string name="overlay_report_drain">시간당 약 %1$.1f%% 소모</string>
     <string name="game_tuning_title">게임별 조정</string>
     <string name="game_refresh_title">화면 재생률</string>

@@ -376,7 +376,7 @@
     <string name="overlay_report_frames">У середньому %1$d, 1%% low %2$d</string>
     <string name="overlay_report_drops">Просідань: %1$d, тротлінгу: %2$d</string>
     <string name="overlay_report_length">Зіграно хвилин: %1$d</string>
-    <string name="overlay_report_heat">CPU до %1$.1f C, плата %2$.1f C</string>
+    <string name="overlay_report_heat">CPU до %1$.1f °C, плата %2$.1f °C</string>
     <string name="overlay_report_drain">Витрата близько %1$.1f%% за годину</string>
     <string name="game_tuning_title">Налаштування для гри</string>
     <string name="game_refresh_title">Частота оновлення</string>

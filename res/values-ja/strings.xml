@@ -370,7 +370,7 @@
     <string name="overlay_report_frames">平均 %1$d、1%% Low %2$d</string>
     <string name="overlay_report_drops">フレーム落ち %1$d 回、スロットリング %2$d 回</string>
     <string name="overlay_report_length">%1$d 分プレイ</string>
-    <string name="overlay_report_heat">CPU 最高 %1$.1f C、基板 %2$.1f C</string>
+    <string name="overlay_report_heat">CPU 最高 %1$.1f °C、基板 %2$.1f °C</string>
     <string name="overlay_report_drain">1 時間あたり約 %1$.1f%% 消費</string>
     <string name="game_tuning_title">ゲームごとの調整</string>
     <string name="game_refresh_title">リフレッシュレート</string>

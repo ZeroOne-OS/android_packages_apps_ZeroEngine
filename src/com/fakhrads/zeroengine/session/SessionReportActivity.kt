@@ -17,6 +17,7 @@ import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -94,6 +95,13 @@ class SessionReportActivity : Activity() {
             ScrollView(this).apply {
                 setBackgroundColor(SHEET)
                 addView(column)
+                // The window reaches below the system bars
+                setOnApplyWindowInsetsListener { view, insets ->
+                    val bars =
+                        insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                    view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                    WindowInsets.CONSUMED
+                }
             }
         )
     }
@@ -271,7 +279,7 @@ class SessionReportActivity : Activity() {
             path.reset()
             for (index in 0 until count) {
                 val x = width * index / (count - 1).toFloat()
-                val y = height - (height * values[index] / high).coerceIn(0f, 1f) * 0.92f - dp(1f)
+                val y = height - height * (values[index] / high).coerceIn(0f, 1f) * 0.92f - dp(1f)
                 if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
             canvas.drawPath(path, line)

@@ -13,10 +13,10 @@ enum class Advice { COOL_DOWN, SWITCH_TO_BALANCED, REST_FPS_DROP, CHARGE_HEAT }
  * model compares numbers badly (it read 45.9 as 46 or more), so it never picks the advice.
  */
 object Rulebook {
-    /** HeatGuard stops everything here (HeatGuard.TRIGGER_C). Keep the two in step. */
+    /** A back this hot is too hot to hold; the skin temperature, see VirtualSkin. */
     const val HEAT_STOP_C = 46f
 
-    /** HeatGuard lets go below this (HeatGuard.RELEASE_C): a phone above it is warm. */
+    /** A phone above it is warm. */
     const val WARM_C = 43f
 
     /** A game that holds less than this while warm is being held back by the heat. */

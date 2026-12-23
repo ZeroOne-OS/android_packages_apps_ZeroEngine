@@ -8,6 +8,7 @@ package com.fakhrads.zeroengine.metrics
 import android.content.Context
 import android.os.PowerManager
 import android.os.SystemClock
+import java.io.File
 
 /**
  * Records when the platform changes its thermal status and when a CPU cluster is held under the
@@ -18,7 +19,11 @@ class ThrottleLog(context: Context) {
     private val power = context.applicationContext.getSystemService(PowerManager::class.java)
     private val events = ArrayDeque<Event>()
     private var listener: PowerManager.OnThermalStatusChangedListener? = null
-    private var lastCap = Long.MIN_VALUE
+    private val limits = LimitSteps()
+    private val policies by lazy {
+        File("/sys/devices/system/cpu/cpufreq").listFiles { f -> f.name.startsWith("policy") }.orEmpty()
+    }
+    private var total = 0
     private var lastStatus = PowerManager.THERMAL_STATUS_NONE
 
     data class Event(val at: Long, val label: String)
@@ -46,29 +51,41 @@ class ThrottleLog(context: Context) {
 
     fun note(label: String) {
         synchronized(events) {
-            if (events.lastOrNull()?.label == label) return
+            total++
             events.addLast(Event(SystemClock.elapsedRealtime(), label))
             while (events.size > MAX_EVENTS) events.removeFirst()
         }
     }
 
-    /** Called with the slowest cluster ceiling; logs once when it sits under the hardware limit. */
-    fun noteClusterCap(maxKhz: Int?, hwMaxKhz: Int?) {
-        if (maxKhz == null || hwMaxKhz == null || hwMaxKhz <= 0) return
-        val capped = maxKhz < hwMaxKhz
-        val value = if (capped) maxKhz.toLong() else -1L
-        if (value == lastCap) return
-        lastCap = value
-        if (capped) note("CPU capped at ${maxKhz / 1000} MHz")
+    /**
+     * Looks at every CPU cluster's limit, and counts one event each time the tightest of them
+     * comes down by another tenth of what the hardware can do. Only the monitor's readings used
+     * to be looked at, so nothing was counted while it was hidden, and then only the smallest
+     * number of all clusters: the fast cores could be held low without it showing.
+     */
+    fun noteCpuLimits() {
+        val tightest =
+            policies.mapNotNull { dir ->
+                val max = khz(dir, "scaling_max_freq") ?: return@mapNotNull null
+                val top = khz(dir, "cpuinfo_max_freq")?.takeIf { it > 0 } ?: return@mapNotNull null
+                max.toFloat() / top to max
+            }.minByOrNull { it.first } ?: return
+        if (limits.next(tightest.first)) note("CPU capped at ${tightest.second / 1000} MHz")
     }
+
+    private fun khz(dir: File, name: String): Int? =
+        runCatching { File(dir, name).readText().trim().toInt() }.getOrNull()
 
     fun snapshot(): List<Event> = synchronized(events) { events.toList() }
 
-    fun count(): Int = synchronized(events) { events.size }
+    fun count(): Int = synchronized(events) { total }
 
     fun reset() {
-        synchronized(events) { events.clear() }
-        lastCap = Long.MIN_VALUE
+        synchronized(events) {
+            events.clear()
+            total = 0
+        }
+        limits.reset()
     }
 
     private fun statusLabel(status: Int): String =
@@ -85,5 +102,25 @@ class ThrottleLog(context: Context) {
 
     private companion object {
         const val MAX_EVENTS = 24
+    }
+}
+
+/** Turns the share of the hardware's speed that is allowed into steps down worth counting. */
+class LimitSteps {
+    private var level = 1f
+
+    /** True when [share] is a tenth or more below what it was; small moves count for nothing. */
+    fun next(share: Float): Boolean {
+        val down = share <= level - STEP
+        if (down || share >= level + STEP || share >= 1f) level = share.coerceAtMost(1f)
+        return down
+    }
+
+    fun reset() {
+        level = 1f
+    }
+
+    private companion object {
+        const val STEP = 0.0999f
     }
 }

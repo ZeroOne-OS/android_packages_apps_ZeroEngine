@@ -372,7 +372,7 @@
     <string name="overlay_report_frames">Μέσος όρος %1$d, %2$d στο 1%% low</string>
     <string name="overlay_report_drops">%1$d πτώσεις, %2$d περιορισμοί</string>
     <string name="overlay_report_length">%1$d λεπτά παιχνιδιού</string>
-    <string name="overlay_report_heat">Η CPU έφτασε τους %1$.1f C, η πλακέτα τους %2$.1f C</string>
+    <string name="overlay_report_heat">Η CPU έφτασε τους %1$.1f °C, η πλακέτα τους %2$.1f °C</string>
     <string name="overlay_report_drain">Κατανάλωση περίπου %1$.1f%% την ώρα</string>
     <string name="game_tuning_title">Ρύθμιση ανά παιχνίδι</string>
     <string name="game_refresh_title">Ρυθμός ανανέωσης</string>

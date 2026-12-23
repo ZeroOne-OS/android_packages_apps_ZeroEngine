@@ -66,9 +66,13 @@ class SessionStore(context: Context) :
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         // Version 2 only adds two nullable columns, so the history of version 1 stays
-        if (oldVersion == 1 && newVersion == 2) {
+        if (oldVersion == 1) {
             db.execSQL("ALTER TABLE sessions ADD COLUMN max_skin_temp REAL")
             db.execSQL("ALTER TABLE sessions ADD COLUMN profile TEXT")
+        }
+        // Version 2 kept a sensor inside of the phone as the temperature of its back
+        if (oldVersion in 1..2 && newVersion == 3) {
+            db.execSQL("UPDATE sessions SET max_skin_temp = NULL")
             return
         }
         db.execSQL("DROP TABLE IF EXISTS samples")
@@ -253,6 +257,6 @@ class SessionStore(context: Context) :
 
     private companion object {
         const val NAME = "sessions.db"
-        const val VERSION = 2
+        const val VERSION = 3
     }
 }

@@ -376,7 +376,7 @@
     <string name="overlay_report_frames">Średnio %1$d, %2$d w 1%% low</string>
     <string name="overlay_report_drops">Spadki: %1$d, dławienia: %2$d</string>
     <string name="overlay_report_length">Minuty gry: %1$d</string>
-    <string name="overlay_report_heat">Szczyt CPU %1$.1f C, płyta %2$.1f C</string>
+    <string name="overlay_report_heat">Szczyt CPU %1$.1f °C, płyta %2$.1f °C</string>
     <string name="overlay_report_drain">Zużycie około %1$.1f%% na godzinę</string>
     <string name="game_tuning_title">Strojenie dla gry</string>
     <string name="game_refresh_title">Częstotliwość odświeżania</string>

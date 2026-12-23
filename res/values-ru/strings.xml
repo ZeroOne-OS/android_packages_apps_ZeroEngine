@@ -376,7 +376,7 @@
     <string name="overlay_report_frames">В среднем %1$d, 1%% low %2$d</string>
     <string name="overlay_report_drops">Просадок: %1$d, троттлинга: %2$d</string>
     <string name="overlay_report_length">Сыграно минут: %1$d</string>
-    <string name="overlay_report_heat">CPU до %1$.1f C, плата %2$.1f C</string>
+    <string name="overlay_report_heat">CPU до %1$.1f °C, плата %2$.1f °C</string>
     <string name="overlay_report_drain">Расход около %1$.1f%% в час</string>
     <string name="game_tuning_title">Настройка для игры</string>
     <string name="game_refresh_title">Частота обновления</string>

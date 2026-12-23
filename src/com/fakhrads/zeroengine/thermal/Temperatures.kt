@@ -88,26 +88,6 @@ object Temperatures {
         return if (tenths == Int.MIN_VALUE) null else valid(tenths / 10f)
     }
 
-    /**
-     * The skin sensor zone (thermal.skin_zone in device.json, quiet_therm on the POCO F7), the back
-     * of the phone. Without one in the config the skin temperature is unknown.
-     */
-    private val skinNode: File? by lazy {
-        val skinZone = DeviceConfig.skinZone ?: return@lazy null
-        File(THERMAL_DIR)
-            .listFiles { f -> f.name.startsWith("thermal_zone") }
-            ?.firstOrNull { zone ->
-                runCatching { File(zone, "type").readText().trim() == skinZone }.getOrDefault(false)
-            }
-            ?.let { File(it, "temp") }
-    }
-
-    /** The back of the phone in degrees, or null when the sensor cannot be read. */
-    fun skin(): Float? =
-        skinNode?.let { node ->
-            runCatching { node.readText().trim().toInt() / 1000f }.getOrNull()?.let { valid(it) }
-        }
-
     private fun board(onDenied: () -> Unit): Float? =
         readInt(DeviceConfig.boardTempPath, onDenied)?.let { valid(it / 1000f) }
 

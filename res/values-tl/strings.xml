@@ -372,7 +372,7 @@
     <string name="overlay_report_frames">%1$d average, %2$d sa 1%% low</string>
     <string name="overlay_report_drops">%1$d drop, %2$d throttle event</string>
     <string name="overlay_report_length">%1$d minutong nilaro</string>
-    <string name="overlay_report_heat">Umabot ang CPU sa %1$.1f C, board %2$.1f C</string>
+    <string name="overlay_report_heat">Umabot ang CPU sa %1$.1f °C, board %2$.1f °C</string>
     <string name="overlay_report_drain">Naubos ang mga %1$.1f%% bawat oras</string>
     <string name="game_tuning_title">Pag-tune bawat laro</string>
     <string name="game_refresh_title">Refresh rate</string>

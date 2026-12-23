@@ -372,7 +372,7 @@
     <string name="overlay_report_frames">औसत %1$d, 1%% low पर %2$d</string>
     <string name="overlay_report_drops">%1$d ड्रॉप, %2$d थ्रॉटल घटनाएं</string>
     <string name="overlay_report_length">%1$d मिनट खेला</string>
-    <string name="overlay_report_heat">CPU अधिकतम %1$.1f C, बोर्ड %2$.1f C</string>
+    <string name="overlay_report_heat">CPU अधिकतम %1$.1f °C, बोर्ड %2$.1f °C</string>
     <string name="overlay_report_drain">प्रति घंटे लगभग %1$.1f%% खर्च</string>
     <string name="game_tuning_title">हर गेम की ट्यूनिंग</string>
     <string name="game_refresh_title">रिफ़्रेश रेट</string>

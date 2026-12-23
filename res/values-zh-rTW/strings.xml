@@ -370,7 +370,7 @@
     <string name="overlay_report_frames">平均 %1$d，1%% Low %2$d</string>
     <string name="overlay_report_drops">掉幀 %1$d 次，降頻 %2$d 次</string>
     <string name="overlay_report_length">已遊玩 %1$d 分鐘</string>
-    <string name="overlay_report_heat">CPU 最高 %1$.1f C，主機板 %2$.1f C</string>
+    <string name="overlay_report_heat">CPU 最高 %1$.1f °C，主機板 %2$.1f °C</string>
     <string name="overlay_report_drain">每小時約耗電 %1$.1f%%</string>
     <string name="game_tuning_title">個別遊戲調校</string>
     <string name="game_refresh_title">螢幕更新頻率</string>

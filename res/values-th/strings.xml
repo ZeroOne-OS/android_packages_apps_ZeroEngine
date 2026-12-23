@@ -370,7 +370,7 @@
     <string name="overlay_report_frames">เฉลี่ย %1$d, 1%% low %2$d</string>
     <string name="overlay_report_drops">เฟรมตก %1$d ครั้ง ลดความเร็ว %2$d ครั้ง</string>
     <string name="overlay_report_length">เล่นไป %1$d นาที</string>
-    <string name="overlay_report_heat">CPU สูงสุด %1$.1f C บอร์ด %2$.1f C</string>
+    <string name="overlay_report_heat">CPU สูงสุด %1$.1f °C บอร์ด %2$.1f °C</string>
     <string name="overlay_report_drain">ใช้แบตราว %1$.1f%% ต่อชั่วโมง</string>
     <string name="game_tuning_title">การปรับแต่งรายเกม</string>
     <string name="game_refresh_title">อัตรารีเฟรช</string>

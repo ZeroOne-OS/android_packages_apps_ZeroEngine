@@ -32,8 +32,10 @@ class SessionRecorder(context: Context) {
     private var maxBoardTemp = Float.NaN
     private var maxSkinTemp = Float.NaN
     private var profile: String? = null
-    private var batteryStart = -1
-    private var batteryEnd = -1
+    private var batteryLast = -1
+    /** Percent lost and reports seen while the phone ran on its battery. */
+    private var drained = 0
+    private var unpluggedNotes = 0
 
     data class Summary(val low5: Float, val low1: Float, val drops: Int, val throttles: Int)
 
@@ -49,8 +51,9 @@ class SessionRecorder(context: Context) {
         maxCpuTemp = Float.NaN
         maxBoardTemp = Float.NaN
         maxSkinTemp = Float.NaN
-        batteryStart = -1
-        batteryEnd = -1
+        batteryLast = -1
+        drained = 0
+        unpluggedNotes = 0
         val at = startedAt
         handler.post {
             sessionId = store.insertSession(pkg, at)
@@ -67,6 +70,7 @@ class SessionRecorder(context: Context) {
         boardTemp: Float?,
         battery: Int,
         skinTemp: Float? = null,
+        charging: Boolean = false,
     ) {
         if (packageName == null) return
         notes++
@@ -80,8 +84,14 @@ class SessionRecorder(context: Context) {
         if (boardTemp != null && (maxBoardTemp.isNaN() || boardTemp > maxBoardTemp)) {
             maxBoardTemp = boardTemp
         }
-        if (batteryStart < 0 && battery > 0) batteryStart = battery
-        if (battery > 0) batteryEnd = battery
+        if (battery > 0) {
+            // Time on the charger says nothing about how fast the game drains the battery
+            if (!charging) {
+                unpluggedNotes++
+                if (batteryLast > battery) drained += batteryLast - battery
+            }
+            batteryLast = battery
+        }
         if (notes % SAMPLE_EVERY != 0) return
         val at = System.currentTimeMillis()
         handler.post {
@@ -109,10 +119,8 @@ class SessionRecorder(context: Context) {
         val average = if (fpsCount > 0) (fpsTotal / fpsCount).toFloat() else 0f
         val minimum = if (fpsMinimum == Float.MAX_VALUE) 0f else fpsMinimum
         val drain =
-            if (batteryStart > 0 && batteryEnd in 0..batteryStart && seconds > 60) {
-                (batteryStart - batteryEnd) * 3600f / seconds
-            } else {
-                null
+            (if (notes > 0) seconds.toFloat() * unpluggedNotes / notes else 0f).let { unplugged ->
+                if (unplugged > 60f) drained * 3600f / unplugged else null
             }
         val cpuTemp = if (maxCpuTemp.isNaN()) null else maxCpuTemp
         val boardTemp = if (maxBoardTemp.isNaN()) null else maxBoardTemp

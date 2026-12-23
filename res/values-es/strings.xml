@@ -374,7 +374,7 @@
     <string name="overlay_report_frames">%1$d de media, %2$d en el 1%% low</string>
     <string name="overlay_report_drops">%1$d caídas, %2$d eventos de limitación</string>
     <string name="overlay_report_length">%1$d minutos jugados</string>
-    <string name="overlay_report_heat">CPU con pico de %1$.1f C, placa %2$.1f C</string>
+    <string name="overlay_report_heat">CPU con pico de %1$.1f °C, placa %2$.1f °C</string>
     <string name="overlay_report_drain">Consumo de alrededor del %1$.1f%% por hora</string>
     <string name="game_tuning_title">Ajuste por juego</string>
     <string name="game_refresh_title">Frecuencia de refresco</string>

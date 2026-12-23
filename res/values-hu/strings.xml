@@ -372,7 +372,7 @@
     <string name="overlay_report_frames">Átlag %1$d, 1%% low %2$d</string>
     <string name="overlay_report_drops">%1$d esés, %2$d korlátozás</string>
     <string name="overlay_report_length">%1$d perc játék</string>
-    <string name="overlay_report_heat">CPU csúcs %1$.1f C, alaplap %2$.1f C</string>
+    <string name="overlay_report_heat">CPU csúcs %1$.1f °C, alaplap %2$.1f °C</string>
     <string name="overlay_report_drain">Óránként kb. %1$.1f%% merülés</string>
     <string name="game_tuning_title">Játékonkénti hangolás</string>
     <string name="game_refresh_title">Frissítési gyakoriság</string>

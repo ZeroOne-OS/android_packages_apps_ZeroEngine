@@ -370,7 +370,7 @@
     <string name="overlay_report_frames">Purata %1$d, %2$d pada 1%% low</string>
     <string name="overlay_report_drops">%1$d kejatuhan, %2$d peristiwa pendikitan</string>
     <string name="overlay_report_length">%1$d minit dimainkan</string>
-    <string name="overlay_report_heat">CPU memuncak pada %1$.1f C, papan %2$.1f C</string>
+    <string name="overlay_report_heat">CPU memuncak pada %1$.1f °C, papan %2$.1f °C</string>
     <string name="overlay_report_drain">Menghabiskan kira-kira %1$.1f%% sejam</string>
     <string name="game_tuning_title">Penalaan setiap permainan</string>
     <string name="game_refresh_title">Kadar segar semula</string>

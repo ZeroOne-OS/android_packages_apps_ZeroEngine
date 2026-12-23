@@ -371,7 +371,7 @@
     <string name="overlay_report_frames">%1$d rata-rata, %2$d di 1%% low</string>
     <string name="overlay_report_drops">%1$d drop, %2$d kejadian throttle</string>
     <string name="overlay_report_length">%1$d menit main</string>
-    <string name="overlay_report_heat">CPU mentok %1$.1f C, board %2$.1f C</string>
+    <string name="overlay_report_heat">CPU mentok %1$.1f °C, board %2$.1f °C</string>
     <string name="overlay_report_drain">Habis sekitar %1$.1f%% per jam</string>
     <string name="game_tuning_title">Setelan per game</string>
     <string name="game_refresh_title">Refresh rate</string>

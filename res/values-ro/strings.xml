@@ -374,7 +374,7 @@
     <string name="overlay_report_frames">%1$d în medie, %2$d la 1%% low</string>
     <string name="overlay_report_drops">%1$d căderi, %2$d evenimente de limitare</string>
     <string name="overlay_report_length">%1$d minute jucate</string>
-    <string name="overlay_report_heat">CPU a atins %1$.1f C, placa %2$.1f C</string>
+    <string name="overlay_report_heat">CPU a atins %1$.1f °C, placa %2$.1f °C</string>
     <string name="overlay_report_drain">Consum de circa %1$.1f%% pe oră</string>
     <string name="game_tuning_title">Reglaj pe joc</string>
     <string name="game_refresh_title">Rată de reîmprospătare</string>

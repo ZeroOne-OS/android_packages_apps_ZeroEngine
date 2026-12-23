@@ -372,7 +372,7 @@
     <string name="overlay_report_frames">%1$d im Schnitt, %2$d beim 1%% Low</string>
     <string name="overlay_report_drops">%1$d Einbrüche, %2$d Drosselungen</string>
     <string name="overlay_report_length">%1$d Minuten gespielt</string>
-    <string name="overlay_report_heat">CPU-Spitze %1$.1f C, Platine %2$.1f C</string>
+    <string name="overlay_report_heat">CPU-Spitze %1$.1f °C, Platine %2$.1f °C</string>
     <string name="overlay_report_drain">Etwa %1$.1f%% pro Stunde verbraucht</string>
     <string name="game_tuning_title">Abstimmung pro Spiel</string>
     <string name="game_refresh_title">Bildwiederholrate</string>

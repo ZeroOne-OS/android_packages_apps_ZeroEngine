@@ -380,7 +380,7 @@
     <string name="overlay_report_frames">المتوسط %1$d، و%2$d عند 1%% low</string>
     <string name="overlay_report_drops">%1$d انخفاضات، %2$d أحداث خنق</string>
     <string name="overlay_report_length">%1$d دقيقة لعب</string>
-    <string name="overlay_report_heat">ذروة المعالج %1$.1f C، اللوحة الأم %2$.1f C</string>
+    <string name="overlay_report_heat">ذروة المعالج %1$.1f °C، اللوحة الأم %2$.1f °C</string>
     <string name="overlay_report_drain">استهلاك نحو %1$.1f%% في الساعة</string>
     <string name="game_tuning_title">الضبط لكل لعبة</string>
     <string name="game_refresh_title">معدل التحديث</string>

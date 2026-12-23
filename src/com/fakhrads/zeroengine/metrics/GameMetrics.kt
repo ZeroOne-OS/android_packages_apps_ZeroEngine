@@ -53,8 +53,9 @@ object GameMetrics {
 
     fun thermalCount(): Int = throttle?.count() ?: 0
 
-    fun noteClusterCap(maxKhz: Int?, hwMaxKhz: Int?) {
-        throttle?.noteClusterCap(maxKhz, hwMaxKhz)
+    /** Reads how far the CPU is held down; every few seconds is enough. */
+    fun noteCpuLimits() {
+        throttle?.noteCpuLimits()
     }
 
     private val prefsByContext = java.util.WeakHashMap<Context, EnginePrefs>()

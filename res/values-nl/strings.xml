@@ -372,7 +372,7 @@
     <string name="overlay_report_frames">%1$d gemiddeld, %2$d bij de 1%% low</string>
     <string name="overlay_report_drops">%1$d dips, %2$d afknijpmomenten</string>
     <string name="overlay_report_length">%1$d minuten gespeeld</string>
-    <string name="overlay_report_heat">CPU piekte op %1$.1f C, moederbord %2$.1f C</string>
+    <string name="overlay_report_heat">CPU piekte op %1$.1f °C, moederbord %2$.1f °C</string>
     <string name="overlay_report_drain">Ongeveer %1$.1f%% per uur verbruikt</string>
     <string name="game_tuning_title">Afstemming per game</string>
     <string name="game_refresh_title">Vernieuwingsfrequentie</string>

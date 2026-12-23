@@ -51,12 +51,16 @@ class FpsStats {
 
     /**
      * [targetHz] decides what counts as a drop: a second under 90% of the refresh rate the game runs
-     * at is a visible stutter, so it is counted separately from the percentiles.
+     * at is a visible stutter, so it is counted separately from the percentiles. A game set to a
+     * lower frame rate than the panel is measured against its own: at 90 fps on a 120 Hz panel
+     * every single second used to count.
      */
     @Synchronized
     fun summary(targetHz: Float): Summary {
         if (count == 0) return Summary(0f, 0f, 0f, 0f, 0, 0)
-        val floor = if (targetHz > 1f) targetHz * 0.9f else 54f
+        val best = percentile(0.9f)
+        val own = RATES.firstOrNull { it >= best * 0.97f } ?: Float.MAX_VALUE
+        val floor = if (targetHz > 1f) minOf(targetHz, own) * 0.9f else 54f
         var drops = 0
         for (bucket in 0 until BUCKETS) {
             if (bucketValue(bucket) >= floor) break
@@ -86,6 +90,8 @@ class FpsStats {
     private fun bucketValue(bucket: Int): Float = bucket / STEPS_PER_FPS.toFloat()
 
     private companion object {
+        /** The frame rates games are set to. */
+        val RATES = floatArrayOf(30f, 40f, 45f, 60f, 90f, 120f, 144f, 165f)
         const val STEPS_PER_FPS = 2
         // Up to 240 fps, past anything a panel here runs at; faster seconds land in the last step
         const val BUCKETS = 240 * STEPS_PER_FPS + 1

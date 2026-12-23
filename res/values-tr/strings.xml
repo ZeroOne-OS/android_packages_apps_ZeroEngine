@@ -372,7 +372,7 @@
     <string name="overlay_report_frames">Ortalama %1$d, %%1 low\'da %2$d</string>
     <string name="overlay_report_drops">%1$d kare düşüşü, %2$d kısma olayı</string>
     <string name="overlay_report_length">%1$d dakika oynandı</string>
-    <string name="overlay_report_heat">CPU en yüksek %1$.1f C, kart %2$.1f C</string>
+    <string name="overlay_report_heat">CPU en yüksek %1$.1f °C, kart %2$.1f °C</string>
     <string name="overlay_report_drain">Saatte yaklaşık %%%1$.1f tüketti</string>
     <string name="game_tuning_title">Oyun başına ayar</string>
     <string name="game_refresh_title">Yenileme hızı</string>
