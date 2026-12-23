@@ -1,0 +1,22 @@
+//
+// SPDX-FileCopyrightText: 2026 Fakhri Adi Saputra
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// The layer that shows made frames between a game's own. libEGL loads it from this path into the
+// games ZeroEngine lists in Settings.Global zeroframe_games, and into nothing else.
+rust_ffi_shared {
+    name: "libzeroframe",
+    crate_name: "zeroframe",
+    srcs: ["src/lib.rs"],
+    system_ext_specific: true,
+    compile_multilib: "64",
+    // It runs in the process of a game: nothing is shared with what the game brings
+    prefer_rlib: true,
+    shared_libs: [
+        "libEGL",
+        "libGLESv3",
+        "liblog",
+        "libnativewindow",
+    ],
+}
