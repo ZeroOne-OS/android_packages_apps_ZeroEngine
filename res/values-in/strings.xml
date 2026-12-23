@@ -781,7 +781,7 @@
     <string name="frame_apart_summary">Tombol dan teks game nggak ikut digambar ulang, di game yang tombolnya bisa dipisahin</string>
     <string name="frame_sign_title">Tandai kalau lagi jalan</string>
     <string name="frame_sign_summary">Kotak hijau kecil di pojok selama frame tambahan dibuat</string>
-    <string name="overlay_frames">Frame generation</string>
+    <string name="overlay_frame_generation">Frame generation</string>
     <string name="frame_held_hot">Frame generation istirahat: HP lagi panas</string>
     <string name="frame_held_saver">Frame generation istirahat: Penghemat Baterai nyala</string>
     <string name="frame_held_battery">Frame generation istirahat: baterai tinggal sedikit</string>

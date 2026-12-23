@@ -802,7 +802,7 @@
     <string name="frame_apart_summary">Leaves the game\'s buttons and texts out of the made picture, in games where they can be told apart</string>
     <string name="frame_sign_title">Show when it works</string>
     <string name="frame_sign_summary">A small green square in the corner while frames are being made</string>
-    <string name="overlay_frames">Frame generation</string>
+    <string name="overlay_frame_generation">Frame generation</string>
     <string name="frame_held_hot">Frame generation is resting: the phone is hot</string>
     <string name="frame_held_saver">Frame generation is resting: Battery Saver is on</string>
     <string name="frame_held_battery">Frame generation is resting: the battery is low</string>

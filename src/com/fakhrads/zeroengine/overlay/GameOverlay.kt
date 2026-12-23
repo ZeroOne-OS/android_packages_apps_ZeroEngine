@@ -2474,7 +2474,7 @@ class GameOverlay(
         listOfNotNull(
             // Only in a game it is on for: to see the difference, or to rest it for a fight
             if (!FrameGeneration.isOn(context, pkg)) null
-            else Tile(R.drawable.ic_overlay_frames, R.string.overlay_frames, { !FrameGenerationRun.paused }, group = ToolGroup.GAME) {
+            else Tile(R.drawable.ic_overlay_frames, R.string.overlay_frame_generation, { !FrameGenerationRun.paused }, group = ToolGroup.GAME) {
                 FrameGenerationRun.paused = !FrameGenerationRun.paused
                 onFramesPaused()
             },
