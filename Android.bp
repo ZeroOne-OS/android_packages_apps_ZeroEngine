@@ -5,6 +5,8 @@
 
 // LiteRT-LM, for the optional AI summary (advisor/LiteRtChat). The AAR carries the arm64 and x86_64
 // native library; extract_jni puts the one for the build's architecture into the app.
+// It also wants kotlin-reflect, but only for ToolSet, tools described by annotations, which is not used
+// here; Android 17 QPR2 no longer allows that library in apps on the device.
 android_library_import {
     name: "ZeroEngine-litertlm",
     aars: ["prebuilt/litertlm-android-0.19.1.aar"],
@@ -13,7 +15,6 @@ android_library_import {
     extract_jni: true,
     static_libs: [
         "gson",
-        "kotlin-reflect",
         "kotlinx-coroutines-android",
     ],
 }

@@ -3,3 +3,5 @@
 -keepclasseswithmembernames class * {
     native <methods>;
 }
+# Only LiteRT-LM's ToolSet support uses kotlin-reflect, which is not in the app (see Android.bp).
+-dontwarn kotlin.reflect.full.**
