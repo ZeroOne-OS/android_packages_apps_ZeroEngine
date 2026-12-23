@@ -68,6 +68,8 @@ class CrosshairOverlay(private val context: Context) {
             y = offY
             layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            // Else the system fades it to 80% and tells the game that its touches are obscured
+            setTrustedOverlay()
         }
         if (runCatching { wm?.addView(reticle, lp); true }.getOrDefault(false)) {
             view = reticle
