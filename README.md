@@ -39,7 +39,8 @@ own in a device config (see [docs/device-config.md](docs/device-config.md)).
   each tile puts it on the dock or takes it off.
 - **Polling rate test** and a debug view of the touch modes.
 
-Build it in the tree: include `zeroengine.mk` from the device makefile and `BoardConfig.mk` from
+Build it in the tree, which needs `ZeroOneExpressiveUI` from `vendor/support` (the look all ZeroOne apps
+share): include `zeroengine.mk` from the device makefile and `BoardConfig.mk` from
 the board config, and install the device's `device.json` to `/product/etc/zeroengine/`
 ([docs/device-config.md](docs/device-config.md)). Without it ZeroEngine runs on what sysfs tells
 and leaves the Xiaomi thermal scenarios and the game skin loop off.
