@@ -58,10 +58,8 @@ fun ZeroTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable (
             val window = (view.context as Activity).window
             window.statusBarColor = Color.Transparent.toArgb()
             window.navigationBarColor = Color.Transparent.toArgb()
-            WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = !darkTheme
-                isAppearanceLightNavigationBars = !darkTheme
-            }
+            // The icons of the status bar follow the page below them (ZeroOnePage)
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
         }
     }
     ZeroOneExpressiveTheme(darkTheme = darkTheme, content = content)
