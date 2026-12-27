@@ -807,4 +807,16 @@
     <string name="frame_held_saver">Frame generation is resting: Battery Saver is on</string>
     <string name="frame_held_battery">Frame generation is resting: the battery is low</string>
     <string name="frame_off_crashed">Frame generation was turned off for this game: it crashed twice</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_degrees" translatable="false">%1$d °C</string>
+    <string name="device_cool">%1$s, running cool</string>
+    <string name="device_warm">%1$s, getting warm</string>
+    <string name="device_hot">%1$s, too hot</string>
+    <string name="device_no_sensor">No temperature</string>
+    <string name="device_warm_text">It may slow down a little if this goes on.</string>
+    <string name="device_hot_text">The phone slows down to protect itself.</string>
+    <string name="device_no_sensor_text">The sensors did not answer.</string>
+    <string name="device_no_sensor_note">No temperature could be read. System modes still work, but overheat protection cannot warn you.</string>
+    <string name="device_cool_down">Cool it down</string>
+    <string name="device_why_hot">Why is it hot?</string>
 </resources>

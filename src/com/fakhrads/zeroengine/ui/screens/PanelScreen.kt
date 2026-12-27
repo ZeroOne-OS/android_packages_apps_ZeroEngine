@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.Rocket
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Thermostat
-import androidx.compose.material.icons.filled.ViewQuilt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,7 +71,6 @@ import com.fakhrads.zeroengine.ui.components.SegmentedChoiceBar
 import com.fakhrads.zeroengine.ui.components.SettingSlider
 import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.SettingsCard
-import com.fakhrads.zeroengine.ui.components.SubSectionLabel
 import com.fakhrads.zeroengine.ui.components.TabScaffold
 import com.fakhrads.zeroengine.ui.components.rememberHaptic
 import com.fakhrads.zeroengine.ui.components.squishable
@@ -146,21 +144,15 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
     }
 
     TabScaffold(
-        title = stringResource(R.string.overlay_enable_title),
-        subtitle = stringResource(R.string.overlay_enable_summary),
         navItems = tabs.items,
         currentRoute = tabs.current,
         onNavigate = tabs.navigate,
-    ) {
-        // 1. Master Hero Card with integrated toggle and active summary chips
-        item {
+        hero = {
             HeroCard(
                 title = stringResource(R.string.overlay_enable_title),
                 subtitle = stringResource(
                     if (overlayOn) R.string.overlay_enable_summary else R.string.panel_off_footer
                 ),
-                icon = Icons.Default.ViewQuilt,
-                active = overlayOn,
                 checked = overlayOn,
                 onCheckedChange = { prefs.overlayEnabled = it },
                 chips = listOf(
@@ -172,10 +164,16 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                 )
             )
         }
+    ) {
+        // 1. Master Hero Card with integrated toggle and active summary chips
 
         // 2. Overlay Appearance: Live Preview + Labeled Color Swatch Grid + Visual Shape Cards + Opacity
         item {
             SettingsCard(title = stringResource(R.string.overlay_style_title), icon = Icons.Default.Palette) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                 OverlayLivePreview(
                     theme = overlayTheme,
                     shape = overlayShape,
@@ -183,19 +181,20 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                     enabled = overlayOn,
                 )
 
-                SubSectionLabel(stringResource(R.string.overlay_theme_title))
+                Text(stringResource(R.string.overlay_theme_title), style = MaterialTheme.typography.titleMedium)
                 ThemeSwatchGrid(
                     selected = overlayTheme,
                     enabled = overlayOn,
                     onSelect = { prefs.overlayTheme = it }
                 )
 
-                SubSectionLabel(stringResource(R.string.overlay_shape_title))
+                Text(stringResource(R.string.overlay_shape_title), style = MaterialTheme.typography.titleMedium)
                 ShapeChoiceRow(
                     selected = overlayShape,
                     enabled = overlayOn,
                     onSelect = { prefs.overlayShape = it }
                 )
+                }
 
                 SettingSlider(
                     title = stringResource(R.string.overlay_opacity_title),
@@ -213,8 +212,8 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
         // 3. Handle & HUD (compact segmented controls)
         item {
             SettingsCard(title = stringResource(R.string.panel_handle_title), icon = Icons.Default.DragHandle) {
-                SubSectionLabel(stringResource(R.string.panel_handle_position))
                 SegmentedChoiceBar(
+                    title = stringResource(R.string.panel_handle_position),
                     choices = listOf(
                         Choice(false, stringResource(R.string.panel_handle_left)),
                         Choice(true, stringResource(R.string.panel_handle_right)),
@@ -241,8 +240,8 @@ fun PanelScreen(open: (String) -> Unit, tabs: TabNav) {
                     enabled = overlayOn,
                 )
 
-                SubSectionLabel(stringResource(R.string.overlay_hud))
                 SegmentedChoiceBar(
+                    title = stringResource(R.string.overlay_hud),
                     choices = listOf(
                         Choice(HUD_OFF, stringResource(R.string.overlay_hud_off)),
                         Choice(HUD_FPS, stringResource(R.string.overlay_hud_fps)),

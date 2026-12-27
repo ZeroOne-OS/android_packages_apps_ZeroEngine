@@ -12,13 +12,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.BatteryChargingFull
@@ -33,7 +29,6 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,8 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -66,13 +59,14 @@ import com.fakhrads.zeroengine.ui.components.HeroStat
 import com.fakhrads.zeroengine.ui.components.SettingSlider
 import com.fakhrads.zeroengine.ui.components.SettingsCard
 import java.io.File
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.util.Locale
+import org.zeroone.support.expressive.ZeroOneSegments
 
 private const val READING_INTERVAL_MS = 2000L
 
@@ -176,7 +170,6 @@ private fun temp(celsius: Double) =
  */
 fun LazyListScope.chargingItems(ui: ChargingUi, notInstalled: Pair<String, String>? = null) {
     val state = ui.state
-    item(key = "charging_hero") { ChargingHero(ui) }
     item(key = "charging_advice") { ChargingAdvice(ui.reading) }
     if (state == null) return
     if (!state.installed) {
@@ -231,7 +224,7 @@ fun LazyListScope.chargingItems(ui: ChargingUi, notInstalled: Pair<String, Strin
                 onSelect = { mode -> ui.act { setFastChargeMode(mode, state.watts) } }
             )
             AnimatedVisibility(visible = state.fastChargeMode == ChargingState.FAST_MODE_LIMIT) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column {
                     WattPresetRow(
                         current = state.watts,
                         min = state.minWatts,
@@ -326,8 +319,9 @@ private fun ChargingAdvice(reading: ChargingReading) {
     FooterText(text)
 }
 
+/** The charge in progress, for the field of the page. */
 @Composable
-private fun ChargingHero(ui: ChargingUi) {
+fun ChargingHero(ui: ChargingUi) {
     val state = ui.state
     val reading = ui.reading
     val active = state?.active == true
@@ -379,9 +373,6 @@ private fun ChargingHero(ui: ChargingUi) {
     HeroCard(
         title = title,
         subtitle = subtitle,
-        icon = if (active) Icons.Default.Power else if (charging) Icons.Default.BatteryChargingFull
-        else Icons.Default.PowerOff,
-        active = active || charging,
         stats = listOf(
             HeroStat(stringResource(R.string.charging_hero_stat_battery), temp(reading.batteryTemp)),
             HeroStat(stringResource(R.string.charging_hero_stat_usb), temp(reading.usbTemp)),
@@ -412,31 +403,13 @@ private fun WattPresetRow(
 ) {
     val presets = listOf(15, 30, 45, 60).filter { it in min..max }
     if (presets.isEmpty()) return
-    val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        presets.forEach { watts ->
-            val selected = current == watts
-            Surface(
-                onClick = { onSelect(watts) },
-                enabled = enabled,
-                shape = CircleShape,
-                color = if (selected) colors.primary else colors.surfaceContainerHighest,
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(
-                    text = "$watts W",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(vertical = 8.dp),
-                )
-            }
-        }
-    }
+    ZeroOneSegments(
+        options = presets.map { it to "$it W" },
+        selected = current,
+        enabled = enabled,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+        onSelect = onSelect,
+    )
 }
 
 /** Shows why the last change failed, with a button to copy it into a report. */

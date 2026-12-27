@@ -207,16 +207,16 @@ fun ExpertScreen(onBack: () -> Unit) {
 
     val controlsModifier = Modifier.alpha(if (expertActive) 1f else 0.5f)
 
-    SubScaffold(title = stringResource(R.string.expert_title), onBack = onBack) {
-        item {
+    SubScaffold(
+        title = stringResource(R.string.expert_title),
+        onBack = onBack,
+        hero = {
             HeroCard(
                 title = stringResource(R.string.expert_title),
                 subtitle = stringResource(
                     if (expertActive) R.string.expert_active_hero_subtitle
                     else R.string.expert_master_off_subtitle
                 ),
-                icon = Icons.Default.Science,
-                active = expertActive,
                 checked = expertActive,
                 onCheckedChange = { enabled ->
                     if (enabled) {
@@ -241,6 +241,7 @@ fun ExpertScreen(onBack: () -> Unit) {
                 }
             )
         }
+    ) {
 
         if (guardTripped) item {
             SettingsCard(title = stringResource(R.string.expert_guard_title), icon = Icons.Default.Warning) {

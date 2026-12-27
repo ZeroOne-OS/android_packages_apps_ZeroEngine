@@ -517,4 +517,15 @@
     <string name="ai_summary_footer">Mô hình là Qwen3 0.6B của nhóm Qwen (Apache 2.0), tải từ github.com/fakhrads/zeroengine-models. Nó chạy trên máy này, bằng CPU, và chỉ khi báo cáo phiên đang mở. Không có gì rời khỏi máy.</string>
     <string name="panel_ai_summary_title">Tóm tắt AI</string>
     <string name="panel_ai_summary_summary">Tùy chọn: viết lại tóm tắt phiên bằng một mô hình nhỏ trên máy</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, mát</string>
+    <string name="device_warm">%1$s, đang ấm lên</string>
+    <string name="device_hot">%1$s, quá nóng</string>
+    <string name="device_no_sensor">Không có nhiệt độ</string>
+    <string name="device_warm_text">Máy có thể chậm đi một chút nếu cứ tiếp tục.</string>
+    <string name="device_hot_text">Điện thoại chạy chậm lại để tự bảo vệ.</string>
+    <string name="device_no_sensor_text">Cảm biến không phản hồi.</string>
+    <string name="device_no_sensor_note">Không đọc được nhiệt độ. Các chế độ hệ thống vẫn hoạt động, nhưng tính năng chống quá nhiệt không thể cảnh báo.</string>
+    <string name="device_cool_down">Làm mát</string>
+    <string name="device_why_hot">Vì sao máy nóng?</string>
 </resources>

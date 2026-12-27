@@ -546,4 +546,15 @@
     <string name="expert_master_off_subtitle">فعّل المفتاح لفتح الضبط اليدوي للحرارة وKProfiles والنواة</string>
     <string name="expert_profiles_title">الحرارة والجدولة</string>
     <string name="device_protection_network_title">الحماية والشبكة</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s، بارد</string>
+    <string name="device_warm">%1$s، بدأ يسخن</string>
+    <string name="device_hot">%1$s، ساخن جدًا</string>
+    <string name="device_no_sensor">لا توجد حرارة</string>
+    <string name="device_warm_text">قد يتباطأ قليلًا إذا استمر ذلك.</string>
+    <string name="device_hot_text">يتباطأ الهاتف لحماية نفسه.</string>
+    <string name="device_no_sensor_text">لم تستجب المستشعرات.</string>
+    <string name="device_no_sensor_note">تعذرت قراءة الحرارة. ما زالت أوضاع النظام تعمل، لكن الحماية من السخونة لا يمكنها التنبيه.</string>
+    <string name="device_cool_down">تبريد</string>
+    <string name="device_why_hot">لماذا هو ساخن؟</string>
 </resources>

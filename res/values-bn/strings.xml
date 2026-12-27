@@ -519,4 +519,15 @@
     <string name="ai_summary_footer">মডেলটি Qwen টিমের Qwen3 0.6B (Apache 2.0), github.com/fakhrads/zeroengine-models থেকে ডাউনলোড করা। এটি এই ফোনে, CPU-তে এবং শুধু সেশন রিপোর্ট খোলা থাকলে চলে। কিছুই ফোনের বাইরে যায় না।</string>
     <string name="panel_ai_summary_title">AI সারসংক্ষেপ</string>
     <string name="panel_ai_summary_summary">ঐচ্ছিক: ফোনের ছোট মডেল দিয়ে সেশনের সারসংক্ষেপ নতুন করে লিখুন</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, ঠান্ডা</string>
+    <string name="device_warm">%1$s, গরম হচ্ছে</string>
+    <string name="device_hot">%1$s, খুব গরম</string>
+    <string name="device_no_sensor">তাপমাত্রা নেই</string>
+    <string name="device_warm_text">এভাবে চললে ফোন একটু ধীর হতে পারে।</string>
+    <string name="device_hot_text">ফোন নিজেকে রক্ষা করতে ধীর হচ্ছে।</string>
+    <string name="device_no_sensor_text">সেন্সর সাড়া দেয়নি।</string>
+    <string name="device_no_sensor_note">কোনো তাপমাত্রা পড়া যায়নি। সিস্টেম মোড চলবে, কিন্তু অতিরিক্ত গরমের সুরক্ষা সতর্ক করতে পারবে না।</string>
+    <string name="device_cool_down">ঠান্ডা করুন</string>
+    <string name="device_why_hot">এটা গরম কেন?</string>
 </resources>

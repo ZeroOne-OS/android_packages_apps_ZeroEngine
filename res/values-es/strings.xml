@@ -540,4 +540,15 @@
     <string name="expert_master_off_subtitle">Activa el interruptor para desbloquear el ajuste manual térmico, KProfiles y kernel</string>
     <string name="expert_profiles_title">Térmica y planificador</string>
     <string name="device_protection_network_title">Protección y red</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, fresco</string>
+    <string name="device_warm">%1$s, se calienta</string>
+    <string name="device_hot">%1$s, demasiado caliente</string>
+    <string name="device_no_sensor">Sin temperatura</string>
+    <string name="device_warm_text">Puede ir algo más lento si esto sigue.</string>
+    <string name="device_hot_text">El teléfono va más lento para protegerse.</string>
+    <string name="device_no_sensor_text">Los sensores no respondieron.</string>
+    <string name="device_no_sensor_note">No se pudo leer ninguna temperatura. Los modos del sistema siguen funcionando, pero la protección contra el calor no puede avisar.</string>
+    <string name="device_cool_down">Enfriar</string>
+    <string name="device_why_hot">¿Por qué está caliente?</string>
 </resources>

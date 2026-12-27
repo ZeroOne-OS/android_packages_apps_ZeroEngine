@@ -132,11 +132,11 @@ data class DeviceDiagnosis(
  * when the LiteRT-LM model is enabled, it rewords the summary naturally in the user's language.
  */
 object DeviceAdvisor {
-    private const val BOARD_HOT_C = 43f
+    internal const val BOARD_HOT_C = 43f
     private const val BATTERY_HOT_C = 41f
     private const val CPU_HOT_C = 75f
 
-    private const val BOARD_WARM_C = 38f
+    internal const val BOARD_WARM_C = 38f
     private const val BATTERY_WARM_C = 38f
     private const val CPU_WARM_C = 62f
 

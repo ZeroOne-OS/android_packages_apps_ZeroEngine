@@ -519,4 +519,15 @@
     <string name="ai_summary_footer">Το μοντέλο είναι το Qwen3 0.6B της ομάδας Qwen (Apache 2.0), που λήφθηκε από το github.com/fakhrads/zeroengine-models. Εκτελείται σε αυτό το τηλέφωνο, στη CPU, και μόνο όσο είναι ανοιχτή μια αναφορά συνεδρίας. Τίποτα δεν φεύγει από το τηλέφωνο.</string>
     <string name="panel_ai_summary_title">Περίληψη AI</string>
     <string name="panel_ai_summary_summary">Προαιρετικό: αναδιατύπωση της περίληψης συνεδρίας με ένα μικρό μοντέλο στο τηλέφωνο</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, δροσερό</string>
+    <string name="device_warm">%1$s, ζεσταίνεται</string>
+    <string name="device_hot">%1$s, πολύ ζεστό</string>
+    <string name="device_no_sensor">Καμία θερμοκρασία</string>
+    <string name="device_warm_text">Μπορεί να αργεί λίγο αν συνεχιστεί.</string>
+    <string name="device_hot_text">Το τηλέφωνο επιβραδύνει για να προστατευτεί.</string>
+    <string name="device_no_sensor_text">Οι αισθητήρες δεν απάντησαν.</string>
+    <string name="device_no_sensor_note">Δεν ήταν δυνατή η ανάγνωση θερμοκρασίας. Οι λειτουργίες συστήματος δουλεύουν ακόμη, αλλά η προστασία υπερθέρμανσης δεν μπορεί να προειδοποιήσει.</string>
+    <string name="device_cool_down">Ψύξη</string>
+    <string name="device_why_hot">Γιατί είναι ζεστό;</string>
 </resources>

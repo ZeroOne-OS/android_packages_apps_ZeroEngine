@@ -536,4 +536,15 @@
     <string name="expert_master_off_subtitle">スイッチをオンにするとサーマル、KProfiles、カーネルの手動調整が有効になります</string>
     <string name="expert_profiles_title">サーマル &amp; スケジューラ</string>
     <string name="device_protection_network_title">保護 &amp; ネットワーク</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s、低温です</string>
+    <string name="device_warm">%1$s、温まってきました</string>
+    <string name="device_hot">%1$s、熱すぎます</string>
+    <string name="device_no_sensor">温度なし</string>
+    <string name="device_warm_text">このまま続くと少し遅くなることがあります。</string>
+    <string name="device_hot_text">本体を守るために速度を落としています。</string>
+    <string name="device_no_sensor_text">センサーが応答しませんでした。</string>
+    <string name="device_no_sensor_note">温度を読み取れませんでした。システムモードは使えますが、過熱保護は警告できません。</string>
+    <string name="device_cool_down">冷やす</string>
+    <string name="device_why_hot">なぜ熱い？</string>
 </resources>

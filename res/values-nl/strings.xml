@@ -519,4 +519,15 @@
     <string name="ai_summary_footer">Het model is Qwen3 0.6B van het Qwen-team (Apache 2.0), gedownload van github.com/fakhrads/zeroengine-models. Het draait op deze telefoon, op de CPU, en alleen zolang een sessierapport geopend is. Er verlaat niets de telefoon.</string>
     <string name="panel_ai_summary_title">AI-samenvatting</string>
     <string name="panel_ai_summary_summary">Optioneel: de sessiesamenvatting herschrijven met een klein model op de telefoon</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, koel</string>
+    <string name="device_warm">%1$s, wordt warm</string>
+    <string name="device_hot">%1$s, te heet</string>
+    <string name="device_no_sensor">Geen temperatuur</string>
+    <string name="device_warm_text">Het kan iets trager worden als dit zo doorgaat.</string>
+    <string name="device_hot_text">De telefoon vertraagt om zichzelf te beschermen.</string>
+    <string name="device_no_sensor_text">De sensoren gaven geen antwoord.</string>
+    <string name="device_no_sensor_note">Er kon geen temperatuur worden gelezen. Systeemmodi werken nog, maar de oververhittingsbeveiliging kan niet waarschuwen.</string>
+    <string name="device_cool_down">Koel af</string>
+    <string name="device_why_hot">Waarom is hij heet?</string>
 </resources>

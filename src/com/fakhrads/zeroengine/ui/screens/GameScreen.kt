@@ -9,41 +9,25 @@ import android.content.Context
 import android.hardware.display.DisplayManager
 import android.view.Display
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesomeMotion
 import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.BatterySaver
-import androidx.compose.material.icons.filled.AutoAwesomeMotion
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DisplaySettings
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Rocket
-import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,13 +37,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.engine.EnginePrefs
@@ -73,25 +53,22 @@ import com.fakhrads.zeroengine.thermal.ThermalPolicy
 import com.fakhrads.zeroengine.thermal.ThermalScenario
 import com.fakhrads.zeroengine.touch.Backend
 import com.fakhrads.zeroengine.touch.Touch
+import com.fakhrads.zeroengine.ui.AppIcon
 import com.fakhrads.zeroengine.ui.KPROFILES_MODES
 import com.fakhrads.zeroengine.ui.appLabel
-import com.fakhrads.zeroengine.ui.theme.SereneTheme
 import com.fakhrads.zeroengine.ui.components.Choice
 import com.fakhrads.zeroengine.ui.components.ChoiceBottomSheet
 import com.fakhrads.zeroengine.ui.components.ConfirmDialog
 import com.fakhrads.zeroengine.ui.components.FooterText
-import com.fakhrads.zeroengine.ui.components.Haptic
 import com.fakhrads.zeroengine.ui.components.HeroCard
 import com.fakhrads.zeroengine.ui.components.NavRow
 import com.fakhrads.zeroengine.ui.components.PickerRow
 import com.fakhrads.zeroengine.ui.components.SegmentedChoiceBar
+import com.fakhrads.zeroengine.ui.components.SereneOrbButton
 import com.fakhrads.zeroengine.ui.components.SettingSlider
 import com.fakhrads.zeroengine.ui.components.SettingSwitch
 import com.fakhrads.zeroengine.ui.components.SettingsCard
-import com.fakhrads.zeroengine.ui.components.SubSectionLabel
 import com.fakhrads.zeroengine.ui.components.SubScaffold
-import com.fakhrads.zeroengine.ui.components.rememberHaptic
-import com.fakhrads.zeroengine.ui.components.squishable
 import com.fakhrads.zeroengine.ui.kprofilesLabel
 import com.fakhrads.zeroengine.ui.profileName
 import com.fakhrads.zeroengine.ui.profileSummary
@@ -99,6 +76,7 @@ import com.fakhrads.zeroengine.ui.rememberPref
 import com.fakhrads.zeroengine.ui.rememberPrefsVersion
 import com.fakhrads.zeroengine.ui.thermalLabel
 import kotlin.math.roundToInt
+import org.zeroone.support.expressive.ZeroOneChoiceGrid
 
 private fun refreshChoices(context: Context): List<Int> {
     val display =
@@ -220,31 +198,40 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
         title = label,
         onBack = onBack,
         actions = {
-            IconButton(onClick = { confirmReset = true }) {
-                Icon(Icons.Default.RestartAlt, contentDescription = stringResource(R.string.reset_title))
+            SereneOrbButton(
+                icon = Icons.Default.RestartAlt,
+                contentDescription = stringResource(R.string.reset_title),
+                onClick = { confirmReset = true }
+            )
+        },
+        hero = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                AppIcon(pkg, 72.dp)
+                HeroCard(
+                    title = label,
+                    subtitle = stringResource(profileName(profile)),
+                    chips = listOf(
+                        Icons.Default.TouchApp to stringResource(
+                            if (touchOn) R.string.game_touch_chip_on else R.string.game_touch_chip_off
+                        ),
+                        Icons.Default.Thermostat to effectiveThermalText,
+                        Icons.Default.Memory to stringResource(R.string.hero_chip_kprofiles, effectiveCpuText)
+                    )
+                )
             }
         }
     ) {
-        item {
-            HeroCard(
-                title = label,
-                subtitle = stringResource(profileName(profile)),
-                icon = Icons.Default.SportsEsports,
-                active = touchOn,
-                chips = listOf(
-                    Icons.Default.TouchApp to stringResource(
-                        if (touchOn) R.string.game_touch_chip_on else R.string.game_touch_chip_off
-                    ),
-                    Icons.Default.Thermostat to effectiveThermalText,
-                    Icons.Default.Memory to stringResource(R.string.hero_chip_kprofiles, effectiveCpuText)
-                )
-            )
-        }
 
         // 1. Compact 2x2 Profile Selector Grid + live description of the chosen profile
         item {
             SettingsCard(title = stringResource(R.string.profile_title), icon = Icons.Default.Rocket) {
-                ProfileGrid(
+                ZeroOneChoiceGrid(
+                    choices = Profile.entries.map {
+                        Choice(it, stringResource(profileName(it)), icon = profileIcon(it))
+                    },
                     selected = profile,
                     enabled = !overridden,
                     onSelect = {
@@ -252,18 +239,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                         profile = it
                     }
                 )
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = selectedProfileSummary,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                    )
-                }
+                FooterText(selectedProfileSummary)
                 when (effective.source) {
                     ThermalPolicy.Source.OVERRIDE -> {
                         FooterText(stringResource(R.string.game_profile_overridden_bypass))
@@ -299,8 +275,8 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                 title = stringResource(R.string.game_display_audio_title),
                 icon = Icons.Default.DisplaySettings
             ) {
-                SubSectionLabel(stringResource(R.string.game_refresh_title))
                 SegmentedChoiceBar(
+                    title = stringResource(R.string.game_refresh_title),
                     choices = rateChoices.map { hz ->
                         Choice(
                             value = hz,
@@ -329,8 +305,8 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                 )
                 FooterText(stringResource(R.string.game_scale_footer))
 
-                SubSectionLabel(stringResource(R.string.game_audio_title))
                 SegmentedChoiceBar(
+                    title = stringResource(R.string.game_audio_title),
                     choices = EnginePrefs.AUDIO_PRESETS.map { preset ->
                         Choice(value = preset, title = stringResource(audioLabel(preset)))
                     },
@@ -339,7 +315,6 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                 )
 
                 if (RomPlatform.gamePropsSpoof) {
-                    Spacer(Modifier.height(2.dp))
                     PickerRow(
                         title = stringResource(R.string.game_spoof_title),
                         valueText = spoofName,
@@ -378,7 +353,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                         }
                     )
                     AnimatedVisibility(visible = framesOn && !competitive) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column {
                             SettingSwitch(
                                 title = stringResource(R.string.frame_apart_title),
                                 subtitle = stringResource(R.string.frame_apart_summary),
@@ -404,8 +379,8 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                 title = stringResource(R.string.game_overrides_title),
                 icon = Icons.Default.Tune
             ) {
-                SubSectionLabel(stringResource(R.string.overlay_hud))
                 SegmentedChoiceBar(
+                    title = stringResource(R.string.overlay_hud),
                     choices = listOf(
                         Choice(EnginePrefs.FOLLOW, stringResource(R.string.game_override_auto)),
                         Choice(EnginePrefs.HUD_OFF, stringResource(R.string.overlay_hud_off)),
@@ -416,8 +391,8 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     onSelect = { prefs.setGameHud(pkg, it) }
                 )
 
-                SubSectionLabel(stringResource(R.string.overlay_dnd))
                 SegmentedChoiceBar(
+                    title = stringResource(R.string.overlay_dnd),
                     choices = listOf(
                         Choice(EnginePrefs.FOLLOW, stringResource(R.string.game_override_auto)),
                         Choice(1, stringResource(R.string.overlay_state_on)),
@@ -427,7 +402,6 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     onSelect = { prefs.setGameDnd(pkg, it) }
                 )
 
-                Spacer(Modifier.height(2.dp))
                 // Only a device whose device.json lists thermal scenarios has them
                 if (remember { ThermalScenario.isAvailable() }) {
                     PickerRow(
@@ -461,7 +435,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     onCheckedChange = { prefs.setTouchGameMode(pkg, it) }
                 )
                 AnimatedVisibility(visible = touchOn) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column {
                         SettingSwitch(
                             title = stringResource(R.string.expert_mode_title),
                             subtitle = stringResource(R.string.expert_mode_summary),
@@ -481,7 +455,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                             )
                         }
                         AnimatedVisibility(visible = !expertOn) {
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Column {
                                 Touch.TUNING.forEach { (mode, range) ->
                                     val tuned = rememberPref(pkg, mode) { prefs.tuning(pkg, mode) }
                                     SettingSlider(
@@ -496,7 +470,12 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                             }
                         }
                         if (Touch.backend == Backend.HAL) {
-                            SubSectionLabel(stringResource(R.string.smotion_section_title))
+                            Text(
+                                text = stringResource(R.string.smotion_section_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(start = 16.dp, top = 12.dp)
+                            )
                             SettingSwitch(
                                 title = stringResource(R.string.smotion_super_core_title),
                                 subtitle = stringResource(R.string.smotion_super_core_summary),
@@ -540,17 +519,12 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
         // 5. Remove game
         item {
             SettingsCard(title = stringResource(R.string.remove_game_title), icon = Icons.Default.Delete) {
-                FooterText(stringResource(R.string.remove_game_summary))
-                FilledTonalButton(
-                    onClick = { confirmRemove = true },
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.remove_game_confirm))
-                }
+                NavRow(
+                    title = stringResource(R.string.remove_game_confirm),
+                    summary = stringResource(R.string.remove_game_summary),
+                    icon = Icons.Default.Delete,
+                    onClick = { confirmRemove = true }
+                )
             }
         }
     }
@@ -669,96 +643,5 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
             },
             onDismiss = { confirmRemove = false }
         )
-    }
-}
-
-@Composable
-private fun ProfileGrid(
-    selected: Profile,
-    enabled: Boolean,
-    onSelect: (Profile) -> Unit
-) {
-    val haptic = rememberHaptic()
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .alpha(if (enabled) 1f else 0.5f),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Profile.entries.chunked(2).forEach { pair ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                pair.forEach { item ->
-                    val isSelected = item == selected
-                    val serene = SereneTheme.palette
-                    val bg by animateColorAsState(
-                        if (isSelected) serene.tonalActive else serene.well,
-                        label = "profile_bg"
-                    )
-                    Surface(
-                        onClick = {
-                            if (!isSelected) {
-                                haptic(Haptic.CLICK)
-                                onSelect(item)
-                            }
-                        },
-                        enabled = enabled,
-                        modifier = Modifier
-                            .weight(1f)
-                            .squishable(enabled, scaleDown = 0.95f),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
-                        color = bg
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            if (isSelected) colors.primary
-                                            else colors.onSurfaceVariant.copy(alpha = 0.12f)
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = profileIcon(item),
-                                        contentDescription = null,
-                                        tint = if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Check,
-                                        contentDescription = null,
-                                        tint = colors.primary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                            Text(
-                                text = stringResource(profileName(item)),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                color = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-            }
-        }
     }
 }

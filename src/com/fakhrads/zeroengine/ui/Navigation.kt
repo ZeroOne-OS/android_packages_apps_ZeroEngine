@@ -8,7 +8,7 @@ package com.fakhrads.zeroengine.ui
 import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.ViewQuilt
 import androidx.compose.runtime.Composable
@@ -60,6 +60,9 @@ object Routes {
     fun game(pkg: String) = "game/" + Uri.encode(pkg)
 }
 
+/** The tab the app opens with. */
+private const val HOME = Routes.PERFORMANCE
+
 /** What the main screens need to draw the toolbar and move between each other. */
 class TabNav(val items: List<NavItem>, val current: String, val navigate: (String) -> Unit)
 
@@ -67,14 +70,14 @@ class TabNav(val items: List<NavItem>, val current: String, val navigate: (Strin
 private fun rememberTabNav(nav: NavHostController): TabNav {
     val entry by nav.currentBackStackEntryAsState()
     val items = listOf(
+        NavItem(Routes.PERFORMANCE, Icons.Default.Smartphone, stringResource(R.string.nav_device)),
         NavItem(Routes.GAMES, Icons.Default.SportsEsports, stringResource(R.string.nav_games)),
         NavItem(Routes.PANEL, Icons.Default.ViewQuilt, stringResource(R.string.nav_panel)),
-        NavItem(Routes.PERFORMANCE, Icons.Default.Speed, stringResource(R.string.nav_device)),
         NavItem(Routes.AI, Icons.Default.AutoAwesome, stringResource(R.string.nav_ai)),
     )
-    return TabNav(items, entry?.destination?.route ?: Routes.GAMES) { route ->
+    return TabNav(items, entry?.destination?.route ?: HOME) { route ->
         nav.navigate(route) {
-            popUpTo(Routes.GAMES) { saveState = true }
+            popUpTo(HOME) { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
@@ -88,15 +91,15 @@ fun ZeroNavHost(onTouchTest: () -> Unit, initialRoute: String? = null) {
     LaunchedEffect(initialRoute) {
         if (initialRoute == Routes.PANEL) {
             nav.navigate(initialRoute) {
-                popUpTo(Routes.GAMES) { saveState = true }
+                popUpTo(HOME) { saveState = true }
                 launchSingleTop = true
             }
         }
     }
     val back: () -> Unit = { nav.popBackStack() }
     val open: (String) -> Unit = { nav.navigate(it) { launchSingleTop = true } }
-    // Four tabs: games, AI device health, what shows over a game, and device controls
-    NavHost(navController = nav, startDestination = Routes.GAMES) {
+    // Four tabs: the phone, its games, what shows over a game, and the assistant
+    NavHost(navController = nav, startDestination = HOME) {
         composable(Routes.GAMES) { GamesScreen(rememberTabNav(nav), open) }
         composable(Routes.AI) { DeviceAiScreen(rememberTabNav(nav), open) }
         composable(Routes.PANEL) { PanelScreen(open = open, tabs = rememberTabNav(nav)) }
@@ -115,6 +118,6 @@ fun ZeroNavHost(onTouchTest: () -> Unit, initialRoute: String? = null) {
         composable(Routes.EXPERT) { ExpertScreen(back) }
         composable(Routes.WET_TOUCH) { WetTouchScreen(back) }
         composable(Routes.DEBUG) { DebugScreen(back) }
-        composable(Routes.ABOUT) { AboutScreen(back) }
+        composable(Routes.ABOUT) { AboutScreen(back, open) }
     }
 }

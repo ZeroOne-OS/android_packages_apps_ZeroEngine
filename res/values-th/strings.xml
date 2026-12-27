@@ -517,4 +517,15 @@
     <string name="ai_summary_footer">โมเดลคือ Qwen3 0.6B จากทีม Qwen (Apache 2.0) ดาวน์โหลดจาก github.com/fakhrads/zeroengine-models ทำงานบนเครื่องนี้ บน CPU และเฉพาะตอนที่เปิดรายงานเซสชันอยู่ ไม่มีสิ่งใดออกจากเครื่อง</string>
     <string name="panel_ai_summary_title">สรุปด้วย AI</string>
     <string name="panel_ai_summary_summary">ไม่บังคับ: เขียนสรุปเซสชันใหม่ด้วยโมเดลขนาดเล็กบนเครื่อง</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s เย็นดี</string>
+    <string name="device_warm">%1$s เริ่มอุ่น</string>
+    <string name="device_hot">%1$s ร้อนเกินไป</string>
+    <string name="device_no_sensor">ไม่มีอุณหภูมิ</string>
+    <string name="device_warm_text">อาจช้าลงเล็กน้อยหากยังเป็นแบบนี้</string>
+    <string name="device_hot_text">โทรศัพท์ทำงานช้าลงเพื่อป้องกันตัวเอง</string>
+    <string name="device_no_sensor_text">เซ็นเซอร์ไม่ตอบสนอง</string>
+    <string name="device_no_sensor_note">อ่านอุณหภูมิไม่ได้ โหมดระบบยังใช้งานได้ แต่ระบบป้องกันความร้อนสูงจะเตือนไม่ได้</string>
+    <string name="device_cool_down">ทำให้เย็นลง</string>
+    <string name="device_why_hot">ทำไมถึงร้อน</string>
 </resources>

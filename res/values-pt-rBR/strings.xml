@@ -540,4 +540,15 @@
     <string name="expert_master_off_subtitle">Ative a chave para liberar o ajuste manual térmico, KProfiles e kernel</string>
     <string name="expert_profiles_title">Térmico e agendador</string>
     <string name="device_protection_network_title">Proteção e rede</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, frio</string>
+    <string name="device_warm">%1$s, esquentando</string>
+    <string name="device_hot">%1$s, quente demais</string>
+    <string name="device_no_sensor">Sem temperatura</string>
+    <string name="device_warm_text">Pode ficar um pouco mais lento se isso continuar.</string>
+    <string name="device_hot_text">O celular fica mais lento para se proteger.</string>
+    <string name="device_no_sensor_text">Os sensores não responderam.</string>
+    <string name="device_no_sensor_note">Nenhuma temperatura pôde ser lida. Os modos do sistema ainda funcionam, mas a proteção contra superaquecimento não pode avisar.</string>
+    <string name="device_cool_down">Esfriar</string>
+    <string name="device_why_hot">Por que está quente?</string>
 </resources>

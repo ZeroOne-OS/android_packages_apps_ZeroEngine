@@ -523,4 +523,15 @@
     <string name="ai_summary_footer">Model je Qwen3 0.6B od týmu Qwen (Apache 2.0), stažený z github.com/fakhrads/zeroengine-models. Běží v tomto telefonu, na CPU, a jen když je otevřen report relace. Nic neopouští telefon.</string>
     <string name="panel_ai_summary_title">Souhrn od AI</string>
     <string name="panel_ai_summary_summary">Volitelné: přepsat souhrn relace malým modelem v telefonu</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, chladný</string>
+    <string name="device_warm">%1$s, zahřívá se</string>
+    <string name="device_hot">%1$s, příliš horký</string>
+    <string name="device_no_sensor">Žádná teplota</string>
+    <string name="device_warm_text">Pokud to bude pokračovat, může se trochu zpomalit.</string>
+    <string name="device_hot_text">Telefon zpomaluje, aby se chránil.</string>
+    <string name="device_no_sensor_text">Senzory neodpověděly.</string>
+    <string name="device_no_sensor_note">Nepodařilo se načíst teplotu. Režimy systému fungují dál, ale ochrana proti přehřátí nemůže varovat.</string>
+    <string name="device_cool_down">Ochladit</string>
+    <string name="device_why_hot">Proč je horký?</string>
 </resources>

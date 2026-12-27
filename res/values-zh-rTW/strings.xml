@@ -536,4 +536,15 @@
     <string name="expert_master_off_subtitle">打開開關即可解鎖溫控、KProfiles 與核心手動調校</string>
     <string name="expert_profiles_title">溫控與排程</string>
     <string name="device_protection_network_title">溫控保護與網路</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s，涼爽</string>
+    <string name="device_warm">%1$s，正在變熱</string>
+    <string name="device_hot">%1$s，過熱</string>
+    <string name="device_no_sensor">沒有溫度</string>
+    <string name="device_warm_text">如果持續下去，可能會稍微變慢。</string>
+    <string name="device_hot_text">手機正在降速以保護自己。</string>
+    <string name="device_no_sensor_text">感應器沒有回應。</string>
+    <string name="device_no_sensor_note">無法讀取溫度。系統模式仍可使用，但過熱保護無法提醒。</string>
+    <string name="device_cool_down">降溫</string>
+    <string name="device_why_hot">為什麼發熱？</string>
 </resources>

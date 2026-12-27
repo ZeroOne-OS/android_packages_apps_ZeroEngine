@@ -542,4 +542,15 @@
     <string name="expert_master_off_subtitle">Включите переключатель для ручной настройки термопрофиля, KProfiles и ядра</string>
     <string name="expert_profiles_title">Термопрофиль и планировщик</string>
     <string name="device_protection_network_title">Защита и сеть</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, прохладно</string>
+    <string name="device_warm">%1$s, нагревается</string>
+    <string name="device_hot">%1$s, слишком горячо</string>
+    <string name="device_no_sensor">Нет температуры</string>
+    <string name="device_warm_text">Если так продолжится, телефон может немного замедлиться.</string>
+    <string name="device_hot_text">Телефон замедляется, чтобы защитить себя.</string>
+    <string name="device_no_sensor_text">Датчики не ответили.</string>
+    <string name="device_no_sensor_note">Не удалось прочитать температуру. Режимы системы работают, но защита от перегрева не сможет предупредить.</string>
+    <string name="device_cool_down">Охладить</string>
+    <string name="device_why_hot">Почему он горячий?</string>
 </resources>

@@ -538,4 +538,15 @@
     <string name="expert_master_off_subtitle">Schalter aktivieren, um manuelle Thermal-, KProfiles- und Kernel-Optionen freizuschalten</string>
     <string name="expert_profiles_title">Thermik &amp; Scheduler</string>
     <string name="device_protection_network_title">Schutz &amp; Netzwerk</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, kühl</string>
+    <string name="device_warm">%1$s, wird warm</string>
+    <string name="device_hot">%1$s, zu heiß</string>
+    <string name="device_no_sensor">Keine Temperatur</string>
+    <string name="device_warm_text">Es kann etwas langsamer werden, wenn das so weitergeht.</string>
+    <string name="device_hot_text">Das Telefon wird langsamer, um sich zu schützen.</string>
+    <string name="device_no_sensor_text">Die Sensoren haben nicht geantwortet.</string>
+    <string name="device_no_sensor_note">Es konnte keine Temperatur gelesen werden. Die Systemmodi funktionieren weiter, aber der Überhitzungsschutz kann nicht warnen.</string>
+    <string name="device_cool_down">Abkühlen</string>
+    <string name="device_why_hot">Warum ist es heiß?</string>
 </resources>

@@ -536,4 +536,15 @@
     <string name="expert_master_off_subtitle">스위치를 켜면 수동 발열, KProfiles 및 커널 튜닝이 잠금 해제됩니다</string>
     <string name="expert_profiles_title">발열 및 스케줄러</string>
     <string name="device_protection_network_title">보호 및 네트워크</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, 시원함</string>
+    <string name="device_warm">%1$s, 따뜻해지는 중</string>
+    <string name="device_hot">%1$s, 너무 뜨거움</string>
+    <string name="device_no_sensor">온도 없음</string>
+    <string name="device_warm_text">이 상태가 계속되면 조금 느려질 수 있습니다.</string>
+    <string name="device_hot_text">휴대전화를 보호하기 위해 속도를 낮추고 있습니다.</string>
+    <string name="device_no_sensor_text">센서가 응답하지 않았습니다.</string>
+    <string name="device_no_sensor_note">온도를 읽을 수 없습니다. 시스템 모드는 작동하지만 과열 보호가 경고할 수 없습니다.</string>
+    <string name="device_cool_down">식히기</string>
+    <string name="device_why_hot">왜 뜨거운가요?</string>
 </resources>

@@ -786,4 +786,15 @@
     <string name="frame_held_saver">Frame generation istirahat: Penghemat Baterai nyala</string>
     <string name="frame_held_battery">Frame generation istirahat: baterai tinggal sedikit</string>
     <string name="frame_off_crashed">Frame generation dimatikan buat game ini: udah dua kali crash</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, adem</string>
+    <string name="device_warm">%1$s, mulai hangat</string>
+    <string name="device_hot">%1$s, terlalu panas</string>
+    <string name="device_no_sensor">Suhu tidak terbaca</string>
+    <string name="device_warm_text">Bisa sedikit melambat kalau terus begini.</string>
+    <string name="device_hot_text">Ponsel melambat untuk melindungi diri.</string>
+    <string name="device_no_sensor_text">Sensornya tidak menjawab.</string>
+    <string name="device_no_sensor_note">Suhu tidak bisa dibaca. Mode sistem tetap jalan, tetapi perlindungan panas berlebih tidak bisa memperingatkan.</string>
+    <string name="device_cool_down">Dinginkan</string>
+    <string name="device_why_hot">Kenapa panas?</string>
 </resources>

@@ -538,4 +538,15 @@
     <string name="expert_master_off_subtitle">Manuel termal, KProfiles ve çekirdek ayarlarını açmak için anahtarı etkinleştirin</string>
     <string name="expert_profiles_title">Termal ve zamanlayıcı</string>
     <string name="device_protection_network_title">Koruma ve ağ</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, serin</string>
+    <string name="device_warm">%1$s, ısınıyor</string>
+    <string name="device_hot">%1$s, çok sıcak</string>
+    <string name="device_no_sensor">Sıcaklık yok</string>
+    <string name="device_warm_text">Böyle giderse biraz yavaşlayabilir.</string>
+    <string name="device_hot_text">Telefon kendini korumak için yavaşlıyor.</string>
+    <string name="device_no_sensor_text">Sensörler yanıt vermedi.</string>
+    <string name="device_no_sensor_note">Sıcaklık okunamadı. Sistem modları çalışmaya devam eder, ancak aşırı ısınma koruması uyaramaz.</string>
+    <string name="device_cool_down">Soğut</string>
+    <string name="device_why_hot">Neden sıcak?</string>
 </resources>

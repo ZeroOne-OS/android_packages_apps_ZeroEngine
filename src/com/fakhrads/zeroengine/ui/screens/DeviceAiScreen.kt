@@ -9,15 +9,11 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.Brush
-import com.fakhrads.zeroengine.ui.components.SereneOrbButton
-import com.fakhrads.zeroengine.ui.components.SilkWaveBackdrop
-import com.fakhrads.zeroengine.ui.theme.SereneTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,33 +22,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Thermostat
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -66,7 +54,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -88,14 +75,20 @@ import com.fakhrads.zeroengine.ui.TabNav
 import com.fakhrads.zeroengine.ui.components.FooterText
 import com.fakhrads.zeroengine.ui.components.Haptic
 import com.fakhrads.zeroengine.ui.components.NavRow
+import com.fakhrads.zeroengine.ui.components.SereneOrbButton
 import com.fakhrads.zeroengine.ui.components.SettingsCard
 import com.fakhrads.zeroengine.ui.components.TabScaffold
 import com.fakhrads.zeroengine.ui.components.rememberHaptic
 import com.fakhrads.zeroengine.ui.rememberPrefsVersion
+import com.fakhrads.zeroengine.ui.theme.SereneTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.zeroone.support.expressive.FieldStatement
+import org.zeroone.support.expressive.FieldTone
+import org.zeroone.support.expressive.LocalField
+import org.zeroone.support.expressive.ZeroOneChip
 
 /**
  * The AI tab: live device health analyzer that inspects temperatures, CPU/GPU load,
@@ -156,10 +149,22 @@ fun DeviceAiScreen(tabs: TabNav, open: (String) -> Unit) {
     }
 
     TabScaffold(
-        title = stringResource(R.string.nav_ai),
         navItems = tabs.items,
         currentRoute = tabs.current,
         onNavigate = tabs.navigate,
+        tone = when (diagnosis?.status) {
+            DeviceStatus.HOT -> FieldTone.HOT
+            DeviceStatus.WARM, DeviceStatus.LAGGY -> FieldTone.WARM
+            DeviceStatus.OPTIMAL -> FieldTone.COOL
+            null -> FieldTone.NEUTRAL
+        },
+        hero = {
+            DeviceHealth(scanning, aiThinking, diagnosis) { route ->
+                haptic(Haptic.CLICK)
+                // Another tab is a place to move to, not a page to put on top of this one
+                if (tabs.items.any { it.route == route }) tabs.navigate(route) else open(route)
+            }
+        },
         actions = {
             SereneOrbButton(
                 icon = Icons.Default.Refresh,
@@ -173,22 +178,6 @@ fun DeviceAiScreen(tabs: TabNav, open: (String) -> Unit) {
             )
         },
     ) {
-        item {
-            DeviceHealthHeroCard(
-                scanning = scanning,
-                aiThinking = aiThinking,
-                diagnosis = diagnosis,
-                onRescan = {
-                    haptic(Haptic.CLICK)
-                    scanTrigger++
-                },
-                onQuickAction = { route ->
-                    haptic(Haptic.CLICK)
-                    open(route)
-                },
-            )
-        }
-
         item {
             DeviceAiChatCard(
                 monitor = monitor,
@@ -253,6 +242,7 @@ private data class AiChatMessage(
     val byModel: Boolean = false,
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DeviceAiChatCard(
     monitor: SystemMonitor,
@@ -330,396 +320,193 @@ private fun DeviceAiChatCard(
         title = stringResource(R.string.device_ai_chat_title),
         icon = Icons.Default.AutoAwesome,
     ) {
-        if (messages.isEmpty()) {
-            Text(
-                text = stringResource(R.string.device_ai_chat_welcome),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                messages.takeLast(12).forEach { msg ->
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = if (msg.fromUser) Alignment.CenterEnd else Alignment.CenterStart,
-                    ) {
-                        Surface(
-                            modifier = Modifier.widthIn(max = 290.dp),
-                            shape = RoundedCornerShape(
-                                topStart = 18.dp,
-                                topEnd = 18.dp,
-                                bottomStart = if (msg.fromUser) 18.dp else 4.dp,
-                                bottomEnd = if (msg.fromUser) 4.dp else 18.dp,
-                            ),
-                            color = if (msg.fromUser) {
-                                SereneTheme.palette.tonalActive
-                            } else {
-                                SereneTheme.palette.well
-                            },
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (messages.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.device_ai_chat_welcome),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    messages.takeLast(12).forEach { msg ->
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = if (msg.fromUser) Alignment.CenterEnd else Alignment.CenterStart,
                         ) {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            Surface(
+                                modifier = Modifier.widthIn(max = 290.dp),
+                                shape = RoundedCornerShape(
+                                    topStart = 24.dp,
+                                    topEnd = 24.dp,
+                                    bottomStart = if (msg.fromUser) 24.dp else 6.dp,
+                                    bottomEnd = if (msg.fromUser) 6.dp else 24.dp,
+                                ),
+                                color = if (msg.fromUser) {
+                                    SereneTheme.palette.tonalActive
+                                } else {
+                                    SereneTheme.palette.well
+                                },
                             ) {
-                                Text(
-                                    text = msg.text,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = if (msg.fromUser) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                )
-                                if (!msg.fromUser) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
                                     Text(
-                                        text = stringResource(
-                                            if (msg.byModel) R.string.device_ai_badge_model
-                                            else R.string.device_ai_badge_instant
-                                        ),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        text = msg.text,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = if (msg.fromUser) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
                                     )
+                                    if (!msg.fromUser) {
+                                        Text(
+                                            text = stringResource(
+                                                if (msg.byModel) R.string.device_ai_badge_model
+                                                else R.string.device_ai_badge_instant
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
 
-        if (thinking) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(vertical = 4.dp),
-            ) {
-                CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                Text(
-                    text = stringResource(R.string.device_ai_thinking),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            quickChips.forEach { chip ->
-                AssistChip(
-                    onClick = { sendQuestion(chip) },
-                    enabled = !thinking,
-                    label = { Text(chip) },
-                )
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            OutlinedTextField(
-                value = input,
-                onValueChange = { input = it },
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-                enabled = !thinking,
-                placeholder = { Text(stringResource(R.string.device_ai_chat_hint)) },
-                shape = RoundedCornerShape(24.dp),
-            )
-            FilledIconButton(
-                onClick = { sendQuestion(input) },
-                enabled = !thinking && input.isNotBlank(),
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Send,
-                    contentDescription = stringResource(R.string.device_ai_chat_send),
-                )
-            }
-        }
-    }
-}
-
-/**
- * Compact AI Device Health card placed on the front page (`GamesScreen`).
- * Shows live phone condition + actionable advice with an inline on/off toggle; when turned off,
- * no sensor scan or LiteRT-LM session runs.
- */
-@Composable
-fun DeviceAiHomeCard(open: (String) -> Unit) {
-    val context = LocalContext.current
-    val prefs = remember { EnginePrefs(context) }
-    val monitor = remember { SystemMonitor(context) }
-    val haptic = rememberHaptic()
-    rememberPrefsVersion()
-
-    var enabled by remember(prefs.homeAiHealth) { mutableStateOf(prefs.homeAiHealth) }
-    val setEnabled: (Boolean) -> Unit = { value ->
-        haptic(if (value) Haptic.TOGGLE_ON else Haptic.TOGGLE_OFF)
-        enabled = value
-        prefs.homeAiHealth = value
-    }
-
-    if (!enabled) {
-        Surface(
-            onClick = { setEnabled(true) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            color = SereneTheme.palette.card,
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Surface(
-                    shape = CircleShape,
-                    color = SereneTheme.palette.tonalActive,
+            if (thinking) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(vertical = 4.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(10.dp).size(22.dp),
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
+                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
                     Text(
-                        text = stringResource(R.string.device_ai_home_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = stringResource(R.string.device_ai_home_off_summary),
-                        style = MaterialTheme.typography.bodySmall,
+                        text = stringResource(R.string.device_ai_thinking),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Switch(checked = false, onCheckedChange = setEnabled)
             }
-        }
-        return
-    }
 
-    val aiModelReady = remember(prefs.aiSummary, prefs.aiModelId, prefs.aiModelSize) {
-        AiSummary.modelFile(context, prefs) != null
-    }
-    var scanTrigger by remember { mutableIntStateOf(0) }
-    var scanning by remember { mutableStateOf(true) }
-    var aiThinking by remember { mutableStateOf(false) }
-    var diagnosis by remember { mutableStateOf<DeviceDiagnosis?>(null) }
-
-    val aiSession = remember(aiModelReady) {
-        if (aiModelReady) AiSummary.open(context, prefs, AdvisorWords(context)) else null
-    }
-    DisposableEffect(aiSession) {
-        onDispose { aiSession?.release() }
-    }
-
-    LaunchedEffect(scanTrigger, aiSession) {
-        scanning = true
-        aiThinking = false
-        val sampled = withContext(Dispatchers.IO) {
-            monitor.sample()
-            delay(380L)
-            DeviceFacts.from(monitor.sample(), prefs)
-        }
-        val base = DeviceAdvisor.diagnose(context, sampled)
-        diagnosis = base
-        scanning = false
-
-        val session = aiSession ?: return@LaunchedEffect
-        aiThinking = true
-        val mainHandler = Handler(Looper.getMainLooper())
-        val (sysPrompt, userPrompt) = DeviceAdvisor.buildPrompts(sampled, base)
-        session.submitPrompt(sysPrompt, userPrompt) { reply ->
-            val validated = DeviceAdvisor.validateReword(sampled, reply)
-            mainHandler.post {
-                if (validated != null) {
-                    diagnosis = base.copy(summary = validated, rewordedByAi = true)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                quickChips.forEach { chip ->
+                    ZeroOneChip(chip, selected = false, enabled = !thinking) { sendQuestion(chip) }
                 }
-                aiThinking = false
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { input = it },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    enabled = !thinking,
+                    placeholder = { Text(stringResource(R.string.device_ai_chat_hint)) },
+                    shape = RoundedCornerShape(24.dp),
+                )
+                FilledIconButton(
+                    onClick = { sendQuestion(input) },
+                    enabled = !thinking && input.isNotBlank(),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Send,
+                        contentDescription = stringResource(R.string.device_ai_chat_send),
+                    )
+                }
             }
         }
     }
-
-    DeviceHealthHeroCard(
-        scanning = scanning,
-        aiThinking = aiThinking,
-        diagnosis = diagnosis,
-        onRescan = {
-            haptic(Haptic.CLICK)
-            scanTrigger++
-        },
-        onQuickAction = { route ->
-            haptic(Haptic.CLICK)
-            open(route)
-        },
-        toggleChecked = true,
-        onToggle = setEnabled,
-    )
 }
 
+/** How the phone is doing, in words, and what would help. */
 @Composable
-private fun DeviceHealthHeroCard(
+private fun DeviceHealth(
     scanning: Boolean,
     aiThinking: Boolean,
     diagnosis: DeviceDiagnosis?,
-    onRescan: () -> Unit,
     onQuickAction: (String) -> Unit,
-    toggleChecked: Boolean? = null,
-    onToggle: ((Boolean) -> Unit)? = null,
 ) {
-    val serene = SereneTheme.palette
-    val colors = MaterialTheme.colorScheme
-    val status = diagnosis?.status ?: DeviceStatus.OPTIMAL
-    val (accent, icon, titleRes) =
-        when (status) {
-            DeviceStatus.HOT ->
-                Triple(colors.error, Icons.Default.Whatshot, R.string.device_ai_status_hot)
-            DeviceStatus.LAGGY ->
-                Triple(colors.primary, Icons.Default.Warning, R.string.device_ai_status_laggy)
-            DeviceStatus.WARM ->
-                Triple(colors.primary, Icons.Default.Thermostat, R.string.device_ai_status_warm)
-            DeviceStatus.OPTIMAL ->
-                Triple(colors.primary, Icons.Default.CheckCircle, R.string.device_ai_status_optimal)
+    val field = LocalField.current
+    val title = when {
+        scanning && diagnosis == null -> R.string.device_ai_scanning
+        else -> when (diagnosis?.status) {
+            DeviceStatus.HOT -> R.string.device_ai_status_hot
+            DeviceStatus.LAGGY -> R.string.device_ai_status_laggy
+            DeviceStatus.WARM -> R.string.device_ai_status_warm
+            else -> R.string.device_ai_status_optimal
         }
-    val content = serene.heroOnContent
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(32.dp),
-        color = Color.Transparent,
+    }
+    FieldStatement(
+        title = stringResource(title),
+        text = diagnosis?.summary ?: stringResource(R.string.device_ai_scanning_sub),
+    )
+    if (diagnosis == null) return
+    Column(
+        modifier = Modifier
+            .padding(top = 14.dp)
+            .fillMaxWidth()
+            .background(LocalContentColor.current.copy(alpha = 0.10f), RoundedCornerShape(16.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(serene.heroStart, serene.heroEnd)))
-        ) {
-            SilkWaveBackdrop(
-                active = true,
-                accentColor = accent,
-                modifier = Modifier.matchParentSize()
+        Text(stringResource(R.string.device_ai_advice_label), style = MaterialTheme.typography.labelLarge)
+        Text(diagnosis.advice, style = MaterialTheme.typography.bodyMedium)
+    }
+    Row(
+        modifier = Modifier.padding(top = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (scanning || aiThinking) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(14.dp),
+                strokeWidth = 2.dp,
+                color = LocalContentColor.current,
             )
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(22.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = serene.heroEmblemBg,
-                    ) {
-                        Icon(
-                            imageVector = if (scanning) Icons.Default.AutoAwesome else icon,
-                            contentDescription = null,
-                            tint = accent,
-                            modifier = Modifier.padding(12.dp).size(24.dp),
-                        )
-                    }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = if (scanning) stringResource(R.string.device_ai_scanning) else stringResource(titleRes),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = content,
-                    )
-                    val subtitle =
-                        when {
-                            scanning -> stringResource(R.string.device_ai_scanning_sub)
-                            aiThinking -> stringResource(R.string.device_ai_thinking)
-                            diagnosis?.rewordedByAi == true -> stringResource(R.string.device_ai_badge_model)
-                            else -> stringResource(R.string.device_ai_badge_instant)
-                        }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        if (scanning || aiThinking) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(12.dp),
-                                strokeWidth = 2.dp,
-                                color = content,
-                            )
-                        }
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = content.copy(alpha = 0.8f),
-                        )
-                    }
-                }
-                if (toggleChecked != null && onToggle != null) {
-                    Switch(checked = toggleChecked, onCheckedChange = onToggle)
-                }
-            }
-
-            if (diagnosis != null && !scanning) {
-                Text(
-                    text = diagnosis.summary,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = content,
-                )
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.device_ai_advice_label),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = diagnosis.advice,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
-
-                val quickRoute = quickActionFor(diagnosis.issue)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilledTonalButton(
-                        onClick = onRescan,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.device_ai_refresh))
-                    }
-                    if (quickRoute != null) {
-                        Button(
-                            onClick = { onQuickAction(quickRoute.first) },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(containerColor = accent),
-                        ) {
-                            Icon(quickRoute.third, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(quickRoute.second))
-                        }
-                    }
-                }
-            }
         }
-        }
+        Text(
+            text = stringResource(
+                when {
+                    scanning -> R.string.device_ai_scanning_sub
+                    aiThinking -> R.string.device_ai_thinking
+                    diagnosis.rewordedByAi -> R.string.device_ai_badge_model
+                    else -> R.string.device_ai_badge_instant
+                }
+            ),
+            style = MaterialTheme.typography.labelMedium,
+            color = field?.muted ?: LocalContentColor.current,
+        )
+    }
+    val action = quickActionFor(diagnosis.issue) ?: return
+    Button(
+        onClick = { onQuickAction(action.first) },
+        colors = ButtonDefaults.buttonColors(
+            containerColor = field?.content ?: MaterialTheme.colorScheme.primary,
+            contentColor = field?.container ?: MaterialTheme.colorScheme.onPrimary,
+        ),
+        modifier = Modifier.padding(top = 14.dp),
+    ) {
+        Icon(action.third, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(action.second))
     }
 }
 
@@ -743,8 +530,8 @@ private fun quickActionFor(issue: DeviceIssue): Triple<String, Int, ImageVector>
 @Composable
 private fun TelemetryGrid(f: DeviceFacts) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

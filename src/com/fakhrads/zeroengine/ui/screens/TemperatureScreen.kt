@@ -5,9 +5,6 @@
 
 package com.fakhrads.zeroengine.ui.screens
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.DeveloperBoard
@@ -18,17 +15,12 @@ import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.thermal.Temperatures
 import com.fakhrads.zeroengine.ui.components.FooterText
@@ -38,6 +30,7 @@ import com.fakhrads.zeroengine.ui.components.HistoryGraph
 import com.fakhrads.zeroengine.ui.components.SettingsCard
 import com.fakhrads.zeroengine.ui.components.SubScaffold
 import com.fakhrads.zeroengine.ui.rememberPolled
+import org.zeroone.support.expressive.ZeroOneRow
 
 private const val REFRESH_MS = 2000L
 
@@ -102,24 +95,10 @@ fun TemperatureScreen(onBack: () -> Unit) {
                 item(key = group.name) {
                     SettingsCard(title = stringResource(group.title), icon = groupIcon(group)) {
                         readings.forEach { reading ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = reading.name,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Text(
-                                    text = Temperatures.format(reading.celsius, unknown),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = colors.primary
-                                )
-                            }
+                            ZeroOneRow(
+                                title = reading.name,
+                                value = Temperatures.format(reading.celsius, unknown),
+                            )
                         }
                     }
                 }

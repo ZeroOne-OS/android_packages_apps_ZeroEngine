@@ -521,4 +521,15 @@
     <string name="ai_summary_footer">Modelul este Qwen3 0.6B de la echipa Qwen (Apache 2.0), descărcat de pe github.com/fakhrads/zeroengine-models. Rulează pe acest telefon, pe CPU, și doar cât timp este deschis un raport de sesiune. Nimic nu părăsește telefonul.</string>
     <string name="panel_ai_summary_title">Rezumat AI</string>
     <string name="panel_ai_summary_summary">Opțional: rescrie rezumatul sesiunii cu un model mic de pe telefon</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, rece</string>
+    <string name="device_warm">%1$s, se încălzește</string>
+    <string name="device_hot">%1$s, prea fierbinte</string>
+    <string name="device_no_sensor">Fără temperatură</string>
+    <string name="device_warm_text">Poate încetini puțin dacă continuă așa.</string>
+    <string name="device_hot_text">Telefonul încetinește ca să se protejeze.</string>
+    <string name="device_no_sensor_text">Senzorii nu au răspuns.</string>
+    <string name="device_no_sensor_note">Nu s-a putut citi nicio temperatură. Modurile de sistem funcționează în continuare, dar protecția la supraîncălzire nu poate avertiza.</string>
+    <string name="device_cool_down">Răcește</string>
+    <string name="device_why_hot">De ce este fierbinte?</string>
 </resources>

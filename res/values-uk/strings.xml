@@ -523,4 +523,15 @@
     <string name="ai_summary_footer">Модель — Qwen3 0.6B від команди Qwen (Apache 2.0), завантажена з github.com/fakhrads/zeroengine-models. Вона працює на цьому телефоні, на CPU, і лише поки відкрито звіт про сеанс. Ніщо не залишає телефон.</string>
     <string name="panel_ai_summary_title">Підсумок ШІ</string>
     <string name="panel_ai_summary_summary">За бажанням: переписувати підсумок сеансу невеликою моделлю на телефоні</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, прохолодно</string>
+    <string name="device_warm">%1$s, нагрівається</string>
+    <string name="device_hot">%1$s, занадто гаряче</string>
+    <string name="device_no_sensor">Немає температури</string>
+    <string name="device_warm_text">Якщо так триватиме, телефон може трохи сповільнитися.</string>
+    <string name="device_hot_text">Телефон сповільнюється, щоб захистити себе.</string>
+    <string name="device_no_sensor_text">Датчики не відповіли.</string>
+    <string name="device_no_sensor_note">Не вдалося прочитати температуру. Режими системи працюють, але захист від перегріву не зможе попередити.</string>
+    <string name="device_cool_down">Охолодити</string>
+    <string name="device_why_hot">Чому він гарячий?</string>
 </resources>

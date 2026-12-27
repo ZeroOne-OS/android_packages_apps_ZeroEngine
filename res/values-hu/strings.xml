@@ -519,4 +519,15 @@
     <string name="ai_summary_footer">A modell a Qwen csapat Qwen3 0.6B modellje (Apache 2.0), a github.com/fakhrads/zeroengine-models oldalról letöltve. Ezen a telefonon fut, a CPU-n, és csak amíg egy munkamenet-jelentés nyitva van. Semmi sem hagyja el a telefont.</string>
     <string name="panel_ai_summary_title">MI-összefoglaló</string>
     <string name="panel_ai_summary_summary">Opcionális: a munkamenet-összefoglaló átfogalmazása egy kis modellel a telefonon</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, hűvös</string>
+    <string name="device_warm">%1$s, melegszik</string>
+    <string name="device_hot">%1$s, túl forró</string>
+    <string name="device_no_sensor">Nincs hőmérséklet</string>
+    <string name="device_warm_text">Kissé lelassulhat, ha ez így marad.</string>
+    <string name="device_hot_text">A telefon lassul, hogy védje magát.</string>
+    <string name="device_no_sensor_text">Az érzékelők nem válaszoltak.</string>
+    <string name="device_no_sensor_note">Nem sikerült hőmérsékletet olvasni. A rendszermódok továbbra is működnek, de a túlmelegedés elleni védelem nem tud figyelmeztetni.</string>
+    <string name="device_cool_down">Lehűtés</string>
+    <string name="device_why_hot">Miért forró?</string>
 </resources>

@@ -50,9 +50,9 @@ import com.fakhrads.zeroengine.ui.components.GraphLegend
 import com.fakhrads.zeroengine.ui.components.GraphSeries
 import com.fakhrads.zeroengine.ui.components.HistoryGraph
 import com.fakhrads.zeroengine.ui.components.NavRow
-import com.fakhrads.zeroengine.ui.components.SettingsCard
 import com.fakhrads.zeroengine.ui.components.SettingSlider
 import com.fakhrads.zeroengine.ui.components.SettingSwitch
+import com.fakhrads.zeroengine.ui.components.SettingsCard
 import com.fakhrads.zeroengine.ui.components.SubScaffold
 import com.fakhrads.zeroengine.ui.rememberPolled
 import com.fakhrads.zeroengine.ui.rememberPref
@@ -96,7 +96,10 @@ fun MonitorScreen(onBack: () -> Unit, open: (String) -> Unit) {
 
         item {
             SettingsCard(title = stringResource(R.string.monitor_graph_title), icon = Icons.Default.ShowChart) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     StatTile(stringResource(R.string.monitor_cpu), SystemMonitor.formatPercent(s.cpuLoad, unknown))
                     StatTile(stringResource(R.string.monitor_gpu), SystemMonitor.formatPercent(s.gpu.load, unknown))
                     StatTile(
@@ -151,7 +154,7 @@ fun MonitorScreen(onBack: () -> Unit, open: (String) -> Unit) {
             SettingsCard(title = stringResource(R.string.monitor_cpu), icon = Icons.Default.Memory) {
                 val byCpu = s.cores.associateBy { it.cpu }
                 s.clusters.forEach { cluster ->
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column {
                         ValueRow(
                             stringResource(R.string.monitor_cluster, cluster.policy, cpuRange(cluster.cpus)),
                             SystemMonitor.formatKhz(cluster.curKhz, unknown),
@@ -166,7 +169,7 @@ fun MonitorScreen(onBack: () -> Unit, open: (String) -> Unit) {
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 4.dp)
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
                         )
                         cluster.cpus.forEach { cpu ->
                             val core = byCpu[cpu]
@@ -330,7 +333,7 @@ private fun ValueRow(label: String, value: String, bold: Boolean = false) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -352,13 +355,13 @@ private fun ValueRow(label: String, value: String, bold: Boolean = false) {
 /** A value row with a bar under it; no bar while [load] is unknown. */
 @Composable
 private fun LoadRow(label: String, load: Float?, value: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column {
         ValueRow(label, value)
         LinearProgressIndicator(
             progress = { (load ?: 0f).coerceIn(0f, 1f) },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
                 .height(6.dp),
             trackColor = MaterialTheme.colorScheme.surfaceVariant
         )

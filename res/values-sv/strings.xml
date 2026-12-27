@@ -519,4 +519,15 @@
     <string name="ai_summary_footer">Modellen är Qwen3 0.6B från Qwen-teamet (Apache 2.0), nedladdad från github.com/fakhrads/zeroengine-models. Den körs på den här telefonen, på CPU:n, och bara medan en sessionsrapport är öppen. Inget lämnar telefonen.</string>
     <string name="panel_ai_summary_title">AI-sammanfattning</string>
     <string name="panel_ai_summary_summary">Valfritt: skriv om sessionssammanfattningen med en liten modell på telefonen</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, sval</string>
+    <string name="device_warm">%1$s, börjar bli varm</string>
+    <string name="device_hot">%1$s, för varm</string>
+    <string name="device_no_sensor">Ingen temperatur</string>
+    <string name="device_warm_text">Den kan bli lite långsammare om det fortsätter.</string>
+    <string name="device_hot_text">Telefonen saktar ner för att skydda sig.</string>
+    <string name="device_no_sensor_text">Sensorerna svarade inte.</string>
+    <string name="device_no_sensor_note">Ingen temperatur kunde läsas. Systemlägen fungerar fortfarande, men överhettningsskyddet kan inte varna.</string>
+    <string name="device_cool_down">Kyl ner</string>
+    <string name="device_why_hot">Varför är den varm?</string>
 </resources>

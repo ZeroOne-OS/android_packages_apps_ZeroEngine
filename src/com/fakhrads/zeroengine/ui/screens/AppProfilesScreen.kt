@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,6 +41,7 @@ import com.fakhrads.zeroengine.ui.components.Choice
 import com.fakhrads.zeroengine.ui.components.ChoiceList
 import com.fakhrads.zeroengine.ui.components.ConfirmDialog
 import com.fakhrads.zeroengine.ui.components.NavRow
+import com.fakhrads.zeroengine.ui.components.SereneOrbButton
 import com.fakhrads.zeroengine.ui.components.SubScaffold
 import com.fakhrads.zeroengine.ui.isThermalBypass
 import com.fakhrads.zeroengine.ui.launchableApps
@@ -98,12 +98,14 @@ fun AppProfilesScreen(onBack: () -> Unit) {
         title = stringResource(R.string.app_profiles_title),
         onBack = onBack,
         actions = {
-            IconButton(onClick = { confirmReset = true }) {
-                Icon(Icons.Default.ClearAll, contentDescription = stringResource(R.string.app_profiles_reset_all))
-            }
-        },
-        header = { SearchField(query) { query = it } }
+            SereneOrbButton(
+                icon = Icons.Default.ClearAll,
+                contentDescription = stringResource(R.string.app_profiles_reset_all),
+                onClick = { confirmReset = true }
+            )
+        }
     ) {
+        item(key = "find") { SearchField(query) { query = it } }
         if (apps == null) {
             item { Loading() }
         } else {

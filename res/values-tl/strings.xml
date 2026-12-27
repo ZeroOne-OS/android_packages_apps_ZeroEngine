@@ -519,4 +519,15 @@
     <string name="ai_summary_footer">Ang model ay ang Qwen3 0.6B ng Qwen team (Apache 2.0), na-download mula sa github.com/fakhrads/zeroengine-models. Tumatakbo ito sa teleponong ito, sa CPU, at habang bukas lang ang ulat ng session. Walang lumalabas sa telepono.</string>
     <string name="panel_ai_summary_title">Buod ng AI</string>
     <string name="panel_ai_summary_summary">Opsyonal: isulat muli ang buod ng session gamit ang maliit na model sa telepono</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, malamig</string>
+    <string name="device_warm">%1$s, umiinit na</string>
+    <string name="device_hot">%1$s, sobrang init</string>
+    <string name="device_no_sensor">Walang temperatura</string>
+    <string name="device_warm_text">Maaaring bumagal nang kaunti kung magpapatuloy.</string>
+    <string name="device_hot_text">Bumabagal ang telepono para protektahan ang sarili.</string>
+    <string name="device_no_sensor_text">Hindi sumagot ang mga sensor.</string>
+    <string name="device_no_sensor_note">Walang mabasang temperatura. Gumagana pa rin ang mga system mode, pero hindi makapagbabala ang proteksiyon sa sobrang init.</string>
+    <string name="device_cool_down">Palamigin</string>
+    <string name="device_why_hot">Bakit mainit?</string>
 </resources>

@@ -8,16 +8,14 @@ package com.fakhrads.zeroengine.ui.screens
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.WaterDrop
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,22 +26,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.touch.ModeQuery
 import com.fakhrads.zeroengine.touch.Touch
 import com.fakhrads.zeroengine.touch.Waterproof
+import com.fakhrads.zeroengine.ui.Routes
 import com.fakhrads.zeroengine.ui.components.FooterText
 import com.fakhrads.zeroengine.ui.components.HeroCard
 import com.fakhrads.zeroengine.ui.components.NavRow
+import com.fakhrads.zeroengine.ui.components.SereneOrbButton
 import com.fakhrads.zeroengine.ui.components.SettingsCard
 import com.fakhrads.zeroengine.ui.components.SubScaffold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.zeroone.support.expressive.ZeroOneRow
 
 private const val SOURCE_URL = "https://github.com/fakhrads/android_packages_apps_ZeroEngine"
 
@@ -52,16 +55,16 @@ private const val SOURCE_URL = "https://github.com/fakhrads/android_packages_app
 fun WetTouchScreen(onBack: () -> Unit) {
     var enabled by remember { mutableStateOf(Waterproof.isEnabled()) }
     val scope = rememberCoroutineScope()
-    SubScaffold(title = stringResource(R.string.touch_settings_title), onBack = onBack) {
-        item {
+    SubScaffold(
+        title = stringResource(R.string.touch_settings_title),
+        onBack = onBack,
+        hero = {
             HeroCard(
                 title = stringResource(R.string.touch_waterproof_switch_title),
                 subtitle = stringResource(
                     if (enabled) R.string.touch_waterproof_switch_summary_on
                     else R.string.touch_waterproof_switch_summary_off
                 ),
-                icon = Icons.Default.WaterDrop,
-                active = enabled,
                 checked = enabled,
                 onCheckedChange = {
                     enabled = it
@@ -69,6 +72,7 @@ fun WetTouchScreen(onBack: () -> Unit) {
                 }
             )
         }
+    ) {
         item { FooterText(stringResource(R.string.touch_waterproof_footer)) }
     }
 }
@@ -114,9 +118,11 @@ fun DebugScreen(onBack: () -> Unit) {
         title = stringResource(R.string.debug_title),
         onBack = onBack,
         actions = {
-            IconButton(onClick = { round++ }) {
-                Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.debug_refresh))
-            }
+            SereneOrbButton(
+                icon = Icons.Default.Refresh,
+                contentDescription = stringResource(R.string.debug_refresh),
+                onClick = { round++ }
+            )
         }
     ) {
         item {
@@ -125,7 +131,7 @@ fun DebugScreen(onBack: () -> Unit) {
                 icon = Icons.Default.Tune
             ) {
                 DEBUG_MODES.forEachIndexed { i, (label, mode) ->
-                    Column {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 11.dp)) {
                         Text(
                             text = "$label ($mode)",
                             style = MaterialTheme.typography.bodyLarge,
@@ -147,20 +153,21 @@ fun DebugScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun AboutScreen(onBack: () -> Unit) {
+fun AboutScreen(onBack: () -> Unit, open: (String) -> Unit) {
     val context = LocalContext.current
     val version = remember {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: ""
     }
-    SubScaffold(title = stringResource(R.string.about_title), onBack = onBack) {
-        item {
+    SubScaffold(
+        title = stringResource(R.string.about_title),
+        onBack = onBack,
+        hero = {
             HeroCard(
                 title = stringResource(R.string.app_name),
                 subtitle = stringResource(R.string.about_version_short, version),
-                icon = Icons.Default.Info,
-                active = true
             )
         }
+    ) {
         item {
             SettingsCard(title = stringResource(R.string.about_source), icon = Icons.Default.Code) {
                 NavRow(
@@ -168,6 +175,12 @@ fun AboutScreen(onBack: () -> Unit) {
                     summary = SOURCE_URL,
                     icon = Icons.Default.Code,
                     onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SOURCE_URL))) }
+                )
+                NavRow(
+                    title = stringResource(R.string.debug_title),
+                    summary = null,
+                    icon = Icons.Default.Tune,
+                    onClick = { open(Routes.DEBUG) }
                 )
             }
         }
@@ -177,18 +190,7 @@ fun AboutScreen(onBack: () -> Unit) {
                     R.string.credits_author to R.string.credits_author_summary,
                     R.string.credits_grewal to R.string.credits_grewal_summary,
                 ).forEach { (name, summary) ->
-                    Column {
-                        Text(
-                            text = stringResource(name),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Text(
-                            text = stringResource(summary),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    ZeroOneRow(title = stringResource(name), summary = stringResource(summary))
                 }
             }
         }

@@ -536,4 +536,15 @@
     <string name="expert_master_off_subtitle">Hidupkan suis untuk membuka penalaan manual haba, KProfiles dan kernel</string>
     <string name="expert_profiles_title">Haba &amp; penjadual</string>
     <string name="device_protection_network_title">Perlindungan &amp; rangkaian</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, sejuk</string>
+    <string name="device_warm">%1$s, mula panas</string>
+    <string name="device_hot">%1$s, terlalu panas</string>
+    <string name="device_no_sensor">Tiada suhu</string>
+    <string name="device_warm_text">Mungkin sedikit perlahan jika berterusan.</string>
+    <string name="device_hot_text">Telefon diperlahankan untuk melindungi diri.</string>
+    <string name="device_no_sensor_text">Penderia tidak menjawab.</string>
+    <string name="device_no_sensor_note">Suhu tidak dapat dibaca. Mod sistem masih berfungsi, tetapi perlindungan panas lampau tidak dapat memberi amaran.</string>
+    <string name="device_cool_down">Sejukkan</string>
+    <string name="device_why_hot">Kenapa panas?</string>
 </resources>

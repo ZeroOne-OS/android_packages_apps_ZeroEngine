@@ -540,4 +540,15 @@
     <string name="expert_master_off_subtitle">Activez l\'interrupteur pour débloquer les réglages manuels thermique, KProfiles et noyau</string>
     <string name="expert_profiles_title">Thermique &amp; ordonnanceur</string>
     <string name="device_protection_network_title">Protection &amp; réseau</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, au frais</string>
+    <string name="device_warm">%1$s, ça chauffe</string>
+    <string name="device_hot">%1$s, trop chaud</string>
+    <string name="device_no_sensor">Aucune température</string>
+    <string name="device_warm_text">Le téléphone peut ralentir un peu si cela continue.</string>
+    <string name="device_hot_text">Le téléphone ralentit pour se protéger.</string>
+    <string name="device_no_sensor_text">Les capteurs n\'ont pas répondu.</string>
+    <string name="device_no_sensor_note">Aucune température n\'a pu être lue. Les modes système fonctionnent toujours, mais la protection contre la surchauffe ne peut pas avertir.</string>
+    <string name="device_cool_down">Refroidir</string>
+    <string name="device_why_hot">Pourquoi est-il chaud ?</string>
 </resources>

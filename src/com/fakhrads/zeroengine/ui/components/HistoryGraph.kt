@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import org.zeroone.support.expressive.LocalSegments
 
 /** One line of a [HistoryGraph]: the samples, oldest first, null where there was no reading. */
 class GraphSeries(val label: String, val color: Color, val values: List<Float?>)
@@ -48,8 +50,9 @@ fun HistoryGraph(
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     Canvas(
         modifier = Modifier
+            .padding(if (LocalSegments.current != null) 16.dp else 0.dp)
             .fillMaxWidth()
-            .height(160.dp)
+            .height(148.dp)
     ) {
         val all = series.flatMap { s -> s.values.filterNotNull() }
         val lo = range?.start ?: ((all.minOrNull() ?: 0f) - margin)
@@ -87,6 +90,7 @@ fun HistoryGraph(
 @Composable
 fun GraphLegend(entries: List<Pair<GraphSeries, String>>) {
     FlowRow(
+        modifier = Modifier.padding(if (LocalSegments.current != null) 14.dp else 0.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {

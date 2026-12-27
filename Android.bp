@@ -69,6 +69,8 @@ android_app {
         "kotlinx-coroutines-android",
         "kotlinx-coroutines-core",
         "ZeroEngine-litertlm",
+        // The look and the parts all ZeroOne apps share (vendor/support/expressive)
+        "ZeroOneExpressiveUI",
         // zeroengined's interface (native/zeroengined)
         "com.fakhrads.zeroengine.daemon-java",
         // platform/zeroone

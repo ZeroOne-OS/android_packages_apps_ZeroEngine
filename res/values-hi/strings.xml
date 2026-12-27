@@ -519,4 +519,15 @@
     <string name="ai_summary_footer">मॉडल Qwen टीम का Qwen3 0.6B (Apache 2.0) है, जो github.com/fakhrads/zeroengine-models से डाउनलोड होता है। यह इस फ़ोन पर, CPU पर और केवल तब चलता है जब सत्र रिपोर्ट खुली हो। कुछ भी फ़ोन से बाहर नहीं जाता।</string>
     <string name="panel_ai_summary_title">AI सारांश</string>
     <string name="panel_ai_summary_summary">वैकल्पिक: फ़ोन के छोटे मॉडल से सत्र सारांश दोबारा लिखें</string>
+    <!-- How warm the phone is, on the first tab -->
+    <string name="device_cool">%1$s, ठंडा</string>
+    <string name="device_warm">%1$s, गरम हो रहा है</string>
+    <string name="device_hot">%1$s, बहुत गरम</string>
+    <string name="device_no_sensor">तापमान नहीं मिला</string>
+    <string name="device_warm_text">ऐसा ही रहा तो फ़ोन थोड़ा धीमा हो सकता है।</string>
+    <string name="device_hot_text">फ़ोन खुद को बचाने के लिए धीमा हो रहा है।</string>
+    <string name="device_no_sensor_text">सेंसर ने जवाब नहीं दिया।</string>
+    <string name="device_no_sensor_note">कोई तापमान नहीं पढ़ा जा सका। सिस्टम मोड चलते रहेंगे, लेकिन ज़्यादा गरमी से सुरक्षा चेतावनी नहीं दे पाएगी।</string>
+    <string name="device_cool_down">ठंडा करें</string>
+    <string name="device_why_hot">यह गरम क्यों है?</string>
 </resources>
