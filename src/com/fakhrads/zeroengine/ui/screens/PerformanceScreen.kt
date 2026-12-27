@@ -300,77 +300,76 @@ fun PerformanceScreen(tabs: TabNav, open: (String) -> Unit, onTouchTest: () -> U
 
         // 2. Thermal Safety & Connectivity
         item {
-                SettingsCard(
-                    title = stringResource(R.string.device_protection_network_title),
-                    icon = Icons.Default.Security
-                ) {
-                    if (heatGuardAvailable) {
-                        SettingSwitch(
-                            title = stringResource(R.string.heat_guard_setting_title),
-                            subtitle = stringResource(
-                                R.string.heat_guard_setting_summary,
-                                heatTrigger,
-                                heatRelease,
-                            ),
-                            checked = heatGuardOn,
-                            onCheckedChange = { enabled ->
-                                prefs.heatGuard = enabled
-                                if (enabled) EngineService.start(context)
-                            },
-                        )
-                        AnimatedVisibility(visible = heatGuardOn) {
-                            Column {
-                                SettingSlider(
-                                    title = stringResource(R.string.heat_guard_trigger_title),
-                                    value = heatTrigger,
-                                    min = EnginePrefs.HEAT_GUARD_TRIGGER_MIN,
-                                    max = EnginePrefs.HEAT_GUARD_TRIGGER_MAX,
-                                    onValueChange = { prefs.heatGuardTriggerC = it },
-                                    valueLabel = { "$it °C" },
-                                )
-                                val releaseMax = (heatTrigger - 1).coerceAtLeast(EnginePrefs.HEAT_GUARD_RELEASE_MIN)
-                                SettingSlider(
-                                    title = stringResource(R.string.heat_guard_release_title),
-                                    value = heatRelease.coerceAtMost(releaseMax),
-                                    min = EnginePrefs.HEAT_GUARD_RELEASE_MIN,
-                                    max = releaseMax,
-                                    onValueChange = { prefs.heatGuardReleaseC = it },
-                                    valueLabel = { "$it °C" },
-                                )
-                            }
+            SettingsCard(
+                title = stringResource(R.string.device_protection_network_title),
+                icon = Icons.Default.Security
+            ) {
+                if (heatGuardAvailable) {
+                    SettingSwitch(
+                        title = stringResource(R.string.heat_guard_setting_title),
+                        subtitle = stringResource(
+                            R.string.heat_guard_setting_summary,
+                            heatTrigger,
+                            heatRelease,
+                        ),
+                        checked = heatGuardOn,
+                        onCheckedChange = { enabled ->
+                            prefs.heatGuard = enabled
+                            if (enabled) EngineService.start(context)
+                        },
+                    )
+                    AnimatedVisibility(visible = heatGuardOn) {
+                        Column {
+                            SettingSlider(
+                                title = stringResource(R.string.heat_guard_trigger_title),
+                                value = heatTrigger,
+                                min = EnginePrefs.HEAT_GUARD_TRIGGER_MIN,
+                                max = EnginePrefs.HEAT_GUARD_TRIGGER_MAX,
+                                onValueChange = { prefs.heatGuardTriggerC = it },
+                                valueLabel = { "$it °C" },
+                            )
+                            val releaseMax = (heatTrigger - 1).coerceAtLeast(EnginePrefs.HEAT_GUARD_RELEASE_MIN)
+                            SettingSlider(
+                                title = stringResource(R.string.heat_guard_release_title),
+                                value = heatRelease.coerceAtMost(releaseMax),
+                                min = EnginePrefs.HEAT_GUARD_RELEASE_MIN,
+                                max = releaseMax,
+                                onValueChange = { prefs.heatGuardReleaseC = it },
+                                valueLabel = { "$it °C" },
+                            )
                         }
                     }
+                }
 
-                    NavRow(
-                        title = stringResource(R.string.app_profiles_title),
-                        summary = if (appCount > 0) {
-                            pluralStringResource(R.plurals.app_profiles_summary, appCount, appCount)
-                        } else {
-                            stringResource(R.string.app_profiles_summary_none)
-                        },
-                        icon = Icons.Default.Apps,
-                        onClick = { open(Routes.APP_PROFILES) }
+                NavRow(
+                    title = stringResource(R.string.app_profiles_title),
+                    summary = if (appCount > 0) {
+                        pluralStringResource(R.plurals.app_profiles_summary, appCount, appCount)
+                    } else {
+                        stringResource(R.string.app_profiles_summary_none)
+                    },
+                    icon = Icons.Default.Apps,
+                    onClick = { open(Routes.APP_PROFILES) }
+                )
+
+                if (tcpChoices.size >= 2) {
+                    PickerRow(
+                        title = stringResource(R.string.expert_tcp),
+                        valueText = TcpCongestion.displayName(tcpCurrent),
+                        icon = Icons.Default.NetworkCheck,
+                        isCustomized = prefs.tcpCongestion != null && tcpCurrent != tcpChoices.firstOrNull(),
+                        onClick = { tcpSheetOpen = true },
                     )
+                }
 
-                    if (tcpChoices.size >= 2) {
-                        PickerRow(
-                            title = stringResource(R.string.expert_tcp),
-                            valueText = TcpCongestion.displayName(tcpCurrent),
-                            icon = Icons.Default.NetworkCheck,
-                            isCustomized = prefs.tcpCongestion != null && tcpCurrent != tcpChoices.firstOrNull(),
-                            onClick = { tcpSheetOpen = true },
-                        )
-                    }
-
-                    if (mobileDataAvailable) {
-                        SettingSwitch(
-                            title = stringResource(R.string.mobile_data_always_on_title),
-                            subtitle = stringResource(R.string.mobile_data_always_on_summary),
-                            checked = mobileDataOn,
-                            onCheckedChange = { prefs.mobileDataAlwaysOn = it },
-                        )
-                        FooterText(stringResource(R.string.mobile_data_always_on_footer))
-                    }
+                if (mobileDataAvailable) {
+                    SettingSwitch(
+                        title = stringResource(R.string.mobile_data_always_on_title),
+                        subtitle = stringResource(R.string.mobile_data_always_on_summary),
+                        checked = mobileDataOn,
+                        onCheckedChange = { prefs.mobileDataAlwaysOn = it },
+                    )
+                    FooterText(stringResource(R.string.mobile_data_always_on_footer))
                 }
             }
         }
