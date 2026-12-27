@@ -17,7 +17,9 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import org.zeroone.support.expressive.FieldTone
 import org.zeroone.support.expressive.ZeroOneExpressiveTheme
+import org.zeroone.support.expressive.rememberFieldColors
 import org.zeroone.support.expressive.rememberGrounds
 
 /** The grounds of the app's own drawings, taken from the look all ZeroOne apps share. */
@@ -37,14 +39,15 @@ object SereneTheme {
             val scheme = MaterialTheme.colorScheme
             val dark = isSystemInDarkTheme()
             val grounds = rememberGrounds()
-            return remember(scheme, dark, grounds) {
+            val active = rememberFieldColors(FieldTone.PRIMARY).container
+            return remember(scheme, dark, grounds, active) {
                 SerenePalette(
                     isDark = dark,
                     canvas = grounds.page,
                     card = grounds.row,
                     well = grounds.well,
                     wellElevated = scheme.surfaceContainerHighest,
-                    tonalActive = if (dark) lerp(scheme.primaryContainer, grounds.row, 0.35f) else scheme.primaryContainer,
+                    tonalActive = if (dark) lerp(active, grounds.row, 0.35f) else active,
                 )
             }
         }

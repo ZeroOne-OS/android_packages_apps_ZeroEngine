@@ -89,6 +89,7 @@ import org.zeroone.support.expressive.FieldStatement
 import org.zeroone.support.expressive.FieldTone
 import org.zeroone.support.expressive.LocalField
 import org.zeroone.support.expressive.ZeroOneChip
+import org.zeroone.support.expressive.rememberFieldColors
 
 /**
  * The AI tab: live device health analyzer that inspects temperatures, CPU/GPU load,
@@ -362,7 +363,7 @@ private fun DeviceAiChatCard(
                                         text = msg.text,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = if (msg.fromUser) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                            rememberFieldColors(FieldTone.PRIMARY).content
                                         } else {
                                             MaterialTheme.colorScheme.onSurface
                                         },

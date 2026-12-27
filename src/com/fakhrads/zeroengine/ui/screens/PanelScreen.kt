@@ -77,6 +77,8 @@ import com.fakhrads.zeroengine.ui.components.squishable
 import com.fakhrads.zeroengine.ui.rememberPrefsVersion
 import com.fakhrads.zeroengine.ui.theme.SereneTheme
 import kotlin.math.roundToInt
+import org.zeroone.support.expressive.FieldTone
+import org.zeroone.support.expressive.rememberFieldColors
 
 private const val HUD_OFF = 0
 private const val HUD_FPS = 1
@@ -636,7 +638,7 @@ private fun ThemeSwatchGrid(
                                 text = stringResource(themeLabel(themeId)),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
+                                color = if (isSelected) rememberFieldColors(FieldTone.PRIMARY).content else colors.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -714,7 +716,7 @@ private fun ShapeChoiceRow(
                         text = stringResource(labelRes),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
+                        color = if (isSelected) rememberFieldColors(FieldTone.PRIMARY).content else colors.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
