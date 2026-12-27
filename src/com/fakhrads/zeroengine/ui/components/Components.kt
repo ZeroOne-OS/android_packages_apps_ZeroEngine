@@ -34,7 +34,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -83,6 +82,7 @@ import org.zeroone.support.expressive.ZeroOneNavBar
 import org.zeroone.support.expressive.ZeroOnePage
 import org.zeroone.support.expressive.ZeroOneRow
 import org.zeroone.support.expressive.ZeroOneSegments
+import org.zeroone.support.expressive.ZeroOneSheet
 import org.zeroone.support.expressive.ZeroOneSlider
 import org.zeroone.support.expressive.ZeroOneSwitchRow
 import org.zeroone.support.expressive.rememberUndoable
@@ -491,7 +491,7 @@ fun <T> ChoiceBottomSheet(
     subtitle: String? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    ZeroOneSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = SereneTheme.palette.card
