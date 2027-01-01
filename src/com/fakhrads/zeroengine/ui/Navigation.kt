@@ -9,6 +9,13 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Smartphone
@@ -19,11 +26,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import org.zeroone.support.expressive.LocalAnimationsEnabled
 import com.fakhrads.zeroengine.R
 import com.fakhrads.zeroengine.ui.components.NavItem
 import com.fakhrads.zeroengine.ui.screens.AboutScreen
@@ -67,6 +76,10 @@ object Routes {
 
 /** The tab the app opens with. */
 private const val HOME = Routes.PERFORMANCE
+
+private val TAB_ROUTES = setOf(Routes.PERFORMANCE, Routes.GAMES, Routes.PANEL, Routes.AI)
+private val NavSlideSpec = tween<IntOffset>(durationMillis = 260, easing = FastOutSlowInEasing)
+private val NavFadeSpec = tween<Float>(durationMillis = 260, easing = FastOutSlowInEasing)
 
 /** The app that controls the charger, or the Battery page of Settings where it is missing. */
 private fun openCharging(context: Context) {
@@ -118,8 +131,62 @@ fun ZeroNavHost(onTouchTest: () -> Unit, initialRoute: String? = null) {
             nav.navigate(route) { launchSingleTop = true }
         }
     }
+    val animate = LocalAnimationsEnabled.current
     // Four tabs: the phone, its games, what shows over a game, and the assistant
-    NavHost(navController = nav, startDestination = HOME) {
+    NavHost(
+        navController = nav,
+        startDestination = HOME,
+        enterTransition = {
+            if (!animate) {
+                EnterTransition.None
+            } else if (initialState.destination.route in TAB_ROUTES && targetState.destination.route in TAB_ROUTES) {
+                fadeIn(tween(180))
+            } else {
+                slideIntoContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                    animationSpec = NavSlideSpec,
+                )
+            }
+        },
+        exitTransition = {
+            if (!animate) {
+                ExitTransition.None
+            } else if (initialState.destination.route in TAB_ROUTES && targetState.destination.route in TAB_ROUTES) {
+                fadeOut(tween(100))
+            } else {
+                slideOutOfContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                    animationSpec = NavSlideSpec,
+                    targetOffset = { it / 4 },
+                ) + fadeOut(animationSpec = NavFadeSpec, targetAlpha = 0.65f)
+            }
+        },
+        popEnterTransition = {
+            if (!animate) {
+                EnterTransition.None
+            } else if (initialState.destination.route in TAB_ROUTES && targetState.destination.route in TAB_ROUTES) {
+                fadeIn(tween(180))
+            } else {
+                slideIntoContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.End,
+                    animationSpec = NavSlideSpec,
+                    initialOffset = { it / 4 },
+                ) + fadeIn(animationSpec = NavFadeSpec, initialAlpha = 0.65f)
+            }
+        },
+        popExitTransition = {
+            if (!animate) {
+                ExitTransition.None
+            } else if (initialState.destination.route in TAB_ROUTES && targetState.destination.route in TAB_ROUTES) {
+                fadeOut(tween(100))
+            } else {
+                slideOutOfContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.End,
+                    animationSpec = NavSlideSpec,
+                )
+            }
+        },
+    ) {
         composable(Routes.GAMES) { GamesScreen(rememberTabNav(nav), open) }
         composable(Routes.AI) { DeviceAiScreen(rememberTabNav(nav), open) }
         composable(Routes.PANEL) { PanelScreen(open = open, tabs = rememberTabNav(nav)) }
