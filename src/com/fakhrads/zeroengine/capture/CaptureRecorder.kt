@@ -21,7 +21,6 @@ import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Handler
 import android.os.HandlerThread
-import android.os.SystemClock
 import android.util.Log
 import java.io.File
 
@@ -75,10 +74,10 @@ class CaptureRecorder(
     init {
         val manager = app.getSystemService(MediaProjectionManager::class.java)
         projection = runCatching { manager?.getMediaProjection(resultCode, token) }.getOrNull()
-        val metrics = app.resources.displayMetrics
+        val metrics = CaptureProfile.displayMetrics(app)
         val width = (metrics.widthPixels / 2) * 2
         val height = (metrics.heightPixels / 2) * 2
-        val directory = File(app.getExternalFilesDir(null) ?: app.filesDir, "recordings").apply { mkdirs() }
+        val directory = File(app.cacheDir, "recordings").apply { mkdirs() }
         file = File(directory, "record-${System.currentTimeMillis()}.mp4")
         if (projection == null) {
             Log.w(TAG, "No projection, cannot record")
@@ -123,7 +122,7 @@ class CaptureRecorder(
         val surface = video.createInputSurface()
         videoSurface = surface
         video.start()
-        startedAtUs = SystemClock.elapsedRealtime() * 1000
+        startedAtUs = System.nanoTime() / 1000L
 
         projection.registerCallback(
             object : MediaProjection.Callback() {
@@ -240,18 +239,21 @@ class CaptureRecorder(
         val input = runCatching { codec.getInputBuffer(index) }.getOrNull() ?: return
         input.clear()
         input.put(data, 0, size)
-        val at = SystemClock.elapsedRealtimeNanos() / 1000 - audioDelayUs()
+        val rawPts = System.nanoTime() / 1000L - audioDelayUs()
+        val at = if (lastAudioPtsUs >= 0L && rawPts <= lastAudioPtsUs) lastAudioPtsUs + 1L else rawPts
+        lastAudioPtsUs = at
         runCatching { codec.queueInputBuffer(index, 0, size, at, 0) }
     }
 
     /**
      * Audio is queued with its own clock while the video starts at the projection, so both tracks
-     * have to be brought onto the same origin or the clip drifts.
+     * have to be brought onto the same CLOCK_MONOTONIC origin or the clip drifts.
      */
     private var audioOriginUs = -1L
+    private var lastAudioPtsUs = -1L
 
     private fun audioDelayUs(): Long {
-        if (audioOriginUs < 0) audioOriginUs = SystemClock.elapsedRealtimeNanos() / 1000
+        if (audioOriginUs < 0) audioOriginUs = System.nanoTime() / 1000L
         return audioOriginUs - startedAtUs
     }
 
@@ -287,7 +289,8 @@ class CaptureRecorder(
                 }
                 index >= 0 -> {
                     val buffer = runCatching { codec.getOutputBuffer(index) }.getOrNull()
-                    if (buffer != null && info.size > 0 && muxing) {
+                    val config = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
+                    if (buffer != null && info.size > 0 && !config && muxing) {
                         val track = if (isVideo) videoTrack else audioTrack
                         if (track >= 0) {
                             buffer.position(info.offset)
@@ -366,12 +369,17 @@ class CaptureRecorder(
         muxing = false
         runCatching { projection?.stop() }
 
-        val path = if (wrote && file.length() > 0) file.absolutePath else null
+        val path =
+            if (wrote && file.length() > 0) {
+                CaptureMedia.publishToMovies(app, file, "ZeroEngine-record")
+            } else {
+                null
+            }
         if (path == null) {
             file.delete()
             Log.w(TAG, "Nothing was recorded")
         } else {
-            Log.i(TAG, "Saved ${file.length()} bytes to $path")
+            Log.i(TAG, "Saved recording to $path")
         }
         outputPath = path
         thread.quitSafely()

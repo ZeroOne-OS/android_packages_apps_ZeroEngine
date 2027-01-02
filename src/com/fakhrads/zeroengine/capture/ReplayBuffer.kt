@@ -172,7 +172,7 @@ class ReplayBuffer(
     init {
         val manager = app.getSystemService(MediaProjectionManager::class.java)
         projection = runCatching { manager?.getMediaProjection(resultCode, token) }.getOrNull()
-        val metrics = app.resources.displayMetrics
+        val metrics = CaptureProfile.displayMetrics(app)
         val panelRate = CaptureProfile.panelFps(app)
         choice = CaptureProfile.choose(MIME, metrics.widthPixels, metrics.heightPixels, panelRate)
         Log.i(TAG, "Replay ${choice.width}x${choice.height} at ${choice.fps} fps")
@@ -261,14 +261,15 @@ class ReplayBuffer(
         }
         val start = snapshot.indexOfFirst { it.keyFrame }
         if (start < 0) return null
-        val directory = File(app.getExternalFilesDir(null) ?: app.filesDir, "replay").apply { mkdirs() }
+        val directory = File(app.cacheDir, "replay").apply { mkdirs() }
         val file = File(directory, "replay-${System.currentTimeMillis()}.mp4")
         val muxer = MediaMuxer(file.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-        return runCatching {
+        val writtenOk = runCatching {
                 val track = muxer.addTrack(outFormat)
                 muxer.start()
                 val info = MediaCodec.BufferInfo()
                 var written = 0
+                val basePts = snapshot[start].presentationTimeUs
                 // One buffer for the whole clip, as large as its largest frame
                 val buffer = java.nio.ByteBuffer.allocateDirect(snapshot.maxOf { it.size })
                 for (index in start until snapshot.size) {
@@ -279,15 +280,15 @@ class ReplayBuffer(
                     info.set(
                         0,
                         frame.size,
-                        frame.presentationTimeUs,
+                        (frame.presentationTimeUs - basePts).coerceAtLeast(0L),
                         if (frame.keyFrame) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0,
                     )
                     muxer.writeSampleData(track, buffer, info)
                     written++
                 }
                 muxer.stop()
-                Log.i(TAG, "Saved $written frames to ${file.absolutePath}")
-                file.absolutePath
+                Log.i(TAG, "Muxed $written frames to ${file.absolutePath}")
+                true
             }
             .onFailure {
                 Log.w(TAG, "Cannot write the clip", it)
@@ -295,7 +296,8 @@ class ReplayBuffer(
                 file.delete()
             }
             .also { runCatching { muxer.release() } }
-            .getOrNull()
+            .getOrDefault(false)
+        return if (writtenOk) CaptureMedia.publishToMovies(app, file, "ZeroEngine-replay") else null
     }
 
     private companion object {

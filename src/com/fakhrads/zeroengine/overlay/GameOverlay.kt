@@ -2480,7 +2480,9 @@ class GameOverlay(
             },
             Tile(R.drawable.ic_overlay_screenshot, R.string.overlay_screenshot, { false }, group = ToolGroup.CAPTURE, action = true) {
                 closePanel()
+                handle?.visibility = View.INVISIBLE
                 main.postDelayed({ tools.takeScreenshot() }, SCREENSHOT_DELAY_MS)
+                main.postDelayed({ handle?.visibility = View.VISIBLE }, SCREENSHOT_DELAY_MS + 1500)
             },
             Tile(R.drawable.ic_overlay_record, R.string.overlay_record, { RecorderEngine.isRecording() }, group = ToolGroup.CAPTURE) {
                 closePanel()
@@ -2502,7 +2504,12 @@ class GameOverlay(
             // the system took back, leaves the tile off instead of claiming a buffer that is not
             // there. Stopping it leaves a recording alone.
             Tile(R.drawable.ic_overlay_replay, R.string.overlay_replay, { ReplayEngine.isRunning() }, group = ToolGroup.CAPTURE) {
-                if (ReplayEngine.isRunning()) ReplayEngine.detach() else CaptureActivity.replay(context)
+                if (ReplayEngine.isRunning()) {
+                    ReplayEngine.detach()
+                } else {
+                    closePanel()
+                    CaptureActivity.replay(context)
+                }
             },
             Tile(R.drawable.ic_overlay_clip, R.string.overlay_replay_save, { false }, group = ToolGroup.CAPTURE, action = true) {
                 closePanel()

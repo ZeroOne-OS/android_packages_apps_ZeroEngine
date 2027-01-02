@@ -8,6 +8,7 @@ package com.fakhrads.zeroengine.capture
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -17,6 +18,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
+import android.widget.Toast
 import com.fakhrads.zeroengine.R
 
 /**
@@ -63,6 +65,25 @@ class CaptureService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            if (RecorderEngine.isRecording()) {
+                RecorderEngine.stop { path ->
+                    main.post {
+                        Toast.makeText(
+                            this,
+                            getString(if (path == null) R.string.overlay_record_failed else R.string.overlay_record_saved),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                }
+            }
+            if (ReplayEngine.isRunning()) {
+                ReplayEngine.detach()
+            }
+            main.post(stopIfIdle)
+            return START_NOT_STICKY
+        }
+
         val token = intent?.getParcelableExtra(EXTRA_TOKEN, Intent::class.java)
         val resultCode = intent?.getIntExtra(EXTRA_RESULT_CODE, 0) ?: 0
         val mode = intent?.getStringExtra(EXTRA_MODE) ?: MODE_REPLAY
@@ -73,6 +94,12 @@ class CaptureService : Service() {
         }
 
         val recording = mode == MODE_RECORD
+        val stopIntent = PendingIntent.getService(
+            this,
+            0,
+            Intent(this, CaptureService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
         val notification =
             Notification.Builder(this, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_menu_camera)
@@ -81,6 +108,13 @@ class CaptureService : Service() {
                 )
                 .setContentText(getString(R.string.overlay_capture_running))
                 .setOngoing(true)
+                .addAction(
+                    Notification.Action.Builder(
+                        null,
+                        getString(R.string.battery_watch_stop),
+                        stopIntent,
+                    ).build()
+                )
                 .build()
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(
@@ -96,10 +130,30 @@ class CaptureService : Service() {
         // the other capture is still running
         if (recording) {
             val recorder = CaptureRecorder(this, resultCode, token, withAudio = true, ::onCaptureStopped)
-            if (recorder.isRunning()) RecorderEngine.attach(recorder) else recorder.release()
+            if (recorder.isRunning()) {
+                RecorderEngine.attach(recorder)
+                main.post {
+                    Toast.makeText(this, getString(R.string.overlay_capture_running), Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                recorder.release()
+                main.post {
+                    Toast.makeText(this, getString(R.string.overlay_record_failed), Toast.LENGTH_SHORT).show()
+                }
+            }
         } else {
             val buffer = ReplayBuffer(this, resultCode, token, ::onCaptureStopped)
-            if (buffer.isRunning()) ReplayEngine.attach(buffer) else buffer.release()
+            if (buffer.isRunning()) {
+                ReplayEngine.attach(buffer)
+                main.post {
+                    Toast.makeText(this, getString(R.string.overlay_capture_running), Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                buffer.release()
+                main.post {
+                    Toast.makeText(this, getString(R.string.overlay_capture_unavailable), Toast.LENGTH_SHORT).show()
+                }
+            }
         }
         // A projection does not survive the process, so there is nothing to restart with
         return START_NOT_STICKY
@@ -118,6 +172,7 @@ class CaptureService : Service() {
         private const val TAG = "ZeroEngineCapture"
         private const val CHANNEL = "capture"
         private const val NOTIFICATION_ID = 4211
+        private const val ACTION_STOP = "com.fakhrads.zeroengine.capture.STOP"
 
         const val MODE_REPLAY = "replay"
         const val MODE_RECORD = "record"

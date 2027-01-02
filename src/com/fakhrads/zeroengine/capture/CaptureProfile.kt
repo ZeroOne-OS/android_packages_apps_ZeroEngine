@@ -144,6 +144,23 @@ object CaptureProfile {
     }
 
     /**
+     * Real physical display metrics (width, height, density) in the current rotation, including
+     * system bars and display cutouts. Reading [android.content.res.Resources.getDisplayMetrics]
+     * from a service context can return portrait or cropped dimensions during a landscape game.
+     */
+    @Suppress("DEPRECATION")
+    fun displayMetrics(context: android.content.Context): android.util.DisplayMetrics {
+        val metrics = android.util.DisplayMetrics()
+        val manager = context.getSystemService(android.hardware.display.DisplayManager::class.java)
+        val display = manager?.getDisplay(android.view.Display.DEFAULT_DISPLAY)
+        if (display != null) {
+            display.getRealMetrics(metrics)
+            if (metrics.widthPixels > 0 && metrics.heightPixels > 0) return metrics
+        }
+        return context.resources.displayMetrics
+    }
+
+    /**
      * The current panel rate, which is what the recorder should try to keep up with.
      *
      * [android.content.Context.getDisplay] only answers for a context that is showing a window; the
