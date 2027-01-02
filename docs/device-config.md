@@ -147,3 +147,19 @@ HAL, or companion app is present on the device. Unknown entries are logged and i
 | `expert` | Hides Expert mode entry |
 | `heat_guard` | Hides Heat Guard controls |
 | `mobile_data_always_on` | Hides Mobile data always on toggle |
+
+## MediaTek vs Qualcomm notes
+
+- **Qualcomm (Adreno / KGSL):** `BoardConfig.mk` automatically adds `sepolicy/qcom` when
+  `BOARD_USES_QCOM_HARDWARE := true`. GPU telemetry, Expert mode GPU limits, DDR frequency, and
+  `BoostFramework` perf locks (`SchedBoost` / `GpuFloor`) are auto-detected.
+- **MediaTek (Mali / Immortalis / Dimensity):**
+  - GPU monitoring automatically falls back from KGSL to `/sys/class/devfreq/*mali*`,
+    `/sys/kernel/ged/hal/{gpu_utilization,current_freqency}`, `/proc/gpufreqv2/gpufreq_status`,
+    and `/proc/mali/utilization`.
+  - DDR monitoring falls back from `bus_dcvs` to `/sys/class/devfreq/*dvfsrc*/cur_freq`.
+  - Expert mode GPU limits and `game_skin_loop` GPU capping support `/sys/class/devfreq/*mali*`
+    (`governor`, `min_freq`, `max_freq`).
+  - Because MediaTek vendor trees use different SELinux type names for GED/gpufreq/devfreq nodes,
+    grant read (and optional write) permissions for `system_app` and `zeroengined` in your device's
+    own `sepolicy/vendor/zeroengine.te`.

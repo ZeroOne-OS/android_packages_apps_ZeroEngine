@@ -141,7 +141,7 @@ class GameSkinLoop(private val context: Context, private val handler: Handler) {
             write(cluster.node, minOf(cap, chosen[cluster.node] ?: cap), cluster.top)
         }
         gpu?.let {
-            val cap = it.capMhz(if (emergency) 0.0 else out)
+            val cap = it.cap(if (emergency) 0.0 else out)
             write(it.node, minOf(cap, chosen[it.node] ?: cap), it.top)
         }
 
@@ -207,15 +207,15 @@ class GameSkinLoop(private val context: Context, private val handler: Handler) {
 
     private class Gpu(
         val node: String,
-        val levelsMhz: List<Long>,
+        val levels: List<Long>,
         val floor: Long,
         val ceiling: Long,
         /** The highest level: no limit. */
         val top: Long,
     ) {
-        fun capMhz(position: Double): Long {
+        fun cap(position: Double): Long {
             val target = floor + ((ceiling - floor) * position.coerceIn(0.0, 1.0)).toLong()
-            return levelsMhz.lastOrNull { it <= target }?.coerceAtLeast(floor) ?: floor
+            return levels.lastOrNull { it <= target }?.coerceAtLeast(floor) ?: floor
         }
     }
 
@@ -245,16 +245,42 @@ class GameSkinLoop(private val context: Context, private val handler: Handler) {
         val cfg = config ?: return null
         val floorMhz = cfg.gpuFloorMhz ?: return null
         val ceilingMhz = cfg.gpuCeilingMhz ?: return null
-        val levels =
+
+        // 1. Qualcomm Adreno (kgsl MHz node)
+        val kgslLevels =
             words("$GPU_DIR/gpu_available_frequencies")
                 .mapNotNull { it.toLongOrNull()?.div(1_000_000) }
                 .distinct()
                 .sorted()
-        if (levels.isEmpty() || read("$GPU_DIR/max_clock_mhz") == null) return null
-        fun level(mhz: Long) = levels.lastOrNull { it <= mhz } ?: levels.first()
-        // The floor is the lowest level at or above the blur floor
-        val floor = levels.firstOrNull { it >= floorMhz } ?: levels.last()
-        return Gpu("$GPU_DIR/max_clock_mhz", levels, floor, maxOf(floor, level(ceilingMhz)), levels.last())
+        if (kgslLevels.isNotEmpty() && read("$GPU_DIR/max_clock_mhz") != null) {
+            return buildGpu("$GPU_DIR/max_clock_mhz", kgslLevels, floorMhz, ceilingMhz)
+        }
+
+        // 2. Generic Mali / MediaTek GPU devfreq (Hz or kHz max_freq node)
+        val entries = File(DEVFREQ_DIR).listFiles()?.sortedBy { it.name }.orEmpty()
+        for (dir in entries) {
+            val lower = dir.name.lowercase()
+            if (GPU_DEVFREQ_HINTS.none { lower.contains(it) } || lower.contains("bus") || lower.contains("llcc")) {
+                continue
+            }
+            val levels =
+                words("${dir.path}/available_frequencies")
+                    .mapNotNull { it.toLongOrNull() }
+                    .filter { it > 0L }
+                    .distinct()
+                    .sorted()
+            if (levels.isEmpty() || read("${dir.path}/max_freq") == null) continue
+            val scale = if (levels.last() >= 10_000_000L) 1_000_000L else 1_000L
+            return buildGpu("${dir.path}/max_freq", levels, floorMhz * scale, ceilingMhz * scale)
+        }
+        return null
+    }
+
+    private fun buildGpu(node: String, levels: List<Long>, floorTarget: Long, ceilingTarget: Long): Gpu {
+        fun level(v: Long) = levels.lastOrNull { it <= v } ?: levels.first()
+        // The floor is the lowest level at or above the requested floor
+        val floor = levels.firstOrNull { it >= floorTarget } ?: levels.last()
+        return Gpu(node, levels, floor, maxOf(floor, level(ceilingTarget)), levels.last())
     }
 
     private fun words(path: String): List<String> =
@@ -269,5 +295,7 @@ class GameSkinLoop(private val context: Context, private val handler: Handler) {
 
         const val CPUFREQ = "/sys/devices/system/cpu/cpufreq"
         const val GPU_DIR = "/sys/class/kgsl/kgsl-3d0"
+        const val DEVFREQ_DIR = "/sys/class/devfreq"
+        val GPU_DEVFREQ_HINTS = listOf("mali", "gpufreq", "gpu", "rgx", "pvr")
     }
 }

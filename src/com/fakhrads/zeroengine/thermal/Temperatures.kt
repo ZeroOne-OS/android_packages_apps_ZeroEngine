@@ -151,12 +151,30 @@ object Temperatures {
     private fun groupOf(name: String): Group {
         val n = name.lowercase(Locale.ROOT)
         return when {
-            n.contains("cpu") -> Group.CPU
-            n.contains("gpu") -> Group.GPU
-            n.contains("batt") -> Group.BATTERY
-            n.contains("board") -> Group.BOARD
-            n.contains("skin") || n.contains("quiet") -> Group.SKIN
-            n.contains("modem") || n.contains("mdm") -> Group.MODEM
+            n.contains("cpu") ||
+                n.contains("soc_max") ||
+                n.contains("ts_soc") ||
+                n.contains("little_core") ||
+                n.contains("big_core") ||
+                n.contains("prime_core") ||
+                n.contains("mid_core") ||
+                n.contains("core_temp") -> Group.CPU
+            n.contains("gpu") || n.contains("mali") -> Group.GPU
+            n.contains("batt") || n.contains("bms") -> Group.BATTERY
+            n.contains("board") || n.contains("ap_ntc") || n.contains("mtktsap") || n.contains("pcb") -> Group.BOARD
+            n.contains("skin") ||
+                n.contains("quiet") ||
+                n.contains("shell_front") ||
+                n.contains("shell_back") ||
+                n.contains("shell_frame") ||
+                n.contains("bts") ||
+                n.contains("xo_therm") -> Group.SKIN
+            n.contains("modem") ||
+                n.contains("mdm") ||
+                n.contains("md1_ntc") ||
+                n.contains("nrpa") ||
+                n.contains("ltepa") ||
+                n.contains("mtktsabb") -> Group.MODEM
             else -> Group.OTHER
         }
     }

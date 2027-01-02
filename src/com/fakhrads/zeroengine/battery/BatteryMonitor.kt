@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import com.android.internal.os.PowerProfile
 import java.io.File
 
 /**
@@ -24,11 +25,23 @@ object BatteryMonitor {
 
     private const val SYSFS = "/sys/class/power_supply/battery"
 
+    @Volatile private var cachedProfileMah: Int? = null
+    @Volatile private var profileLoaded: Boolean = false
+
     /**
-     * The pack the onyx ships with. Only used when neither the gauge nor sysfs will say what the
-     * design capacity is, so the wear figure has something to compare against instead of vanishing.
+     * Reads the device's design battery capacity from its framework power_profile.xml so battery
+     * health stays accurate across both MediaTek and Qualcomm devices when sysfs is denied.
      */
-    private const val DESIGN_MAH = 6500
+    private fun profileDesignMah(context: Context): Int? {
+        if (!profileLoaded) {
+            cachedProfileMah =
+                runCatching { PowerProfile(context.applicationContext).batteryCapacity.toInt() }
+                    .getOrNull()
+                    ?.takeIf { it in 1000..25000 }
+            profileLoaded = true
+        }
+        return cachedProfileMah
+    }
 
     data class Reading(
         val percent: Int?,
@@ -148,7 +161,7 @@ object BatteryMonitor {
             statusLabel = status,
             chargeCounterMah = counterMah,
             learnedMah = measuredFull ?: estimatedFull,
-            designMah = readSysfs("charge_full_design")?.let { it / 1000 } ?: DESIGN_MAH,
+            designMah = readSysfs("charge_full_design")?.let { it / 1000 } ?: profileDesignMah(context),
             cycleCount = readSysfs("cycle_count")
                 ?: sticky?.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1)?.takeIf { it >= 0 },
             learnedMeasured = measuredFull != null,

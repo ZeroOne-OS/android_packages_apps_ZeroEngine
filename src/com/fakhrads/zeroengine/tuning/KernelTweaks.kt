@@ -73,7 +73,9 @@ object KernelTweaks {
     private const val ORIG_PREFIX = "kt_orig_"
 
     private const val CPUFREQ = "/sys/devices/system/cpu/cpufreq"
-    private const val GPU_DEVFREQ = "/sys/class/kgsl/kgsl-3d0/devfreq"
+    private const val KGSL_DEVFREQ = "/sys/class/kgsl/kgsl-3d0/devfreq"
+    private const val DEVFREQ_DIR = "/sys/class/devfreq"
+    private val GPU_DEVFREQ_HINTS = listOf("mali", "gpufreq", "gpu", "rgx", "pvr")
     // The POCO F7 has no kgsl devfreq class: the GPU takes its limits as clock levels in MHz instead, and a
     // level has to be one of the power levels exactly. Neither MHz node is Expert mode's alone: perfd
     // writes min_clock_mhz (see GpuFloor), and the game skin loop max_clock_mhz (see maxLimits).
@@ -81,6 +83,25 @@ object KernelTweaks {
     // there and not to max_pwrlevel: that one perfd writes for its hints and puts back after them.
     private const val GPU_CLOCK = "/sys/class/kgsl/kgsl-3d0"
     private const val GPU_LEVELS_HZ = "$GPU_CLOCK/gpu_available_frequencies"
+
+    /**
+     * Resolves the GPU devfreq directory: Qualcomm kgsl devfreq first, then generic Mali / GPU
+     * devfreq (e.g. MediaTek Dimensity / Helio) exposing available_frequencies.
+     */
+    private fun findGpuDevfreqDir(): String? {
+        if (words(read("$KGSL_DEVFREQ/available_frequencies")).isNotEmpty()) return KGSL_DEVFREQ
+        val entries = File(DEVFREQ_DIR).listFiles() ?: return null
+        return entries
+            .sortedBy { it.name }
+            .firstOrNull { dir ->
+                val lower = dir.name.lowercase()
+                GPU_DEVFREQ_HINTS.any { lower.contains(it) } &&
+                    !lower.contains("bus") &&
+                    !lower.contains("llcc") &&
+                    words(read("${dir.path}/available_frequencies")).isNotEmpty()
+            }
+            ?.path
+    }
     /**
      * The queue of the block device Expert mode tunes: storage.block in device.json, else the first
      * UFS, eMMC or NVMe disk the kernel lists (sda before sdb).
@@ -244,18 +265,26 @@ object KernelTweaks {
     }
 
     private fun gpuKnobs(): List<Knob> {
-        val devfreq = words(read("$GPU_DEVFREQ/available_frequencies"))
+        val devfreqDir = findGpuDevfreqDir() ?: return gpuClockKnobs()
+        val devfreq = words(read("$devfreqDir/available_frequencies"))
         if (devfreq.isEmpty()) return gpuClockKnobs()
-        val freqs = devfreq.sortedBy { it.toLongOrNull() }
-        val floorHz = gpuFloorMhz(freqs.mapNotNull { it.toLongOrNull()?.div(1_000_000) }) * 1_000_000
+        val freqs = devfreq.distinct().sortedBy { it.toLongOrNull() }
+        val rawValues = freqs.mapNotNull { it.toLongOrNull() }
+        // Devfreq nodes usually report Hz, while some MediaTek/vendor drivers report kHz
+        val unitHz = if ((rawValues.maxOrNull() ?: 0L) >= 10_000_000L) 1L else KHZ
+        val toMhzDiv = MHZ / unitHz
+        val floorRaw = gpuFloorMhz(rawValues.map { it / toMhzDiv }) * toMhzDiv
+        val clockReader: () -> Long? = {
+            read("$devfreqDir/cur_freq")?.trim()?.toLongOrNull()?.times(unitHz) ?: gpuClockHz()
+        }
         return listOfNotNull(
             knob("gpu_governor", Group.GPU, Kind.GOVERNOR, null,
-                words(read("$GPU_DEVFREQ/available_governors")), "$GPU_DEVFREQ/governor", null),
+                words(read("$devfreqDir/available_governors")), "$devfreqDir/governor", null),
             // 0 drops ZeroEngine's request: devfreq goes back to the full range
-            knob("gpu_min", Group.GPU, Kind.MIN_FREQ, null, freqs, "$GPU_DEVFREQ/min_freq", "0",
-                atMost(floorHz)),
-            knob("gpu_max", Group.GPU, Kind.MAX_FREQ, null, freqs, "$GPU_DEVFREQ/max_freq", "0",
-                atLeast(floorHz), clockNow = ::gpuClockHz),
+            knob("gpu_min", Group.GPU, Kind.MIN_FREQ, null, freqs, "$devfreqDir/min_freq", "0",
+                atMost(floorRaw), unitHz),
+            knob("gpu_max", Group.GPU, Kind.MAX_FREQ, null, freqs, "$devfreqDir/max_freq", "0",
+                atLeast(floorRaw), unitHz, clockNow = clockReader),
         )
     }
 

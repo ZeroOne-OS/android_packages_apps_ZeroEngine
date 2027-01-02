@@ -74,6 +74,8 @@ class SystemMonitor(context: Context) {
     private var lastTimes: Map<String, Times> = emptyMap()
 
     private val policies: List<Pair<Int, List<Int>>> by lazy { readPolicies() }
+    private val gpuDevfreqDir: String? by lazy { findDevfreqDir(GPU_DEVFREQ_HINTS) }
+    private val ddrFreqNode: String? by lazy { findDdrFreqNode() }
 
     @Synchronized
     fun sample(): Snapshot {
@@ -113,7 +115,7 @@ class SystemMonitor(context: Context) {
             clusters = clusters,
             cpuLoad = loads["cpu"],
             gpu = readGpu(),
-            ddrKhz = readInt(DDR_FREQ),
+            ddrKhz = readDdrKhz(),
             memory = readMemory(),
             battery = readBattery(),
             temps = Temperatures.summary(context),
@@ -121,23 +123,121 @@ class SystemMonitor(context: Context) {
     }
 
     private fun readGpu(): Gpu {
-        // Busy and total time of the last sampling window the driver closed
-        val busy = readText(GPU_BUSY)?.split(WHITESPACE)?.mapNotNull { it.toLongOrNull() }
-        val load =
-            if (busy != null && busy.size == 2 && busy[1] > 0) {
-                (busy[0].toFloat() / busy[1]).coerceIn(0f, 1f)
-            } else {
-                // kgsl also publishes the figure it works out itself, as "NN %" or "NN". Without it
-                // the load line stayed empty on onyx, where the pair above never adds up.
-                readText(GPU_BUSY_PERCENT)?.trim()?.removeSuffix("%")?.trim()?.toFloatOrNull()
-                    ?.div(100f)
-                    ?.coerceIn(0f, 1f)
+        // 1. Qualcomm Adreno (kgsl)
+        if (File(GPU_DIR).isDirectory) {
+            // Busy and total time of the last sampling window the driver closed
+            val busy = readText(GPU_BUSY)?.split(WHITESPACE)?.mapNotNull { it.toLongOrNull() }
+            val load =
+                if (busy != null && busy.size == 2 && busy[1] > 0) {
+                    (busy[0].toFloat() / busy[1]).coerceIn(0f, 1f)
+                } else {
+                    // kgsl also publishes the figure it works out itself, as "NN %" or "NN". Without it
+                    // the load line stayed empty on onyx, where the pair above never adds up.
+                    readText(GPU_BUSY_PERCENT)?.trim()?.removeSuffix("%")?.trim()?.toFloatOrNull()
+                        ?.div(100f)
+                        ?.coerceIn(0f, 1f)
+                }
+            return Gpu(
+                curHz = readText(GPU_CLK)?.toLongOrNull(),
+                maxHz = readText(GPU_MAX_CLK)?.toLongOrNull(),
+                load = load,
+            )
+        }
+
+        // 2. MediaTek (GED / gpufreqv2) & generic Mali / PowerVR devfreq
+        val devfreq = gpuDevfreqDir
+        var curHz = devfreq?.let { readText("$it/cur_freq")?.toLongOrNull()?.let(::normalizeFreqHz) }
+        var maxHz =
+            devfreq?.let { dir ->
+                readText("$dir/max_freq")?.toLongOrNull()?.let(::normalizeFreqHz)
+                    ?: readText("$dir/available_frequencies")
+                        ?.split(WHITESPACE)
+                        ?.mapNotNull { it.toLongOrNull() }
+                        ?.maxOrNull()
+                        ?.let(::normalizeFreqHz)
             }
-        return Gpu(
-            curHz = readText(GPU_CLK)?.toLongOrNull(),
-            maxHz = readText(GPU_MAX_CLK)?.toLongOrNull(),
-            load = load,
-        )
+
+        if (curHz == null) {
+            // Note: MediaTek's GED sysfs node is intentionally spelled "current_freqency" in kernel
+            curHz = readIfReadable(MTK_GED_CUR_FREQ)?.toLongOrNull()?.let(::normalizeFreqHz)
+        }
+        if (curHz == null || maxHz == null) {
+            val status = readIfReadable(MTK_GPUFREQ_V2_STATUS)
+            if (status != null) {
+                if (curHz == null) {
+                    curHz = MTK_GPUFREQ_CUR_RE.find(status)?.groupValues?.get(1)?.toLongOrNull()
+                        ?.let(::normalizeFreqHz)
+                }
+                if (maxHz == null) {
+                    maxHz = MTK_GPUFREQ_MAX_RE.find(status)?.groupValues?.get(1)?.toLongOrNull()
+                        ?.let(::normalizeFreqHz)
+                }
+            }
+        }
+
+        val load =
+            readMtkGedLoad()
+                ?: readMaliProcLoad()
+                ?: devfreq?.let { dir ->
+                    readIfReadable("$dir/gpu_busy_percentage")
+                        ?: readIfReadable("$dir/utilization")
+                }?.let(::parsePercentLoad)
+
+        return Gpu(curHz = curHz, maxHz = maxHz, load = load)
+    }
+
+    private fun readMtkGedLoad(): Float? {
+        // /sys/kernel/ged/hal/gpu_utilization format: "<loading> <block> <idle>" (0..100)
+        val raw = readIfReadable(MTK_GED_UTIL) ?: return null
+        val pct = raw.split(WHITESPACE).firstOrNull()?.toFloatOrNull() ?: return null
+        return (pct / 100f).coerceIn(0f, 1f)
+    }
+
+    private fun readMaliProcLoad(): Float? {
+        val raw = readIfReadable(MALI_PROC_UTIL) ?: return null
+        val num = FIRST_INT_RE.find(raw)?.groupValues?.get(1)?.toFloatOrNull() ?: return null
+        return (num / 100f).coerceIn(0f, 1f)
+    }
+
+    private fun readDdrKhz(): Int? {
+        val node = ddrFreqNode ?: return null
+        val raw = readText(node)?.toLongOrNull() ?: return null
+        if (raw <= 0L) return null
+        // Qualcomm bus_dcvs reports kHz; generic devfreq (e.g. MediaTek DVFSRC) reports Hz
+        return (if (raw >= 10_000_000L) raw / 1000L else raw).toInt()
+    }
+
+    private fun findDevfreqDir(hints: List<String>): String? {
+        val entries = File(DEVFREQ_DIR).listFiles() ?: return null
+        return entries
+            .sortedBy { it.name }
+            .firstOrNull { dir ->
+                val lower = dir.name.lowercase(Locale.ROOT)
+                hints.any { lower.contains(it) } &&
+                    !lower.contains("bus") &&
+                    !lower.contains("llcc") &&
+                    File(dir, "cur_freq").canRead()
+            }
+            ?.path
+    }
+
+    private fun findDdrFreqNode(): String? {
+        if (File(DDR_FREQ).canRead()) return DDR_FREQ
+        val entries = File(DEVFREQ_DIR).listFiles() ?: return null
+        return entries
+            .sortedBy { it.name }
+            .firstOrNull { dir ->
+                val lower = dir.name.lowercase(Locale.ROOT)
+                (lower.contains("dvfsrc") || lower.contains("ddr") || lower.contains("emi")) &&
+                    File(dir, "cur_freq").canRead()
+            }
+            ?.let { "${it.path}/cur_freq" }
+    }
+
+    private fun readIfReadable(path: String): String? {
+        val file = File(path)
+        if (!file.exists()) return null
+        return readText(path)
     }
 
     private fun readMemory(): Memory? {
@@ -238,11 +338,32 @@ class SystemMonitor(context: Context) {
         private const val GPU_MAX_CLK = "$GPU_DIR/max_gpuclk"
         private const val GPU_BUSY = "$GPU_DIR/gpubusy"
         private const val GPU_BUSY_PERCENT = "$GPU_DIR/gpu_busy_percentage"
+        private const val DEVFREQ_DIR = "/sys/class/devfreq"
+        private const val MTK_GED_UTIL = "/sys/kernel/ged/hal/gpu_utilization"
+        private const val MTK_GED_CUR_FREQ = "/sys/kernel/ged/hal/current_freqency"
+        private const val MTK_GPUFREQ_V2_STATUS = "/proc/gpufreqv2/gpufreq_status"
+        private const val MALI_PROC_UTIL = "/proc/mali/utilization"
         // In kHz, like cpufreq
         private const val DDR_FREQ = "$CPU_DIR/bus_dcvs/DDR/cur_freq"
 
+        private val GPU_DEVFREQ_HINTS = listOf("mali", "gpufreq", "gpu", "rgx", "pvr")
+        private val MTK_GPUFREQ_CUR_RE = Regex("""(?:cur_freq|freq)\s*[:=]\s*(\d+)""", RegexOption.IGNORE_CASE)
+        private val MTK_GPUFREQ_MAX_RE = Regex("""max_freq\s*[:=]\s*(\d+)""", RegexOption.IGNORE_CASE)
+        private val FIRST_INT_RE = Regex("""(\d+)""")
+
         private val WHITESPACE = Regex("\\s+")
         private val failed = HashSet<String>()
+
+        private fun normalizeFreqHz(raw: Long): Long? =
+            when {
+                raw <= 0L -> null
+                raw >= 10_000_000L -> raw
+                raw >= 10_000L -> raw * 1000L
+                else -> raw * 1_000_000L
+            }
+
+        private fun parsePercentLoad(text: String): Float? =
+            text.trim().removeSuffix("%").trim().toFloatOrNull()?.div(100f)?.coerceIn(0f, 1f)
 
         /** "0-3,6,7" to [0, 1, 2, 3, 6, 7]; also takes the space separated form. */
         fun parseCpuList(text: String): List<Int> =

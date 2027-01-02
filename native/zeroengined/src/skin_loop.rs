@@ -30,6 +30,7 @@ use std::collections::BTreeMap;
 use log::{info, warn};
 
 use crate::config::GameSkinLoop as LoopConfig;
+use crate::policy::is_gpu_devfreq;
 use crate::skin::SkinController;
 use crate::store::Store;
 use crate::sys::Sys;
@@ -40,6 +41,7 @@ use crate::virtual_skin::VirtualSkin;
 pub const POLL_MS: u64 = 2_000;
 const CPUFREQ: &str = "/sys/devices/system/cpu/cpufreq";
 const GPU_DIR: &str = "/sys/class/kgsl/kgsl-3d0";
+const DEVFREQ_DIR: &str = "/sys/class/devfreq";
 
 #[derive(Clone, Debug, PartialEq)]
 struct Cluster {
@@ -67,7 +69,8 @@ impl Cluster {
 #[derive(Clone, Debug, PartialEq)]
 struct Gpu {
     node: String,
-    levels_mhz: Vec<i64>,
+    /// Steps in the node's own unit (MHz for kgsl max_clock_mhz, Hz or kHz for devfreq max_freq).
+    levels: Vec<i64>,
     floor: i64,
     ceiling: i64,
     /// The highest level: no limit
@@ -75,9 +78,9 @@ struct Gpu {
 }
 
 impl Gpu {
-    fn cap_mhz(&self, position: f64) -> i64 {
+    fn cap(&self, position: f64) -> i64 {
         let target = self.floor + ((self.ceiling - self.floor) as f64 * position.clamp(0.0, 1.0)) as i64;
-        self.levels_mhz.iter().rev().find(|l| **l <= target).map(|l| (*l).max(self.floor)).unwrap_or(self.floor)
+        self.levels.iter().rev().find(|l| **l <= target).map(|l| (*l).max(self.floor)).unwrap_or(self.floor)
     }
 }
 
@@ -221,7 +224,7 @@ impl SkinLoop {
             caps.push(cap.to_string());
         }
         if let Some(gpu) = self.gpu().cloned() {
-            let cap = self.within_chosen(&gpu.node, gpu.cap_mhz(if emergency { 0.0 } else { out }));
+            let cap = self.within_chosen(&gpu.node, gpu.cap(if emergency { 0.0 } else { out }));
             self.write(&gpu.node, cap, gpu.top);
             caps.push(cap.to_string());
         }
@@ -335,28 +338,59 @@ impl SkinLoop {
         let cfg = self.config.as_ref()?;
         let floor_mhz = cfg.gpu_floor_mhz?;
         let ceiling_mhz = cfg.gpu_ceiling_mhz?;
-        let mut levels: Vec<i64> = self
+
+        // 1. Qualcomm Adreno (kgsl MHz node)
+        let mut kgsl_levels: Vec<i64> = self
             .sys
             .words(&format!("{GPU_DIR}/gpu_available_frequencies"))
             .into_iter()
             .filter_map(|w| w.parse::<i64>().ok().map(|hz| hz / 1_000_000))
             .collect();
-        levels.sort_unstable();
-        levels.dedup();
-        if levels.is_empty() || self.sys.read(&format!("{GPU_DIR}/max_clock_mhz")).is_none() {
-            return None;
+        kgsl_levels.sort_unstable();
+        kgsl_levels.dedup();
+        if !kgsl_levels.is_empty() && self.sys.read(&format!("{GPU_DIR}/max_clock_mhz")).is_some() {
+            return Some(build_gpu(format!("{GPU_DIR}/max_clock_mhz"), kgsl_levels, floor_mhz, ceiling_mhz));
         }
-        let level = |mhz: i64| levels.iter().rev().find(|l| **l <= mhz).copied().unwrap_or(levels[0]);
-        // The floor is the lowest level at or above the blur floor
-        let floor = levels.iter().find(|l| **l >= floor_mhz).copied().unwrap_or(*levels.last().unwrap());
-        Some(Gpu {
-            node: format!("{GPU_DIR}/max_clock_mhz"),
-            floor,
-            ceiling: floor.max(level(ceiling_mhz)),
-            top: *levels.last().unwrap(),
-            levels_mhz: levels.clone(),
-        })
+
+        // 2. Generic Mali / MediaTek GPU devfreq (Hz or kHz max_freq node)
+        let mut entries = self.sys.list(DEVFREQ_DIR);
+        entries.sort();
+        for name in entries {
+            if !is_gpu_devfreq(&name) {
+                continue;
+            }
+            let dir = format!("{DEVFREQ_DIR}/{name}");
+            let mut levels: Vec<i64> = self
+                .sys
+                .words(&format!("{dir}/available_frequencies"))
+                .into_iter()
+                .filter_map(|w| w.parse::<i64>().ok())
+                .filter(|v| *v > 0)
+                .collect();
+            levels.sort_unstable();
+            levels.dedup();
+            if levels.is_empty() || self.sys.read(&format!("{dir}/max_freq")).is_none() {
+                continue;
+            }
+            let top = *levels.last().unwrap();
+            let scale = if top >= 10_000_000 { 1_000_000 } else { 1_000 };
+            return Some(build_gpu(
+                format!("{dir}/max_freq"),
+                levels,
+                floor_mhz * scale,
+                ceiling_mhz * scale,
+            ));
+        }
+        None
     }
+}
+
+fn build_gpu(node: String, levels: Vec<i64>, floor_target: i64, ceiling_target: i64) -> Gpu {
+    let level = |v: i64| levels.iter().rev().find(|l| **l <= v).copied().unwrap_or(levels[0]);
+    // The floor is the lowest level at or above the requested floor
+    let floor = levels.iter().find(|l| **l >= floor_target).copied().unwrap_or(*levels.last().unwrap());
+    let top = *levels.last().unwrap();
+    Gpu { node, floor, ceiling: floor.max(level(ceiling_target)), top, levels }
 }
 
 #[cfg(test)]
@@ -534,5 +568,24 @@ mod tests {
         assert_eq!(c.cap(0.0), 1075200);
         assert_eq!(c.cap(0.6), 1500000);
         assert_eq!(c.cap(0.5), 1075200);
+    }
+
+    #[test]
+    fn caps_and_releases_mali_devfreq_gpu() {
+        let dir = crate::testutil::TempDir::new();
+        let mali_max = "/sys/class/devfreq/13000000.mali/max_freq";
+        put(dir.path(), "/sys/devices/system/cpu/cpufreq/policy0/scaling_available_frequencies", "1075200 1900800 2000000\n");
+        put(dir.path(), MAX0, "2000000\n");
+        put(dir.path(), "/sys/class/devfreq/13000000.mali/available_frequencies", "515000000 644000000 965000000 1100000000\n");
+        put(dir.path(), mali_max, "1100000000\n");
+        put(dir.path(), "/sys/class/thermal/thermal_zone0/type", "battery\n");
+        put(dir.path(), "/sys/class/thermal/thermal_zone0/temp", "30000\n");
+        let mut l = new_loop(dir.path(), Store::memory());
+        assert!(l.ready());
+        assert!(l.track(Some("game")));
+        l.tick(1000);
+        assert_eq!(get(dir.path(), mali_max), "965000000");
+        l.track(None);
+        assert_eq!(get(dir.path(), mali_max), "1100000000");
     }
 }

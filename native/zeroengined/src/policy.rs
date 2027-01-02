@@ -20,6 +20,9 @@ const CPUFREQ_KNOBS: [&str; 3] = ["scaling_governor", "scaling_min_freq", "scali
 const KGSL: &str = "/sys/class/kgsl/kgsl-3d0/";
 const KGSL_KNOBS: [&str; 5] =
     ["min_clock_mhz", "max_clock_mhz", "devfreq/governor", "devfreq/min_freq", "devfreq/max_freq"];
+const DEVFREQ: &str = "/sys/class/devfreq/";
+const DEVFREQ_KNOBS: [&str; 3] = ["governor", "min_freq", "max_freq"];
+const GPU_DEVFREQ_HINTS: [&str; 5] = ["mali", "gpufreq", "gpu", "rgx", "pvr"];
 const KPROFILES: [&str; 2] = ["/sys/kernel/kprofiles/kp_mode", "/sys/kernel/kprofiles/frame_boost"];
 const TOUCH_KNOBS: [&str; 3] = ["touch_filters", "game_mode", "bump_sample_rate"];
 const TOUCH_DIR: &str = "/sys/class/touch/touch_dev";
@@ -94,6 +97,14 @@ impl Policy {
                 return Some(Node::Gpu);
             }
         }
+        if let Some(rest) = path.strip_prefix(DEVFREQ) {
+            // <gpu-devfreq>/{governor,min_freq,max_freq} (e.g. MediaTek / Mali devfreq)
+            if let Some((dev, knob)) = rest.split_once('/') {
+                if is_gpu_devfreq(dev) && DEVFREQ_KNOBS.contains(&knob) {
+                    return Some(Node::Gpu);
+                }
+            }
+        }
         if let Some(rest) = path.strip_prefix("/sys/block/") {
             // <disk>/queue/{scheduler,read_ahead_kb}
             if let Some((disk, knob)) = rest.split_once("/queue/") {
@@ -110,6 +121,17 @@ impl Policy {
         let v = value.strip_suffix('\n').unwrap_or(value);
         !v.is_empty() && v.len() <= MAX_VALUE && v.bytes().all(|b| (0x20..0x7f).contains(&b))
     }
+}
+
+/// A GPU devfreq device name under `/sys/class/devfreq` (e.g. Mali / MediaTek gpufreq).
+pub fn is_gpu_devfreq(name: &str) -> bool {
+    if name.is_empty() || name.contains('/') || name == "." || name == ".." {
+        return false;
+    }
+    let lower = name.to_ascii_lowercase();
+    GPU_DEVFREQ_HINTS.iter().any(|h| lower.contains(h))
+        && !lower.contains("bus")
+        && !lower.contains("llcc")
 }
 
 /// sd[a-z]+, mmcblk\d+ or nvme\d+n\d+, the disks KernelTweaks.kt tunes.
@@ -147,6 +169,8 @@ mod tests {
         assert_eq!(p.node("/sys/kernel/kprofiles/kp_mode"), Some(Node::KProfiles));
         assert_eq!(p.node("/sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq"), Some(Node::Cpu));
         assert_eq!(p.node("/sys/class/kgsl/kgsl-3d0/max_clock_mhz"), Some(Node::Gpu));
+        assert_eq!(p.node("/sys/class/devfreq/13000000.mali/max_freq"), Some(Node::Gpu));
+        assert_eq!(p.node("/sys/class/devfreq/13000000.mali/governor"), Some(Node::Gpu));
         assert_eq!(p.node("/sys/block/sda/queue/read_ahead_kb"), Some(Node::Storage));
         assert_eq!(p.node("/sys/block/nvme0n1/queue/scheduler"), Some(Node::Storage));
         assert_eq!(p.node("/sys/class/touch/touch_dev/game_mode"), Some(Node::Touch));
@@ -158,6 +182,8 @@ mod tests {
             "/sys/devices/system/cpu/cpufreq/policy0/scaling_setspeed",
             "/sys/class/kgsl/kgsl-3d0/force_clk_on",
             "/sys/class/kgsl/kgsl-3d0/max_pwrlevel",
+            "/sys/class/devfreq/soc:qcom,cpu-cpu-llcc-bw/max_freq",
+            "/sys/class/devfreq/13000000.mali/polling_interval",
             "/sys/block/dm-0/queue/scheduler",
             "/sys/class/touch/touch_dev/touch_thp_cmd",
             "/proc/sys/kernel/panic",
