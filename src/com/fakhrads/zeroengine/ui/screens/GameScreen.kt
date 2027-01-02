@@ -7,6 +7,7 @@ package com.fakhrads.zeroengine.ui.screens
 
 import android.content.Context
 import android.hardware.display.DisplayManager
+import android.provider.Settings
 import android.view.Display
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
@@ -145,6 +146,7 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
     val rateNow = remember(pkg, prefsVersion) { prefs.refreshRate(pkg).toInt() }
     val scaleNow = remember(pkg, prefsVersion) { (prefs.resolutionScale(pkg) * 100).toInt() }
     val audioNow = remember(pkg, prefsVersion) { prefs.audioPreset(pkg) }
+    val visualFilterNow = remember(pkg, prefsVersion) { prefs.visualFilter(pkg) }
     val touchOn = remember(pkg, prefsVersion) { prefs.touchGameMode(pkg) }
     val expertOn = remember(pkg, prefsVersion) { prefs.isExpert(pkg) }
     val smotionCoreOn = remember(pkg, prefsVersion) { prefs.smotionSuperCoreEnabled(pkg) }
@@ -312,6 +314,35 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
                     },
                     selected = audioNow,
                     onSelect = { prefs.setAudioPreset(pkg, it) }
+                )
+
+                SegmentedChoiceBar(
+                    title = stringResource(R.string.overlay_visual_filter),
+                    choices = listOf(
+                        Choice(0, stringResource(R.string.overlay_vfilter_off)),
+                        Choice(1, stringResource(R.string.overlay_vfilter_shadow)),
+                        Choice(2, stringResource(R.string.overlay_vfilter_vivid)),
+                        Choice(3, stringResource(R.string.overlay_vfilter_night)),
+                    ),
+                    selected = visualFilterNow,
+                    onSelect = { mode ->
+                        prefs.setVisualFilter(pkg, mode)
+                        if (mode == 0) {
+                            runCatching {
+                                val active = Settings.System.getString(
+                                    context.contentResolver,
+                                    "zeroone_game_visual_filter",
+                                )
+                                if (active != null && active.startsWith("$pkg=")) {
+                                    Settings.System.putString(
+                                        context.contentResolver,
+                                        "zeroone_game_visual_filter",
+                                        "",
+                                    )
+                                }
+                            }
+                        }
+                    }
                 )
 
                 if (RomPlatform.gamePropsSpoof) {
@@ -637,6 +668,20 @@ fun GameScreen(pkg: String, onBack: () -> Unit) {
             confirmLabel = stringResource(R.string.remove_game_confirm),
             onConfirm = {
                 confirmRemove = false
+                prefs.setVisualFilter(pkg, 0)
+                runCatching {
+                    val active = Settings.System.getString(
+                        context.contentResolver,
+                        "zeroone_game_visual_filter",
+                    )
+                    if (active != null && active.startsWith("$pkg=")) {
+                        Settings.System.putString(
+                            context.contentResolver,
+                            "zeroone_game_visual_filter",
+                            "",
+                        )
+                    }
+                }
                 FrameGeneration.set(context, pkg, on = false)
                 registry.remove(pkg)
                 onBack()
